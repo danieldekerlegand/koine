@@ -108,7 +108,7 @@
     },
     "entityId": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*:(local:|world:[^:\\s]+:)?(ent|agent|activity|world):[^\\s]+$",
+      "pattern": "^[a-z][a-z0-9-]*:(local:|world:[^:\\s]+:)?(ent|agent|activity|world):[^:\\s]+$",
       "description": "The canonical KINP CURIE of a thing that is not a claim or an asset (identity.md §3.2, §5, §6): refkb:ent:napoleon-i, the world-scoped worldsim:world:alderforest:ent:npc-renaud, the provisional-local analyzer:local:ent:e-8842, or a world, agent or activity id."
     },
     "csid": {

@@ -64,12 +64,12 @@
     },
     "assertions": {
       "type": "array",
-      "description": "The KINP assertion envelopes (identity.md §7.1) this pack carries. Each `id` is the content-addressed claim id (KGP §3), so identical claims dedup/merge across producers. Untyped fact strings are NOT the envelope shape — Prolog is a §4 serialization only, as are Datalog, ProbLog, Neo4j, and the RDF-star/PROV/JSON-LD projection (§4.1).",
+      "description": "The KINP assertion envelopes (identity.md §7.1) this pack carries. Each `id` is the content-addressed claim id (KGP §3), so identical claims dedup/merge across producers. Untyped fact strings are NOT the envelope shape — Prolog is a §4 serialization only, as are Datalog, ProbLog, Neo4j, and the RDF-star/PROV/JSON-LD projection (§4.1). Holds every relation that is not on the closed list `links` takes.",
       "items": { "$ref": "#/$defs/assertionRecord" }
     },
     "links": {
       "type": "array",
-      "description": "Equivalence + lifecycle relations (same_as / based_on / part_of / instance_of / retracts / supersedes): assertion records of the same shape as `assertions` (KGP §2.2).",
+      "description": "The equivalence and lifecycle relations, a closed list (KGP §2): same_as / exact_match / based_on / world_aligns_with / part_of / instance_of / retracts / supersedes. Assertion records of the same shape as `assertions` (KGP §2.2).",
       "items": { "$ref": "#/$defs/assertionRecord" }
     },
     "provenance": {
@@ -79,7 +79,7 @@
     },
     "manifest": {
       "type": "object",
-      "description": "The self-describing pack manifest (KGP §2): record counts, creation time, optional signing, and the license admission policy (§7.1).",
+      "description": "The self-describing pack manifest (KGP §2): record counts, creation time, optional signing, and the record count per license identifier (§2.1).",
       "properties": {
         "counts": {
           "type": "object",
@@ -89,7 +89,7 @@
         "created": { "type": "string", "description": "ISO-8601 UTC." },
         "license_policy": {
           "type": "object",
-          "description": "The license admission allowlist (KGP §7.1): license id -> record count; must cover every record.",
+          "description": "license identifier -> number of entity, assertion and link records carrying it (KGP §2.1); must cover every record. Counted by identifier, never by class. The admission allowlist is the consumer's own (KGP §7.1).",
           "additionalProperties": { "type": "integer", "minimum": 0 }
         }
       },
@@ -122,7 +122,6 @@
         },
         "embedding": { "type": "array", "items": {"type": "number"} },
         "embedding_model": { "type": "string", "minLength": 1 },
-        "prov": { "$ref": "provenance.schema.json#/$defs/prov" },
         "provenance": { "$ref": "provenance.schema.json#/$defs/provenance" },
         "license": { "$ref": "provenance.schema.json#/$defs/license" },
         "egress": { "$ref": "provenance.schema.json#/$defs/egress" }
@@ -135,15 +134,58 @@
   "then": { "properties": {"assertions": {"items": {"required": ["id", "provenance", "license"]}}} },
   "else": {
     "properties": {
-      "assertions": { "items": {"required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"]} },
-      "links": { "items": {"required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"]} },
+      "assertions": {
+        "items": {
+          "required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"],
+          "properties": {
+            "relation": {
+              "not": {
+                "enum": [
+                  "same_as",
+                  "exact_match",
+                  "based_on",
+                  "world_aligns_with",
+                  "part_of",
+                  "instance_of",
+                  "retracts",
+                  "supersedes"
+                ]
+              }
+            },
+            "prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+          }
+        }
+      },
+      "links": {
+        "items": {
+          "required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"],
+          "properties": {
+            "relation": {
+              "enum": [
+                "same_as",
+                "exact_match",
+                "based_on",
+                "world_aligns_with",
+                "part_of",
+                "instance_of",
+                "retracts",
+                "supersedes"
+              ]
+            },
+            "prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+          }
+        }
+      },
       "entities": { "items": {"properties": {"csid": {"$ref": "provenance.schema.json#/$defs/entityId"}}} },
       "provenance": {
         "items": {
           "properties": { "id": {"type": "string", "minLength": 1}, "kind": {"type": "string", "enum": ["agent", "activity"]} },
           "required": ["id", "kind"]
         }
-      }
-    }
+      },
+      "manifest": { "required": ["counts", "license_policy"] }
+    },
+    "if": { "properties": {"kind": {"const": "delta"}}, "required": ["kind"] },
+    "then": { "properties": {"basis": {"type": "string"}}, "required": ["basis"] }
   }
 }

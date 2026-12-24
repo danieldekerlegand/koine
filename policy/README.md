@@ -26,7 +26,9 @@ name, and consumers load them to decide what a record is allowed to do. Each fil
   re-resolving them against that release is part of the drift check, and is what surfaced finding
   **F-1** (`PDM-1.0`, an id no SPDX release has ever defined, corrected to **`CC-PDM-1.0`** at
   `policyVersion` 0.1.1). The same `policyVersion` **0.2.0** also adds the pseudo-id `US-GOV-PD` (below). Pseudo-ids are not SPDX license-list identifiers, so that re-resolution
-  does not reach them. Current `policyVersion`: **0.2.0**.
+  does not reach them. Current `policyVersion`: **0.2.1**
+  (2026-12-24: a pack's license manifest counts by identifier, as KGP 0.8.0 §2.1 and the schema do; no
+  class, id or default moves).
 - [`trust-tiers.json`](trust-tiers.json) — the provenance **trust tier** enum backing the `tier`
   field (KGP §7): `curated` / `acquired` / `synthetic` / `personal`, each with whether it
   `mayEnterOpenReleases` and its **containment** rules (synthetic and personal never mix into
@@ -59,7 +61,7 @@ Both files are **admission policy applied at every boundary**:
 
 - **License** answers *"may this record be admitted?"* — a record with an unknown or blank license,
   or one listed under no class, is **invalid** (producers must resolve it, never default silently);
-  packs partition their record counts by class, and a consumer rejects any record holding a class
+  packs count their records by identifier, and a consumer rejects any record holding a class
   outside its configured allowlist (default: `public-domain` + `attribution`) with a per-record
   report. A record holding two classes is admitted only if both are allowlisted.
 - **Trust tier** answers *"how much should this source be believed, and where may it travel?"* — it

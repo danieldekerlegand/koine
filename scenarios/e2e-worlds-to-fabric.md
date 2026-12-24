@@ -496,7 +496,7 @@ that text, by hand, together with the clean-room attempt that tested whether the
 |---|---|---|
 | **R1** convergence | Steps 1, 3 and 4 write the relation as `commands`. The registry has `cine:commands`, and §3.2 rule 1 now says the registry's spelling is the one hashed, so the ids printed above are ids of an unregistered relation. Read with the prefix, both producers reach vector **V1** of §3.3, `sha256-f9993df2…`. They carry it as `worldsim:claim:…` and `analyzer:claim:…`, and §3.1 says the two are one claim. | **holds**, on corrected bytes. The steps are left as written |
 | **R2** the §7 filters | Licence, confidence and egress are per record, and §2.2 makes each producer's assertion its own record, so a filter can admit one assertion of a claim and refuse the other. | **holds** |
-| **R3** the projections | §4.1's mapping is unchanged except that `kgp:confidence` is written without an exponent. It never carried `provenance`, which is a separate object since 0.8.0, and no annotation term exists for it. | **holds for what it maps**; the acquisition record is still not projected |
+| **R3** the projections | §4.1's mapping is unchanged except that `kgp:confidence` is written without an exponent. It never carried `provenance`, which is a separate object since 0.8.0, and no annotation term exists for it. Worse, the mapping annotates **one quoted triple per claim**, and since §2.2 a claim can have several records: the golden pack's two `cine:commands` records land two confidences, two licences and two agents on one triple with nothing pairing them, and the record's namespace has no term. | **breaks** for a pack holding one claim twice. Open, on the board as `kgp-projection-records` |
 | Step 6, a correction | `retracts` now says what its first argument is: the withdrawing run's `activity` id. The step's own form gives one operand and a `reason(…)`, which §3 cannot hash. | **the step's syntax does not mint**; the clause does |
 | *Leg 1*: a literal-typed claim, two producers, one id | `cine:reads(mediastore:ent:frame-9,"EXIT")` from two participants gives vector **V3**, `sha256-1893b75a…`, in both. A participant that renders the span as a CURIE mints another id. | **holds in the text** |
 | *Leg 2*: an untyped position | §3.2 refuses it. Every published position is typed, so the leg needs a stale or private registry entry. | **holds in the text** |
@@ -535,7 +535,7 @@ answer; nothing runs it. The one count is what it was, `kcs:worlds-to-fabric` ex
 it now has **five** legs: the four above, and leg 5, the golden pack read by a participant and its
 `pack_id` re-derived. The encoding must also move from `commands` to `cine:commands`, which the
 downstream document hashes today. Beside the count, §4.1's round-trip fixture still owes the
-`kgp:holdsLicenseClass` term. All of it is downstream under
+`kgp:holdsLicenseClass` term, and **§4.1 itself owes a fold**: R3 breaks above. All of it is downstream under
 [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) and **unowned**.
 
 The downstream implementation also lags this fold as a whole: its packs carry `provenance` and no

@@ -5,7 +5,7 @@
 **Last updated:** 2026-12-24
 **Applies to:** knowledge authorities (producer/authority), knowledge producers and consumers,
 and control-plane hosts that broker packs on behalf of agents.
-**Depends on:** [`identity.md`](identity.md) (KINP 0.2.0) — uses its identifiers, envelopes,
+**Depends on:** [`identity.md`](identity.md) (KINP 0.5.x) — uses its identifiers, envelopes,
 worlds, and resolution semantics; **satisfies KINP's normative dependency on claim
 normalization (KINP §6, delta B).**
 
@@ -116,8 +116,8 @@ pack's world scope and dialect tier decide whether it may be loaded at all.
 - `manifest.created` is a clock reading, and `manifest.signing` is made over the `pack_id`.
   `manifest.counts` (the rows of `entities`, `assertions` and `links`, after identical rows are
   dropped; `provenance` is not counted) and `manifest.license_policy` (each `license` value present, with
-  the number of entity, assertion and link records carrying it) restate the records, so a consumer
-  MUST check them against the records and reject the pack, with a report, on a mismatch.
+  the number of entity, assertion and link records carrying it) restate the records. Both are
+  required, and a consumer MUST check them against the records and reject the pack, with a report, on a mismatch.
 - `producer` says who shipped the pack. It is **not** authenticated by the `pack_id`; a signature
   (§9 decision 3) is what binds it.
 - `kgp_version` selects the layout above. A change to the layout moves the first line of
@@ -742,8 +742,8 @@ Cells are as in the table above, and `csid` is a CURIE.
 holding each such member under its own name and nested as it was (`{"prov":{"run":"…"}}`); empty when
 there is none. A producer MUST NOT put a member that has a column into `extra`. A member that §2 or §2.2 names and that
 is `null` is written as absent, except an open side of `valid_time`. Every other `null` is kept: in
-`extra`, and inside `fields`, `reproduction` or an array. A JSON cell MUST NOT hold an integer beyond
-2^53 − 1 as a number: a producer writes it as a string, and a reader that meets the number refuses the
+`extra`, and inside `fields`, `reproduction` or an array. A JSON cell MUST NOT hold a number whose
+value is an integer beyond 2^53 − 1 in magnitude, `1e20` included: a producer writes it as a string, and a reader that meets the number refuses the
 record, since it cannot know which digits were lost.
 
 **Row order.** Rows are sorted ascending by the bytes of the whole line, which orders them by their
@@ -772,8 +772,11 @@ with defaults written out and date/times and claim arguments in canonical form.
 
 **Non-canonical input is rejected, not repaired.** A pack declaring `kgp_version` 0.8.0 or later is
 malformed, and a reader MUST reject it with a report, where TSV rows are out of order or repeated,
-where a symmetric pair is not in sorted order (§2.2), or where a relation sits in the wrong one of
-`assertions` and `links` (§2). The `pack_id` of a TSV pack is therefore recomputed over the bytes as
+where a symmetric pair is not in sorted order (§2.2), where a relation sits in the wrong one of
+`assertions` and `links` (§2), or where any header, cell, escape or `manifest.json` byte is not the one
+this section fixes: a confidence of `1.0`, an empty `egress`, a decomposed string argument, a JSON cell
+that is not RFC 8785 output. In a JSON pack only the values are checked this way, since its spelling
+carries nothing. The `pack_id` of a TSV pack is therefore recomputed over the bytes as
 received; that of a JSON pack over its conversion, whose rows the converter sorts.
 
 **Verification.** A reader of either encoding MUST re-derive each record's `claim` id from `world`,
@@ -879,7 +882,7 @@ allowlist a consumer admits by is its own, and is by **class**.
 
 **The class set, the identifier → class mapping and the default allowlist are defined once, in the
 policy file**, and restated here only for readability; on disagreement the policy file wins and this
-paragraph is the defect. As of `policyVersion` 0.2.0 licenses classify into `public-domain` /
+paragraph is the defect. As of `policyVersion` 0.2.1 licenses classify into `public-domain` /
 `attribution` / `share-alike` / `non-commercial` / `proprietary` / `personal`. There is **no
 separate `permissive` class**: permissive licences that require attribution (`MIT`, `Apache-2.0`)
 class under `attribution`. The **default allowlist is `public-domain` + `attribution`**; a
@@ -1067,7 +1070,8 @@ Ratified 2026-07-17.
   positions `id` or `string`; the *decimal* and *date/time* branches changed and no published relation
   uses them; and the bytes for `id` and `string` are what a spec-faithful reading already produced.
   A producer that hashed `commands`, or padded the separators, was not conformant to the registry and
-  was not contradicted by the text either; it now is. **Pack ids do move:** none was reproducible, so
+  was not contradicted by the text either; it now is. A symmetric claim sorted by a
+  locale or numeric collation also gets a new id: neither order was named before. **Pack ids do move:** none was reproducible, so
   §2.1 keeps an old one as an opaque reference.
 
   **Minor, with a window.** The record shape is surface a reader implements against. The schema keeps
@@ -1079,7 +1083,11 @@ Ratified 2026-07-17.
   [`../scenarios/e2e-worlds-to-fabric.md`](../scenarios/e2e-worlds-to-fabric.md#re-ratification-what-kgp-080-gates-here-2026-12-24).
   Known open beside it, each older than this fold: how an external authority's id is spelled as an
   argument, the percent-encoding of a local id (IMP-6, INT-4), how a pack's `dialect` is derived
-  (INT-10), and which IRI a relation takes in the §4.1 projection.
+  (INT-10), and which IRI a relation takes in the §4.1 projection. **Opened by this fold:** §4.1 annotates
+  one quoted triple per claim, so two records of one claim put two confidences, licences and agents on it
+  with nothing pairing them, and the record's namespaced `id` has no term. Until §4.1 gives each record
+  its own node, a pack holding one claim twice does **not** round-trip through the projection, the golden
+  pack included.
 
 - **0.7.0 — the licence-class fold: §7.1 and the policy file state one class set, and a share-alike
   non-commercial licence holds both classes** (2026-10-31). Folds

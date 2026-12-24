@@ -255,7 +255,8 @@ vocabulary.
   records only. **No published claim id moves; old pack ids do, none having been reproducible.** The
   pre-0.8.0 record shape and the `cs:` entity id are accepted until **KGP 0.9.0**. Walked and put to a
   clean-room implementer the same day. Status stays candidate: the scenario half of the count is
-  written, the encoding (now five legs) is downstream and unowned.
+  written, the encoding (now five legs) is downstream and unowned, and the walk found §4.1's projection
+  lossy where one claim has two records — an open koine fold (`kgp-projection-records`).
 - `specs/capability-bus.md` — KCB 0.5.9, **candidate**. Control plane over MCP/A2A; cross-plane
   ports (§2.1), `fetch` verb + grant, `world_pattern` on media ports, capability `cost` + grant
   spend ceilings, dangling-ref tolerance. §2 manifest redefined as a named A2A **AgentCard
