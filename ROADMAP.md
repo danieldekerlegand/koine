@@ -53,7 +53,7 @@ koine holds contract **shape**, never a deployment instance.
 - **No runtime code in-repo.** koine is Markdown + TSV/JSON. Validators, CI, and the
   conformance console live downstream (ADR-0001).
 - **Reference surfaces present and current** *(counted from the tree 2026-12-24)*: `schemas/`
-  (JSON Schema draft-2020-12 twins — **nine** schemas, **four** golden JSON fixtures and one TSV pack — updated to the
+  (JSON Schema draft-2020-12 twins — **nine** schemas, **four** golden JSON fixtures, one TSV pack and a KCS example with its artefact — updated to the
   current spec versions), `registry/` (agnostic binary relations + entity/media kinds + enums;
   signatures immutable once published), `policy/` (license-class + trust-tier), `scenarios/`
   (**thirteen**: seven `e2e-*` pressure tests, five focused legs — `kcb-subscription-firehose`,
@@ -155,7 +155,8 @@ is Phase F5).
 **necessary but no longer sufficient**: `candidate → ratified` also requires that scenario's
 machine-replayable **KCS encoding**, and nothing is grandfathered any more. The artefacts came from
 **Phase F4** and all of them have landed; what is left of this gate is **KMI**'s `kcs:kmi-otio-roundtrip`
-(**DR-4**), **KGP**'s `kcs:worlds-to-fabric` extension, and the extension each open count will need
+(**DR-4**), **KGP**'s `kcs:worlds-to-fabric` extension, assertions for clauses already folded that no encoding reaches
+(**KMI** 0.3.8's pair rule; **KCB** §4.2b, §4.4c, §4.5 and §4.6), and the extension each open count will need
 once its deltas fold. Each row's own blocker is separate from that.
 
 | Status | Milestone | Tasklist |
@@ -179,8 +180,8 @@ residual on P: no run has ever exceeded a `timeout_ms`), but the 0.3.0 determini
 only **half-flips** — `structure_matches` carries a normative *MUST NOT be byte equality* and no
 positive statement of what it compares, so two conformant runners may return different verdicts for
 one document (new blocking delta **R**). No version and no clause moved on that walk; KCS has since
-published **0.4.0** (2026-09-12: §9's exchange record and §5.1's evidence precedence), which does not
-touch R, so it stays Candidate and the count reads *fold R — fix the basis in §5 or give §2/§3 a declaration slot — then
+published **0.4.0** (2026-09-12: §9's exchange record and §5.1's evidence precedence) and **0.5.0**
+(2026-12-24: §3.1's `validate`), neither of which touches R, so it stays Candidate and the count reads *fold R — fix the basis in §5 or give §2/§3 a declaration slot — then
 re-validate again*, a normal minor revision gated by a pressure test and **unowned**. **DR-10** is
 discharged as a *qualification* on that count (a hand-walk did what a replay could not) but is
 untouched as a *drift*, and it stays **downstream and unowned** under

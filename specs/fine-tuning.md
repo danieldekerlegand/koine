@@ -794,7 +794,8 @@ the same axis that keeps private knowledge out of cross-project packs keeps it o
   non-commercial regardless of the data. A downstream consumer admits or rejects the *model* with the
   same class-based allowlist it applies to a pack (KGP §7.1) — so "may this finetuned model ship
   commercially?" is answerable from its lineage.
-- The **provenance trust tier** (KGP §7, `curated`/`acquired`/`synthetic`/`personal`) travels as a
+- The **provenance trust tier** ([`../policy/trust-tiers.json`](../policy/trust-tiers.json):
+  `curated`/`acquired`/`synthetic`/`personal`; KGP §7 filters on it) travels as a
   descriptive data-quality signal on the run — orthogonal to egress (§4.2) and license. It is not an
   admission gate here, but it is recorded so eval (§6) and model-selection can weigh it.
 - **A resume ref is in the union too (§3.4).** Where the job carries `resume`, the union license is
@@ -1429,7 +1430,7 @@ KMI 0.3.x and KCS 0.5.x, and the cited sections were re-read against those texts
 | KCB §5, §4.4c | issuer, unit of a ceiling, which major runs | §7 |
 | KGP §2.1, §7.1, §7.2 | pack ids, several classes per licence, egress on records only | §3, §4.2, §4.3 |
 | KMI §2, §3, §7 | `license`/`egress` on the envelope, and which pair governs | §5.3 points at FT-W and FT-X, **not folded** |
-| KCS §2, §5.1 | nothing KFT relied on; the `eval[]` spelling never matched §2 | §3 |
+| KCS §2, §3.1, §5.1 | nothing KFT relied on; §3.1's `validate` step is new and can check a job manifest; the `eval[]` spelling never matched §2 | §3 |
 
 None of it closes a count. The trigger stands and fires again at the next minor bump of any of the five.
 
@@ -1620,6 +1621,7 @@ re-ratification:
   0.10.0**. The five pins in the header move to the current versions, after re-reading what KFT cites; *Pressure
   test* says what had moved, and §2, §4.2, §4.3, §5.3 and §7 state the consequences, each of which is the cited
   plane's rule and not a new one of KFT's. The schema twin and its fixture move with it.
+  A `key_id` is a key's name and not a KINP id, so the fixture's no longer looks like one.
   **Patch**, on the ground 0.7.1 gave: no spelling corrected here was ever admitted by the plane that defines it.
   §3.1's vocabulary, §4's admission rules, §6 and §8.1 do not move. **No count closes and none is added**, and
   the status stays candidate. The scenarios keep the spelling they were walked with and say so.

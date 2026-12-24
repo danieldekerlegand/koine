@@ -18,8 +18,8 @@
     },
     "assetRef": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*:asset:[a-z0-9][a-z0-9._-]*$",
-      "description": "A KMI asset id. Its hash is not checked for length here; provenance.schema.json#/$defs/assetId is the strict form."
+      "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?asset:[a-z0-9][a-z0-9._-]*$",
+      "description": "A KMI asset id, in any namespace KINP §3.5 admits. The hash is not checked for algorithm or length here; provenance.schema.json#/$defs/assetId checks both."
     },
     "packId": {
       "type": "string",

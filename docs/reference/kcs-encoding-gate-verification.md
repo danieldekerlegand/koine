@@ -327,7 +327,8 @@ live (56%), `green: true`, `live_pass: false`, `partial-live`, no transport fail
 
 - **DR-14 is closed.** The thirteenth encoding landed at `e0f7a9a`, 2026-09-12 19:35 −0500.
 - **DR-7 is closed.** `kcs:live-schema-mutation` went from 16 assertions to **44** and covers F1–F13
-  (`a75ff0c`).
+  (`a75ff0c`), three of them in part
+  ([which, and why](../../scenarios/e2e-live-schema-mutation.md#downstream-results)).
 - **DR-8 is closed.** `kcs:multi-authority` went from 13 to **27** and asserts the clauses KINP 0.4.0
   and KMI 0.3.5 folded (`7967831`). Both came in under
   `agora:910-extend-the-two-encodings-that-predate-their-folds`, merged `67c43bd`.

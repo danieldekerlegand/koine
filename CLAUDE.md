@@ -1721,7 +1721,7 @@ vocabulary.
   (ADR-0007 decision 7 — the odd one out: a **source** document a participant keeps in its own
   repo, never served and not an interchange payload), each with one golden-positive fixture under
   `schemas/fixtures/`. `grounding-pack` has one too, in both its JSON and canonical TSV forms.
-  Nine schemas, four fixtures and one TSV pack. (Corrected 2026-09-03 — this bullet named
+  Nine schemas, four fixtures, one TSV pack and a KCS example (`fixtures/conformance-scenario/`). (Corrected 2026-09-03 — this bullet named
   eight of the nine and omitted `participant-self-description.schema.json`, which is the schema an
   adopter meets first.)
   Every schema is role-scoped: no title, `$id`, or description names a product, and illustrative

@@ -41,5 +41,5 @@
   "eval": ["kcs:vespace-rule-gen", "kcs:cefr-grade"],
   "seed": 42,
   "config_hash": "sha256-3f7a9c1e2b4d6f8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e8b0d2f4a6c8e0b2d4f6a",
-  "signing": { "key_id": "orchestrator:key:ed25519-01", "alg": "ed25519" }
+  "signing": { "key_id": "ed25519-01", "alg": "ed25519" }
 }

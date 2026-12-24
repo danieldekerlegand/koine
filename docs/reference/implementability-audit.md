@@ -24,7 +24,7 @@ An implementer receives this repository and nothing else. That set is:
 | Artefact | What it is | Count |
 |---|---|---|
 | [`../../specs/`](../../specs/) | the six normative prose contracts — KINP, KGP, KCB, KMI, KCS, KFT | 6 specs + a README |
-| [`../../schemas/`](../../schemas/) | the machine-readable twin (JSON Schema draft-2020-12) | 9 schemas, 3 fixtures (4 and one TSV pack since 2026-12-24) |
+| [`../../schemas/`](../../schemas/) | the machine-readable twin (JSON Schema draft-2020-12) | 9 schemas, 3 fixtures (since 2026-12-24: 4, one TSV pack, and a KCS example) |
 | [`../../registry/`](../../registry/) | the shared vocabularies — relations (core + 3 domains), entity types, media types, enums | 7 TSV files |
 | [`../../policy/`](../../policy/) | licence-class and trust-tier policy data | 2 JSON files |
 | [`../../scenarios/`](../../scenarios/) | the pressure tests — **prose walkthroughs, not runnable documents** | 12 Markdown files |
