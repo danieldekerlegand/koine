@@ -110,7 +110,9 @@ registry was still small.
 
 There is no `egress` column: a core or domain relation is `exportable` (the KGP §7.2 default) —
 egress is a property of *what a participant's own predicate carries*, so it is declared per entry
-on that deployment's own bridge mapping (see below), not on the shared vocabulary.
+on that deployment's own bridge mapping (see below), not on the shared vocabulary. A pack carries it
+on **records** only, so a deployment holding such a mapping resolves it to an explicit `egress` on each
+record before its export filter runs (KGP §7.2).
 
 ### Grounding and lineage use the relations that are already here
 

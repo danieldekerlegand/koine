@@ -481,3 +481,63 @@ is not reopened; nothing here contradicts it.
 [ADR-0001](../decisions/ADR-0001-control-plane-topology.md), and neither is claimed as of
 2026-09-12 (and the third leg added on 2026-10-31 is unowned with them). Until both land, KGP is **not promotable**, on one count, which is the fewest of any spec
 in the repo — see [`../docs/reference/promotability.md`](../docs/reference/promotability.md).
+
+---
+
+## Re-ratification — what KGP 0.8.0 gates here (2026-12-24)
+
+**KGP 0.8.0** fixes the bytes of a claim id and of a pack id, defines the records and the canonical
+TSV, and adopts RFC 8785 for decimals and JSON cells. This section is the walk of this scenario against
+that text, by hand, together with the clean-room attempt that tested whether the text is enough.
+
+### The walk
+
+| Leg | Against 0.8.0 | Result |
+|---|---|---|
+| **R1** convergence | Steps 1, 3 and 4 write the relation as `commands`. The registry has `cine:commands`, and §3.2 rule 1 now says the registry's spelling is the one hashed, so the ids printed above are ids of an unregistered relation. Read with the prefix, both producers reach vector **V1** of §3.3, `sha256-f9993df2…`. They carry it as `worldsim:claim:…` and `analyzer:claim:…`, and §3.1 says the two are one claim. | **holds**, on corrected bytes. The steps are left as written |
+| **R2** the §7 filters | Licence, confidence and egress are per record, and §2.2 makes each producer's assertion its own record, so a filter can admit one assertion of a claim and refuse the other. | **holds** |
+| **R3** the projections | §4.1's mapping is unchanged except that `kgp:confidence` is written without an exponent. It never carried `provenance`, which is a separate object since 0.8.0, and no annotation term exists for it. | **holds for what it maps**; the acquisition record is still not projected |
+| Step 6, a correction | `retracts` now says what its first argument is: the withdrawing run's `activity` id. The step's own form gives one operand and a `reason(…)`, which §3 cannot hash. | **the step's syntax does not mint**; the clause does |
+| *Leg 1*: a literal-typed claim, two producers, one id | `cine:reads(mediastore:ent:frame-9,"EXIT")` from two participants gives vector **V3**, `sha256-1893b75a…`, in both. A participant that renders the span as a CURIE mints another id. | **holds in the text** |
+| *Leg 2*: an untyped position | §3.2 refuses it. Every published position is typed, so the leg needs a stale or private registry entry. | **holds in the text** |
+| *Leg 3*: `reproduction` does not admit | §7.1.1 is unchanged; the object has a column (`reproduction`) and is still never read for admission. | **holds in the text** |
+| *Leg 4* (0.7.0): one identifier, two classes | §7.1's rule is unchanged. Its counting sentence contradicted the schema, which counts per identifier, and is corrected. | **holds in the text** |
+| *Leg 5*, new: one pack, one `pack_id` | The golden pack in [`../schemas/fixtures/grounding-pack/`](../schemas/fixtures/grounding-pack/), through TSV → JSON → TSV byte for byte, and its `pack_id` recomputed. | **holds**, by two implementations |
+
+### The clean-room attempt
+
+An implementer with no access to this tree was given the text of KGP and KINP, the registry, and a
+shuffled JSON pack with every hash redacted. From the text alone it reproduced the four vectors, every
+claim id, the five canonical files byte for byte and the `pack_id`. That is the first time a producer
+working only from the specs reached the reference bytes; the
+[2026-08-18 trial](../docs/reference/interop-trial.md) could not.
+
+It also reported nineteen places where the text forced a guess. Two passes were run:
+
+| Pass | Reproduced | Reported | Disposition |
+|---|---|---|---|
+| 1, first draft | all ids, all files, `pack_id` | 19: 5 blocking, 8 high, 6 minor | 17 folded into 0.8.0 before publication; 2 are KINP's and older (below) |
+| 2, revised draft, new input | all ids, all files, `pack_id` | 5 new or remaining: a `null` in an unknown member (blocking), oversized integers, repair or reject, which bytes the `pack_id` is checked over, the `world` of a `retracts` | all folded; **the final wording of these five has not itself been through a third pass** |
+
+The two left open are blocking for a claim that touches them, and neither is KGP's to decide: **how an
+external authority's id is spelled** (`wikidata:Q517` in the registry, `wikidata:ent:Q517` by KINP §4.4,
+and an uppercase `Q` that KINP §3.1's charset does not admit), and **percent-encoding** (IMP-6, INT-4).
+Both are on the board, as `kinp-external-ids` and `imp-gaps`.
+
+Two limits. The implementer is a second implementation, not a second organization. And the golden pack
+holds no external id, no `reproduction` and no `retracts`, so those clauses were read and tried but have
+no reference bytes.
+
+### What is still owed
+
+**KGP stays candidate.** *Holds in the text* means a reader working from the text reaches the stated
+answer; nothing runs it. The one count is what it was, `kcs:worlds-to-fabric` extended downstream, and
+it now has **five** legs: the four above, and leg 5, the golden pack read by a participant and its
+`pack_id` re-derived. The encoding must also move from `commands` to `cine:commands`, which the
+downstream document hashes today. Beside the count, §4.1's round-trip fixture still owes the
+`kgp:holdsLicenseClass` term. All of it is downstream under
+[ADR-0001](../decisions/ADR-0001-control-plane-topology.md) and **unowned**.
+
+The downstream implementation also lags this fold as a whole: its packs carry `provenance` and no
+`prov`, and its decimal form is the pre-0.8.0 one. Both are admissible in a pack that declares the
+older `kgp_version` until KGP 0.9.0.

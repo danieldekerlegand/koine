@@ -1,6 +1,6 @@
 # Implementability audit — what a third party receives, and what they cannot build from it
 
-> **Status:** Current · **Updated:** 2026-09-12 · **Owner:** koine · **Informative**
+> **Status:** Current · **Updated:** 2026-12-24 · **Owner:** koine · **Informative**
 
 **This document binds no clause.** It is a record of an audit, not a contract: every finding below
 is a statement about the *receivable artefacts*, and where a finding and a spec disagree the spec
@@ -24,7 +24,7 @@ An implementer receives this repository and nothing else. That set is:
 | Artefact | What it is | Count |
 |---|---|---|
 | [`../../specs/`](../../specs/) | the six normative prose contracts — KINP, KGP, KCB, KMI, KCS, KFT | 6 specs + a README |
-| [`../../schemas/`](../../schemas/) | the machine-readable twin (JSON Schema draft-2020-12) | 9 schemas, 3 fixtures |
+| [`../../schemas/`](../../schemas/) | the machine-readable twin (JSON Schema draft-2020-12) | 9 schemas, 3 fixtures (4 and one TSV pack since 2026-12-24) |
 | [`../../registry/`](../../registry/) | the shared vocabularies — relations (core + 3 domains), entity types, media types, enums | 7 TSV files |
 | [`../../policy/`](../../policy/) | licence-class and trust-tier policy data | 2 JSON files |
 | [`../../scenarios/`](../../scenarios/) | the pressure tests — **prose walkthroughs, not runnable documents** | 12 Markdown files |
@@ -96,11 +96,12 @@ without either side detecting it. **Gap** = the implementer is stopped or misled
 visible. **Fixed** = closed in this pass.
 A finding closed **after** this pass carries a dated **CLOSED** tag and a subsection of its own
 instead — the finding's own text is never rewritten, because it describes the day it was written.
-One finding is so tagged: **IMP-7** (2026-09-12, § 3.3).
+So tagged: **IMP-7** (2026-09-12, § 3.3), and **IMP-1…IMP-5**, **IMP-8**, **IMP-9** and **IMP-15**
+(2026-12-24, §§ 3.1, 3.2, 3.4, 3.6).
 
 ### 3.1 The canonical encoding does not exist (blocking)
 
-**IMP-1 · blocking · KGP §4.** KGP declares **TSV canonical** — "the wire default between
+**IMP-1 · blocking — CLOSED 2026-12-24 · KGP §4.** KGP declares **TSV canonical** — "the wire default between
 participants" — and requires that every other encoding "MUST round-trip losslessly back to it". The
 whole of the specification of that encoding is one table cell naming five filenames: `entities.tsv`,
 `assertions.tsv`, `links.tsv`, `provenance.tsv`, `manifest.json`. There is **no column set, no
@@ -117,20 +118,30 @@ are different encodings**.
 *Remedy:* a §4.2 column specification for the four TSVs plus one golden pack under
 `schemas/fixtures/`. Until then, treat the JSON encoding of §2 as the interchange form and say so.
 
+#### IMP-1 is CLOSED (2026-12-24)
+
+The finding above is left as written. [KGP **0.8.0**](../../specs/grounding-pack.md) §4.2 now fixes the canonical TSV: the column names and their
+order for all four files, the header, the four escapes, the empty cell, row order, JSON cells and the
+JSON twin. `schemas/fixtures/grounding-pack/` holds one pack's five files and
+`schemas/fixtures/grounding-pack.json` its twin, so the remedy's golden pack exists too. The round
+trip was checked here by a reader written separately from the generator. The **other** encodings
+(Prolog, Datalog, ProbLog, Neo4j) now have a defined thing to round-trip to; nobody has shown that
+they do.
+
 ### 3.2 Claim identity is not byte-reproducible from the text (blocking)
 
 §3 is the load-bearing clause of the entire fabric: cross-producer dedup works *only* if two
 independent producers reduce a claim to the identical byte string. Four defects stand between the
 text and that property.
 
-**IMP-2 · blocking · KGP §3.3.** **There is no test vector.** Nowhere in the receivable set is there
+**IMP-2 · blocking — CLOSED 2026-12-24 · KGP §3.3.** **There is no test vector.** Nowhere in the receivable set is there
 a single pair of (claim, expected `claim_id`). §3.3 walks the convergence argument and prints no
 hash. An implementer has nothing to check their implementation against, and — this is the point —
 neither does a *second* implementer, so the two discover their disagreement only when a merge that
 should have happened silently does not. A content-addressing spec without a test vector is not
 falsifiable by the party who most needs to falsify it.
 
-**IMP-3 · blocking · KGP §3.1, §3.2 rule 6.** The exact bytes of `HASH_INPUT` are under-specified
+**IMP-3 · blocking — CLOSED 2026-12-24 · KGP §3.1, §3.2 rule 6.** The exact bytes of `HASH_INPUT` are under-specified
 for the multi-argument case. §3.1 gives the grammar as
 `world · "|" · relation · "(" · arg1 · "," · arg2 · … · ")"`, and rule 6 defines the whitespace
 discipline by reference — "the separators above are the only permitted spacing" — but the one worked
@@ -145,7 +156,7 @@ one space after the comma → sha256-1440e38671eb9bdebb237255ad52358663b8cd45f6d
 
 Two producers, both conformant on a plain reading, never merge a single claim.
 
-**IMP-4 · blocking · KGP §3.2 rule 2, §2.1.** **No collation is named.** Symmetric operands are
+**IMP-4 · blocking — CLOSED 2026-12-24 · KGP §3.2 rule 2, §2.1.** **No collation is named.** Symmetric operands are
 "sorted ascending by their canonical CURIE string" (§3.2 rule 2) and a pack's element lists are
 "sorted by element id" (§2.1) — neither says by what. Codepoint order, UTF-8 byte order and any
 locale-aware order agree on the ASCII examples in the spec and disagree on real data, and §2.1's
@@ -154,7 +165,7 @@ disagreement breaks. The fabric already contains the correct wording: KCB §7.1 
 "lexicographically by Unicode code point" and rule 3 fixes serialization, key order, escaping and
 trailing newline. KGP §3 predates it and never received it.
 
-**IMP-5 · blocking · KGP §3.1 vs KINP §3.2/§7.1 vs the schema.** **Is a `claim` id bare or
+**IMP-5 · blocking — CLOSED 2026-12-24 · KGP §3.1 vs KINP §3.2/§7.1 vs the schema.** **Is a `claim` id bare or
 namespaced?** Three receivable artefacts give two answers:
 
 | Artefact | Form |
@@ -170,6 +181,19 @@ prefix is their own — which defeats §3.3's convergence result, the property �
 Under the bare reading, a claim id is the one KINP identifier with no minting authority in it, which
 KINP §3.4 says is the point of the namespace segment. One of the two has to give, and the specs do
 not say which.
+
+#### IMP-2 to IMP-5 are CLOSED (2026-12-24)
+
+[KGP **0.8.0**](../../specs/grounding-pack.md) §3 answers all four, and no published `claim` id moves.
+
+- **IMP-2.** §3.3 prints four test vectors with their hashes, plus the decimal forms.
+- **IMP-3.** §3.1 states that `HASH_INPUT` has no space or line break around a separator, no
+  byte-order mark and no trailing newline; §3.3's wrapped blocks are labelled as wrapped.
+- **IMP-4.** §3.2 rule 2 and §2.1 name the collation: by Unicode code point, equal to UTF-8 byte
+  order, never locale-aware or numeric.
+- **IMP-5.** The identity is the **bare** hash. The namespaced form is what a record carries, and its
+  namespace says who asserted the claim, so comparison and merge run on the hash part (KGP §3.1,
+  KINP 0.5.1 §6, the `claimId` description). Every id already published stays valid.
 
 ### 3.3 The identifier grammar does not cover the identifiers in use (gap)
 
@@ -273,7 +297,7 @@ otherwise:
 
 ### 3.4 The machine-readable twin contradicts the prose (blocking)
 
-**IMP-8 · blocking · `provenance.schema.json#/$defs/csid`.** The entity-id `$def` is
+**IMP-8 · blocking — CLOSED 2026-12-24 · `provenance.schema.json#/$defs/csid`.** The entity-id `$def` is
 `^cs:[a-z0-9-]+:[^\s]+$` — a **literal `cs:` prefix**, described as "structurally the KINP entity
 CURIE". It is not: `cs` is a namespace registered nowhere in KINP §3.4, and the second segment in
 its own example (`cs:language:Q1860`) is not a KINP kind. Verified against the specs' own examples:
@@ -290,7 +314,7 @@ GroundingPack validates against koine's own pack schema.** This is the clearest 
 the thing this audit was commissioned to find: one deployment's internal id scheme, hard-coded into
 a role-scoped artefact that downstream repos vendor by drift-gated copy.
 
-**IMP-9 · blocking · `provenance.schema.json#/$defs/provenance`.** The shared provenance `$def` is
+**IMP-9 · blocking — CLOSED 2026-12-24 · `provenance.schema.json#/$defs/provenance`.** The shared provenance `$def` is
 `{source, source_url, retrieved_at, confidence}`, carrying the instruction "Field names are
 contractual … Do not rename." KINP §7.1's `prov` — the envelope every spec references — is
 `{agent, activity, asserted, method}`. They share no field. `grounding-pack.schema.json` **requires**
@@ -316,6 +340,17 @@ data structure.
 listed "entity, asset, activity, world, agent, model" as KINP kinds; four of the six are not
 (`entity` vs `ent`, `activity` and `model` are not kinds at all — `model` is a registered *entity
 type*). Corrected to §3.1's enum. Description-only; no validation behaviour changes.
+
+#### IMP-8 and IMP-9 are CLOSED (2026-12-24)
+
+- **IMP-8.** `$defs/csid` accepts the KINP CURIE of an entity, agent, activity or world, world-scoped
+  and provisional-local forms included. The three spec examples the finding tested now validate. The
+  old `cs:` form is accepted until KGP 0.9.0 and is refused in a pack declaring `kgp_version` 0.8.0.
+- **IMP-9.** `prov` (who asserted it) and `provenance` (where the material came from) are two objects
+  answering two questions, and [KGP **0.8.0**](../../specs/grounding-pack.md) §2.2 says so. `$defs/prov` is new, and an assertion record requires
+  it. `provenance` stays required on an entity record and optional on an assertion.
+- **IMP-11 is closed for the pack and open for the check.** The knowledge plane has a golden
+  instance; `check-schemas.mjs` still does not validate a fixture against its schema.
 
 ### 3.5 Normative term IRIs on a domain that cannot exist (gap)
 
@@ -348,7 +383,7 @@ exists nowhere in this tree, in any form. **Fixed:** that pointer now names
 [`../../registry/README.md`](../../registry/README.md), where the reconciliation of the two axes is
 actually recorded. The ADR-0002 citations stand as a known gap.
 
-**IMP-15 · blocking · KGP §7.2 vs `registry/README.md`.** KGP §7.2 is normative and states that the
+**IMP-15 · blocking — CLOSED 2026-12-24 · KGP §7.2 vs `registry/README.md`.** KGP §7.2 is normative and states that the
 egress class is "carried on relations (via the shared registry)". The shared registry has no such
 column, and its README says so explicitly — "There is no `egress` column … it is declared per entry
 on that deployment's own bridge mapping". So the mechanism by which an implementer learns that a
@@ -361,6 +396,12 @@ boundary" — is unenforceable by an outside producer, which will treat every re
 *Remedy:* either add the `egress` column to the shared registry, or restate §7.2 so the class is
 carried on **records** only (which is what `provenance.schema.json#/$defs/egress` already does) and
 delete the registry half of the clause.
+
+#### IMP-15 is CLOSED (2026-12-24)
+
+The second half of the remedy was taken. [KGP **0.8.0**](../../specs/grounding-pack.md) §7.2 carries the egress class on **records** only and
+says the shared registry publishes none. A producer whose policy is per relation resolves it to an
+explicit `egress` on each record before its export filter runs.
 
 ### 3.7 The conformance suite is not yet an artefact (gap)
 
@@ -524,9 +565,21 @@ value-only corrections in KMI 0.3.6 and KFT 0.7.1 — so of the sixteen recorded
 text: it was scheduled and carried out by the spec owner, which is the route this document said such
 a finding must take. Nothing else in §3 is re-derived here, and no other finding's grade moves.
 
+**And eight more closed on 2026-12-24**: **IMP-1…IMP-5**, **IMP-8**, **IMP-9** and **IMP-15**, by
+[KGP **0.8.0**](../../specs/grounding-pack.md) with KINP 0.5.1. Every finding graded **blocking** in this audit is now closed; **seven** stand
+open: IMP-6, IMP-10, IMP-11 (its check half), IMP-13, IMP-16, IMP-17 and IMP-18. § 4's answer
+(*cannot be built from the specs alone*) is a dated reading of 2026-08-18 and is not re-taken here;
+the clean-room attempt recorded in
+[`e2e-worlds-to-fabric.md`](../../scenarios/e2e-worlds-to-fabric.md#re-ratification-what-kgp-080-gates-here-2026-12-24)
+is the newer evidence.
+
 ---
 
 ## Changelog
+
+- **2026-12-24** — **IMP-1…IMP-5, IMP-8, IMP-9 and IMP-15 closed** by KGP 0.8.0 and KINP 0.5.1. Each
+  finding keeps its text and is tagged; §§ 3.1, 3.2, 3.4 and 3.6 gain a *CLOSED* subsection saying what
+  landed. § 6 records seven findings open. § 4's answer is not re-taken.
 
 - **2026-09-12** — **IMP-7 closed.** KINP 0.5.0 §3.1 admits kind `activity` and
   states the run-activity spelling normatively; KMI 0.3.6 and KFT 0.7.1 carry the corrected value, as

@@ -1,8 +1,8 @@
 # Koine Grounding-Pack Protocol (KGP)
 
-**Spec version:** 0.7.0
+**Spec version:** 0.8.0
 **Status:** candidate
-**Last updated:** 2026-10-31
+**Last updated:** 2026-12-24
 **Applies to:** knowledge authorities (producer/authority), knowledge producers and consumers,
 and control-plane hosts that broker packs on behalf of agents.
 **Depends on:** [`identity.md`](identity.md) (KINP 0.2.0) — uses its identifiers, envelopes,
@@ -38,9 +38,10 @@ KGP defines:
 KGP does **not** define media/asset transfer (that is `media-interchange.md`), reasoning
 semantics, or storage engines.
 
-**Upstream pins.** KGP names external standards in two normative places — §4.1's annotation
+**Upstream pins.** KGP names external standards in three normative places — §4.1's annotation
 vocabulary (W3C PROV-O, W3C OWL-Time, DCMI Metadata Terms, JSON-LD as the wire form) and §7.1's
-SPDX licence identifiers — and one rationale place, §3.4's argument from RDF / RDFC-1.0. Every one
+SPDX licence identifiers, joined since 0.8.0 by RFC 8785 for number form and JSON cells (§3.2 rule 5,
+§4.2) — and one rationale place, §3.4's argument from RDF / RDFC-1.0. Every one
 of those is pinned to a version or dated revision in
 [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md), which is the **table of record**
 and carries the drift-check cadence; the clauses below cite the standards by name and do not
@@ -57,15 +58,15 @@ one or more **worlds** (KINP §5). Logical shape:
 
 ```jsonc
 {
-  "kgp_version": "0.5.2",
-  "pack_id": "sha256-7b1e…",            // hash of the canonical manifest+contents (§2.1)
+  "kgp_version": "0.8.0",
+  "pack_id": "sha256-7b1e…",            // hash of the pack head + canonical records (§2.1)
   "producer": "refkb",                  // KINP namespace
   "worlds":   ["refkb:world:consensus-reality"],
   "kind":     "snapshot",               // "snapshot" | "delta"  (§6)
   "basis":    null,                     // for delta: the pack_id this delta applies against
   "dialect":  "grounding-only",         // portability tier (§5)
-  "entities":  [ /* KINP entity records */ ],
-  "assertions":[ /* KINP assertion envelopes (§7.1 of KINP) */ ],
+  "entities":  [ /* entity records (§2.2) */ ],
+  "assertions":[ /* assertion records: KINP §7.1 envelopes + pack members (§2.2) */ ],
   "links":     [ /* equivalence + lifecycle relations: same_as/based_on/part_of/…/retracts */ ],
   "provenance":[ /* W3C-PROV-shaped activities/agents referenced by assertions */ ],
   "manifest":  { "counts": {…}, "created": "2026-07-18T…", "signing": {…}, "license_policy": {…} }
@@ -74,22 +75,123 @@ one or more **worlds** (KINP §5). Logical shape:
 
 - **`assertions`** carry the full KINP assertion envelope (world, subject/relation/object,
   confidence, valid_time, prov). Their `id` is the normalized content hash (§3).
-- **`links`** are assertions using KINP's reserved relations (`same_as`, `based_on`,
-  `part_of`, `instance_of`, `retracts`, `supersedes`).
-- **`entities`** are the referenced entity records (id + type + attributes + external
-  anchors). Attributes are *assertions*, not inline scalars, so nothing escapes provenance.
+- **`links`** are assertions using KINP's reserved relations. The list is closed, because placement
+  changes the `pack_id`: `same_as`, `exact_match`, `based_on`, `world_aligns_with`, `part_of`,
+  `instance_of`, `retracts` and `supersedes` go in `links`. **Every other relation goes in
+  `assertions`**, one added to the registry later included.
+- **`entities`** are the referenced entity records (§2.2). An entity's attributes and its external
+  anchors are *assertions* (`exact_match` / `same_as` in `links`), not inline scalars, so nothing
+  escapes provenance.
 - **License** rides on records: every entity/assertion record carries an SPDX `license`, and
-  the manifest carries a `license_policy` (the admission allowlist). See §7.1.
+  the manifest carries a `license_policy` (which licences the pack holds, and how many of each; §2.1).
+  See §7.1.
 - **`provenance`** is PROV-*shaped* in the bundle and is named in W3C PROV's own vocabulary
   only in the RDF projection (§4.1); the bundle itself carries no RDF dependency.
 
-### 2.1 Pack identity
+### 2.1 Pack identity (NORMATIVE)
 
-`pack_id = sha256(canonical(manifest ⊕ sorted(entities) ⊕ sorted(assertions) ⊕ sorted(links)))`,
-where each element is canonicalized per §3 and lists are sorted by element id. A pack is thus
-itself content-addressed and byte-reproducible — two producers emitting the same knowledge
-emit the same `pack_id` (the same discipline an authority applies to DVC-pinned, git-diffable
-exports).
+```
+PACK_INPUT :=  "kgp-pack/1" LF
+               HEAD LF
+               "entities.tsv"   LF  <the bytes of entities.tsv>
+               "assertions.tsv" LF  <the bytes of assertions.tsv>
+               "links.tsv"      LF  <the bytes of links.tsv>
+               "provenance.tsv" LF  <the bytes of provenance.tsv>
+pack_id    :=  "sha256-" · lowerhex( SHA-256( PACK_INPUT ) )
+```
+
+`LF` is the single byte `0x0A`. The four files are the canonical TSV of §4.2, whose bytes §4.2 fixes
+completely, row order and final `LF` included; a file with no rows is its header line. `HEAD` is the
+JSON object with exactly the members `basis`, `dialect`, `kind` and `worlds`, serialized per RFC 8785
+(§4.2, *JSON cells*). `basis` is `null` for a snapshot, and `worlds` is sorted ascending by Unicode
+code point with duplicates removed. A pack received in another encoding is converted to the TSV and
+hashed there; no other encoding has a `pack_id` of its own.
+
+**What is inside.** Every record, and the four envelope members that change what a consumer does with
+them: a delta is not a snapshot, a delta against one `basis` is not a delta against another, and a
+pack's world scope and dialect tier decide whether it may be loaded at all.
+
+**What is outside, and why.** `manifest`, `producer` and `kgp_version`:
+
+- `manifest.created` is a clock reading, and `manifest.signing` is made over the `pack_id`.
+  `manifest.counts` (the rows of `entities`, `assertions` and `links`, after identical rows are
+  dropped; `provenance` is not counted) and `manifest.license_policy` (each `license` value present, with
+  the number of entity, assertion and link records carrying it) restate the records, so a consumer
+  MUST check them against the records and reject the pack, with a report, on a mismatch.
+- `producer` says who shipped the pack. It is **not** authenticated by the `pack_id`; a signature
+  (§9 decision 3) is what binds it.
+- `kgp_version` selects the layout above. A change to the layout moves the first line of
+  `PACK_INPUT`, never this one in place.
+
+A consumer MUST recompute the `pack_id` of a pack declaring `kgp_version` 0.8.0 or later, and MUST
+reject the pack, with a report, where it disagrees. A member of the envelope that this version does not
+name is outside the hash; it is written to `manifest.json` and kept.
+
+So two participants holding the same records under the same head compute the same `pack_id`, whenever
+and wherever they build the pack. That is a statement about **records**, not facts: two producers
+that independently assert one fact emit two records, because their `prov` differs. It is the `claim`
+id (§3) that converges on the fact.
+
+A `pack_id` minted under 0.7.0 or earlier was not reproducible from the text and is not recomputable
+under this rule. It stays a valid opaque reference in `basis` and in an archived record; a consumer
+MUST NOT reject a pack declaring `kgp_version` 0.7.x or earlier because its `pack_id` disagrees with
+the formula above.
+
+### 2.2 Records (NORMATIVE)
+
+KINP defines the assertion envelope (KINP §7.1) and the asset envelope (KINP §7.2). It defines no
+entity envelope, because an entity's identity is minted and what is known about it is asserted (KINP
+§2). A pack still has to carry rows, so their shape is fixed here. The machine-readable twin is
+[`../schemas/grounding-pack.schema.json`](../schemas/grounding-pack.schema.json).
+
+**An assertion record** (`assertions[]`, and `links[]` with the same shape) is the KINP §7.1 envelope
+with its names unchanged, plus the members a pack adds:
+
+| Member | Required | Meaning |
+|---|---|---|
+| `id` | yes | `<namespace>:claim:sha256-<hex>` — the asserting participant's namespace, then the `claim` id (§3.1) |
+| `world`, `relation`, `subject`, `object` | yes | the claim. `subject` is argument 1 and `object` argument 2 of the registry's `arg_roles`; for a `symmetric` relation they are the operands **in §3.2 rule 2's sorted order**, so a record never holds a pair in one order and its hash in the other. An `id`-typed argument is its CURIE. A literal argument is the plain JSON value of its registry type: a string for `string` and `datetime`, a number for `decimal`, a boolean for `boolean`, and for `integer` a number, or a string of digits where its magnitude exceeds 2^53 − 1 |
+| `confidence` | yes | this assertion's confidence, 0 to 1 |
+| `prov` | yes | the KINP §7.1 `prov` object: `agent`, `activity`, `asserted`, and optionally `method` |
+| `license` | yes | §7.1 |
+| `egress` | no | §7.2; absent reads `exportable` |
+| `valid_time`, `embedding`, `embedding_model` | no | per KINP §7.1. An open side of `valid_time` is `null`; with both sides open the member is absent |
+| `provenance` | no | the acquisition record, below |
+
+**One record is one assertion by one participant.** Two producers asserting the same claim are two
+records whose `id`s differ in the namespace and agree in the hash, each with its own `confidence`,
+`prov`, `license` and `valid_time`. A merge (§3.3, §7) is the **grouping** of records by hash. It
+rewrites none of them, so no rule is needed for which `license` or `confidence` wins, and *a claim's
+`prov` records* elsewhere in this spec means the `prov` of each record in the group. A pack relaying
+another participant's assertion keeps that participant's `id`; the pack's `producer` never replaces
+the namespace.
+
+**An entity record** (`entities[]`):
+
+| Member | Required | Meaning |
+|---|---|---|
+| `csid` | yes | the entity's canonical KINP CURIE, world-scoped or provisional-local forms included |
+| `entityType` | yes | the entity's type as a short token: the [`../registry/entity-types.tsv`](../registry/entity-types.tsv) token where one applies, otherwise the producer's own |
+| `fields` | yes | an object of descriptive values for display and matching, such as a label; `{}` when there are none. It **asserts nothing**: a consumer MUST NOT treat a member of `fields` as a fact, and a producer MUST emit anything it means as one as an assertion |
+| `provenance` | yes | the acquisition record, below |
+| `license` | yes | §7.1 |
+| `egress` | no | §7.2; absent reads `exportable` |
+
+**`prov` and `provenance` are two objects that answer two questions.** `prov` is KINP's: *who
+asserted this, by which activity, when*. `provenance` is the acquisition record: *where the material
+came from* — `source`, `confidence`, and optionally `source_url`, `retrieved_at` and `reproduction`
+(§7.1.1). An assertion is made, so it always has a `prov`; an entity record is gathered, so it
+carries a `provenance`. Neither substitutes for the other, and no member of one is copied into the
+other. Where an assertion record carries a `provenance` too, its `provenance.confidence` MUST equal
+the record's `confidence`, which is the one §7 filters on.
+
+**A `provenance[]` element** describes an agent or an activity the records' `prov` names: `id` (its
+KINP CURIE), `kind` (`agent` or `activity`), and any further descriptive members. It is optional per
+agent and activity. A consumer MUST NOT reject a pack because a `prov` names one the list omits.
+
+**Packs from before 0.8.0.** The schema keeps accepting the earlier assertion shape, `provenance`
+without `prov`, in a pack that declares `kgp_version` 0.7.x or earlier. A pack that declares 0.8.0 or
+later MUST carry the shape above.
 
 ---
 
@@ -108,6 +210,27 @@ HASH_INPUT :=  world_curie · "|" · relation · "(" · arg1 · "," · arg2 · �
 claim_id   :=  "sha256-" · lowerhex( SHA-256( UTF8( HASH_INPUT ) ) )
 ```
 
+`·` is concatenation and adds nothing. The four separators are the single ASCII characters `|`, `(`,
+`,` and `)`. `HASH_INPUT` has no space or line break around any of them, no byte-order mark and no
+trailing newline. §3.3's test vectors print it exactly.
+
+**The `claim` id is the bare hash; an envelope's `id` attributes it (NORMATIVE).** `claim_id` has no
+namespace in it. The KINP form `<namespace>:claim:sha256-<hex>` (KINP §3.2, §7.1) is what a record
+carries: the same hash, with the namespace of the participant that asserted it in front.
+
+- Two records state the **same claim** if and only if the `sha256-<hex>` parts of their ids are equal.
+  Comparing, deduplicating and merging claims MUST use that part alone. A consumer MUST NOT read two
+  namespaces over one hash as two claims, and MUST NOT rewrite one namespace into the other: the
+  namespace says who asserted it.
+- "The same `claim` id" everywhere in this spec means the same `sha256-<hex>`.
+- Where a claim is itself an argument (`retracts`, `supersedes`) the argument is the **namespaced**
+  CURIE, emitted under rule 3 like any other. It names one participant's assertion of the claim, so
+  withdrawing it leaves another participant's assertion of the same claim standing.
+- Argument 1 of `retracts`, the registry's `retraction`, is the `activity` CURIE of the run that
+  withdraws the claim. It is never the record's own `claim` id, which cannot contain itself.
+- Where an argument is a claim, the record's `world` is **that claim's world**, so two participants
+  withdrawing one assertion do not disagree about where the withdrawal holds.
+
 **Excluded from the hash** (metadata *about* the claim, not the claim's identity):
 `confidence`, `embedding`, `valid_time`, and all of `prov`. Consequence — and this is the
 point: the *same* fact asserted by two producers with different confidence/provenance mints
@@ -116,8 +239,10 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
 
 ### 3.2 Canonicalization rules
 
-1. **Relation** — a `snake_case` name drawn from the shared **relation registry**
-   (`registry/relations.tsv`, added to by PR). Arity, the semantic order of arguments, **and the
+1. **Relation** — a name drawn from the shared **relation registry** (`registry/relations.tsv` and
+   `registry/relations/<domain>.tsv`, added to by PR), emitted exactly as the registry's `relation`
+   column spells it. A core relation is bare (`located_in`); a domain relation **includes its
+   prefix** (`cine:commands`, never `commands`). A name in no registry file is not a relation. Arity, the semantic order of arguments, **and the
    canonical *type* of each argument position** are fixed by the registry, so neither argument
    order nor **which of the rules below an argument is emitted under** is producer-dependent.
    The registry's `arg_types` column is positional and parallel to `arg_roles`
@@ -128,8 +253,10 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
    NOT infer the type from the argument's own syntax, from a grammar's whitespace rule, or from
    what the value looks like.
 2. **Symmetric relations** (`same_as`, `co_occurs`, …; flagged in the registry) — the two
-   operands are sorted ascending by their canonical CURIE string before emission, so
-   `same_as(a,b)` and `same_as(b,a)` hash identically.
+   operands are sorted ascending, **lexicographically by Unicode code point** of their canonical
+   form, before emission, so `same_as(a,b)` and `same_as(b,a)` hash identically. That order equals
+   the order of the UTF-8 bytes. It is never a locale-aware or numeric-aware collation:
+   `…:banner-100` sorts before `…:banner-9`.
 3. **Identifier arguments** — the rule for a position the registry types `id`, and for no
    other. Emitted as the **canonical CURIE** (KINP §3.2), never the IRI:
    lowercase namespace and kind, Unicode NFC, no percent-encoding beyond what the grammar
@@ -140,12 +267,19 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
 5. **Literal arguments** — the rule for a position the registry types with a literal token,
    and for no other. **The token names the branch**; a producer does not choose among the
    branches below, it reads which one applies:
-   - *string*: NFC, wrapped in `"`, inner `"` and `\` backslash-escaped; no other escapes.
+   - *string*: NFC, wrapped in `"`, inner `"` and `\` backslash-escaped; no other escapes, so a
+     line break or tab inside the string stands as itself. This is **not** a JSON string.
    - *integer*: base-10, no leading zeros, no leading `+`, `-0` → `0`.
-   - *decimal*: shortest round-tripping base-10, no trailing zeros, no exponent unless
-     |exp| ≥ 16, lowercase `e`.
+   - *decimal*: the value as an IEEE 754 binary64 number, serialized as RFC 8785 §3.2.2.3 does, which
+     is ECMAScript's Number-to-String: shortest round-tripping digits, positional from 1e-6 up to but
+     not including 1e21, otherwise an exponent with a lowercase `e` and an explicit sign (`1e+21`,
+     `1e-7`). `-0` → `0`. A NaN or an infinity is not canonicalizable.
    - *boolean*: `true` / `false`.
-   - *date/time*: ISO-8601 in **UTC**, `Z` suffix, millisecond precision fixed.
+   - *date/time*: ISO-8601 in **UTC**, `Z` suffix, millisecond precision fixed
+     (`2026-07-17T12:00:00.000Z`); finer digits are truncated, not rounded.
+     The year has four digits, or a sign and six digits outside 0000–9999 (`-000043-03-15T…`, where
+     year `0000` is 1 BCE). A value with no time or no UTC offset is not a date/time: a producer
+     resolves it to an instant first, and a reader MUST NOT assume an offset.
    - *typed literal*: `value^^type-curie` (e.g. `"42"^^xsd:integer`) when a bare literal is
      ambiguous — a condition that **cannot arise for a claim argument**, because rule 1 has the
      registry name the branch. A producer MUST NOT emit the `^^` form for a registry-typed
@@ -156,6 +290,18 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
    only permitted spacing.
 7. **Hash** — SHA-256, lowercase hex, `sha256-` prefix. (Assets may use `blake3-` for large
    bytes per KINP §6; claims are small — SHA-256 is mandated for interoperability.)
+
+**Where this section and RFC 8785 meet, and where they part (NORMATIVE).** RFC 8785 (JCS) is pinned in
+[`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md) and used twice:
+for the *decimal* form above, and for JSON inside a pack (§2.1, §4.2). `HASH_INPUT` itself is not JSON
+and is not JCS output. Three differences would each mint a different id if a producer missed them:
+
+- **Unicode.** JCS preserves a string as it is and performs no normalization. Rules 3 and 5 require
+  **NFC first**. A producer that hands decomposed text to a JCS library and hashes the result has
+  skipped a step.
+- **Strings.** JCS escapes control characters. Rule 5 escapes only `"` and `\`.
+- **Integers.** JCS numbers are binary64. An `integer` argument is exact at any size and never takes
+  an exponent.
 
 **A position the registry does not type (NORMATIVE).** Rule 1 reads a fact out of the registry, so
 it has to say what happens when the fact is not there. Every relation published in
@@ -185,20 +331,49 @@ converge **iff** their entity references have been reconciled to the same canoni
 
 ```
 world = worldsim:world:alderforest
-relation = commands   (registry arity 2, order: commander, force)
+relation = cine:commands   (registry arity 2, order: commander, force)
 
 Before reconciliation (distinct — expected):
-  worldsim:world:alderforest | commands(worldsim:world:alderforest:ent:npc-renaud,
+  worldsim:world:alderforest | cine:commands(worldsim:world:alderforest:ent:npc-renaud,
                                          worldsim:world:alderforest:ent:army-of-ash)
-  worldsim:world:alderforest | commands(analyzer:local:ent:e-8842,
+  worldsim:world:alderforest | cine:commands(analyzer:local:ent:e-8842,
                                          analyzer:local:ent:e-8842-army)
       → different HASH_INPUT → different claim_id   ✔ (KINP §6: convergence not yet possible)
 
 After the resolver links e-8842 → npc-renaud and the extracted claim is re-expressed:
-  both →  worldsim:world:alderforest | commands(worldsim:world:alderforest:ent:npc-renaud,
+  both →  worldsim:world:alderforest | cine:commands(worldsim:world:alderforest:ent:npc-renaud,
                                                  worldsim:world:alderforest:ent:army-of-ash)
       → identical HASH_INPUT → identical claim_id → MERGE, provenance from both retained ✔
 ```
+
+The blocks above are wrapped and spaced for reading. The bytes are vector V1 below.
+
+**Test vectors (NORMATIVE).** Each `HASH_INPUT` is one line, printed exactly, with no trailing
+newline. A producer whose implementation does not reproduce all four ids is non-conformant.
+
+```
+V1  a domain relation, two identifier arguments
+    worldsim:world:alderforest|cine:commands(worldsim:world:alderforest:ent:npc-renaud,worldsim:world:alderforest:ent:army-of-ash)
+    sha256-f9993df20972ff4437b3189561ece6d2dbf2e52832bcf40b6684df0189412154
+
+V2  a symmetric relation, asserted as co_occurs(…banner-9, …banner-100)
+    worldsim:world:alderforest|co_occurs(worldsim:world:alderforest:ent:banner-100,worldsim:world:alderforest:ent:banner-9)
+    sha256-0ff0bd9ca0dd5b8a90f566ac263d0f4f674b51b1a6d451a3a2bc976163c36d66
+
+V3  a string argument
+    worldsim:world:alderforest|cine:reads(mediastore:ent:frame-9,"EXIT")
+    sha256-1893b75a06fa5a3ecee321795a7cf0f484f20934b240109255b733da3af726d2
+
+V4  a string argument with a quote, a backslash, and an â supplied decomposed (U+0061 U+0302)
+    and emitted composed (U+00E2); the text is:  He said "hâte-toi" \ go
+    worldsim:world:alderforest|cine:says(worldsim:world:alderforest:ent:npc-renaud,"He said \"hâte-toi\" \\ go")
+    sha256-848cc061c266c3022880600f371731912feed2aeb05ab852629cd630e12b0cea
+```
+
+No published relation types a position `integer`, `decimal`, `boolean` or `datetime`, so those
+branches have no claim vector. The *decimal* branch by itself: `100.0` → `100` · `0.1` → `0.1` ·
+`-0` → `0` · `1e16` → `10000000000000000` · `1e21` → `1e+21` · `0.000001` → `0.000001` · `1e-7` →
+`1e-7`.
 
 **The second worked case — a literal-typed position, settled.** The example above turns on
 *reconciliation*; this one turns on *typing*, and it is the case the registry column was added for.
@@ -303,8 +478,8 @@ discipline); the others are derived and MUST round-trip losslessly back to it.
 
 | Encoding | Role | Notes |
 |---|---|---|
-| **TSV** | Canonical, git-diffable, DVC-pinnable | `entities.tsv`, `assertions.tsv`, `links.tsv`, `provenance.tsv` + `manifest.json`. The wire default between participants. |
-| **JSON** | Ergonomic API transfer (§2 shape) | Lossless twin of TSV. |
+| **TSV** | Canonical, git-diffable, DVC-pinnable | `entities.tsv`, `assertions.tsv`, `links.tsv`, `provenance.tsv` + `manifest.json`; columns, order, escaping and row order in §4.2. The wire default between participants. |
+| **JSON** | Ergonomic API transfer (§2 shape, §2.2 records) | Lossless twin of TSV (§4.2). |
 | **Prolog facts** | For a consumer with a native Prolog / SWI core | `id/3` terms, `@world(W)` context arg (KINP §5). Tier-gated (§5). |
 | **Datalog (Soufflé `.dl`)** | Bulk deductive queries | grounding-only tier. |
 | **ProbLog** | Probabilistic reasoning | A record's confidence → that fact's probability; **one fact per admitted `prov` record** — see the ProbLog rule below. |
@@ -388,6 +563,8 @@ normative, so the documents that define them are too. Their versions live there 
 | dialect tier (§5) | `kgp:dialect` | `xsd:string` — `grounding-only` \| `horn-safe` \| `full-prolog` | **Minted.** A koine portability tier with no external counterpart. |
 | `prov` (§2, §7) | PROV-O as it stands — `prov:wasGeneratedBy` (the activity), `prov:wasAttributedTo` (the agent), `prov:generatedAtTime` | per PROV-O | **Reused** — W3C PROV. §2's `prov` shape was shaped after this vocabulary, so the projection names it rather than restating it. |
 
+- `kgp:confidence` is typed `xsd:decimal`, whose lexical form has no exponent, so a value that §3.2
+  writes with one is written positionally here (`1e-7` → `0.0000001`). The value is the same.
 - These terms are **immutable once ratified**, on the same discipline as a published relation
   (§3.2): a change of meaning or value space is a **new term**, never an edit in place, because a
   consumer reading an old graph has no way to tell which reading it was written under.
@@ -402,10 +579,10 @@ Illustrative (KINP §3.4 placeholder namespaces; a claim `C` with one admitted `
 
 ```turtle
 GRAPH <https://id.koine.example/world/worldsim/alderforest> {
-  ex:npc-renaud reg:commands ex:army-of-ash .
+  ex:npc-renaud cine:commands ex:army-of-ash .
 
-  << ex:npc-renaud reg:commands ex:army-of-ash >>
-      kgp:claimId       "sha256-4e91c7…" ;
+  << ex:npc-renaud cine:commands ex:army-of-ash >>
+      kgp:claimId       "sha256-f9993df2…" ;
       kgp:confidence    "0.55"^^xsd:decimal ;
       prov:wasGeneratedBy <https://id.koine.example/agent/analyzer/run-1a2b> ;
       dcterms:license   "CC-BY-4.0" ;
@@ -513,6 +690,102 @@ separate evidence for separate things, and they stay separate now that both are 
 citing `live-pass` as evidence that the projection round-trips would still be citing a run that
 never attempted it. What discharged the round-trip is the fixture above, read at a named sha.
 
+### 4.2 The canonical TSV (NORMATIVE)
+
+A pack in the canonical encoding is five files. The four `.tsv` files are always present; one with no
+rows is its header line alone.
+
+**Bytes.** UTF-8 with no byte-order mark. Cells are separated by one tab, and every line, the header
+and the last row included, ends with one `LF`. There is no quoting and no comment syntax. Inside a
+cell a backslash is written `\\`, a tab `\t`, a line feed `\n` and a carriage return `\r`; no other
+escape exists, and a reader MUST reject one. An **empty cell means the member is absent**. A member
+whose value is an empty string is not representable outside a JSON cell or a string `object`, and a
+producer omits it.
+
+**Header.** The first line holds the column names below, in this order, all of them, always.
+
+`assertions.tsv` and `links.tsv`:
+
+| # | Column | JSON member (§2.2) | Cell |
+|---|---|---|---|
+| 1 | `id` | `id` | CURIE |
+| 2 | `world` | `world` | CURIE, as in `HASH_INPUT` |
+| 3 | `relation` | `relation` | registry name |
+| 4 | `subject` | `subject` | argument 1, in its §3.2 canonical form; a symmetric relation's operands are already in sorted order (§2.2) |
+| 5 | `object` | `object` | argument 2, in its §3.2 canonical form; a string argument keeps rule 5's quotes and escapes |
+| 6 | `confidence` | `confidence` | decimal (§3.2 rule 5) |
+| 7 | `valid_start` | `valid_time.start` | date/time |
+| 8 | `valid_end` | `valid_time.end` | date/time. Where exactly one of 7 and 8 is empty it reads `null`, an open side; where both are, the record has no `valid_time` |
+| 9 | `embedding_model` | `embedding_model` | CURIE |
+| 10 | `embedding` | `embedding` | JSON array |
+| 11 | `prov_agent` | `prov.agent` | CURIE |
+| 12 | `prov_activity` | `prov.activity` | CURIE |
+| 13 | `prov_asserted` | `prov.asserted` | date/time |
+| 14 | `prov_method` | `prov.method` | text |
+| 15 | `source` | `provenance.source` | text; empty means the record has no `provenance` |
+| 16 | `source_url` | `provenance.source_url` | text |
+| 17 | `retrieved_at` | `provenance.retrieved_at` | date/time, or a bare `YYYY-MM-DD` date kept as given |
+| 18 | `reproduction` | `provenance.reproduction` | JSON object, whole, members this spec does not name included |
+| 19 | `license` | `license` | text |
+| 20 | `egress` | `egress` | always written, the default included |
+| 21 | `extra` | *any other member* | JSON object, below |
+
+`provenance.confidence` has no column here, because §2.2 makes it equal to column 6.
+
+`entities.tsv`: `csid`, `entityType`, `fields` (JSON object, always written), `source`, `source_url`,
+`retrieved_at`, `confidence` (`provenance.confidence`), `reproduction`, `license`, `egress`, `extra`.
+Cells are as in the table above, and `csid` is a CURIE.
+
+`provenance.tsv`: `id` (a CURIE), `kind`, `extra`.
+
+**`extra`** makes the encoding lossless for a member this section gives no column. It is a JSON object
+holding each such member under its own name and nested as it was (`{"prov":{"run":"…"}}`); empty when
+there is none. A producer MUST NOT put a member that has a column into `extra`. A member that §2 or §2.2 names and that
+is `null` is written as absent, except an open side of `valid_time`. Every other `null` is kept: in
+`extra`, and inside `fields`, `reproduction` or an array. A JSON cell MUST NOT hold an integer beyond
+2^53 − 1 as a number: a producer writes it as a string, and a reader that meets the number refuses the
+record, since it cannot know which digits were lost.
+
+**Row order.** Rows are sorted ascending by the bytes of the whole line, which orders them by their
+first column first. Identical lines are written once.
+
+**JSON cells**, `HEAD` (§2.1) and `manifest.json` are serialized per RFC 8785: no insignificant
+whitespace, members sorted, numbers as §3.2 rule 5 writes a decimal. Note that JCS sorts member names
+by UTF-16 code unit, which differs from the code-point order used for rows and operands only for
+names mixing characters above U+FFFF with ones in U+E000–U+FFFF.
+
+**Text is carried as given.** A cell described above as a CURIE, and the claim's own cells, take §3.2's
+form. Every other string is copied unchanged: no NFC, and no re-spelling of a date inside a JSON cell.
+A string holding an unpaired surrogate has no UTF-8 form, and a producer MUST refuse it.
+
+**Date/time cells** use §3.2 rule 5's form.
+
+**`manifest.json`** is one JSON object followed by one `LF`: the §2 envelope without its four record
+lists, so `kgp_version`, `pack_id`, `producer`, `worlds` (in the order of `HEAD`), `kind`, `basis`,
+`dialect`, `manifest` and any member this version does not name.
+
+**The JSON twin** is that same object with `entities`, `assertions`, `links` and `provenance` added as
+arrays. An absent array reads as empty. Whitespace, member order and the order of those four arrays
+carry nothing; a producer SHOULD write them in row order.
+TSV → JSON → TSV MUST reproduce the five files byte for byte. JSON → TSV → JSON reproduces the values,
+with defaults written out and date/times and claim arguments in canonical form.
+
+**Non-canonical input is rejected, not repaired.** A pack declaring `kgp_version` 0.8.0 or later is
+malformed, and a reader MUST reject it with a report, where TSV rows are out of order or repeated,
+where a symmetric pair is not in sorted order (§2.2), or where a relation sits in the wrong one of
+`assertions` and `links` (§2). The `pack_id` of a TSV pack is therefore recomputed over the bytes as
+received; that of a JSON pack over its conversion, whose rows the converter sorts.
+
+**Verification.** A reader of either encoding MUST re-derive each record's `claim` id from `world`,
+`relation`, `subject` and `object` per §3 and reject the record, with a report, where the hash part of
+`id` disagrees.
+
+**Golden pack.** [`../schemas/fixtures/grounding-pack/`](../schemas/fixtures/grounding-pack/) holds the
+five files of one small pack and
+[`../schemas/fixtures/grounding-pack.json`](../schemas/fixtures/grounding-pack.json) its JSON twin. It
+carries one claim asserted by two producers, a string argument with a quote and a line break, a link
+and an open `valid_time`, and its `pack_id` is recomputable from §2.1.
+
 ---
 
 ## 5. Dialect & portability tiers
@@ -542,8 +815,8 @@ leaves the personal tier; hard-gated out
 of open-data releases, packaged corpora, and any non-personal export or training set."* That is
 an **egress/privacy** constraint, not a statement about what logic a consumer can evaluate.
 Keeping it in the dialect enum would conflate two orthogonal axes. KGP models it separately as
-an **egress class** — see §7.2. A relation therefore carries *both* a dialect tier (§5) and an
-egress class (§7.2).
+an **egress class** — see §7.2. A relation carries a dialect tier; a **record** carries an egress
+class.
 
 **Dialect tiers ≠ trust tiers.** These portability tiers were adopted from a pre-existing
 dialect-portability registry (which is why the names predate this spec). They are **orthogonal**
@@ -601,7 +874,8 @@ list release pinned in [`../docs/reference/upstream-standards.md`](../docs/refer
 the pseudo-ids the policy file defines — and that pin table is also where the class → identifier
 mapping in [`../policy/license-classes.json`](../policy/license-classes.json)
 is re-resolved on the drift-check cadence. The pack manifest carries a
-`license_policy` — a class-based admission allowlist.
+`license_policy` stating which identifiers the pack holds and how many records carry each (§2.1). The
+allowlist a consumer admits by is its own, and is by **class**.
 
 **The class set, the identifier → class mapping and the default allowlist are defined once, in the
 policy file**, and restated here only for readability; on disagreement the policy file wins and this
@@ -623,9 +897,9 @@ Admission (NORMATIVE):
   consumer MUST NOT pick one of the classes, and MUST NOT rank them to choose the less restrictive.
   The §4.1 projection carries each class held as its own `kgp:holdsLicenseClass` value.
 - A consumer admits **per record** and **rejects with a report** anything outside its allowlist.
-- A pack's license manifest partitions its record counts by class; a record holding more than
-  one class is counted under each, so the per-class counts may sum to more than the record
-  count.
+- `license_policy` counts by **identifier** (§2.1), so each record is counted once. A reader wanting
+  counts by class derives them from the policy file; a record holding more than one class then counts
+  under each, so those counts may sum to more than the record count.
 
 This is a first-class filter alongside
 confidence and provenance, not an afterthought — it was already built and proven in existing
@@ -686,8 +960,8 @@ what this object records instead of discarding.
 ### 7.2 Egress control — `local-only` (NORMATIVE)
 
 Some knowledge must **never cross a project boundary at all**, independent of licence,
-confidence, or dialect. KGP models this as an **egress class** carried on relations (via the
-shared registry) and on records:
+confidence, or dialect. KGP models this as an **egress class** carried on **records** (§2.2), and
+nowhere else:
 
 | Egress class | Meaning |
 |---|---|
@@ -696,10 +970,18 @@ shared registry) and on records:
 
 Rules:
 
-- A **producer MUST NOT** emit a `local-only` relation or record into any pack that crosses a
+- A **producer MUST NOT** emit a `local-only` record into any pack that crosses a
   project boundary — the filter is applied at pack construction, not left to the consumer.
+- **The shared relation registry publishes no egress class**, and a consumer MUST NOT look for one
+  there. A relation name says nothing about whose data a record holds. A producer whose own policy
+  is per relation (*every record of this relation is private*) MUST resolve it to an explicit
+  `egress` on each record **before** the filter above runs. A record with no `egress` reads
+  `exportable`, so a policy left unresolved is a leak at the producer and is not detectable
+  downstream.
 - A **consumer MUST reject** a pack that contains `local-only` content (it indicates a producer
-  bug or a tampered pack), and report it rather than silently dropping.
+  bug or a tampered pack), and report it rather than silently dropping. The one exception is a pack
+  the consumer knows was built inside its own project boundary, which the producer rule above never
+  filtered; a consumer that cannot tell rejects.
 - Egress class is **orthogonal** to the dialect tier (§5), the licence class (§7.1), and the
   provenance trust tier — a record carries all of them independently. `local-only` typically
   co-occurs with the `personal` trust tier, but the trust tier is descriptive while the egress
@@ -750,6 +1032,54 @@ Ratified 2026-07-17.
    attributable. Token issuance/rotation lives in the control-plane host's infra, not here.
 
 ## Changelog
+
+- **0.8.0** (2026-12-24) — **The claim-identity fold: a claim id and a pack id are reproducible from
+  this text.** Folds IMP-1 to IMP-5, IMP-8, IMP-9 and IMP-15 of the
+  [implementability audit](../docs/reference/implementability-audit.md) and INT-1, INT-2, INT-5, INT-6,
+  INT-7 and INT-9 of the [interop trial](../docs/reference/interop-trial.md), and adopts RFC 8785 for
+  decimals and JSON cells.
+
+  **Claim identity (§3).** §3.1 fixes `HASH_INPUT` to the byte and says which claim id is the identity:
+  the bare hash. The namespaced form attributes it. §3.2 rule 1 requires the registry's spelling,
+  prefix included; rule 2 names the collation, Unicode code point order; rule 5's *decimal* follows RFC
+  8785 §3.2.2.3 in place of *no exponent unless |exp| ≥ 16*, and its *date/time* says what to do with an
+  odd year or a missing offset. A new paragraph lists the three places KGP and JCS differ. §3.3 gains
+  four test vectors, and its worked example uses `cine:commands`, which the registry holds, in place of
+  `commands`, which it never did.
+
+  **Records (§2.2, new).** The assertion record is the KINP §7.1 envelope plus what a pack adds; the
+  entity record is defined for the first time, under the key names the schema already published. `prov`
+  (who asserted it) and `provenance` (where the material came from) are two objects. One record is one
+  assertion by one participant, so a merge is a grouping by hash and rewrites nothing. §2 closes the list
+  of relations that go in `links`.
+
+  **The canonical TSV (§4.2, new)** and **pack identity (§2.1, rewritten).** Columns, order, escapes, row
+  order, JSON cells and the JSON twin are fixed. The `pack_id` is over a head and those four files;
+  the manifest, the producer and the version are outside it, so it no longer depends on when the pack
+  was built. [`../schemas/fixtures/`](../schemas/fixtures/) holds a golden pack in both encodings.
+
+  **Policy (§7).** The egress class is carried on records and nowhere else (§7.2), and a consumer may
+  accept a `local-only` record only in a pack it knows never crossed a project boundary. §7.1's
+  per-class wording for `license_policy` gives way to the shape the schema has always had, a count
+  per identifier.
+
+  **What moves, checked.** **No published `claim` id moves.** Every published relation types its
+  positions `id` or `string`; the *decimal* and *date/time* branches changed and no published relation
+  uses them; and the bytes for `id` and `string` are what a spec-faithful reading already produced.
+  A producer that hashed `commands`, or padded the separators, was not conformant to the registry and
+  was not contradicted by the text either; it now is. **Pack ids do move:** none was reproducible, so
+  §2.1 keeps an old one as an opaque reference.
+
+  **Minor, with a window.** The record shape is surface a reader implements against. The schema keeps
+  accepting the pre-0.8.0 assertion shape in a pack that declares an earlier `kgp_version`, and the
+  legacy `cs:` entity id. Both are deprecated here and **removed at KGP 0.9.0** (KCB §7.3).
+
+  **Status stays candidate, and nothing here closes a count.** The fold was put to an outside
+  implementer working from the text alone, twice; the walk and what it left open are in
+  [`../scenarios/e2e-worlds-to-fabric.md`](../scenarios/e2e-worlds-to-fabric.md#re-ratification-what-kgp-080-gates-here-2026-12-24).
+  Known open beside it, each older than this fold: how an external authority's id is spelled as an
+  argument, the percent-encoding of a local id (IMP-6, INT-4), how a pack's `dialect` is derived
+  (INT-10), and which IRI a relation takes in the §4.1 projection.
 
 - **0.7.0 — the licence-class fold: §7.1 and the policy file state one class set, and a share-alike
   non-commercial licence holds both classes** (2026-10-31). Folds

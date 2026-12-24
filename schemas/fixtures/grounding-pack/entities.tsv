@@ -1,0 +1,4 @@
+csid	entityType	fields	source	source_url	retrieved_at	confidence	reproduction	license	egress	extra
+worldsim:world:alderforest:ent:alder-keep	place	{}	worldsim-roster			1		CC0-1.0	exportable	
+worldsim:world:alderforest:ent:army-of-ash	group	{"aliases":["the Ash"],"label":"Army of Ash"}	worldsim-roster			1		CC0-1.0	exportable	
+worldsim:world:alderforest:ent:npc-renaud	character	{"label":"Renaud"}	worldsim-roster			1		CC0-1.0	exportable	

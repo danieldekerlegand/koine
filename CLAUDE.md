@@ -74,7 +74,8 @@ vocabulary.
   as clearly-marked illustrative examples or in informative "known implementations" pointers.
 
 ## Current state
-- `specs/identity.md` — KINP 0.5.0, **candidate**. ADR-0012 makes the canonical
+- `specs/identity.md` — KINP 0.5.1, **candidate** (0.5.1, 2026-12-24, a patch: §6 says a claim's identity
+  is the bare hash and the namespace attributes it; no id moves). ADR-0012 makes the canonical
   identity-authority role federable: a single designated holder remains conformant, while
   multiple independently operated holders reconcile through KINP's existing namespace,
   provenance, and §4 safeguards; local offline-first minting remains unchanged. Candidate pending
@@ -156,7 +157,7 @@ vocabulary.
   schema twin and golden fixture moved with KFT and `finetune-job.schema.json`'s `kinpId` **pattern
   deliberately not tightened** to §3.1's charset (a KINP id may be world-scoped, so the third group
   must stay permissive; enforcing the full grammar is a KINP-side artifact, not opened here).
-- `specs/grounding-pack.md` — KGP 0.7.0, **candidate** (ratified 2026-08-28 at 0.5.2; demoted again 2026-09-12 by the `arg_types` fold near the end of this bullet; 0.6.1, then 0.7.0 — the licence-class fold — close this bullet). Knowledge data plane; normative §3
+- `specs/grounding-pack.md` — KGP 0.8.0, **candidate** (ratified 2026-08-28 at 0.5.2; demoted again 2026-09-12 by the `arg_types` fold near the end of this bullet; 0.6.1, 0.7.0 — the licence-class fold — and 0.8.0 — the claim-identity fold — close this bullet). Knowledge data plane; normative §3
   normalization (KINP delta B); §9 decisions closed. Per ADR-0006 the bespoke canonical is
   **retained** (TSV canonical, §3 the identity mechanism, §3.3 convergence untouched); §3.4 states
   the requirements RDF-star / PROV / JSON-LD do not meet natively plus the re-open test, and §4.1
@@ -244,6 +245,17 @@ vocabulary.
   it. Minor; status stays candidate; §3, §4, §7.2 untouched and **no claim id moves**. It adds two
   unowned re-ratification legs — a record holding two classes refused under an allowlist missing
   either (DR-7's shape), and the §4.1 round-trip fixture extended to the new term.
+  **0.8.0 (2026-12-24) is the claim-identity fold**: IMP-1…5, 8, 9, 15 and INT-1, 2, 5, 6, 7, 9 closed.
+  §3.1 fixes `HASH_INPUT` to the byte and makes the **bare** hash the identity (a namespace attributes);
+  §3.2 requires the registry's spelling, names code-point collation and takes decimals from **RFC 8785**
+  (pinned; NFC still comes first, which JCS does not do); §3.3 has four test vectors. New **§2.2**
+  defines the assertion and entity records (`prov` = who asserted, `provenance` = where the material came
+  from; one record = one assertion), new **§4.2** the canonical TSV, and **§2.1** a `pack_id` over a head
+  plus those four files, with `manifest`, `producer` and `kgp_version` outside it. §7.2 carries egress on
+  records only. **No published claim id moves; old pack ids do, none having been reproducible.** The
+  pre-0.8.0 record shape and the `cs:` entity id are accepted until **KGP 0.9.0**. Walked and put to a
+  clean-room implementer the same day. Status stays candidate: the scenario half of the count is
+  written, the encoding (now five legs) is downstream and unowned.
 - `specs/capability-bus.md` — KCB 0.5.9, **candidate**. Control plane over MCP/A2A; cross-plane
   ports (§2.1), `fetch` verb + grant, `world_pattern` on media ports, capability `cost` + grant
   spend ceilings, dangling-ref tolerance. §2 manifest redefined as a named A2A **AgentCard
@@ -1685,15 +1697,15 @@ vocabulary.
   `docs/reference/promotability.md` restate it and are the bug on disagreement.
 - `schemas/` — the machine-readable twin of the prose specs (JSON Schema draft-2020-12):
   `provenance.schema.json` shared `$defs` + grounding-pack / entity-grounding-snapshot /
-  canonical-world-export / canonical-graph-export / dataset-jsonl-header, updated to KGP 0.5.x
-  (and **unchanged by KGP 0.6.0** — the argument-type fold adds no field; which rule an argument is
-  emitted under is a registry fact, not a document shape)
+  canonical-world-export / canonical-graph-export / dataset-jsonl-header, updated to KGP 0.8.0
+  (a pack's declared `kgp_version` selects which record shape it is held to)
   (grounding-pack = the §4 **JSON** encoding, not a JSON-LD document; no schema models a §4
   projection — a projection's conformance is the round-trip, not a document shape);
   `media-timeline` (KMI §4) + `finetune-job` (KFT §3) + `participant-self-description`
   (ADR-0007 decision 7 — the odd one out: a **source** document a participant keeps in its own
   repo, never served and not an interchange payload), each with one golden-positive fixture under
-  `schemas/fixtures/`. Nine schemas, three fixtures. (Corrected 2026-09-03 — this bullet named
+  `schemas/fixtures/`. `grounding-pack` has one too, in both its JSON and canonical TSV forms.
+  Nine schemas, four fixtures and one TSV pack. (Corrected 2026-09-03 — this bullet named
   eight of the nine and omitted `participant-self-description.schema.json`, which is the schema an
   adopter meets first.)
   Every schema is role-scoped: no title, `$id`, or description names a product, and illustrative

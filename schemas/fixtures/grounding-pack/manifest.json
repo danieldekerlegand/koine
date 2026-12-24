@@ -1,0 +1,1 @@
+{"basis":null,"dialect":"grounding-only","kgp_version":"0.8.0","kind":"snapshot","manifest":{"counts":{"assertions":5,"entities":3,"links":1},"created":"2026-07-18T09:00:00.000Z","license_policy":{"CC-BY-4.0":2,"CC0-1.0":7}},"pack_id":"sha256-7b56308fe93aee4efd18a0ea53a80eaa2d080874d2730b49acae003829fca8cb","producer":"worldsim","worlds":["worldsim:world:alderforest"]}

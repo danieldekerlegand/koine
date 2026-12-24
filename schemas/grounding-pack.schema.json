@@ -2,17 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://koine.ecosystem/schemas/grounding-pack.schema.json",
   "title": "GroundingPack",
-  "description": "The machine-readable form of the KGP grounding-pack.md §2 envelope: a content-addressed, self-describing bundle of knowledge scoped to one or more worlds (KINP §5). The envelope is exactly the KGP §2 shape (kgp_version / pack_id / producer / worlds / kind / basis / dialect + entities / assertions / links / provenance / manifest): no hard-coded producer discriminator and no free-string pack id — any KINP namespace may produce a pack, and the pack id is content-addressed (KGP §2.1). Exact on the envelope, ids, provenance, license; permissive on entity fields. This is the KGP §4 JSON encoding — the lossless twin of the canonical TSV, and deliberately NOT a JSON-LD document: per ADR-0006 the RDF-star / W3C PROV / JSON-LD form is a one-directional projection (§4.1) that is never authoritative on ingest, so nothing here depends on a resolvable @context and no koine schema models a projection. The pack — manifest included — is the unit of transfer; a bare projection is not.",
+  "description": "The machine-readable form of the KGP grounding-pack.md §2 envelope: a content-addressed, self-describing bundle of knowledge scoped to one or more worlds (KINP §5). The envelope is exactly the KGP §2 shape (kgp_version / pack_id / producer / worlds / kind / basis / dialect + entities / assertions / links / provenance / manifest): no hard-coded producer discriminator and no free-string pack id — any KINP namespace may produce a pack, and the pack id is content-addressed (KGP §2.1). Exact on the envelope, ids, prov, provenance, license; permissive on entity fields. Record requirements are selected by kgp_version: a pack declaring 0.8.0 or later must carry KGP §2.2's assertion record, an earlier one is held to the shape it was written under. This is the KGP §4 JSON encoding — the lossless twin of the canonical TSV, and deliberately NOT a JSON-LD document: per ADR-0006 the RDF-star / W3C PROV / JSON-LD form is a one-directional projection (§4.1) that is never authoritative on ingest, so nothing here depends on a resolvable @context and no koine schema models a projection. The pack — manifest included — is the unit of transfer; a bare projection is not.",
   "type": "object",
   "properties": {
     "kgp_version": {
       "$ref": "provenance.schema.json#/$defs/contractVersion",
-      "description": "The KGP spec version (semver) this pack was produced against — e.g. \"0.5.0\". A producer-local grounding-contract constant is NOT a substitute: every pack declares the koine spec version it conforms to."
+      "description": "The KGP spec version (semver) this pack was produced against — e.g. \"0.8.0\". A producer-local grounding-contract constant is NOT a substitute: every pack declares the koine spec version it conforms to."
     },
     "pack_id": {
       "type": "string",
       "pattern": "^sha256-[0-9a-f]{64}$",
-      "description": "Content-addressed pack id (KGP §2.1): sha256-<hex> of the canonical manifest ⊕ sorted(entities) ⊕ sorted(assertions) ⊕ sorted(links). Byte-reproducible — two producers emitting the same knowledge emit the same pack_id."
+      "description": "Content-addressed pack id (KGP §2.1): sha256-<hex> over the pack head (basis, dialect, kind, worlds) and the bytes of the four canonical TSV files (§4.2). manifest, producer and kgp_version are outside it, so it does not depend on when or by whom the pack was built. Never computed over this JSON encoding."
     },
     "producer": {
       "type": "string",
@@ -23,7 +23,7 @@
       "type": "array",
       "items": { "type": "string", "minLength": 1 },
       "minItems": 1,
-      "description": "The world CURIEs this pack is scoped to (KINP §5), e.g. `refkb:world:consensus-reality`."
+      "description": "The world CURIEs this pack is scoped to (KINP §5), e.g. `refkb:world:consensus-reality`. Sorted by Unicode code point, without duplicates, in the canonical form."
     },
     "kind": {
       "type": "string",
@@ -31,10 +31,7 @@
       "description": "Directionality (KGP §6): a full `snapshot` or a `delta` applied against `basis`."
     },
     "basis": {
-      "anyOf": [
-        { "type": "null" },
-        { "type": "string", "pattern": "^sha256-[0-9a-f]{64}$" }
-      ],
+      "anyOf": [{"type": "null"}, {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"}],
       "description": "For kind=delta, the `pack_id` this delta applies against (KGP §6); null for a snapshot."
     },
     "dialect": {
@@ -43,13 +40,20 @@
     },
     "entities": {
       "type": "array",
-      "description": "The referenced entity records (KGP §2): each keyed by a `csid` — structurally the KINP entity CURIE (identity.md §7.1) — never a producer-local ad-hoc id.",
+      "description": "The entity records (KGP §2.2). An entity's attributes and external anchors are assertions, never fields.",
       "items": {
         "type": "object",
         "properties": {
           "csid": { "$ref": "provenance.schema.json#/$defs/csid" },
-          "entityType": { "type": "string", "minLength": 1 },
-          "fields": { "type": "object" },
+          "entityType": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The registry/entity-types.tsv token where one applies, otherwise the producer's own."
+          },
+          "fields": {
+            "type": "object",
+            "description": "Descriptive values for display and matching; {} when none. Asserts nothing (KGP §2.2)."
+          },
           "provenance": { "$ref": "provenance.schema.json#/$defs/provenance" },
           "license": { "$ref": "provenance.schema.json#/$defs/license" },
           "egress": { "$ref": "provenance.schema.json#/$defs/egress" }
@@ -61,33 +65,16 @@
     "assertions": {
       "type": "array",
       "description": "The KINP assertion envelopes (identity.md §7.1) this pack carries. Each `id` is the content-addressed claim id (KGP §3), so identical claims dedup/merge across producers. Untyped fact strings are NOT the envelope shape — Prolog is a §4 serialization only, as are Datalog, ProbLog, Neo4j, and the RDF-star/PROV/JSON-LD projection (§4.1).",
-      "items": {
-        "type": "object",
-        "properties": {
-          "id": { "$ref": "provenance.schema.json#/$defs/claimId" },
-          "provenance": { "$ref": "provenance.schema.json#/$defs/provenance" },
-          "license": { "$ref": "provenance.schema.json#/$defs/license" },
-          "egress": { "$ref": "provenance.schema.json#/$defs/egress" }
-        },
-        "required": ["id", "provenance", "license"],
-        "additionalProperties": true
-      }
+      "items": { "$ref": "#/$defs/assertionRecord" }
     },
     "links": {
       "type": "array",
-      "description": "Equivalence + lifecycle relations (same_as / based_on / part_of / instance_of / retracts / supersedes) — themselves assertions using KINP's reserved relations (identity.md §7.1), so each `id` is a content-addressed claim id.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "id": { "$ref": "provenance.schema.json#/$defs/claimId" }
-        },
-        "required": ["id"],
-        "additionalProperties": true
-      }
+      "description": "Equivalence + lifecycle relations (same_as / based_on / part_of / instance_of / retracts / supersedes): assertion records of the same shape as `assertions` (KGP §2.2).",
+      "items": { "$ref": "#/$defs/assertionRecord" }
     },
     "provenance": {
       "type": "array",
-      "description": "PROV-*shaped* activities/agents referenced by the assertions (KGP §2, §7). Shaped after W3C PROV but not named in its vocabulary here: the bundle carries no RDF dependency, and PROV terms appear only in the §4.1 projection (ADR-0006).",
+      "description": "Agents and activities the records' `prov` names (KGP §2.2): id, kind, and descriptive members. PROV-*shaped* and not named in PROV's vocabulary: the bundle carries no RDF dependency, and PROV terms appear only in the §4.1 projection (ADR-0006).",
       "items": { "type": "object" }
     },
     "manifest": {
@@ -110,5 +97,53 @@
     }
   },
   "required": ["kgp_version", "pack_id", "producer", "worlds", "kind", "dialect", "entities", "assertions", "manifest"],
-  "additionalProperties": true
+  "additionalProperties": true,
+  "$defs": {
+    "assertionRecord": {
+      "type": "object",
+      "description": "One assertion by one participant (KGP §2.2): the KINP identity.md §7.1 envelope plus the pack members. Two producers asserting one claim are two records with one hash.",
+      "properties": {
+        "id": { "$ref": "provenance.schema.json#/$defs/claimId" },
+        "world": { "type": "string", "minLength": 1, "description": "World CURIE (KINP §5)." },
+        "relation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Registry name exactly as published, domain prefix included (KGP §3.2 rule 1)."
+        },
+        "subject": { "type": ["string", "number", "boolean"], "description": "Argument 1, typed by the registry's arg_types." },
+        "object": {
+          "type": ["string", "number", "boolean"],
+          "description": "Argument 2, typed by the registry's arg_types: a CURIE for id, otherwise the plain JSON value."
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "valid_time": {
+          "type": "object",
+          "properties": { "start": {"type": ["string", "null"]}, "end": {"type": ["string", "null"]} }
+        },
+        "embedding": { "type": "array", "items": {"type": "number"} },
+        "embedding_model": { "type": "string", "minLength": 1 },
+        "prov": { "$ref": "provenance.schema.json#/$defs/prov" },
+        "provenance": { "$ref": "provenance.schema.json#/$defs/provenance" },
+        "license": { "$ref": "provenance.schema.json#/$defs/license" },
+        "egress": { "$ref": "provenance.schema.json#/$defs/egress" }
+      },
+      "required": ["id"],
+      "additionalProperties": true
+    }
+  },
+  "if": { "properties": {"kgp_version": {"type": "string", "pattern": "^0\\.[0-7]\\."}}, "required": ["kgp_version"] },
+  "then": { "properties": {"assertions": {"items": {"required": ["id", "provenance", "license"]}}} },
+  "else": {
+    "properties": {
+      "assertions": { "items": {"required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"]} },
+      "links": { "items": {"required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"]} },
+      "entities": { "items": {"properties": {"csid": {"$ref": "provenance.schema.json#/$defs/entityId"}}} },
+      "provenance": {
+        "items": {
+          "properties": { "id": {"type": "string", "minLength": 1}, "kind": {"type": "string", "enum": ["agent", "activity"]} },
+          "required": ["id", "kind"]
+        }
+      }
+    }
+  }
 }

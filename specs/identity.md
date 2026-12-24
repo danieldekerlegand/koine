@@ -1,8 +1,8 @@
 # Koine Identity & Namespace Protocol (KINP)
 
-**Spec version:** 0.5.0
+**Spec version:** 0.5.1
 **Status:** Candidate
-**Last updated:** 2026-09-12
+**Last updated:** 2026-12-24
 **Applies to:** every participant that mints, publishes, or resolves identifiers — producers,
 consumers, identity authorities, control-plane hosts.
 
@@ -371,7 +371,8 @@ Worked case — a world producer's fictional general modeled on the real Napoleo
 based_on(id(ent, 'worldsim:world:alderforest', 'npc-renaud'),
          id(ent, refkb, 'napoleon-i'), confidence(0.8)).
 
-% A claim asserted ONLY inside the fictional world (note the @world scoping, §5):
+% A claim asserted ONLY inside the fictional world (note the @world scoping, §5).
+% `fought` is illustrative: it is in no registry file, so it is not mintable as a claim id as it stands.
 fought(id(ent, 'worldsim:world:alderforest', 'npc-renaud'),
        id(ent, 'worldsim:world:alderforest', 'dragon-3')) @ world(alderforest).
 ```
@@ -496,6 +497,14 @@ Assertions without an explicit world default to the producer's declared world.
 | **Asset** | `asset` id = hash of the bytes (algorithm-prefixed: `blake3-…`, `sha256-…`). | **Never.** |
 | **Entity** | Mint a **provisional local** id immediately: `<ns>:ent:<uuid-or-hash>` (or `<ns>:local:…`). | **Never at creation.** |
 
+**An assertion's namespace attributes; its hash identifies (NORMATIVE).** An assertion's identity is
+the `sha256-<hex>` of the normalized claim (KGP §3.1), and it has no namespace in it. The CURIE
+`<ns>:claim:sha256-<hex>` puts in front of that hash the namespace of the participant that asserted
+it, so two participants asserting one fact in one world carry two CURIEs over one hash. A participant
+MUST compare, deduplicate and merge assertions on the hash part, and MUST NOT rewrite another
+participant's namespace into its own. This is particular to `claim`: for every other kind the whole
+CURIE is the identifier.
+
 The **resolver** (§8) later reconciles provisional locals against canonical entities and
 emits `same_as` links — eventually-consistent, never blocking. This preserves:
 - a knowledge producer's zero-spend / local-first operation,
@@ -561,11 +570,11 @@ splits the two times.
 
 ```jsonc
 {
-  "id":        "analyzer:claim:sha256-9f3c…", // content hash (§6)
+  "id":        "analyzer:claim:sha256-7ab683a6…", // asserting namespace + content hash (§6)
   "world":     "worldsim:world:alderforest",  // §5
   "subject":   "worldsim:world:alderforest:ent:npc-renaud",
-  "relation":  "fought",
-  "object":    "worldsim:world:alderforest:ent:dragon-3",
+  "relation":  "located_in",                   // a registry relation (KGP §3.2)
+  "object":    "worldsim:world:alderforest:ent:alder-keep",
   "confidence": 0.62,
   "embedding":  [/* optional vector */],
   "embedding_model": "…",                          // REQUIRED when embedding present; re-embed on mismatch
@@ -864,6 +873,19 @@ rather than a re-run of it. *(That extension landed 2026-09-12; see §11 decisio
 ---
 
 ## Changelog
+
+- **0.5.1** (2026-12-24) — **What the namespace on a claim id means (IMP-5), and two examples made
+  real (INT-1).** §6 gains one normative paragraph: an assertion is identified by the hash and
+  attributed by the namespace, so comparison and merge run on the hash part. KGP §3.1 has always
+  minted a bare hash and §7.1 has always shown a namespaced id; nothing said which of the two was the
+  identity, and a consumer keying on the whole string merged nothing. §7.1's example now uses a
+  registered relation (`located_in`, was `fought`) and the true hash of the claim it shows, and §4.3's
+  Prolog example says its relation is illustrative. **Patch:** no id form is added or withdrawn, no
+  `claim` id moves, no field changes, and an implementation that already merged on the hash is
+  unaffected. **Status stays candidate.** §11 decision 1's count is not re-opened; the new paragraph
+  is exercised where two producers assert one claim, which is KGP 0.8.0's leg
+  ([`../scenarios/e2e-worlds-to-fabric.md`](../scenarios/e2e-worlds-to-fabric.md)), and it has no
+  encoded assertion yet.
 
 - **Editorial** (2026-12-24) — **The encoding extension this spec's gate waited on has landed (DR-8
   closed).** `kcs:multi-authority` was extended downstream on 2026-09-12 to assert the five clauses

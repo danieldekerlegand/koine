@@ -7,11 +7,11 @@
 <!-- Rendered from .github/roadmap/roadmap.json by scripts/roadmap-tracker.mjs; do not edit by hand. -->
 ## koine — roadmap and loop tracker
 
-The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
+The contracts source of truth: six specs (KINP 0.5.1, KGP 0.8.0, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**5 of 48 items done** — 28 todo · 7 in-progress · 6 decision owed · 1 blocked · 1 parked · 5 done. *Updated 2026-12-24 09:32.*
+**5 of 49 items done** — 29 todo · 7 in-progress · 6 decision owed · 1 blocked · 1 parked · 5 done. *Updated 2026-12-24 09:36.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="5 of 48 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="5 of 49 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -29,7 +29,7 @@ The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 
 |---|---|---|---|
 | 0 | Shipped | The last folds and version bumps | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Ratification, agora's proposals, profile reframings | <img src=".github/roadmap/wave-1.svg" width="220" alt="0 of 7"> 0 / 7 |
-| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="0 of 11"> 0 / 11 |
+| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="0 of 12"> 0 / 12 |
 | 3 | Folds to promotability | The spec edits each Candidate needs before a gate re-run | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 14"> 0 / 14 |
 | 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 9"> 0 / 9 |
 | 5 | Spec browser | A generated static site, judged until wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 2"> 0 / 2 |
@@ -61,6 +61,7 @@ The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 
 | 2 | `uri-w3id` | koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions | todo | fix | rosetta DECISIONS D15 |
 | 2 | `readme-two-company` | README states the two-company interop framing | todo | fix | rosetta DECISIONS (koine) |
 | 2 | `kgp-predicate-iri` | KGP 4.1: no rule gives a registry relation its IRI in the RDF projection | todo | fix | found by koine-main |
+| 2 | `kinp-external-ids` | KINP 4.4: an external authority's id has three spellings (wikidata:Q517, wikidata:ent:Q517, lowercased), so three claim ids | todo | fix | found by koine-main |
 | 3 | `kcb-ma-14-16` | One §3/§3.1(d) edit for MA-14/15/16, then re-run steps 5–7 | todo | unblock | Phase F1 |
 | 3 | `kcb-mt-2-3` | Path request/result shape and named resolved major (MT-2/MT-3) | todo | unblock | Phase F2 |
 | 3 | `kcb-v-12-15` | §7.1(d), §7.2 and §2/§7.3a edits (V-12…V-15) | todo | unblock | Phase F2 |
@@ -147,8 +148,8 @@ ratified only after passing a concrete pressure test.
 
 | Specification | In plain terms | Version | Status |
 |---|---|---|---|
-| [Identity & Namespace](specs/identity.md) (KINP) | How every entity gets a stable, shared name — the keystone the rest build on | 0.5.0 | 🟡 candidate |
-| [Grounding-Pack](specs/grounding-pack.md) (KGP) | How knowledge (facts, relationships, graphs) is exchanged | 0.7.0 | 🚧 candidate |
+| [Identity & Namespace](specs/identity.md) (KINP) | How every entity gets a stable, shared name — the keystone the rest build on | 0.5.1 | 🟡 candidate |
+| [Grounding-Pack](specs/grounding-pack.md) (KGP) | How knowledge (facts, relationships, graphs) is exchanged | 0.8.0 | 🚧 candidate |
 | [Media-Interchange](specs/media-interchange.md) (KMI) | How media (assets, edit lists, metadata) is exchanged | 0.3.8 | 🚧 candidate |
 | [Capability-Bus](specs/capability-bus.md) (KCB) | How a system advertises a capability and another discovers and calls it | 0.5.9 | 🚧 candidate |
 | [Conformance-Scenario](specs/conformance-scenario.md) (KCS) | A declarative scenario — data, not code — that drives several **real** participants over their actual connections at once, and checks properties spanning all four planes, each tied to the clause it tests — with §5.1 fixing which evidence decides one — plus the optional exchange record an observer may rely on | 0.4.0 | 🚧 candidate |

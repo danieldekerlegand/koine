@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://koine.ecosystem/schemas/provenance.schema.json",
   "title": "Koine shared building blocks",
-  "description": "Shared $defs used by every interchange schema — the machine-readable form of the KINP identity.md §7.1 assertion envelope and the KGP grounding-pack.md §7.1 license axis. Field names are contractual: source, source_url, retrieved_at, confidence, reproduction, license, tier. Do not rename.",
+  "description": "Shared $defs used by every interchange schema — the machine-readable form of the KINP identity.md §7.1 assertion envelope's `prov` and of KGP grounding-pack.md §2.2's acquisition record and §7.1 license axis. `prov` (who asserted it) and `provenance` (where the material came from) are two objects and neither substitutes for the other (KGP §2.2). Field names are contractual: agent, activity, asserted, method; source, source_url, retrieved_at, confidence, reproduction, license, tier. Do not rename.",
   "$defs": {
     "contractVersion": {
       "type": "string",
@@ -12,14 +12,19 @@
     "provenance": {
       "type": "object",
       "properties": {
-        "source": { "type": "string", "minLength": 1, "description": "Acquisition-source id — a KINP namespace (identity.md §3.4) or an external authority, e.g. 'refkb', 'wikidata', 'analyzer', 'worldsim'." },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Acquisition-source id — a KINP namespace (identity.md §3.4) or an external authority, e.g. 'refkb', 'wikidata', 'analyzer', 'worldsim'."
+        },
         "source_url": { "type": "string" },
         "retrieved_at": { "type": "string", "description": "ISO-8601 UTC." },
         "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
         "reproduction": { "$ref": "#/$defs/reproduction" }
       },
       "required": ["source", "confidence"],
-      "additionalProperties": true
+      "additionalProperties": true,
+      "description": "The ACQUISITION record (KGP §2.2): where the material came from. Not KINP's `prov` — see that $def for who asserted a claim, by which activity and when."
     },
     "reproduction": {
       "type": "object",
@@ -34,7 +39,11 @@
           "type": "object",
           "description": "Any right in the reproduction itself, as stated under one jurisdiction's law.",
           "properties": {
-            "jurisdiction": { "type": "string", "minLength": 1, "description": "The jurisdiction whose law the status is stated under, as the producer names it (e.g. 'US', 'EU')." },
+            "jurisdiction": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The jurisdiction whose law the status is stated under, as the producer names it (e.g. 'US', 'EU')."
+            },
             "status": { "type": "string", "enum": ["none", "exists", "unknown"] }
           },
           "required": ["jurisdiction", "status"],
@@ -75,17 +84,49 @@
       "type": "string",
       "enum": ["exportable", "local-only"],
       "default": "exportable",
-      "description": "Egress class per KGP §7.2 — whether a record may cross a project boundary at all: exportable (default) or local-only. Enforced at pack construction (producer filters local-only out) and on import (consumer rejects local-only and reports). Enforcement is NEVER delegated to a serialization or projection (KGP §4.1): local-only content is filtered before any encoding — TSV, JSON, Neo4j, ProbLog, or RDF-star — is emitted, and the class travels in a projection only so a consumer can re-check it. Its own axis, separate from the descriptive provenance trust tier (§7) and the dialect (§5) axis."
+      "description": "Egress class per KGP §7.2, carried on records and nowhere else: the shared relation registry publishes none — whether a record may cross a project boundary at all: exportable (default) or local-only. Enforced at pack construction (producer filters local-only out) and on import (consumer rejects local-only and reports). Enforcement is NEVER delegated to a serialization or projection (KGP §4.1): local-only content is filtered before any encoding — TSV, JSON, Neo4j, ProbLog, or RDF-star — is emitted, and the class travels in a projection only so a consumer can re-check it. Its own axis, separate from the descriptive provenance trust tier (§7) and the dialect (§5) axis."
+    },
+    "prov": {
+      "type": "object",
+      "description": "The KINP identity.md §7.1 `prov` object, names unchanged: who asserted the claim, by which activity, and when (transaction time). Required on every assertion record since KGP 0.8.0 (§2.2). Excluded from the claim hash (KGP §3.1).",
+      "properties": {
+        "agent": {
+          "type": "string",
+          "minLength": 1,
+          "description": "KINP CURIE of the asserting agent, e.g. orchestrator:agent:continuity-critic."
+        },
+        "activity": {
+          "type": "string",
+          "minLength": 1,
+          "description": "KINP CURIE of the run, <namespace>:activity:<local-id> (identity.md §3.1)."
+        },
+        "asserted": { "type": "string", "minLength": 1, "description": "Transaction time, ISO-8601 UTC." },
+        "method": { "type": "string", "minLength": 1 }
+      },
+      "required": ["agent", "activity", "asserted"],
+      "additionalProperties": true
+    },
+    "entityId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*:(local:|world:[^:\\s]+:)?(ent|agent|activity|world):[^\\s]+$",
+      "description": "The canonical KINP CURIE of a thing that is not a claim or an asset (identity.md §3.2, §5, §6): refkb:ent:napoleon-i, the world-scoped worldsim:world:alderforest:ent:npc-renaud, the provisional-local analyzer:local:ent:e-8842, or a world, agent or activity id."
     },
     "csid": {
-      "type": "string",
-      "pattern": "^cs:[a-z0-9-]+:[^\\s]+$",
-      "description": "Canonical entity id: cs:<type>:<local>, QID-anchored when known (cs:language:Q1860). Structurally the KINP entity CURIE (identity.md §7.1)."
+      "anyOf": [
+        { "$ref": "#/$defs/entityId" },
+        {
+          "type": "string",
+          "pattern": "^cs:[a-z0-9-]+:[^\\s]+$",
+          "deprecated": true,
+          "description": "Legacy cs:<type>:<local> form, one deployment's internal id scheme and not a KINP CURIE. Deprecated at KGP 0.8.0, removed at KGP 0.9.0. A producer MUST NOT emit it in a pack declaring kgp_version 0.8.0 or later."
+        }
+      ],
+      "description": "Canonical entity id: a KINP entity CURIE (entityId). The legacy cs: form is accepted until KGP 0.9.0."
     },
     "claimId": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*:claim:sha256-[0-9a-f]{64}$",
-      "description": "The KINP assertion-envelope id (identity.md §7.1): <namespace>:claim:sha256-<hex>, e.g. analyzer:claim:sha256-9f3c…. Content-addressed — the hash of the normalized claim (KGP §3), so identical claims from different producers dedup/merge — never a producer-local ad-hoc fact id. Minted from KGP §3's byte canonicalization alone (a hash function plus the immutable relation registry, with no context document in the identity path — KGP §3.4, ADR-0006); confidence, embedding, valid_time and all of prov are excluded from it, which is what makes the cross-producer merge work (§3.1). A consumer that receives this id as an annotation on an RDF-star projection MUST re-derive it per §3 from the recovered canonical and reject a disagreeing annotation (§4.1)."
+      "description": "The id an assertion record carries: <namespace>:claim:sha256-<hex> (identity.md §3.2, §7.1). The claim's identity is the sha256-<hex> part ALONE (KGP §3.1); the namespace names the participant that asserted it. Two ids over one hash are one claim asserted twice, so compare, dedup and merge on the hash part. The hash is minted from KGP §3's byte canonicalization alone (a hash function plus the immutable relation registry, with no context document in the identity path — KGP §3.4, ADR-0006); confidence, embedding, valid_time and all of prov are excluded from it. A consumer MUST re-derive it from the record's world, relation, subject and object and reject a disagreement (KGP §4.2, and §4.1 for a projection's kgp:claimId)."
     },
     "assetId": {
       "type": "string",
@@ -93,7 +134,7 @@
       "description": "Content-addressed asset id — a KMI asset reference (media-interchange.md §2)."
     },
     "nodeRef": {
-      "anyOf": [ { "$ref": "#/$defs/csid" }, { "$ref": "#/$defs/assetId" } ],
+      "anyOf": [{"$ref": "#/$defs/csid"}, {"$ref": "#/$defs/assetId"}],
       "description": "A graph node reference: either a KINP entity CURIE (csid) or a content-addressed KMI assetId."
     }
   }
