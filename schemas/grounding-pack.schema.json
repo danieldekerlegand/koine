@@ -131,6 +131,8 @@
         "prov": { "$ref": "provenance.schema.json#/$defs/prov" }
       },
       "required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"],
+      "if": { "required": ["embedding"] },
+      "then": { "required": ["embedding_model"] },
       "additionalProperties": true
     },
     "legacyAssertionRecord": {

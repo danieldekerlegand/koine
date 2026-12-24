@@ -562,7 +562,9 @@ xsd:      http://www.w3.org/2001/XMLSchema#
 served there and nobody could be given authority over the name. It now sits under the permanent identifier
 KCB already uses (KCB §2.3), and the rule is the same: a producer MUST emit the `w3id.org` form, and until
 **KGP 0.9.0** a consumer MUST read either root and MUST treat a term as the same term under both. These are
-string keys, so no request to either host is needed. A graph under the old root was also written before
+string keys, so no request to either host is needed. That matters today, because the `/koine/` entry at w3id.org
+is requested and not yet merged ([ADR-0007](../decisions/ADR-0007-self-describing-participant.md),
+amendment log); until it is, these IRIs name terms and resolve to nothing. A graph under the old root was also written before
 record nodes existed: its record properties sit directly on the quoted triple, and a consumer reads them as
 those of a single record. If such a triple carries two values for a property that a record holds once, the
 pairing is lost, and the consumer MUST report the claim instead of guessing.
@@ -1101,6 +1103,9 @@ Ratified 2026-07-17.
   delegated top-level domain, to `https://w3id.org/koine/ns/kgp#`, with both read until **KGP 0.9.0**
   (IMP-13, the discipline of KCB §2.3). The `$id` of every schema under [`../schemas/`](../schemas/) moves
   with it, to `https://w3id.org/koine/schemas/`. What the projection does not carry is listed.
+
+  *Added in review the same day, no clause moved:* that the w3id entry is requested and not yet merged, and a
+  conditional in `grounding-pack.schema.json` for the rule that `embedding` needs `embedding_model`.
 
   **§5** says a pack's `dialect` comes from the rules in it and not from its relations' registry tier
   (INT-10). **§3.2 rule 3** defers to KINP 0.6.0 §3.5 for the spelling of an identifier (IMP-6, INT-4).

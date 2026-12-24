@@ -431,6 +431,16 @@ conformance verdict on their implementation by any means the receivable set prov
 statement about their conformance would be a hand-walk by the spec author — which is the evidential
 position this whole line of work exists to leave.
 
+#### IMP-16 stays open, and half of it is done (2026-12-24)
+
+koine's half is closed. [KCS 0.5.0 §3.1](../../specs/conformance-scenario.md#31-validate-checking-an-artefact-without-a-second-party-normative-int-11)
+lets a scenario check an artefact with no second party, and the tree now holds a KCS document and the
+`fixtures/` it reads:
+[`grounding-pack-static.json`](../../schemas/fixtures/conformance-scenario/grounding-pack-static.json), one
+golden pack and one altered one. The finding's bold sentence is still true, though: an outside implementer
+cannot obtain a verdict, because no runner implements `validate`. That is downstream work
+([ADR-0001](../../decisions/ADR-0001-control-plane-topology.md)) and **unowned**.
+
 ### 3.8 Cross-spec drift a single-spec reader gets wrong (gap)
 
 **IMP-17 · gap — CLOSED 2026-12-24 · KINP §7.2 vs KMI §2.** KINP — *ratified*, and the keystone every other spec tells
@@ -580,7 +590,8 @@ text: it was scheduled and carried out by the spec owner, which is the route thi
 a finding must take. Nothing else in §3 is re-derived here, and no other finding's grade moves.
 
 **And six more later on 2026-12-24**: IMP-6, IMP-10, IMP-11, IMP-13, IMP-17 and IMP-18, by KINP 0.6.0 and
-KGP 0.8.1. **IMP-16 alone** stands open.
+KGP 0.8.1. **IMP-16 alone** stands open, and what is left of it is a runner, which koine does not ship
+(§ 3.7).
 
 **Eight closed earlier on 2026-12-24**: **IMP-1…IMP-5**, **IMP-8**, **IMP-9** and **IMP-15**, by
 [KGP **0.8.0**](../../specs/grounding-pack.md) with KINP 0.5.1. Every finding graded **blocking** in this audit is now closed. § 4's answer
@@ -592,6 +603,9 @@ is the newer evidence.
 ---
 
 ## Changelog
+
+- **2026-12-24** — § 3.7 records that koine's half of **IMP-16** is done in KCS 0.5.0. The finding stays open on
+  its other half, a runner.
 
 - **2026-12-24** — **IMP-6, IMP-10, IMP-11, IMP-13, IMP-17 and IMP-18 closed** by KINP 0.6.0, KGP 0.8.1, the
   schemas and a fixture guard. § 3.6 gains the *CLOSED* subsection. IMP-16 is the one finding left open.

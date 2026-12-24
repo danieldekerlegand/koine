@@ -308,8 +308,9 @@ exercise as a KCS document — [`../docs/reference/interop-trial.md`](../docs/re
 finding **INT-11** — found that KCS §3's step vocabulary and §5's assertions range over *interactions
 between live participants*, and that no step means *"here is an artefact; is it conformant?"*. That
 is the first verdict a third-party implementer needs and the one they cannot currently obtain, since
-they have nobody to run against. Recorded against a **ratified** spec, so it is a re-open candidate
-for KCS's owner rather than anything scheduled here.
+they have nobody to run against. **KCS 0.5.0 §3.1 closed it as a format on 2026-12-24**: a `validate` step
+checks a supplied artefact with no participants. The gap an implementer feels is still there until a runner
+downstream implements the step, and none does.
 
 **Who built them.** Encoding and running are downstream runtime work, not contract work
 ([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)): koine specifies the format (KCS) and
@@ -437,5 +438,5 @@ Consequence: a recorded result can tell an owner *this scenario's encoded assert
 cannot tell them *this clause was exercised and passed*. Every `## Downstream results` section in
 this directory therefore names the clauses by hand, read off the encoding — which is honest but is
 prose, and will drift. Closing it properly is a **KCS** question (a per-assertion `clause` field, or
-a report shape that carries one), which makes it a re-open input for KCS's owner alongside `INT-11`
-and the V-8/MA-11 extension evidence — not a defect in the run.
+a report shape that carries one), which makes it a re-open input for KCS's owner alongside the
+V-8/MA-11 extension evidence — not a defect in the run.

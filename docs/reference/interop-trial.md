@@ -16,7 +16,8 @@
 >
 > **2026-12-24 — six more are closed: INT-1, INT-2, INT-5, INT-6, INT-7 and INT-9**, by
 > [KGP 0.8.0](../../specs/grounding-pack.md); each section below says how. **INT-4 and
-> INT-10 closed later that day**, by KINP 0.6.0 §3.5 and KGP 0.8.1 §5. **INT-11 alone remains open.**
+> INT-10 closed later that day**, by KINP 0.6.0 §3.5 and KGP 0.8.1 §5, and **INT-11** by KCS 0.5.0 §3.1.
+> All eleven are now closed as spec text. The runner INT-11's clause describes does not exist yet.
 
 **This document binds no clause.** It is the record of one trial, not a contract: where a finding
 and a spec disagree the spec wins and the finding is the thing to re-check. Nothing here adds a
@@ -649,6 +650,17 @@ one this trial would have used, and it is also the missing **test vector** of IM
 form. Recorded against KCS, which is **ratified**, so this is a re-open candidate for its owner and
 nothing more.
 
+#### INT-11 is CLOSED (2026-12-24)
+
+[KCS 0.5.0 §3.1](../../specs/conformance-scenario.md#31-validate-checking-an-artefact-without-a-second-party-normative-int-11)
+adds the step. A scenario may bring its own artefacts and have no participants, a `validate` step reports
+each clause that applies as holding, violated or not evaluated, and §5 gains `conforms_to`, `violates` and
+`normalizes_to`. A worked document, with one pack that must pass and one that must fail, is
+[`grounding-pack-static.json`](../../schemas/fixtures/conformance-scenario/grounding-pack-static.json).
+
+What closed is the **format**: the question can now be asked. Nobody can yet be given the answer, because the
+runner is downstream under ADR-0001, unwritten and unowned. This trial is not re-run and its conclusion stands.
+
 ---
 
 ## 8. Findings
@@ -669,7 +681,7 @@ visibly.
 | **INT-8** ✅ | blocking — **CLOSED 2026-10-31** | KGP §7.1 vs `policy/license-classes.json` | Three contradictions: `permissive`/`non-commercial` absent from the policy file, `personal` absent from the spec, and two different default allowlists. Apache-2.0 admission differs by artefact. **Closed** by KGP 0.7.0 §7.1 and `policyVersion` 0.2.0: one class set and one default, defined in the policy file; `non-commercial` added, `permissive` dropped, `personal` named |
 | **INT-9** ✅ | gap — **CLOSED 2026-12-24** | KINP §7.1 vs KGP §7.1 + `grounding-pack.schema.json` | The ratified assertion envelope has no `license`; the pack requires one on every record |
 | **INT-10** ✅ | gap — **CLOSED 2026-12-24** | KGP §5 vs `registry/README.md` | The pack `dialect` is defined by the logic a pack contains and a relation's tier by what the relation needs; no rule says how to combine them. A rule-free pack using one `horn-safe` core relation has two defensible tiers |
-| **INT-11** | gap | KCS §3, §5 | No step and no assertion expresses a static artefact conformance check — the first verdict a third-party implementer needs |
+| **INT-11** ✅ | gap — **CLOSED 2026-12-24** | KCS §3, §5 | No step and no assertion expresses a static artefact conformance check — the first verdict a third-party implementer needs |
 
 **Audit findings this trial re-executed**, with what was observed:
 
@@ -698,7 +710,7 @@ it.** INT-3 was closed on 2026-09-12 by the spec and registry owner, in the regi
 above is annotated, the C3 measurement is untouched, and §6's number is left as taken. INT-8
 followed on 2026-10-31, in KGP §7.1 and the policy file, recorded the same way, and
 INT-1, INT-2, INT-5, INT-6, INT-7 and INT-9 on 2026-12-24 in KGP 0.8.0. INT-4 and INT-10
-followed the same day, in KINP 0.6.0 and KGP 0.8.1. **INT-11 remains open.** The audit rows marked ✅ above closed the same day, by the same version.
+followed the same day, in KINP 0.6.0 and KGP 0.8.1, and INT-11 in KCS 0.5.0. The audit rows marked ✅ above closed the same day, by KGP 0.8.0.
 
 ---
 
@@ -715,7 +727,8 @@ In order of how much they buy, cheapest first:
    one clause, which is the size this item predicted. The blocking forks
    among the rest closed on 2026-12-24; C5's percent-triplet case (INT-4) with them.
 3. **A static-artefact check in KCS** (INT-11), which is what turns "here is my pack" into a verdict
-   without requiring a second party to exist.
+   without requiring a second party to exist. **Specified 2026-12-24** (KCS 0.5.0 §3.1); it buys nothing
+   until a runner implements it.
 4. **A clean-room build (E2)** by an engineer with no access to this tree — which becomes worth
    commissioning once 1–3 land, because before then it would only rediscover this list.
 5. **E1**, the real thing.
@@ -730,8 +743,11 @@ about other people, and this trial contains none.
 
 ## Changelog
 
-- **2026-12-24** — **INT-4 and INT-10 closed** by KINP 0.6.0 §3.5 and KGP 0.8.1 §5. INT-11 is the one finding
-  left open.
+- **2026-12-24** — **INT-11 closed** by KCS 0.5.0 §3.1, as a format; its runner is downstream and unowned. No
+  finding of this trial remains open.
+
+- **2026-12-24** — **INT-4 and INT-10 closed** by KINP 0.6.0 §3.5 and KGP 0.8.1 §5. INT-11 was the one
+  finding left open then.
 
 - **2026-12-24** — **INT-1, INT-2, INT-5, INT-6, INT-7 and INT-9 closed** by KGP 0.8.0 (with KINP 0.5.1
   for INT-1's second example). Each section gains a *CLOSED* subsection and its row in §8 is annotated;

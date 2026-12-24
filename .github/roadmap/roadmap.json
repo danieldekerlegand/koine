@@ -2,8 +2,8 @@
   "schemaVersion": "chief.readme-tracker/v0",
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
-  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 0.3.8, KCS 0.5.0, KFT 0.8.1), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-24T09:51:41+00:00",
+  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 0.3.8, KCS 0.5.0, KFT 0.8.1), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
+  "updated": "2026-12-24T23:03:42+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -391,9 +391,10 @@
       "wave": 2,
       "id": "readme-two-company",
       "title": "README states the two-company interop framing",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "rosetta DECISIONS (koine)"
+      "source": "rosetta DECISIONS (koine)",
+      "note": "Done when: README names both companies, says why the edge between them needs a contract, and stays role-scoped. Already on the page; needs a reader to confirm"
     },
     {
       "wave": 3,
@@ -660,17 +661,25 @@
       "category": "fix",
       "source": "found by koine-main, KINP 0.6.0 fold",
       "note": "Done when: every id KFT, its schema and its fixture show is admitted by the plane that defines it, with the old spellings readable for a stated window"
+    },
+    {
+      "wave": 3,
+      "id": "upstream-sweep",
+      "title": "Quarterly upstream-standards sweep was due 2026-11-13; RFC 8785 and 3986 errata unread (errata.rfc-editor.org not allowed)",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by koine-main"
     }
   ],
   "loops": [
     {
       "id": "koine-main",
-      "status": "paused",
+      "status": "active",
       "harness": "claude-code",
       "machine": "cloud container",
       "title": "Wave 2: roadmap truth, agora 910, claim-identity findings",
-      "updatedAt": "2026-12-24T09:51:41+00:00",
-      "summary": "Paused by the user on 2026-12-24. Wave 2 is in progress: KINP 0.6.0, KGP 0.8.1, KFT 0.8.1 and KCS 0.5.0 are committed. Next: close INT-11 and IMP-16 on the record, then a fresh critic over the last two commits, then readme-two-company."
+      "updatedAt": "2026-12-24T20:15:50+00:00",
+      "summary": "Resumed: closing the INT-11 / IMP-16 record and critic minors, then a fresh critic round"
     }
   ]
 }
