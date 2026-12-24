@@ -1,8 +1,8 @@
 # Koine Conformance-Scenario format (KCS)
 
-**Spec version:** 0.4.0
+**Spec version:** 0.5.0
 **Status:** Candidate
-**Last updated:** 2026-09-12
+**Last updated:** 2026-12-24
 **Applies to:** the conformance console (executor) and every participant it drives
 **Depends on:** [`identity.md`](identity.md) (KINP), [`grounding-pack.md`](grounding-pack.md)
 (KGP), [`capability-bus.md`](capability-bus.md) (KCB), [`media-interchange.md`](media-interchange.md)
@@ -23,7 +23,8 @@ actual protocols, not a mock.
 
 ## 1. Scope
 
-KCS defines the **scenario document** (§2), the **step vocabulary** (§3), the **execution &
+KCS defines the **scenario document** (§2), the **step vocabulary** (§3, with §3.1's check of a
+supplied artefact), the **execution &
 observation model** (§4), the **cross-plane assertion vocabulary** (§5) — including §5.1's
 normative **evidence-precedence** rule, which fixes *which* evidence decides an assertion — and the
 **exchange record** (§9), the optional emitted-telemetry shape an observer may rely on. It does not
@@ -35,7 +36,7 @@ define the console UI, transport internals (that's MCP/A2A + KCB), or payload fo
 
 ```jsonc
 {
-  "kcs_version": "0.4.0",
+  "kcs_version": "0.5.0",
   "id":    "kcs:worlds-to-fabric",
   "title": "Fiction stays uncontaminated across the media→knowledge bridge",
   "timeout_ms": 120000,                     // scenario-level liveness bound (delta P)
@@ -76,6 +77,7 @@ assets) and carry **plane-typed** ports (KCB §2.1) — never inline blobs.
 | `subscribe` | register for a world/capability; collect the delta stream (KCB §4, KGP §6) | world / capability |
 | `resolve` | look up an entity / equivalence closure (KINP §8) | KINP id or descriptor |
 | `emit` | write a GroundingPack / assertion into the fabric (KGP) | pack / claim |
+| `validate` | check a supplied artefact against the spec that defines it (§3.1); contacts no participant | an entry of `artifacts` |
 | `assert` | evaluate a predicate over the observation log (§5) | see §5 |
 
 Every step carries an **`id`** (§2.1) and MAY reference prior outputs via `${id.path}`. A step
@@ -86,9 +88,71 @@ in declared order by default; a step may declare `after: [stepId…]` for explic
 (mirrors the real interleavings the pressure tests exercised), and an optional `timeout_ms`
 bounds its liveness (delta P).
 
+### 3.1 `validate` — checking an artefact without a second party (NORMATIVE — INT-11)
+
+An implementer's first question is *is what I produced conformant?*, and until now a scenario could only ask
+what live participants did. A document MAY declare the artefacts it brings, and a `validate` step checks one.
+
+```jsonc
+"participants": [],                          // may be empty when nothing below contacts one
+"artifacts": {
+  "pack": { "kind": "grounding-pack", "path": "../grounding-pack.json", "sha256": "sha256-…" },
+  "v1":   { "kind": "claim", "value": { "world": "…", "relation": "…", "subject": "…", "object": "…" } }
+},
+"steps": [
+  { "id": "good", "step": "validate", "artifact": "pack" },
+  { "id": "ids",  "step": "assert", "that": "conforms_to(${good}, KGP§3)" },
+  { "id": "one",  "step": "assert", "that": "normalizes_to(v1, sha256-f999…)" }
+]
+```
+
+**The artefact.** An entry carries a `kind` and either `value`, the JSON itself, or `path` with `sha256`.
+A `path` is relative to the scenario document. For a file, `sha256` is `sha256-<hex>` over its bytes. For a
+pack in the canonical TSV (KGP §4.2) the path is the directory, and `sha256` is omitted because the `pack_id`
+covers the content. A runner that finds other bytes than `sha256` names stops there and reports the
+**document** as broken. That is not a verdict on the artefact.
+
+**What is checked.** The step runs every clause in the row for its kind:
+
+| `kind` | Clauses |
+|---|---|
+| `grounding-pack` | KGP§2 (the document shape), KGP§2.1 (`pack_id`, and `manifest` against the records), KGP§2.2 (records), KGP§3 (every claim id re-derived), KGP§4.2 (canonical bytes; TSV form only), KGP§5 (`dialect` against the rules carried), KGP§7.1 (each `license` is classified by the policy file), KGP§7.2 (no `local-only` record) |
+| `finetune-job` | KFT§3 (the document shape and id spellings), KFT§3.1 (`modality` with `method`) |
+| `timeline` | KMI§4 |
+| `self-description` | ADR-0007 (the document shape) |
+| `claim` | none on its own; it is an operand of `normalizes_to` (§5) |
+
+A document shape is the published schema in [`../schemas/`](../schemas/) together with what the prose of the
+clause says and a schema cannot. A runner MUST NOT report a clause as holding on the schema alone where the
+clause says more.
+
+**Which version governs.** The one the artefact declares (`kgp_version`, `kft_version`), so an older pack is
+held to the rules it was built under, reading windows included. An artefact that declares none is checked at
+the version the step names in `against` (`"KMI 0.3.8"`). A step whose `against` contradicts the artefact's own
+declaration is a broken document.
+
+**The result.** For each clause: `holds`, `violated`, or `not-evaluated`, with a reason and, for a violation,
+where. The step passes when every clause holds, and with `expect: "reject"` when at least one is violated.
+`not-evaluated` never passes either form. It is the answer when the runner does not implement the declared
+version, when the relation registry it holds lacks a relation the pack uses, or when an earlier failure leaves
+nothing to check, and it says nothing against the artefact. `${step}` binds this result (§2.1).
+
+A pack that holds `local-only` records violates KGP§7.2 unless the step declares `"boundary": "inside"`, which
+states that the check is run inside the project the pack was built in.
+
+**What a pass does not mean.** The artefact is conformant. The participant that made it may still refuse a
+valid pack, answer a `fetch` wrongly, or assert false things in perfect form. No live scenario is satisfied by
+a `validate` step, and the ratification gate ([`README.md`](README.md#the-ratification-gate)) is not either.
+
+A complete document, with an artefact that must fail beside one that must pass, is
+[`../schemas/fixtures/conformance-scenario/grounding-pack-static.json`](../schemas/fixtures/conformance-scenario/grounding-pack-static.json).
+The runner is downstream ([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)); koine's own fixture
+guard checks its examples and is not one.
+
 ## 4. Execution & observation model
 
-1. **Discover** participants via the registry; **open direct** MCP/A2A links (no proxy).
+1. **Discover** participants via the registry; **open direct** MCP/A2A links (no proxy). A document with
+   no participants opens none.
 2. **Run** steps (honoring `after` / `timeout_ms`), recording every request, response, and
    stream frame into an **observation log** (each entry stamped with participant, plane, KINP ids
    touched, transaction time); a step exceeding its `timeout_ms` fails liveness rather than
@@ -132,6 +196,11 @@ four planes:
 - **Control (KCB):** `capability_path_exists(from, to)`, `cost_within_ceiling(invoke, budget)`,
   `tier_resolved(invoke, tier)`, `dangling_ref_tolerated(ref)`, `refused(step)` (a step with
   `expect: reject` was correctly refused — e.g. an unauthorized `fetch` or over-ceiling `invoke`).
+- **Artefacts (§3.1):** `conforms_to(result, clause)` and `violates(result, clause)` read one clause out of a
+  `validate` result: `holds` and `violated` respectively, and `not-evaluated` fails both. The clause MUST be
+  one the row for that `kind` lists. `normalizes_to(claim, hash)` derives the claim's id under KGP §3.2 at the
+  version the document declares, and compares it with the bare `sha256-<hex>`. It is KGP §3.3's test vector
+  in executable form. The three read nothing but the artefact, so §5.1 does not reach them.
 - **Liveness/timing:** `completes(step)`, `always_completes(scenario)` (the zero-spend property).
 - **Determinism/invariants:** `structure_matches(a, b)` (the outputs may differ in generated
   bytes/content, but their declared structural or cross-plane invariants match — for example,
@@ -747,7 +816,22 @@ a demotion, so 0.3.0 re-enters at the **ordinary, conformance-gated** rule: a fu
 a clean re-validation **and** the machine-replayable artefact, which for this spec is the attempt at
 the nine documents and is the part already paid.
 
+**§3.1 is new and has been walked once, on paper (2026-12-24).** Attempt 4 of
+[`../scenarios/kcs-format-stress.md`](../scenarios/kcs-format-stress.md#attempt-4-kcsgrounding-pack-static-2026-12-24)
+encodes the 2026-08-18 interop trial as a document and attacks the clause. No runner implements it. The single
+count above, *fold R and re-validate*, is restated and does not move; the re-validation now has §3.1 to read too.
+
 ## Changelog
+
+- **0.5.0** (2026-12-24) — **Candidate.** Added **§3.1, `validate`**, which closes **INT-11** of the interop trial
+  and koine's half of the implementability audit's **IMP-16**: a document may bring artefacts, a `validate` step
+  checks one against the spec that defines it, clause by clause, and no second party has to exist. §2's
+  `participants` may be empty, §3 gains the step, §4 opens no link for such a document, and §5 gains
+  `conforms_to`, `violates` and `normalizes_to`. The first runnable document in this repository is
+  `schemas/fixtures/conformance-scenario/grounding-pack-static.json`. **Minor**: a runner of 0.4.0 does not know the
+  step and must refuse the document. A 0.4.0 document runs unchanged. **Not** folded: delta **R**, §7
+  question 1, §7 question 3 (though a `validate` result is reported per clause, which that question asks of
+  every assertion). The status does not move and no count closes.
 
 - **0.4.0** (2026-09-12) — **Candidate.** Added **§9, the exchange record**, and **§5.1, the
   evidence-precedence rule** — two halves of one fold, published together because the first is

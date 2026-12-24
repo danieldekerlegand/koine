@@ -690,13 +690,14 @@ else; and a `ratified` status does not freeze the evidence behind it — the art
 while that check stays green downstream, and a failure there is a finding against this section,
 re-opening it the ordinary way. **Since 0.7.0** that evidence covers `kgp:licenseClass`, the term
 0.7.0 supersedes, and not `kgp:holdsLicenseClass`, the term it mints: extending the fixture to a
-two-class record is a re-ratification leg (see the 0.7.0 changelog entry).
+two-class record is a re-ratification leg (see the 0.7.0 changelog entry). **Since 0.8.1** the same extension
+owes the record node, `kgp:recordId`, `kgp:method`, the relation IRIs and the `w3id.org` root.
 
 The tracking marker `64-kgp-projection-roundtrip-fixture` was retired on 2026-08-22 on the
 understanding that the gate had closed, and that retirement was **premature**: the work it rested on
 delivered the emitter only. The remainder was taken by `87-kgp-projection-reader-and-roundtrip`,
-which closed it by reading the artifact rather than the flag. **This section now owns no open
-remainder and names no owner for one.**
+which closed it by reading the artifact rather than the flag. **On that day this section owned no
+open remainder.** It has owned the extension above since 0.7.0, downstream and unowned.
 
 **And it was not the only count.** KGP's promotion answers to a second gate as well —
 [`README.md`](README.md#the-ratification-gate) requires a machine-replayable KCS encoding of the

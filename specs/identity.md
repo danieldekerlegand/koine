@@ -76,7 +76,7 @@ knowledge.
 https://id.<root>/<kind>/<namespace>/<local-id>
 ```
 
-- `<root>` — the ecosystem's identity domain. **Placeholder:** `id.koine.example`
+- `<root>` — the ecosystem's identity domain. **Placeholder:** `koine.example`
   (production root TBD).
 - `<kind>` — one of: `ent` | `claim` | `asset` | `world` | `agent` | `activity` | `src`.
 - `<namespace>` — the minting authority (§3.4), alone or followed by a world it mints in (§5) or by
@@ -184,7 +184,7 @@ id(world, worldsim, alderforest)
 ```
 
 A **URN alternative** (`urn:koine:<kind>:<namespace>:<local-id>`) is reserved for
-contexts that reject `https` IRIs; IRIs are preferred because resolvability is the point.
+contexts that reject `https` IRIs, with `#` written `;` as in §3.5's IRI form; IRIs are preferred because resolvability is the point.
 
 ### 3.4 Namespace registry
 
@@ -278,8 +278,11 @@ triplet    = "%" 2( 0-9 / a-f )                    ; one UTF-8 octet, lowercase 
 **Parsing.** Split on `:`, which appears nowhere inside a segment. The last segment is the local id, the
 one before it is the kind, and what precedes the kind is the namespace. That leaves a prefix alone
 (three segments), `<prefix>:local` (four) or `<prefix>:world:<world-name>` (five). A string with any other
-shape, or with a kind outside the list, is not a KINP id. A consumer refuses it or reports it, and MUST
-NOT repair it.
+shape, or with a kind outside the list, is not a KINP id. Neither is one whose local id or world name is not
+what the encoding rule below produces: `refkb:ent:%6eapoleon` fits the grammar and is a second spelling of
+`napoleon`, and `%ff`, `%2e` and a decomposed `e%cc%81` have no conformant minter. A consumer refuses either
+kind or reports it, and MUST NOT repair it. The test is to decode each local id and world name, encode it
+again and compare.
 
 **Percent-encoding has one form.** Take the local id's text in Unicode NFC, then its UTF-8 octets. An
 octet the grammar admits literally at that position is written literally, and every other octet as a
@@ -309,8 +312,10 @@ wikidata:ent:q517                          → https://id.koine.example/ent/wiki
 ```
 
 The mapping is reversible. An IRI may have been normalized in transit, so whoever recovers a CURIE from
-one decodes the triplets of each segment and encodes them again by the rule above. That returns the one
-spelling whatever the intermediary did. `;` is safe as the marker because it is reserved: a normalizer
+one **first** splits each path segment on its literal `:` and `;`, then decodes and re-encodes each part by the
+rule above, then joins them again with `;` written `#`. That returns the one spelling whatever the
+intermediary did. The order matters: decoded whole, a fork `alderforest;save-7f` and a world whose name
+contains a semicolon, `alderforest%3bsave-7f`, become the same text. `;` is safe as the marker because it is reserved: a normalizer
 does not turn an encoded `%3b` into it.
 
 ---
@@ -572,14 +577,15 @@ Assertions without an explicit world default to the producer's declared world.
 |---|---|---|
 | **Assertion** | `claim` id = hash of the normalized claim (predicate + args in canonical order + world). | **Never.** |
 | **Asset** | `asset` id = hash of the bytes (algorithm-prefixed: `blake3-…`, `sha256-…`). | **Never.** |
-| **Entity** | Mint a **provisional local** id immediately: `<ns>:ent:<uuid-or-hash>` (or `<ns>:local:…`). | **Never at creation.** |
+| **Entity** | Mint a **provisional local** id immediately: `<ns>:ent:<uuid-or-hash>` (or `<ns>:local:ent:<id>`). | **Never at creation.** |
 
 **An assertion's namespace attributes; its hash identifies (NORMATIVE).** An assertion's identity is
 the `sha256-<hex>` of the normalized claim (KGP §3.1), and it has no namespace in it. The CURIE
 `<ns>:claim:sha256-<hex>` puts in front of that hash the namespace of the participant that asserted
 it, so two participants asserting one fact in one world carry two CURIEs over one hash. A participant
 MUST compare, deduplicate and merge assertions on the hash part, and MUST NOT rewrite another
-participant's namespace into its own. This is particular to `claim`: for every other kind the whole
+participant's namespace into its own. The namespace of a claim is a bare prefix: a claim's world is inside
+the hash already. This is particular to `claim`: for every other kind the whole
 CURIE is the identifier.
 
 The **resolver** (§8) later reconciles provisional locals against canonical entities and
@@ -699,7 +705,8 @@ Assets **attach to entities by identifier** — media is not a node type in the 
 graph; it hangs off entities in the fabric. `source_world` is **required for an ingested asset that
 depicts a world**, and is `null` for a generated one (a synthesized narration, a render), which depicts
 none (KMI §2, delta H; IMP-17). A participant MUST NOT refuse a generated asset for the `null`, and MUST
-NOT write `null` for an ingested asset whose world it merely does not know. The field is (delta A) how the firewall (§4.3) engages on ingested media — knowledge extracted from an
+NOT write `null` for an ingested asset whose world it merely does not know: it mints a world for that source
+(§5) and names it, and what the world turns out to be is asserted later (§4.2). The field is (delta A) how the firewall (§4.3) engages on ingested media — knowledge extracted from an
 asset lands in the asset's `source_world`, never silently in consensus reality.
 
 **Out of scope (delta E):** `asset` ids are byte-exact hashes and do *not* capture perceptual

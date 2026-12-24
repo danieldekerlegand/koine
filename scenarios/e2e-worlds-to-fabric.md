@@ -552,10 +552,14 @@ string in `specs/`, `schemas/`, `registry/`, `scenarios/`, `policy/` and `docs/`
 
 | What | Result |
 |---|---|
-| Distinct strings read | 117 |
+| Distinct strings read | 119 |
 | Admitted by the grammar | 88. Each expands to an IRI and comes back byte-identical, both directly and after a normalizer that uppercases percent hex and decodes unreserved characters |
+| Refused, and missed by the first reading of this table | 2 provisional ids with no kind, `analyzer:local:e-8842` (Step 4) and `archivekb:local:e-2210` in the federation scenario. KINP §6 offered that form until 0.6.0. The present spelling is `analyzer:local:ent:e-8842`; the steps are left as walked |
 | Refused, correctly | 7 are legacy or example text about another form (`analyzer:run/1a2b`, `subscribe:world/…`, `hf:model:…`, `wikidata:ent:Q517` quoted as a wrong spelling); 11 are cut off by an ellipsis or a placeholder |
 | Refused, and a real defect | 11 strings with a kind KINP §3.1 does not have: `refkb:model:…`, `orchestrator:model:…`, `provider:org:…`, `kgp:pack:…`. All come from KFT's examples. On the board as `kft-kind-segments` |
+
+**Spellings the grammar's shape admits and the encoding rule refuses:** `refkb:ent:%6eapoleon`, `x:ent:%ff`,
+`x:ent:%2e`, `x:ent:e%cc%81`. The first text of §3.5 left them to the reader, and a review caught it.
 
 **Hostile cases.** `%C3%A9`, a literal `Q517`, `wikidata:Q517`, a leading `-`, an unknown shape
 (`a:b:c:ent:x`), a kind as a prefix (`ent:ent:x`) and a world inside a world are refused. `%51wen`, `a%3bb`,

@@ -10,7 +10,7 @@ relations, and provenance; [`capability-bus.md`](capability-bus.md) (KCB 0.5.x) 
 capability shape, verbs, cost, and grants; [`grounding-pack.md`](grounding-pack.md) (KGP 0.8.x)
 for knowledge training data and the egress/license/trust axes; [`media-interchange.md`](media-interchange.md)
 (KMI 0.3.x) for media training data and weight/export assets;
-[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.4.x) for eval/reward.
+[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.5.x) for eval/reward.
 
 > **How to read these pins — track-current, `MAJOR.MINOR.x`.** Every pin above is spelled
 > `MAJOR.MINOR.x` and names the plane's **current published version**, not its last-ratified one.
@@ -1420,7 +1420,7 @@ is a **precondition on the status transition**, and it is recorded rather than q
 closed, because *closed by `chief/71`* was true on 2026-08-13 and has not been true since.
 
 **The precondition was met again on 2026-12-24 (0.8.1).** The five pins read KINP 0.6.x, KCB 0.5.x, KGP 0.8.x,
-KMI 0.3.x and KCS 0.4.x, and the cited sections were re-read against those texts:
+KMI 0.3.x and KCS 0.5.x, and the cited sections were re-read against those texts:
 
 | Cited | What had moved | Here |
 |---|---|---|

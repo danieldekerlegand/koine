@@ -1304,7 +1304,8 @@ vocabulary.
   fold**. **No version and no clause moved for the walk**: §1–§6, §8, §9 and every normative clause of
   §7 byte-unchanged, no `asset` id moves, no schema twin touched; the edit is §7.1's gate paragraph, a
   changelog entry and a scenario section.
-- `specs/conformance-scenario.md` — KCS 0.4.0, **candidate**. Declarative, replayable scenarios
+- `specs/conformance-scenario.md` — KCS 0.5.0, **candidate** (0.5.0, 2026-12-24: §3.1's `validate` step checks a supplied artefact with no
+  second party, INT-11; the runner is downstream and delta R is untouched). Declarative, replayable scenarios
   driving participants over their real MCP/A2A connections; cross-plane assertion vocabulary.
   The 0.3.0 determinism fold adds `structure_matches(a, b)` and requires generated-output
   scenarios to assert stable structure/invariants rather than exact bytes/content; §7.1 and §7.3

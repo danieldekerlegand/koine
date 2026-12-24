@@ -1,0 +1,113 @@
+{
+  "kcs_version": "0.5.0",
+  "id": "kcs:grounding-pack-static",
+  "title": "A grounding pack, checked without a second party",
+  "timeout_ms": 10000,
+  "participants": [],
+  "artifacts": {
+    "pack": {
+      "kind": "grounding-pack",
+      "path": "../grounding-pack.json",
+      "sha256": "sha256-fb7fd8d8965dbbfce7df4a66def1a7f80750fa9662c7b5fc3d7b373ceebfcb7d"
+    },
+    "altered": {
+      "kind": "grounding-pack",
+      "path": "altered-pack.json",
+      "sha256": "sha256-0c17f07248305270aa3be74cd44156c9af5dcc5d4f20751483f4e58567afd2be"
+    },
+    "v1": {
+      "kind": "claim",
+      "value": {
+        "world": "worldsim:world:alderforest",
+        "relation": "cine:commands",
+        "subject": "worldsim:world:alderforest:ent:npc-renaud",
+        "object": "worldsim:world:alderforest:ent:army-of-ash"
+      }
+    },
+    "v2": {
+      "kind": "claim",
+      "value": {
+        "world": "worldsim:world:alderforest",
+        "relation": "co_occurs",
+        "subject": "worldsim:world:alderforest:ent:banner-9",
+        "object": "worldsim:world:alderforest:ent:banner-100"
+      }
+    },
+    "v3": {
+      "kind": "claim",
+      "value": {
+        "world": "worldsim:world:alderforest",
+        "relation": "cine:reads",
+        "subject": "mediastore:ent:frame-9",
+        "object": "EXIT"
+      }
+    },
+    "v4": {
+      "kind": "claim",
+      "value": {
+        "world": "worldsim:world:alderforest",
+        "relation": "cine:says",
+        "subject": "worldsim:world:alderforest:ent:npc-renaud",
+        "object": "He said \"ha\u0302te-toi\" \\ go"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "good",
+      "step": "validate",
+      "artifact": "pack"
+    },
+    {
+      "id": "bad",
+      "step": "validate",
+      "artifact": "altered",
+      "expect": "reject"
+    },
+    {
+      "id": "good_claims",
+      "step": "assert",
+      "that": "conforms_to(${good}, KGP\u00a73)"
+    },
+    {
+      "id": "good_pack_id",
+      "step": "assert",
+      "that": "conforms_to(${good}, KGP\u00a72.1)"
+    },
+    {
+      "id": "bad_schema_holds",
+      "step": "assert",
+      "that": "conforms_to(${bad}, KGP\u00a72)"
+    },
+    {
+      "id": "bad_claims_hold",
+      "step": "assert",
+      "that": "conforms_to(${bad}, KGP\u00a73)"
+    },
+    {
+      "id": "bad_pack_id",
+      "step": "assert",
+      "that": "violates(${bad}, KGP\u00a72.1)"
+    },
+    {
+      "id": "v1_id",
+      "step": "assert",
+      "that": "normalizes_to(v1, sha256-f9993df20972ff4437b3189561ece6d2dbf2e52832bcf40b6684df0189412154)"
+    },
+    {
+      "id": "v2_id",
+      "step": "assert",
+      "that": "normalizes_to(v2, sha256-0ff0bd9ca0dd5b8a90f566ac263d0f4f674b51b1a6d451a3a2bc976163c36d66)"
+    },
+    {
+      "id": "v3_id",
+      "step": "assert",
+      "that": "normalizes_to(v3, sha256-1893b75a06fa5a3ecee321795a7cf0f484f20934b240109255b733da3af726d2)"
+    },
+    {
+      "id": "v4_id",
+      "step": "assert",
+      "that": "normalizes_to(v4, sha256-848cc061c266c3022880600f371731912feed2aeb05ab852629cd630e12b0cea)"
+    }
+  ]
+}

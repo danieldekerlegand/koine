@@ -136,6 +136,44 @@ forward; assertion extensibility and recording fidelity remain open.
 
 ---
 
+## Attempt 4 — `kcs:grounding-pack-static` (2026-12-24)
+
+The [2026-08-18 interop trial](../docs/reference/interop-trial.md) tried to encode itself as a KCS document and
+could not (INT-11). KCS 0.5.0 §3.1 adds the step it lacked. This attempt writes that document,
+[`grounding-pack-static.json`](../schemas/fixtures/conformance-scenario/grounding-pack-static.json), and attacks
+the clause. It is a hand walk: no runner implements `validate` yet.
+
+**The document.** Two packs and four claims, no participants. The second pack is the golden one with a single
+`confidence` changed from 0.9 to 0.8. It still satisfies the schema and every claim id still re-derives, because
+confidence is outside the claim hash. Only KGP §2.1 catches it, and the document asserts all three facts.
+
+| Trial check | Expressed as | |
+|---|---|---|
+| do two producers' ids for one claim agree | `normalizes_to` on KGP §3.3's four vectors | ✅ |
+| does the pack satisfy the schema | `conforms_to(${good}, KGP§2)` | ✅ |
+| is the pack id what the records say | `conforms_to(${good}, KGP§2.1)` | ✅ |
+| may this licence be admitted | not expressible, rightly: admission is the consumer's policy. Whether the id is **classified** is KGP§7.1 | ✅ |
+| `local-only` content | KGP§7.2, with `boundary` | ✅ after the first attack below |
+
+**Attacks on the draft.** Each changed the text before it was published.
+
+| Attack | What the draft did | Now |
+|---|---|---|
+| A producer validates its own in-tier pack, which holds `local-only` records | failed a conformant pack | the step says which side of the boundary it is on, and silence means outside |
+| The runner's registry is older than the pack's | a missing relation read as a wrong claim id | `not-evaluated`, which passes nothing and accuses nobody |
+| `expect: "reject"` on a pack the runner cannot read | passed, because the check did not succeed | only a `violated` clause satisfies it |
+| A runner checks the schema and reports the clause | a pass on the altered pack | the clause is the schema and the prose; the altered pack is the case that shows it |
+| A pack built under 0.7.0 is checked by a current runner | its old `pack_id` failed 0.8.0's formula | the artefact's declared version governs |
+| The file changed since the document was written | a verdict about different bytes | the document is broken, and says so |
+| A green run is cited as a participant's conformance | nothing said otherwise | §3.1 says what a pass does not mean |
+
+**Residuals, declared.** The clause list per kind is prose, so two runners could check a clause with different
+thoroughness and both say `holds`; the altered pack narrows that for KGP§2.1 and nothing narrows it for the rest.
+Six kinds of artefact the schemas model (the two canonical exports, the entity snapshot, the dataset header, a KMI
+envelope and a served manifest) have no row. A row is added when someone needs one.
+
+---
+
 ## Downstream results
 
 > **What this section is.** The recorded result of a **downstream run** of this pressure test's

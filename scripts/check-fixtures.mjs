@@ -8,7 +8,9 @@
  *   1. Every `schemas/fixtures/<name>.json` validates against `schemas/<name>.schema.json`. A keyword
  *      this small evaluator does not implement is an error, never a silent pass.
  *   2. The golden pack is what KGP says it is: each claim id re-derives (§3), the four TSV files are in
- *      row order, the JSON twin holds the same records, and `pack_id` recomputes (§2.1).
+ *      row order, every cell equals the JSON twin's (§4.2), and `pack_id` recomputes (§2.1).
+ *   3. The example KCS document (§3.1) names files with the bytes it says, its claims normalize to the ids
+ *      it says, and its altered pack passes the schema while its `pack_id` belongs to other records.
  *
  * Usage: node scripts/check-fixtures.mjs
  */
@@ -99,13 +101,45 @@ for (const f of fixtures) {
 const DIR = 'schemas/fixtures/grounding-pack';
 const pack = JSON.parse(read(`${DIR}.json`));
 const same = (what, got, want) => { if (got !== want) errors.push(`golden pack, ${what}: ${got} != ${want}`); };
-const cell = (s) => s.replace(/\\(.)/g, (_, c) => ({ t: '\t', n: '\n', r: '\r', '\\': '\\' })[c]);
+const esc = (s) => s.replace(/[\\\t\n\r]/g, (c) => ({ '\\': '\\\\', '\t': '\\t', '\n': '\\n', '\r': '\\r' })[c]);
+/** One JSON record as a §4.2 line. A member with no column is an error here: the golden pack has none. */
+const COLUMN = {
+  valid_start: 'valid_time.start', valid_end: 'valid_time.end', source: 'provenance.source',
+  source_url: 'provenance.source_url', retrieved_at: 'provenance.retrieved_at', reproduction: 'provenance.reproduction',
+  prov_agent: 'prov.agent', prov_activity: 'prov.activity', prov_asserted: 'prov.asserted', prov_method: 'prov.method',
+};
+function line(r, names) {
+  const left = structuredClone(r);
+  const types = argTypes.get(r.relation);
+  const take = (path) => {
+    const parts = path.split('.');
+    const last = parts.pop();
+    const at = parts.reduce((o, k) => o?.[k], left);
+    const v = at?.[last];
+    if (at) delete at[last];
+    return v;
+  };
+  const cells = names.filter((n) => n !== 'extra').map((n) => {
+    let v = take(COLUMN[n] ?? n);
+    if (n === 'subject') v = argument(v, types[0]);
+    if (n === 'object') v = argument(v, types[1]);
+    if (n === 'confidence') v ??= left.provenance?.confidence;
+    return v === undefined || v === null ? '' : esc(typeof v === 'string' ? v : jcs(v));
+  });
+  delete left.provenance?.confidence;
+  for (const k of ['prov', 'provenance', 'valid_time']) if (left[k] && !Object.keys(left[k]).length) delete left[k];
+  return [...cells, Object.keys(left).length ? esc(jcs(left)) : ''].join('\t');
+}
 const rows = (text) => text.replace(/\n$/, '').split('\n');
 
 const argTypes = new Map();
+const symmetric = new Set();
 for (const f of ['relations.tsv', ...readdirSync('registry/relations').map((x) => `relations/${x}`)]) {
   const [head, ...body] = rows(read(`registry/${f}`)).filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t'));
-  for (const r of body) argTypes.set(r[0], r[head.indexOf('arg_types')].split('|'));
+  for (const r of body) {
+    argTypes.set(r[0], r[head.indexOf('arg_types')].split('|'));
+    if (r[head.indexOf('symmetric')] === 'true') symmetric.add(r[0]);
+  }
 }
 const argument = (v, type) =>
   type === 'string' ? `"${v.normalize('NFC').replace(/[\\"]/g, '\\$&')}"` : String(v);
@@ -126,13 +160,34 @@ for (const f of files) {
   bytes.push(`${f}.tsv\n`, text);
   const [head, ...body] = rows(text);
   same(`${f}.tsv row order`, body.join('\n'), [...body].sort((x, y) => Buffer.compare(Buffer.from(x), Buffer.from(y))).join('\n'));
-  const names = head.split('\t');
-  const key = names[0];
-  same(`${f} in both encodings`, body.map((l) => cell(l.split('\t')[0])).sort().join(), pack[f].map((r) => r[key]).sort().join());
+  same(`${f} in both encodings`, body.join('\n'), pack[f].map((r) => line(r, head.split('\t'))).sort((x, y) => Buffer.compare(Buffer.from(x), Buffer.from(y))).join('\n'));
 }
 same('pack_id', sha(bytes.join('')), pack.pack_id);
 const { entities, assertions, links, provenance, ...envelope } = pack;
 same('manifest.json', read(`${DIR}/manifest.json`), `${jcs(envelope)}\n`);
+
+// ---------------------------------------------------------------- 3. the example scenario document
+
+const KCS = 'schemas/fixtures/conformance-scenario';
+const doc = JSON.parse(read(`${KCS}/grounding-pack-static.json`));
+const claimId = ({ world, relation, subject, object }) => {
+  const types = argTypes.get(relation);
+  const args = [argument(subject, types[0]), argument(object, types[1])];
+  if (symmetric.has(relation)) args.sort((x, y) => Buffer.compare(Buffer.from(x), Buffer.from(y)));
+  return sha(`${world}|${relation}(${args.join(',')})`);
+};
+for (const [name, a] of Object.entries(doc.artifacts)) {
+  if (!a.path) continue;
+  const text = read(`${KCS}/${a.path}`);
+  if (sha(text) !== a.sha256) errors.push(`${doc.id}: ${name} is ${sha(text)}, not the bytes the document names`);
+  errors.push(...check(docs.get(`${a.kind}.schema.json`), JSON.parse(text), `${a.kind}.schema.json`, name));
+}
+for (const { that = '' } of doc.steps) {
+  const m = /^normalizes_to\((\w+), (\S+)\)$/.exec(that);
+  if (m && claimId(doc.artifacts[m[1]].value) !== m[2]) errors.push(`${doc.id}: ${that} does not hold`);
+}
+const altered = JSON.parse(read(`${KCS}/${doc.artifacts.altered.path}`));
+if (altered.pack_id !== pack.pack_id || jcs(altered) === jcs(pack)) errors.push(`${doc.id}: the altered pack no longer shows a wrong pack_id`);
 
 if (errors.length) {
   console.error(`fixtures: ${errors.length} problem(s)`);
