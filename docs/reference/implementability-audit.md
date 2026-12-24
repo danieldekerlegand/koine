@@ -610,7 +610,8 @@ is the newer evidence.
   its other half, a runner.
 
 - **2026-12-24** — **IMP-6, IMP-10, IMP-11, IMP-13, IMP-17 and IMP-18 closed** by KINP 0.6.0, KGP 0.8.1, the
-  schemas and a fixture guard. § 3.6 gains the *CLOSED* subsection. IMP-16 is the one finding left open.
+  schemas and a fixture guard. § 3.6 gains the *CLOSED* subsection. IMP-16 is left open, beside
+  IMP-14's known gap.
 
 - **2026-12-24** — **IMP-1…IMP-5, IMP-8, IMP-9 and IMP-15 closed** by KGP 0.8.0 and KINP 0.5.1. Each
   finding keeps its text and is tagged; §§ 3.1, 3.2, 3.4 and 3.6 gain a *CLOSED* subsection saying what

@@ -23,7 +23,7 @@
       "type": "array",
       "items": { "type": "string", "minLength": 1 },
       "minItems": 1,
-      "description": "The world CURIEs this pack is scoped to (KINP §5), e.g. `refkb:world:consensus-reality`. Sorted by Unicode code point, without duplicates, in the canonical form."
+      "description": "The world CURIEs this pack is scoped to (KINP §5): exactly the set of its assertion and link records' `world` values (KGP §2.1). Sorted by Unicode code point, without duplicates, in the canonical form."
     },
     "kind": {
       "type": "string",

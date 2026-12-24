@@ -39,7 +39,7 @@ KGP does **not** define media/asset transfer (that is `media-interchange.md`), r
 semantics, or storage engines.
 
 **Upstream pins.** KGP names external standards in three normative places — §4.1's annotation
-vocabulary (W3C PROV-O, W3C OWL-Time, DCMI Metadata Terms, JSON-LD as the wire form) and §7.1's
+statement model and vocabulary (RDF-star, W3C PROV-O, W3C OWL-Time, DCMI Metadata Terms, XSD datatypes, JSON-LD as a wire form) and §7.1's
 SPDX licence identifiers, joined since 0.8.0 by RFC 8785 for number form and JSON cells (§3.2 rule 5,
 §4.2), Unicode for NFC and ISO 8601 for date/times (§3.2) — and one rationale place, §3.4's argument from RDF / RDFC-1.0. Every one
 of those is pinned to a version or dated revision in
@@ -104,7 +104,11 @@ pack_id    :=  "sha256-" · lowerhex( SHA-256( PACK_INPUT ) )
 completely, row order and final `LF` included; a file with no rows is its header line. `HEAD` is the
 JSON object with exactly the members `basis`, `dialect`, `kind` and `worlds`, serialized per RFC 8785
 (§4.2, *JSON cells*). `basis` is `null` for a snapshot, and `worlds` is sorted ascending by Unicode
-code point with duplicates removed. A pack received in another encoding is converted to the TSV and
+code point with duplicates removed.
+`worlds` is **exactly the set of `world` values its assertion and link records carry**, an equivalence link's
+included (§3.1), so it is not a second thing two producers can disagree about. A pack holding neither kind of
+record names the one world its producer declares (KINP §5). A consumer MUST check it against the records and
+reject the pack, with a report, on a mismatch. A JSON pack that lists `worlds` in another order is converted. A pack received in another encoding is converted to the TSV and
 hashed there; no other encoding has a `pack_id` of its own.
 
 **What is inside.** Every record, and the four envelope members that change what a consumer does with
@@ -236,7 +240,7 @@ carries: the same hash, with the namespace of the participant that asserted it i
   arguments, in the order they are hashed: the world the first world-scoped argument is scoped to
   (`worldsim:world:alderforest` for `…:alderforest:ent:npc-renaud`). Where no argument is world-scoped, a pair
   of world ids included, it is the `consensus-reality` world of the asserter's own identity authority (KINP
-  §5). A producer MUST NOT emit such a link under another world. So participants of one authority reach one id
+  §5), or the asserter's declared default world where it has designated no authority (KINP §6). A producer MUST NOT emit such a link under another world. So participants of one authority reach one id
   for one link, and participants of two reach two for a link between unscoped ids, as KINP §6 has it for every
   other claim. The links still agree: an equivalence view reads their arguments.
 
@@ -273,7 +277,8 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
    (`wikidata:ent:q517`). An argument the grammar does not admit is not canonicalizable. A provisional-local id is emitted as-is (it will re-normalize post-reconciliation
    — KINP §6).
 4. **World** — the claim's world as a canonical CURIE, prepended as shown. A claim with no
-   explicit world uses the producer's declared default world (KINP §5).
+   explicit world uses the producer's declared default world (KINP §5). An equivalence link never does by
+   default; §3.1 fixes its world.
 5. **Literal arguments** — the rule for a position the registry types with a literal token,
    and for no other. **The token names the branch**; a producer does not choose among the
    branches below, it reads which one applies:
@@ -531,8 +536,17 @@ rejects projects to none.
 Per [ADR-0006](../decisions/ADR-0006-kgp-rdf-prov-jsonld-relationship.md), the mapping onto the
 RDF stack is **specified here rather than left to implementers**, so that alignment is testable
 instead of asserted. RDF-star supplies statement-level annotation, W3C PROV supplies the
-provenance vocabulary this spec's `prov` shape (§2) was already shaped after, and JSON-LD is the
+provenance vocabulary this spec's `prov` shape (§2) was already shaped after, and JSON-LD is a
 wire form; none of the three is canonical, and none is authoritative on ingest.
+
+**Which RDF-star (NORMATIVE).** The Community Group report of 2021-12-17, pinned in
+[`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md). There a *quoted triple* is
+the triple itself, used as a subject, and `<< s p o >>` writes it. RDF 1.2 is a different model whose Turtle
+gives the same brackets another meaning, so an emitter MUST NOT hand this projection to a reader as RDF 1.2.
+**JSON-LD 1.1 has no quoted triple.** In that form each claim's quoted triple is written as one `rdf:Statement`
+node with `rdf:subject`, `rdf:predicate` and `rdf:object`, in the same named graph as the triple it describes,
+and that node carries what this section puts on the quoted triple. Nothing else changes, and a reader treats
+the node and the quoted triple as the same thing.
 
 | KGP construct | Projection |
 |---|---|
@@ -562,6 +576,7 @@ and a consumer MUST read them.
 kgp:      https://w3id.org/koine/ns/kgp#       koine-minted, defined by this section
 prov:     http://www.w3.org/ns/prov#           W3C PROV-O
 time:     http://www.w3.org/2006/time#         W3C OWL-Time
+rdf:      http://www.w3.org/1999/02/22-rdf-syntax-ns#     JSON-LD form only: Statement, subject, predicate, object
 dcterms:  http://purl.org/dc/terms/            DCMI Metadata Terms
 xsd:      http://www.w3.org/2001/XMLSchema#
 ```
@@ -655,7 +670,7 @@ Rules:
   MUST emit it per this mapping.
 
 Exercised by [`../scenarios/e2e-worlds-to-fabric.md`](../scenarios/e2e-worlds-to-fabric.md)
-(*Re-validation — KGP 0.5.0*): under this mapping the round-trip holds, the §3.3 convergence result
+(*Re-validation — KGP 0.5.0*): under that version's mapping the round-trip holds, the §3.3 convergence result
 is byte-unchanged, and the §7 filters survive every encoding. That pass raised two **minor
 projection findings** against this section and §4, and **both are now closed**. **KGP-1** — which
 `confidence` a claim carrying several `prov` records projects to ProbLog — is closed by §4's
@@ -836,7 +851,9 @@ received; that of a JSON pack over its conversion, whose rows the converter sort
 
 **Verification.** A reader of either encoding MUST re-derive each record's `claim` id from `world`,
 `relation`, `subject` and `object` per §3 and reject the record, with a report, where the hash part of
-`id` disagrees.
+`id` disagrees. In a pack declaring 0.8.0 or later it does the same to an equivalence link with a world-scoped
+argument whose `world` is not the one §3.1 derives. Where no argument is scoped, the reader cannot know which
+authority the asserter uses, so any world is accepted there, and the rule binds the producer alone.
 
 **Golden pack.** [`../schemas/fixtures/grounding-pack/`](../schemas/fixtures/grounding-pack/) holds the
 five files of one small pack and
@@ -1123,7 +1140,8 @@ Ratified 2026-07-17.
   *Added in review the same day, no clause moved:* that the w3id entry is requested and not yet merged, and a
   conditional in `grounding-pack.schema.json` for the rule that `embedding` needs `embedding_model`.
 
-  *And in a second review, also before publication, four clauses that were open.* **§3.1**: the `world` of an
+  *And in two further reviews, also before publication, clauses that were open.* **§4.1**: which RDF-star, and
+  how JSON-LD 1.1 writes a quoted triple. **§2.1**: `worlds` is the set of the records' worlds. **§3.1**: the `world` of an
   equivalence link follows from its arguments. **§3.2**: text is refused where it holds a code point
   KINP §3.5's pinned Unicode version does not assign, and a leap second has no form. **§4.2**: which arrays may be
   absent. **§5**: this version carries no rules. The first moves the claim id of a link whose producer picked

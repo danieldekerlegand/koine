@@ -155,8 +155,8 @@ confidence is outside the claim hash. Only KGP §2.1 catches it, and the documen
 | may this licence be admitted | not expressible, rightly: admission is the consumer's policy. Whether the id is **classified** is KGP§7.1 | ✅ |
 | `local-only` content | KGP§7.2, with `boundary` | ✅ after the first attack below |
 
-**Attacks on the draft.** Each changed the text before it was published. The four before the last came from an
-independent reviewer who wrote a checker from the prose.
+**Attacks on the draft.** Each changed the text before it was published. The five before the last came from two
+independent reviewers who each wrote a checker from the prose.
 
 | Attack | What the draft did | Now |
 |---|---|---|
@@ -169,11 +169,12 @@ independent reviewer who wrote a checker from the prose.
 | One record has a wrong id, another uses a relation the runner does not know | `violated` to one runner, `not-evaluated` to another | `violated` outranks, per clause and per step |
 | A 0.7.0 pack meets clauses 0.8.0 introduced | `holds` or `not-evaluated`, so green or red | `not-applicable`, for four named clauses |
 | A TSV pack's row and `pack_id` are both changed | passed, since the directory agrees with itself | the document names all five files' hashes |
+| A delta withdraws a claim held in another pack | one runner reports the claim-id clause as held, another cannot check the target's world | the clause names what it tests, and that is not among it |
 | A pack of facts declares `horn-safe` | violated for a producer's rule, held for a consumer's MAY | the clause is the producer's rule |
 | A green run is cited as a participant's conformance | nothing said otherwise | §3.1 says what a pass does not mean |
 
-**Residuals, declared.** The clause list per kind is prose, so two runners could check a clause with different
-thoroughness and both say `holds`; the altered pack narrows that for KGP§2.1 and nothing narrows it for the rest.
+**Residuals, declared.** The tests per clause are prose, so a runner can still implement one badly and say
+`holds`; the altered pack catches that for KGP§2.1 and nothing catches it for the rest.
 Six kinds of artefact the schemas model (the two canonical exports, the entity snapshot, the dataset header, a KMI
 envelope and a served manifest) have no row. A row is added when someone needs one.
 

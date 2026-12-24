@@ -118,22 +118,37 @@ file of the pack, all five, `{"manifest.json": "sha256-…", "entities.tsv": "sh
 
 | `kind` | Clauses |
 |---|---|
-| `grounding-pack` | KGP§2 (the document shape), KGP§2.1 (`pack_id`, and `manifest` against the records), KGP§2.2 (records), KGP§3 (every claim id re-derived), KGP§4.2 (both encodings: what makes that encoding malformed; canonical bytes for TSV only), KGP§5 (`dialect` is the tier §5 requires a producer to declare, whatever a consumer may tolerate), KGP§7.1 (each `license` is an identifier the policy file lists), KGP§7.2 (no `local-only` record) |
+| `grounding-pack` | the eight listed below |
 | `finetune-job` | KFT§3 (the document shape and id spellings), KFT§3.1 (`modality` and `method` are published tokens; their combination is violated only where KFT §3.1 names it as incompatible, `dpo` with `text-to-image`, because the table's `method` column is what is typical and the rest is each provider's admission check) |
 | `timeline` | KMI§4 |
 | `self-description` | ADR-0007 (the document shape) |
 | `claim` | none on its own; it is an operand of `normalizes_to` (§5) |
 
-A document shape is the published schema in [`../schemas/`](../schemas/) together with what the prose of the
-clause says and a schema cannot. A runner MUST NOT report a clause as holding on the schema alone where the
-clause says more.
+**What a clause name means here is what this section says it checks**, and nothing further. A spec's section holds
+rules a static check cannot see, and a runner that reports `holds` is reporting these tests:
+
+| Clause | Tests |
+|---|---|
+| KGP§2 | the published schema, over the JSON twin where the pack is TSV; every relation in the list §2 puts it in |
+| KGP§2.1 | `pack_id` recomputes; `worlds`, `manifest.counts` and `manifest.license_policy` match the records |
+| KGP§2.2 | a symmetric pair is in sorted order; `provenance.confidence`, where present, equals the record's |
+| KGP§3 | every argument is one its type and KINP §3.5 admit, every claim id re-derives, and every link whose world §4.2's *Verification* can derive has that world. The world of a `retracts` or `supersedes` is **not** tested, because the claim it names is usually in another pack |
+| KGP§4.2 | nothing §4.2 calls malformed for the encoding at hand; for TSV, the bytes are the canonical ones |
+| KGP§5 | `dialect` is the tier §5 requires a producer to declare, whatever a consumer may tolerate |
+| KGP§7.1 | every `license` is an identifier the policy file lists under a class, and a `US-GOV-PD` record has the `source_url` that file's rules require |
+| KGP§7.2 | no record is `local-only`, unless `boundary` says otherwise (below) |
+
+For the other kinds a document shape is the published schema in [`../schemas/`](../schemas/) and nothing more.
 
 **Which version governs.** The one the artefact declares (`kgp_version`, `kft_version`), so an older pack is
 held to the rules it was built under, reading windows included. An artefact that declares none is checked at
 the version the step names in `against` (`"KMI 0.3.8"`). A step that omits `against` for such an artefact, or
-whose `against` contradicts the artefact's own declaration, makes the document broken. A pack declaring
-`kgp_version` 0.7.x or earlier is checked for KGP§2, §3, §7.1 and §7.2; KGP§2.1, §2.2, §4.2 and §5 are
-`not-applicable` to it, because each states a rule 0.8.x introduced.
+whose `against` contradicts the artefact's own declaration, makes the document broken. For a pack declaring
+`kgp_version` 0.7.x or earlier, KGP§2.1, §2.2, §4.2 and §5 are `not-applicable`, because 0.8.x introduced what
+they test. KGP§2 is the schema alone. KGP§3 is one test: the hash in `id` is SHA-256 over `HASH_INPUT` built
+from the record's cells **as they stand**, with no judgement on their spelling, their world or the relation's
+name, and a pack whose records do not carry the four claim cells is `not-evaluated`. KGP§7.1 and §7.2 are tested
+as above.
 
 **The result.** For each clause, one of four, with a reason and, for a violation, where:
 
@@ -142,7 +157,7 @@ whose `against` contradicts the artefact's own declaration, makes the document b
 | `violated` | the runner found **one** place where the artefact breaks the clause, whatever else it could not check |
 | `not-evaluated` | it found none, and could not finish: it does not implement the declared version, its registry lacks a relation the pack uses, its policy file is older than the one the declared version names and lacks an identifier, or the artefact cannot be read far enough |
 | `not-applicable` | the clause has nothing to say about this artefact's declared version |
-| `holds` | it checked everything the clause says, and found none |
+| `holds` | it ran every test listed for the clause, and found none |
 
 A runner MUST NOT stop at the first problem: it evaluates every clause it can, so the result does not depend on
 the order it works in. A relation the runner's registry lacks makes KGP§3 `not-evaluated` for that record alone,
@@ -155,7 +170,7 @@ the artefact, and `not-applicable` blocks nothing. `${step}` binds this result (
 A pack that holds `local-only` records violates KGP§7.2 unless the step declares `"boundary": "inside"`, which
 states that the check is run inside the project the pack was built in.
 
-**What a pass does not mean.** The artefact is conformant. The participant that made it may still refuse a
+**What a pass does not mean.** The artefact conforms, as far as those tests reach. The participant that made it may still refuse a
 valid pack, answer a `fetch` wrongly, or assert false things in perfect form. No live scenario is satisfied by
 a `validate` step, and the ratification gate ([`README.md`](README.md#the-ratification-gate)) is not either.
 
@@ -848,7 +863,7 @@ count above, *fold R and re-validate*, is restated and does not move; the re-val
   question 1, §7 question 3 (though a `validate` result is reported per clause, which that question asks of
   every assertion). The status does not move and no count closes.
   *Corrected in review the same day, before publication:* how clause results combine, a fourth result
-  (`not-applicable`), five file hashes for a TSV pack, and what KGP§4.2, KGP§5 and KFT§3.1 mean as clauses. Each
+  (`not-applicable`), five file hashes for a TSV pack, and what each clause name tests. Each
   had let two runners return different verdicts on one document.
 
 - **0.4.0** (2026-09-12) — **Candidate.** Added **§9, the exchange record**, and **§5.1, the

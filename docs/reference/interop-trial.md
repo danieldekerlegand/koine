@@ -599,7 +599,8 @@ Five claims. One pack. The number the trial exists to produce:
 since been closed — C3 / INT-3, by the registry `arg_types` column and KGP 0.6.0 §3.2 — so a trial
 re-run against today's tree would converge C3 at the hash. It is left standing rather than edited,
 for the reason §0 gives: a computed measurement is evidence for the tree it was taken on, and
-quietly advancing it would be asserting a result nobody ran. The other four forks are open.
+quietly advancing it would be asserting a result nobody ran. The other four forks were open when this was
+written and closed on 2026-12-24 (§8).
 
 The one that converged did so because nothing in it was under-specified, and then lost convergence
 at the identifier. That is the finding in one line: **§3's mechanism is sound and its perimeter is
