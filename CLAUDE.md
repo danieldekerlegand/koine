@@ -493,7 +493,7 @@ vocabulary.
   (iii)'s re-run returned against it, gating count (iii) alone; (2) is now the **MT-2 + MT-3** fold (§3 and §4.4c, two edits for two findings) that
   count (i)'s re-run returned against **MT-1**, folded at 0.5.6/0.5.7 and not reproducing; (3) **V-9 +
   V-11** (§7.1); (4) is now the **V-16 + AP-10** fold (§7.3g, one edit for two findings) that counts (ii) and (v) returned against **V-10 + BP-8 + AP-9**, folded at 0.5.4/0.5.5 and none of the three reproducing; (5) is now the **BP-9 + BP-10** fold (§4.2b/§4.2d, one edit for two findings) that count (iv)'s re-run returned against **BP-7**, folded at 0.5.8 and not reproducing; (6) **DR-7**, the encoding extension to the F1–F13 set — **DONE 2026-09-12**
-  (`agora:910`), which leaves KCB no artefact objection, **DR-12 and DR-13 being CLOSED** too (encoded at
+  (`agora:910`), **DR-12 and DR-13 being CLOSED** too, though §4.2's and §4.3's encodings predate 0.5.4 and later, so the same objection has restarted there and on §4.4c/§4.5/§4.6 (encoded at
   `agora 378fd3c`, re-verified 2026-09-03 by **running** the gates at `agora c971fc2`: coverage 3
   passed, evidence 13 passed, both entries `green`/`partial-live` and naming §4.2 and §4.3 as what they
   gate); (7) **W3**, external to koine. Items 1–5 are additive and KCB-only; 6 and 7 are not koine work
@@ -1671,8 +1671,9 @@ vocabulary.
   `kcs:audio-modalities` over AU-1…AU-6), because an encoding deliberately does not assert an unfolded
   delta; (2) a green encoding is evidence only for what it **encodes**, and three clauses no assertion
   reaches are recorded (DR-3 KGP §4.1 round-trip, DR-4 KMI M-1, DR-5 KFT §3.3/§8.1); (3) every scenario
-  has an encoding, and the artefact objections left are **DR-4** for KMI and the **KGP**
-  `kcs:worlds-to-fabric` extension for 0.6.0/0.7.0 — an encoding that *predates* its fold must be
+  has an encoding, and the artefact objections left are **DR-4** and 0.3.8's rule for KMI, the **KGP**
+  `kcs:worlds-to-fabric` extension for 0.6.0 onward, and KCB's folds after 0.4.7/0.4.8 on §4.2/§4.3
+  (with §4.4c, §4.5, §4.6) — an encoding that *predates* its fold must be
   **extended**, as DR-7's and DR-8's were on 2026-09-12 (`agora:910`), and **every future fold restarts
   that hazard**; (4) **the cross-repo obligation has no red light here in either direction** — nothing
   in `.chief/verify.sh` goes red when a scenario arrives without an encoding, and nothing goes green

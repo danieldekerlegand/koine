@@ -3025,7 +3025,8 @@ see that scenario's *Fold status*, which corrects the pass's own regression-set 
 **unowned**, and per **DR-7** re-running today's KCS encoding proves nothing about the fold: that
 encoding deliberately does not assert an unfolded delta, so it must be **extended** — through the
 declared-console-extension escape hatch KCS §7 open question 1 blesses and **V-8** measures the cost
-of — before a clean run can discharge this count.
+of — before a clean run can discharge this count. *(Extended downstream on 2026-09-12, `agora:910`;
+DR-7 is closed.)*
 
 **That re-run has now been walked twice, by hand, and this count does NOT close.** The first walk
 (2026-09-03) corrected the step list above — it mis-files **Step 6** exactly as the scenario's *Fold

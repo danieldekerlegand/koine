@@ -107,12 +107,12 @@ docs/reference/kcs-encoding-gate-verification.md  (+ 4 scenarios)
 $ .chief/verify.sh --list-gates | grep -c scenario     # 0 — no gate covers scenarios/ as scenarios
 ```
 
-`scenarios/README.md`'s **KCS encoding** column records that **twelve of thirteen** have an encoding
+`scenarios/README.md`'s **KCS encoding** column records that **all thirteen** have an encoding
 built and run downstream (*corrected 2026-09-03: it read "nine of twelve … and three do not",
 findings DR-11/DR-12/DR-13; all three were closed downstream on 2026-08-26 and this page, like every
 other, did not learn for a week. Corrected again 2026-09-12: the thirteenth scenario arrived with no
 encoding, **DR-14** — the same finding from the other direction, and named on arrival this time,
-which is the only remedy prose has*). The entry stands unchanged and its point sharpens: a static sweep over
+which is the only remedy prose has. It was closed the same day downstream, at `agora` `e0f7a9a`*). The entry stands unchanged and its point sharpens: a static sweep over
 this tree could not tell an unencoded scenario from dead scaffolding — both look identical from here,
 a Markdown file that no encoding cites — and it equally could not tell an encoded one from either.
 The register of record is prose, not a check, **in both directions**.
