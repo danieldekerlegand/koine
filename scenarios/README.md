@@ -174,7 +174,7 @@ sits on — an operand kept outside a content digest with a declared consequence
 Step 8 holds and Step 10 re-confirms MA-12, but **Step 9 reverses**: two conformant envelopes for one
 `asset` id may carry different policies, §7.1(e)'s MUST is written over *the asset* while every operand
 a holder can obtain is a property of *an envelope*, and nothing ranks them → new delta **MA-13** (High,
-structural, KMI-only and additive). That pass is still the whole of KINP's gate, one of KCB's five
+structural, KMI-only and additive). That pass is still the whole of KINP's gate, one of KCB's seven
 counts, and one of KMI's two; **KINP is not promoted** (its encoding predated the fold; it was
 extended on 2026-09-12, **DR-8** closed, which covers 0.4.0's clauses; 0.5.0's `activity` kind needs one
 more assertion, or an owner's ruling that it is not owed, before the promotion decision) and **neither KCB nor

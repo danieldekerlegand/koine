@@ -29,8 +29,8 @@
 #
 #   "Pick up KFT 0.7.0's two audio `modality` rows" — a CROSS-REPO obligation, and
 #   koine cannot close it from here (ADR-0001). AUD-4 is deferred and provider-owned,
-#   and AUD-6 is half-discharged rather than closed: the leg has no KCS encoding and
-#   no run (DR-14), so the rows are published and still unexercised.
+#   and AUD-6 stays open for `audio-text-to-text` alone: the leg was encoded and run on
+#   2026-09-12 (DR-14, closed), and it does not walk that row.
 #
 # Both rows would read as finished if marked done, which is the failure this check
 # exists to prevent, one direction over.

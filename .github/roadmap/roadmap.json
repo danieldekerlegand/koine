@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.5.1, KGP 0.8.0, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-24T09:40:26+00:00",
+  "updated": "2026-12-24T09:40:56+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -139,10 +139,10 @@
       "wave": 2,
       "id": "roadmap-reconcile",
       "title": "Header 50→62 records; DR-7 row; the nonexistent queued chief/980 fold; KCS 0.3.0 prose",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "ROADMAP.md",
-      "note": "Done when: every count, version and status ROADMAP.md states matches the tree (62 records = 52 merged + 10 retired, header versions, 13 encodings), no row names a tasklist that does not exist, DR-7/DR-8/DR-14 read as closed there, and .chief/verify.sh is green.",
+      "note": "Five rounds: one passing (9/0/0), not two in a row. No known gap; needs one confirming read.",
       "rounds": [
         {
           "at": "2026-12-24T09:22:54+00:00",
@@ -171,6 +171,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "round 4: fixture count went stale with KGP 0.8.0. Fixed."
+        },
+        {
+          "at": "2026-12-24T09:40:56+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "round 5: first passing round"
         }
       ]
     },
@@ -178,10 +185,10 @@
       "wave": 2,
       "id": "record-agora-910",
       "title": "Record agora 910's DR-7/DR-8/DR-14 encodings in scenarios and promotability",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "scenarios/README.md",
-      "note": "Done when: agora 910's extensions (DR-7, DR-8) and the audio encoding (DR-14) are recorded in the three scenarios they bite, scenarios/README's column, run-of-record and DR index, promotability.md, the encoding-gate verification and the CLAUDE.md/spec mirrors; still-open objections (DR-1…6, 9, 10, W3, unfolded deltas) stay open; no spec's status, version or clause moves; verify green.",
+      "note": "Four recorded rounds, last 8/0/1 and that finding is fixed; two passes in a row no longer fit in five. No known gap; needs a confirming read.",
       "rounds": [
         {
           "at": "2026-12-24T09:28:00+00:00",
@@ -203,6 +210,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "round 4: KINP overclaim survived in three more files. Fixed."
+        },
+        {
+          "at": "2026-12-24T09:40:56+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "round 5 critic: 'gate is met for all six' overclaimed in promotability and specs/README. Fixed."
         }
       ]
     },

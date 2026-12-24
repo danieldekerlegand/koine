@@ -1129,8 +1129,8 @@ reads *fold **MA-19 + MA-20** (this spec, §7.1(d), one edit) and **MA-17 + MA-1
 edit), then re-run Steps 8–10 again*, and all four are **unowned** — so the 0.3.8 note's observation
 that this spec had **no koine-side item of its own** outstanding is **withdrawn**: it had one for a
 few hours. Count (ii) is restated and does not move (**KCB's**, and not clean — **MT-1**), the
-conformance gate is unmoved (**DR-4**, **DR-8**/**DR-7**), **DEFER-C is unmoved**, and **KMI stays
-Candidate** — as it would have on a clean walk, since one of its two counts is not KMI's to discharge.
+conformance gate is unmoved (**DR-4**, **DR-8**/**DR-7**; *DR-7 and DR-8 closed 2026-09-12, DR-4
+stands*), **DEFER-C is unmoved**, and **KMI stays Candidate** — as it would have on a clean walk, since one of its two counts is not KMI's to discharge.
 **No version and no clause moved for this walk.** Record: that scenario's *Re-run — Steps 8–10 walked
 by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
 

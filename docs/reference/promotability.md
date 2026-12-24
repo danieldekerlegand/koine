@@ -437,8 +437,10 @@ Three things this table says that the prose above says only in pieces:
 
 ## Two facts that apply to every row
 
-- **The conformance-gate is met for all six — corrected 2026-09-03, and it changes not one row
-  above.** This bullet read *"met for four of the six — KFT and KCB are the exceptions"* until today,
+- **Every scenario has an encoding — corrected 2026-09-03 — which is not the same as the
+  conformance gate being met.** Whether an encoding cites the clauses being ratified is a separate
+  question, and as of 2026-12-24 the answer is no for **KGP** (0.6.0 to 0.8.0), **KMI** (DR-4, and
+  0.3.8's rule), **KINP** (0.5.0's `activity`) and **KCB**'s later folds. The history: This bullet read *"met for four of the six — KFT and KCB are the exceptions"* until today,
   on **DR-11**, **DR-12** and **DR-13**: three scenarios written after the downstream encoding set was
   frozen at nine. All three were encoded at `agora` **`378fd3c`** on **2026-08-26 12:30:18**, in a
   commit that also **regenerated the evidence artifact** (twelve scenarios,

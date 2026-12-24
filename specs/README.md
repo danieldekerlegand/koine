@@ -169,9 +169,10 @@ content-addressed run record that koine has verified **exists and covers all nin
 `green` verdict is that artifact's own claim rather than something re-run here
 ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md)).
 
-So the **artefact gate is met for all six specs** — corrected **2026-09-03**, from *"four of the
-six"* — and for all six what a promotion waits on is no longer this rule. It is each spec's own
-outstanding pass — an unfolded delta set, an un-re-run scenario, a missing downstream fixture. For
+So **every scenario has an encoding** — corrected **2026-09-03**, from *"four of the six"* specs.
+Whether an encoding cites the clauses being ratified is separate, and today it does not for KGP (0.6.0
+to 0.8.0), KMI (DR-4, and 0.3.8's rule), KINP (0.5.0's `activity`) or KCB's later folds. Beside that
+stands each spec's own outstanding pass — an unfolded delta set, an un-re-run scenario, a missing downstream fixture. For
 **KGP** that outstanding pass was the whole of what remained, and it closed on 2026-08-28: the §4.1
 round-trip fixture landed downstream, was read and perturbed at a named sha, and KGP 0.5.2 was
 promoted — this rule's first promotion. **KGP has since been demoted again** (0.6.0, 2026-09-12 —
