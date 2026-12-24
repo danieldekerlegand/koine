@@ -228,7 +228,8 @@ carries: the same hash, with the namespace of the participant that asserted it i
   withdrawing it leaves another participant's assertion of the same claim standing.
 - Argument 1 of `retracts`, the registry's `retraction`, is the `activity` CURIE of the run that
   withdraws the claim. It is never the record's own `claim` id, which cannot contain itself.
-- Where an argument is a claim, the record's `world` is **that claim's world**, so two participants
+- Where an argument is a claim, the record's `world` is **that claim's world** (for `supersedes`, which
+  takes two, the world of argument 2, the superseded claim), so two participants
   withdrawing one assertion do not disagree about where the withdrawal holds.
 
 **Excluded from the hash** (metadata *about* the claim, not the claim's identity):
@@ -740,9 +741,10 @@ Cells are as in the table above, and `csid` is a CURIE.
 
 **`extra`** makes the encoding lossless for a member this section gives no column. It is a JSON object
 holding each such member under its own name and nested as it was (`{"prov":{"run":"…"}}`); empty when
-there is none. A producer MUST NOT put a member that has a column into `extra`. A member that §2 or §2.2 names and that
-is `null` is written as absent, except an open side of `valid_time`. Every other `null` is kept: in
-`extra`, and inside `fields`, `reproduction` or an array. A JSON cell MUST NOT hold a number whose
+there is none. A producer MUST NOT put a member that has a column into `extra`. An absent member is
+**omitted**, never written as `null`. Among the members §2 and §2.2 name, `null` stands only in `basis`
+and in an open side of `valid_time`, and a reader rejects it anywhere else among them. In `extra`, and
+inside `fields`, `reproduction` or an array, a `null` is data and is kept. A JSON cell MUST NOT hold a number whose
 value is an integer beyond 2^53 − 1 in magnitude, `1e20` included: a producer writes it as a string, and a reader that meets the number refuses the
 record, since it cannot know which digits were lost.
 
@@ -770,13 +772,18 @@ carry nothing; a producer SHOULD write them in row order.
 TSV → JSON → TSV MUST reproduce the five files byte for byte. JSON → TSV → JSON reproduces the values,
 with defaults written out and date/times and claim arguments in canonical form.
 
-**Non-canonical input is rejected, not repaired.** A pack declaring `kgp_version` 0.8.0 or later is
+**Non-canonical TSV is rejected, not repaired.** A pack in this encoding declaring `kgp_version` 0.8.0 or later is
 malformed, and a reader MUST reject it with a report, where TSV rows are out of order or repeated,
 where a symmetric pair is not in sorted order (§2.2), where a relation sits in the wrong one of
 `assertions` and `links` (§2), or where any header, cell, escape or `manifest.json` byte is not the one
 this section fixes: a confidence of `1.0`, an empty `egress`, a decomposed string argument, a JSON cell
-that is not RFC 8785 output. In a JSON pack only the values are checked this way, since its spelling
-carries nothing. The `pack_id` of a TSV pack is therefore recomputed over the bytes as
+that is not RFC 8785 output.
+
+**A JSON pack is converted, not rejected,** where it differs from the canonical form only in how a value
+is spelled: a date/time (`2026-07-17T12:00:00Z`), a string argument not in NFC, a number (`1.0`), an
+omitted default, or the order or repetition of records. It is malformed, and a reader MUST reject it with
+a report, where a symmetric pair is not in sorted order, where a relation sits in the wrong list, or where
+a value has no canonical form at all. The `pack_id` of a TSV pack is therefore recomputed over the bytes as
 received; that of a JSON pack over its conversion, whose rows the converter sorts.
 
 **Verification.** A reader of either encoding MUST re-derive each record's `claim` id from `world`,

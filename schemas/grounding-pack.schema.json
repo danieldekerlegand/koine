@@ -65,12 +65,12 @@
     "assertions": {
       "type": "array",
       "description": "The KINP assertion envelopes (identity.md §7.1) this pack carries. Each `id` is the content-addressed claim id (KGP §3), so identical claims dedup/merge across producers. Untyped fact strings are NOT the envelope shape — Prolog is a §4 serialization only, as are Datalog, ProbLog, Neo4j, and the RDF-star/PROV/JSON-LD projection (§4.1). Holds every relation that is not on the closed list `links` takes.",
-      "items": { "$ref": "#/$defs/assertionRecord" }
+      "items": { "$ref": "#/$defs/legacyAssertionRecord" }
     },
     "links": {
       "type": "array",
       "description": "The equivalence and lifecycle relations, a closed list (KGP §2): same_as / exact_match / based_on / world_aligns_with / part_of / instance_of / retracts / supersedes. Assertion records of the same shape as `assertions` (KGP §2.2).",
-      "items": { "$ref": "#/$defs/assertionRecord" }
+      "items": { "$ref": "#/$defs/legacyAssertionRecord" }
     },
     "provenance": {
       "type": "array",
@@ -124,6 +124,19 @@
         "embedding_model": { "type": "string", "minLength": 1 },
         "provenance": { "$ref": "provenance.schema.json#/$defs/provenance" },
         "license": { "$ref": "provenance.schema.json#/$defs/license" },
+        "egress": { "$ref": "provenance.schema.json#/$defs/egress" },
+        "prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+      },
+      "required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"],
+      "additionalProperties": true
+    },
+    "legacyAssertionRecord": {
+      "type": "object",
+      "description": "What every declared version shares, and all that a pack declaring kgp_version 0.7.x or earlier is held to. Removed at KGP 0.9.0.",
+      "properties": {
+        "id": { "$ref": "provenance.schema.json#/$defs/claimId" },
+        "provenance": { "$ref": "provenance.schema.json#/$defs/provenance" },
+        "license": { "$ref": "provenance.schema.json#/$defs/license" },
         "egress": { "$ref": "provenance.schema.json#/$defs/egress" }
       },
       "required": ["id"],
@@ -136,7 +149,7 @@
     "properties": {
       "assertions": {
         "items": {
-          "required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"],
+          "$ref": "#/$defs/assertionRecord",
           "properties": {
             "relation": {
               "not": {
@@ -151,14 +164,13 @@
                   "supersedes"
                 ]
               }
-            },
-            "prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+            }
           }
         }
       },
       "links": {
         "items": {
-          "required": ["id", "world", "relation", "subject", "object", "confidence", "prov", "license"],
+          "$ref": "#/$defs/assertionRecord",
           "properties": {
             "relation": {
               "enum": [
@@ -171,8 +183,7 @@
                 "retracts",
                 "supersedes"
               ]
-            },
-            "prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+            }
           }
         }
       },
@@ -186,6 +197,7 @@
       "manifest": { "required": ["counts", "license_policy"] }
     },
     "if": { "properties": {"kind": {"const": "delta"}}, "required": ["kind"] },
-    "then": { "properties": {"basis": {"type": "string"}}, "required": ["basis"] }
+    "then": { "properties": {"basis": {"type": "string"}}, "required": ["basis"] },
+    "else": { "properties": {"basis": {"type": "null"}} }
   }
 }
