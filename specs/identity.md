@@ -820,6 +820,13 @@ rejected alternatives are recorded for provenance.
    [`../docs/reference/promotability.md`](../docs/reference/promotability.md); what the fold did to
    each gate is reasoned in
    [`../docs/reference/federation-fold-dispositions.md`](../docs/reference/federation-fold-dispositions.md).
+
+   **Updated 2026-12-24 — that extension landed downstream on 2026-09-12, and DR-8 is closed.** The
+   encoding now asserts §4.1's weakest-link rule, §4.2's `world_aligns_with`, §4.5's fourth branch,
+   §6's domain-scoped convergence and §3.4's non-federated commons, through declared console
+   extensions; it is recorded in the scenario's `## Downstream results`. It was written against KINP
+   0.4.0, so 0.5.0's `activity` kind (§3.1) is not asserted. **KINP stays Candidate**: an encoding is a
+   precondition, and promotion is the owner's act.
 2. **Merge aggressiveness → hybrid.** Auto-apply `same_as`/`based_on` above a confidence
    threshold; route high-impact or below-threshold links to a **review queue**, reusing the
    authority's convergence-QA gate. *Rejected:* always-auto (contamination risk) and
@@ -851,12 +858,17 @@ a `green` run means *the encoded assertions held*, never *the spec holds*; and t
 [ADR-0012](../decisions/ADR-0012-federated-authority-roles.md), so it touches **none** of the
 federation surface §11 decision 1 opened. This spec's single count — the cross-authority break test
 below — is **unaffected** by it: MA-1…MA-4 were folded at 0.4.0 and this encoding still asserts
-nothing about them, which is why the count's remaining leg is an **extension** of the encoding
-rather than a re-run of it.
+nothing about them, which is why the count's remaining leg was an **extension** of the encoding
+rather than a re-run of it. *(That extension landed 2026-09-12; see §11 decision 1.)*
 
 ---
 
 ## Changelog
+
+- **Editorial** (2026-12-24) — **The encoding extension this spec's gate waited on has landed (DR-8
+  closed).** `kcs:multi-authority` was extended downstream on 2026-09-12 to assert the five clauses
+  0.4.0 folded (§3.4, §4.1, §4.2, §4.5, §6), and was verified here by running it ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5).
+  §11 decision 1 says what that leaves. **No version, status or clause moves.**
 
 - **0.5.0** (2026-09-12) — **The run-activity fold (IMP-7).** §3.1 fixed `<kind>` at a closed six
   and `<local-id>` at `[a-z0-9][a-z0-9._-]*`, and **this protocol's own worked examples broke both

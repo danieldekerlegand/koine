@@ -1,6 +1,6 @@
 # The KCS-encoding gate — what the downstream suite actually delivers
 
-> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** koine · **Informative**
+> **Status:** Current · **Updated:** 2026-12-24 · **Owner:** koine · **Informative**
 
 **This document binds no clause.** It is the record of one verification, not a contract. Where it
 and [`../../specs/README.md`](../../specs/README.md#the-ratification-gate) disagree, the spec wins
@@ -310,16 +310,51 @@ and must be extended, not re-run). The honest statement after this verification 
 the fabric is blocked by a missing encoding any more** — and that this changed nothing about which
 specs are promotable.
 
+## 6.5 Executed verification, 2026-12-24 — thirteen encodings, and the two that had to be extended
+
+Read at `agora` `main` = **`f94a3d063d9fd615b7170bcd5891c6582d93747f`**, by running it beside this
+checkout.
+
+| Ran | Result |
+|---|---|
+| `coverage.test.ts` | **3 passed.** Thirteen entries, set-equal to this repo's `scenarios/*.md` |
+| the evidence, summary, mutation, scenario, assertion, invariant and authority tests (7 files) | **257 passed, 0 failed** |
+| `node console/src/live/evidence.ts --check` | current at `sha256-fe3dba969c5c277963694e2239a8759dfd4d81af6e3d18ebecc7675e851b69e3` |
+
+The artifact was generated 2026-09-13T00:33:10Z over **13** scenarios, KCS 0.4.0, **27 of 48** slots
+live (56%), `green: true`, `live_pass: false`, `partial-live`, no transport failures. It supersedes
+`sha256-eb8fdc9c…36dd5` (12 scenarios, 26 of 44).
+
+- **DR-14 is closed.** The thirteenth encoding landed at `e0f7a9a`, 2026-09-12 19:35 −0500.
+- **DR-7 is closed.** `kcs:live-schema-mutation` went from 16 assertions to **44** and covers F1–F13
+  (`7967831`).
+- **DR-8 is closed.** `kcs:multi-authority` went from 13 to **27** and asserts the clauses KINP 0.4.0
+  and KMI 0.3.5 folded (`a7bbe4a`). Both came in under
+  `agora:910-extend-the-two-encodings-that-predate-their-folds`, merged `67c43bd`.
+
+**The artifact cannot show the last two.** Its unit is the participant slot, and an extension that
+adds assertions without changing the cast leaves its scenario entry, and so the address, unmoved.
+That is **DR-2** with a concrete cost: an owner comparing addresses would conclude nothing had
+happened. The assertion counts above are read off the encodings.
+
+**Still open:** DR-1 to DR-6, DR-9 and DR-10. The downstream §5 vocabulary still omits
+`structure_matches`. The downstream pins are KCB 0.4.9 and KINP 0.4.0 (declared lags), KMI 0.3.5, KGP
+0.6.0, KFT 0.8.0 and KCS 0.4.0.
+
+**What it does not do.** It promotes nothing. No KCB, KMI or KFT count closes, and KINP — whose prose
+leg was clean on 2026-09-03 and whose encoding now asserts the fold — is a decision for its owner, not
+a status this record can set.
+
 ## 7. How to re-run this check
 
 From a checkout of the implementing repo, beside a koine checkout:
 
 ```
 git log --oneline --date=short --format='%h %ad %s' -- console/src/kcs/scenarios console/evidence
-ls console/src/kcs/scenarios/                    # TWELVE encodings + their gates, one per koine scenario (§6.4)
+ls console/src/kcs/scenarios/                    # THIRTEEN encodings + their gates, one per koine scenario (§6.5)
 grep -n "source: 'scenarios/" console/src/kcs/scenarios/index.ts   # must equal koine's scenarios/*.md
 node -e "const j=require('./console/evidence/kcs-live-run.json');console.log(j.verdict,j.evidence_id,j.scenarios.length)"
-npx vitest run console/src/kcs/scenarios/coverage.test.ts   # the count gate — 12, and set-equal to koine
+npx vitest run console/src/kcs/scenarios/coverage.test.ts   # the count gate — 13, and set-equal to koine
 npx vitest run console/src/live/evidence.test.ts            # the artifact is current, and says its address
 node console/src/live/evidence.ts --check        # re-runs the suite, compares the content address
 ```

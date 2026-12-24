@@ -263,7 +263,7 @@ new findings are this read's own material.
   was narrower than the defect.
 - **DR-12 and DR-13 are closed** (§5.1, verified by running the gates at `c971fc2`), so the third
   bullet above is fully superseded. **DR-7 is untouched**, and it is now the only artefact objection
-  KCB carries.
+  KCB carries. *(Closed 2026-09-12: `agora:910` extended the encoding to F1–F13.)*
 
 **The counterfactual, stated because it is the trap:** four clean re-runs would not have promoted KCB
 either. Count (iii) stands on ADR-0014's unwritten clause and §4.3 carries ADR-0013's **W3**

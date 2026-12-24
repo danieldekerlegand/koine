@@ -194,7 +194,10 @@ precondition, and every count it preconditioned is still open.
 encoding that **predates the fold it would have to assert** satisfies the count and not the clause:
 `kcs:live-schema-mutation` for KCB count (ii) (**DR-7**) and `kcs:multi-authority` for KINP's only
 count (**DR-8**) both came back `green` over open blocking deltas, because an encoding deliberately
-does not assert a delta koine has not folded. Each must be **extended**, not re-run. Adding a document
+does not assert a delta koine has not folded. Each had to be **extended**, not re-run, and both were,
+downstream on **2026-09-12** (verified 2026-12-24,
+[§6.5](../docs/reference/kcs-encoding-gate-verification.md)) — so KINP's gate now has its artefact, and
+KCB count (ii) waits on its own unfolded deltas alone. The rule outlives the two instances. Adding a document
 to [`../scenarios/`](../scenarios/) incurs this gate, and no koine guard notices — the red light is
 downstream, in both directions: nothing here goes red when a scenario arrives without an encoding, and
 nothing here goes green when the encoding lands. **A third spec now shows the same shape, and it is the one that had been promoted.** KGP 0.5.2
@@ -203,11 +206,11 @@ runnable artefact behind it — once the §4.1 round-trip fixture was delivered 
 at a named sha** rather than taken from a tasklist's `passes` flags
 ([`../docs/reference/kgp-projection-gate-verification.md`](../docs/reference/kgp-projection-gate-verification.md)).
 Its **0.6.0** fold (2026-09-12) returned it to `candidate`, and `kcs:worlds-to-fabric` predates that
-fold exactly as the two above predate theirs: every claim in the scenario stands on an `id|id`
+fold exactly as the two above predated theirs: every claim in the scenario stands on an `id|id`
 relation, so the encoding asserts no literal-typed argument position and would come back `green`
-without touching the fold. It must be **extended** too. **All six are `candidate` and none is
-promotable today** — the count is back to **0 of 6** — for spec-specific reasons that this
-section no longer supplies. One line per
+without touching the fold. It must be **extended** too. **All six are `candidate`** — the count is back to **0 of 6** — five for
+spec-specific reasons this section no longer supplies, and **KINP** because its promotion is its
+owner's decision and has not been taken. One line per
 spec naming that reason — and ranking the six by what a promotion actually costs from here — is
 [`../docs/reference/promotability.md`](../docs/reference/promotability.md); the *program* view, with
 tasklists and phases, stays in [`../ROADMAP.md`](../ROADMAP.md) *Phase 1*, which covers four of the
@@ -225,7 +228,8 @@ Two things this correction deliberately does **not** do:
   to prevent:
   - **`green` is not a gate verdict.** Per the runner, `green` means every encoded step and
     assertion passed with no transport failure. Two scenarios came back green over passes koine
-    records as *not* clean, with four and six blocking deltas open (**DR-7**, **DR-8**), because an
+    records as *not* clean, with four and six blocking deltas open (**DR-7**, **DR-8**, both closed
+    since by extending the encodings), because an
     encoding deliberately does not assert a delta that has not been folded. Citing `green` as "the
     spec holds" is the `passes: true` error one layer down.
   - **A green encoding is evidence only for what it encodes.** Three findings record a clause that

@@ -3369,8 +3369,9 @@ most important thing an owner citing this run must understand:
   scenario's *Conformance case* section — and **V-8** is the standing measure of what that costs:
   four of its ten assertions have no KCS §5 predicate, so the extension rides the declared
   console-extension escape hatch KCS §7 open question 1 leans toward. That extension is downstream
-  work under [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) and is **unowned**; it adds
-  no count and does not qualify one, it is what makes count (ii) discharge*able*.
+  work under [ADR-0001](../decisions/ADR-0001-control-plane-topology.md); it adds
+  no count and does not qualify one, it is what makes count (ii) discharge*able*. **It was done on
+  2026-09-12** (`agora:910`): F1–F13 are asserted and **DR-7** is closed.
 - **The fourth and fifth counts had no encoding — DR-12, DR-13 — and both are CLOSED (2026-08-26).**
   This bullet read *"have no encoding at all"* until **2026-09-03**.
   [`../scenarios/kcb-subscription-firehose.md`](../scenarios/kcb-subscription-firehose.md) and
@@ -3382,12 +3383,17 @@ most important thing an owner citing this run must understand:
   count gate at `agora` `main` = `c971fc2`, not by reading a status line
   ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md)
   §6.4). **Both counts are therefore open on their own re-run alone**, and §4.3 additionally on
-  [ADR-0013](../decisions/ADR-0013-autonomy-posture-boundary-clause.md)'s **W3**. The one artefact
-  objection KCB still carries is **DR-7** on count (ii), which is a different claim: there the encoding
-  *exists* and **predates the fold**, so it must be extended rather than re-run. Closing DR-12 and
+  [ADR-0013](../decisions/ADR-0013-autonomy-posture-boundary-clause.md)'s **W3**. The other artefact
+  objection was **DR-7** on count (ii), a different claim — there the encoding *existed* and **predated
+  the fold**, so it had to be extended rather than re-run — and it closed on 2026-09-12. Closing DR-12 and
   DR-13 adds no count, removes no count, and promotes nothing — all five stand.
 
 ## Changelog
+
+- **Editorial** (2026-12-24) — **DR-7 is closed: count (ii)'s encoding asserts F1–F13.**
+  `kcs:live-schema-mutation` was extended downstream on 2026-09-12 against 0.5.8 and verified here by
+  running it ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5). Count (ii) is discharge*able* again and **still open**, on V-12…V-16 and
+  the re-run after them; the other six counts are not touched. **No version, status or clause moves.**
 
 - **0.5.9** (2026-10-31, patch) — **§4.6 added: invocation context, a carrier that authorizes
   nothing.** Not a fold — no walk found it; it closes a gap participants hit in practice, where a

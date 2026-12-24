@@ -109,8 +109,10 @@ vocabulary.
   changelog entry). What blocks it now is the fabric-wide **KCS-encoding** condition of
   `specs/README.md` § *The ratification gate*: `kcs:multi-authority` predates the fold and asserts
   none of §4.1's weakest-link rule, §4.2's `world_aligns_with`, §4.5's fourth branch, §6's
-  domain-scoping or §3.4's non-federated commons, so it must be **extended**, not re-run — the DR-7
-  shape, bounded by MA-11 / KCS open question 1, downstream under ADR-0001 and **unowned**. The walk
+  domain-scoping or §3.4's non-federated commons, so it had to be **extended**, not re-run — and **it was, downstream, on 2026-09-12
+  (`agora:910`; DR-8 closed; verified here 2026-12-24)**. KINP therefore waits on **no work**, only on
+  its owner's promotion decision; the encoding was written against 0.4.0, so 0.5.0's `activity` kind
+  has no encoded assertion. The walk
   also left one blocker on **KCB** (Step 5 — ADR-0014's decided-but-unwritten clause) and one on
   **KMI** (Step 10 — new delta **MA-12**); it clears at most one of KCB's five counts and one of
   KMI's two, and **promotes neither**.
@@ -142,8 +144,8 @@ vocabulary.
   either). `src` is **answered, not left standing** — it stays, because removing it would narrow a
   published closed enum while this fold widens one, and because the useful fact is that it is a **name
   collision** with the `src(…)` annotation of §4.2/§7.1 and not evidence of a use; a re-open condition
-  is stated. **No new gate**: KINP's single count is unchanged — the KCS-encoding condition, which
-  `kcs:multi-authority` predates (**DR-8**) and must be **extended**, downstream and unowned — and
+  is stated. **No new gate**: KINP's single count is unchanged — the KCS-encoding condition (**DR-8**, closed
+  2026-09-12) — and
   **§5, §6 and §8–§11 are byte-unchanged**. §4 is deliberately **not** on that list: the
   reconciliation of every worked example to the one spelling lands in the same version, so §4.2's
   `same_as` link, §7.1's assertion envelope, §7.2's asset envelope and §3.4's `analyzer` *Notes*
@@ -490,8 +492,8 @@ vocabulary.
   (1) is now the **MA-14 + MA-15 + MA-16** fold (§3/§3.1(d), one edit for three findings) that count
   (iii)'s re-run returned against it, gating count (iii) alone; (2) is now the **MT-2 + MT-3** fold (§3 and §4.4c, two edits for two findings) that
   count (i)'s re-run returned against **MT-1**, folded at 0.5.6/0.5.7 and not reproducing; (3) **V-9 +
-  V-11** (§7.1); (4) is now the **V-16 + AP-10** fold (§7.3g, one edit for two findings) that counts (ii) and (v) returned against **V-10 + BP-8 + AP-9**, folded at 0.5.4/0.5.5 and none of the three reproducing; (5) is now the **BP-9 + BP-10** fold (§4.2b/§4.2d, one edit for two findings) that count (iv)'s re-run returned against **BP-7**, folded at 0.5.8 and not reproducing; (6) **DR-7**, the encoding extension to the F1–F13 set — downstream under ADR-0001, and
-  the **only** artefact objection KCB still carries, since **DR-12 and DR-13 are CLOSED** (encoded at
+  V-11** (§7.1); (4) is now the **V-16 + AP-10** fold (§7.3g, one edit for two findings) that counts (ii) and (v) returned against **V-10 + BP-8 + AP-9**, folded at 0.5.4/0.5.5 and none of the three reproducing; (5) is now the **BP-9 + BP-10** fold (§4.2b/§4.2d, one edit for two findings) that count (iv)'s re-run returned against **BP-7**, folded at 0.5.8 and not reproducing; (6) **DR-7**, the encoding extension to the F1–F13 set — **DONE 2026-09-12**
+  (`agora:910`), which leaves KCB no artefact objection, **DR-12 and DR-13 being CLOSED** too (encoded at
   `agora 378fd3c`, re-verified 2026-09-03 by **running** the gates at `agora c971fc2`: coverage 3
   passed, evidence 13 passed, both entries `green`/`partial-live` and naming §4.2 and §4.3 as what they
   gate); (7) **W3**, external to koine. Items 1–5 are additive and KCB-only; 6 and 7 are not koine work
@@ -1271,7 +1273,7 @@ vocabulary.
   **third** time and now symmetric (one KMI-only edit, one KCB-only edit, neither closing the count
   alone). **KCB count (vi) is deliberately not re-answered and does not move** (§4.5 is byte-unchanged
   since its own walk; re-attacking it would be a replay). Count (ii) is restated and unmoved (MT-1,
-  KCB's), the conformance gate still fails on DR-4 and DR-8/DR-7, **DEFER-C is unmoved**, and **KMI
+  KCB's), the conformance gate still fails on DR-4 (DR-8 closed 2026-09-12), **DEFER-C is unmoved**, and **KMI
   stays candidate** — as it would have on a clean walk. MA-20 is the **sixth** finding in this repo on
   the *rule with a declared normative consequence and nothing that carries it* axis (after MA-8, V-10,
   BP-7, ADR-0014's marking and MA-17) and the **second consecutive one** to land on a fold written to
@@ -1621,8 +1623,9 @@ vocabulary.
   vocabulary fold would be the drift the trigger exists to surface). The mirrors are told in §10 of
   `docs/reference/generative-audio-modalities-downstream.md` — a validator on the 7-token enum
   refuses a **conformant** 8-token job `invalid` (terminal) instead of `out-of-envelope`, which is
-  AUD-5's failure mode — and **AUD-6 stays half-discharged**: the row is *published*, not
-  *exercised*, and the encoding half (**DR-14**) is downstream and unowned.
+  AUD-5's failure mode — and **AUD-6 stays open for this row alone**: it is *published*, not
+  *exercised*. The leg's encoding landed downstream the same day (**DR-14**, closed), asserts none of
+  AU-1…AU-6 and does not walk this row.
 - `registry/` — shared **agnostic** vocabularies only: `relations.tsv` (core, **binary** relations
   only) + `relations/cinematography.tsv` (cine:) + `relations/media.tsv` (media:) +
   `relations/social.tsv` (soc:) + `relations/eval.tsv` (eval: — **added 2026-09-12**, two
@@ -1655,32 +1658,29 @@ vocabulary.
   (scenario *Re-validation — KMI 0.3.0*: additive layer holds, no delta reopened); KCB's is
   outstanding, and both stay candidate until it lands.
 - **The downstream run is recorded and citable, and reading it wrong is the live hazard.** Every
-  `scenarios/*.md` carries a populated `## Downstream results` section (2026-08-26). The artifact of
-  record is `agora/console/evidence/kcs-live-run.json` = **`sha256-eb8fdc9c…36dd5`**, generated
-  2026-08-26, **twelve** scenarios, 26/44 slots live, verdict `partial-live`, every scenario `green`.
-  It **superseded** `sha256-2d9e6c43…c17bb3` (2026-08-24, nine scenarios, 19/32) on the day it was
-  written, and koine cited the superseded address everywhere until **2026-09-03**; the nine carried-over
-  per-scenario entries are **byte-identical** between the two, so every recorded reading stands and only
-  the address, date and count moved. Thirteen findings **DR-1…DR-13** are indexed in
-  `scenarios/README.md`, each defined once in the document it bites. Four rules a reader needs:
-  (1) **`green` is not a gate verdict** — it means every encoded step and assertion passed, and three
-  scenarios have now come back green over open blocking deltas (DR-7, DR-8, and `kcs:resume-checkpoint`
-  over FT-X/FT-Y), because an encoding deliberately does not assert an unfolded delta; (2) a green
-  encoding is evidence only for what it **encodes**, and three clauses no assertion reaches are
-  recorded (DR-3 KGP §4.1 round-trip, DR-4 KMI M-1, DR-5 KFT §3.3/§8.1 — DR-5's *"the suite pins KFT
-  0.5.0"* is stale, it pins 0.7.0, its substance is not); (3) the artefact gate is met for **all six**
-  — **DR-11, DR-12 and DR-13 are CLOSED**, encoded downstream at `agora` `378fd3c` on 2026-08-26 and
-  verified by **running** the gates at `agora` `c971fc2` on 2026-09-03; **no spec was promoted by
-  that**, every count they preconditioned is still open, and the surviving artefact objection is the
-  different one — an encoding that *predates* its fold and must be **extended** (DR-7 for KCB count
-  (ii), DR-8 for KINP); (4) **the cross-repo obligation has no red light here in either direction** —
-  nothing in `.chief/verify.sh` goes red when a scenario arrives without an encoding, and nothing goes
-  green when the encoding lands, which is how the record stayed a week stale. Re-verify against the
-  downstream artifacts by running them, never by reading a status line. `scenarios/README.md`'s **KCS
-  encoding** column is the register of record; `ROADMAP.md` Phase F4 and
-  `docs/reference/promotability.md` restate it and are the bug on disagreement. No version moved for
-  any of this — the follow-through is recorded as a dated **Editorial** changelog entry in each spec
-  it touches.
+  `scenarios/*.md` carries a populated `## Downstream results` section. The artifact of record is
+  `agora/console/evidence/kcs-live-run.json` = **`sha256-fe3dba96…b69e3`**, generated 2026-09-13,
+  **thirteen** scenarios, 27/48 slots live, verdict `partial-live`, every scenario `green`; it
+  superseded `sha256-eb8fdc9c…36dd5` (2026-08-26, twelve scenarios, 26/44), which superseded
+  `sha256-2d9e6c43…c17bb3`. Fourteen findings **DR-1…DR-14** are indexed in `scenarios/README.md`, each
+  defined once in the document it bites; **DR-7, DR-8 and DR-11…DR-14 are CLOSED**, and a sentence in
+  the bullets above that holds one of them open is dated before 2026-09-12 and reads as of its date.
+  Four rules a reader needs: (1) **`green` is not a gate verdict** — it means every encoded step and
+  assertion passed, and four scenarios are green over open deltas today (`kcs:live-schema-mutation`
+  over V-12…V-16, `kcs:multi-authority` over MA-14…MA-20, `kcs:resume-checkpoint` over FT-X/FT-Y,
+  `kcs:audio-modalities` over AU-1…AU-6), because an encoding deliberately does not assert an unfolded
+  delta; (2) a green encoding is evidence only for what it **encodes**, and three clauses no assertion
+  reaches are recorded (DR-3 KGP §4.1 round-trip, DR-4 KMI M-1, DR-5 KFT §3.3/§8.1); (3) every scenario
+  has an encoding, and the artefact objections left are **DR-4** for KMI and the **KGP**
+  `kcs:worlds-to-fabric` extension for 0.6.0/0.7.0 — an encoding that *predates* its fold must be
+  **extended**, as DR-7's and DR-8's were on 2026-09-12 (`agora:910`), and **every future fold restarts
+  that hazard**; (4) **the cross-repo obligation has no red light here in either direction** — nothing
+  in `.chief/verify.sh` goes red when a scenario arrives without an encoding, and nothing goes green
+  when one lands, which left this record a week stale in August and three months stale by December.
+  Re-verify against the downstream artifacts by running them, never by reading a status line — nor the
+  artifact's address, whose unit is the participant slot, so an extension leaves it unmoved.
+  `scenarios/README.md`'s **KCS encoding** column is the register of record; `ROADMAP.md` Phase F4 and
+  `docs/reference/promotability.md` restate it and are the bug on disagreement.
 - `schemas/` — the machine-readable twin of the prose specs (JSON Schema draft-2020-12):
   `provenance.schema.json` shared `$defs` + grounding-pack / entity-grounding-snapshot /
   canonical-world-export / canonical-graph-export / dataset-jsonl-header, updated to KGP 0.5.x

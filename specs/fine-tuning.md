@@ -1489,9 +1489,9 @@ claimed about §4.2, §4.3, §5.4 or §8.1 broke**: all four were attacked on an
 which is why every delta is additive and **KFT-only** and none is a model break. They are a **third**
 condition on promotion — a fold, then that leg again — additional to the two gates above, **neither
 of which moves** (no job in that leg carries `resume`, and no corpus in it is a producer's exhaust).
-The leg's own artefact objection is stated on the day it landed rather than a week later: it has
-**no KCS encoding and no run** (**DR-14**), so **AUD-6 is half-discharged** — exercised by a pass,
-not by an encoding — and the encoding is downstream and **unowned**.
+The leg's own artefact objection was stated on the day it landed (**DR-14**) and closed the same day:
+its encoding exists downstream and ran green, asserting what held and none of AU-1…AU-6. **AUD-6 is
+therefore discharged for these two rows**, and the encoding must be extended when the six fold.
 
 **A third audio row lands at 0.8.0, and it adds no fourth condition — it widens the third.**
 §3.1's `audio-text-to-text` (2026-09-12) is the same kind of thing 0.7.0's two rows were on the day
@@ -1559,6 +1559,12 @@ re-ratification:
 ---
 
 ## Changelog
+
+- **Editorial** (2026-12-24) — **DR-14 is closed: the audio leg has an encoding and a run.**
+  `kcs:audio-modalities` landed downstream on 2026-09-12, the day the scenario did, and was verified
+  here by running it ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5). It asserts what that leg found holding and none of AU-1…AU-6, so
+  the third condition stays open and the encoding must be **extended** when they fold. The third row,
+  `audio-text-to-text`, is still walked by nothing. **No version, status or clause moves.**
 
 - **0.8.0 — the audio-understanding modality** (2026-09-12) — **§3.1** gains one `modality` token,
   **`audio-text-to-text`**, over the **existing** `media(audio)` plane, as the fourth member of the

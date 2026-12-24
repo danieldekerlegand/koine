@@ -1239,6 +1239,13 @@ Neither closes a count, and one carries a caveat an owner must read before citin
 
 ## Changelog
 
+- **Editorial** (2026-12-24) — **DR-8 is closed, so the conformance gate fails on one document, not
+  two.** `kcs:multi-authority` was extended downstream on 2026-09-12 to assert §2's `license`/`egress`
+  and §7.1(d)(e) as 0.3.5 folded them, and was verified here by running it ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5).
+  **DR-4** stands: `kcs:kmi-otio-roundtrip` does not exercise its own row. 0.3.8's ranking rule and
+  **MA-19/MA-20** are not asserted, and both counts stay open. §7.1's gate paragraphs above record each
+  walk as it was taken and are not rewritten. **No version, status or clause moves.**
+
 - **Editorial** (2026-09-12) — **count (i) re-run against text carrying both folds; it does not
   close, and it takes a sixth shape.** Steps 8–10 of
   [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) walked **by hand**

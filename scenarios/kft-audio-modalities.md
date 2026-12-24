@@ -428,7 +428,23 @@ strictly less than a closed count.
 > KCS encoding, in the shape [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands)
 > fixes. Instance-free, role-scoped, and it **promotes nothing**.
 
-**There is none, and that is a finding rather than a gap in the write-up.** This leg has **no KCS
+**There is one, and DR-14 is closed.** `kcs:audio-modalities` landed at `agora` `e0f7a9a` on
+**2026-09-12**, the day this file did; koine learned on 2026-12-24 and verified it by running it at
+`agora` `f94a3d0` ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5).
+
+| | |
+|---|---|
+| Participants, by role | base-model **authority** (`refkb`, live) · general **provider**, specialist **provider** and media **store** (all **stand-in**) |
+| Over what links | **1 of 4 live** (25%), the lowest in the suite — **DR-6** applies: both trainers are recordings |
+| Result | `green` · **`partial-live`** · evidence `sha256-fe3dba96…b69e3`, generated 2026-09-13, KCS 0.4.0 |
+| Asserted | what this leg found **holding**: §4.2/§4.3 over both rows, the out-of-slot pairing refused, the wrong-envelope modality refused as re-routable, the unknown token refused outright, §5.4's `local-only` publication bar, and both lineages |
+| Not asserted | **AU-1…AU-6**, each with the clause that blocks it, and the third row `audio-text-to-text`, which this leg has not walked either |
+
+So it is not DR-7's shape — it hides no fold, because none has landed — but it becomes that shape the
+day AU-1…AU-6 fold, and must be **extended** then. The count this leg opened stays open. The text
+below is the record as it stood when the file landed.
+
+*As written 2026-09-12, superseded the same day:* there is none, and that is a finding rather than a gap in the write-up. This leg has **no KCS
 encoding** and has never been run downstream. The obligation is stated here, on the day the file
 landed, because this repo has already paid for the alternative: `kft-resume-checkpoint.md`,
 `kcb-subscription-firehose.md` and `kcb-cross-owner-posture.md` each recorded *"no encoding"* for a
@@ -449,7 +465,7 @@ status mirrors, schemas and the registry, and nothing in it can notice that this
 
 | # | Severity | Gap | Consequence |
 |---|---|---|---|
-| **DR-14** | **Blocking (for KFT alone)** | The thirteenth scenario has no KCS encoding and no run. AU-1…AU-6 have no machine-replayable document citing them, and neither does the vocabulary they are about — so **AUD-6's second half is untouched**: the rows are now exercised by a *pass* and still not by an *encoding*. | [The ratification gate](../specs/README.md#the-ratification-gate) forbids promoting a spec whose scenario has no KCS encoding, so **KFT loses the artefact gate on this count** — on top of, not instead of, its three open conditions. It also breaks downstream `coverage.test.ts` set-equality on arrival. Encoding it is downstream work under [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) and is **unowned**. When it is built it must assert the **folded** text, not this leg's pre-fold reading — **DR-7**/**DR-8**'s hazard, stated in advance for once: an encoding that predates its fold returns `green` while asserting nothing. |
+| DR-14 | ~~Blocking (for KFT alone)~~ **CLOSED 2026-09-12** | The thirteenth scenario has no KCS encoding and no run. AU-1…AU-6 have no machine-replayable document citing them, and neither does the vocabulary they are about — so **AUD-6's second half is untouched**: the rows are now exercised by a *pass* and still not by an *encoding*. | [The ratification gate](../specs/README.md#the-ratification-gate) forbids promoting a spec whose scenario has no KCS encoding, so **KFT loses the artefact gate on this count** — on top of, not instead of, its three open conditions. It also breaks downstream `coverage.test.ts` set-equality on arrival. Encoding it is downstream work under [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) and is **unowned**. When it is built it must assert the **folded** text, not this leg's pre-fold reading — **DR-7**/**DR-8**'s hazard, stated in advance for once: an encoding that predates its fold returns `green` while asserting nothing. |
 
 Suite-wide limits **DR-1** and **DR-2** are recorded in
 [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands); neither applies to a

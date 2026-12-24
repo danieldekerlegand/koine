@@ -429,5 +429,5 @@ tasklist. Recorded here so this page does not stop one step short of the thing i
   own act under [ADR-0001](../../decisions/ADR-0001-control-plane-topology.md), and the other two
   mirrors of this enum have their own drift gates; what each must do is
   [§10 of the downstream notice](generative-audio-modalities-downstream.md). And the token is not
-  yet *exercised*: that needs a pass on the leg above **and** its KCS encoding (**DR-14**, still
-  unowned and downstream).
+  yet *exercised*: that needs a pass on the leg above **and** an extension of its KCS encoding, which
+  exists since 2026-09-12 (**DR-14**, closed) and does not walk this row.

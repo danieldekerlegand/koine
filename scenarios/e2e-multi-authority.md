@@ -2200,11 +2200,33 @@ peering and replication against a cooperative fixture, never against an independ
 authority. That is the property ADR-0012 is staked on — *"neither was built with the other in
 mind"* — and it is the one a stand-in cannot supply.
 
+**The encoding was extended on 2026-09-12, and DR-8 is closed.** `agora:910` (merged `67c43bd`)
+rewrote `kcs:multi-authority` against **KINP 0.4.0** and **KMI 0.3.5**; koine verified it on
+2026-12-24 by running it at `agora` `f94a3d0` ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5).
+**27** assertions (was 13), fifteen declared console extensions (was four), still **3 of 6 live** with
+every live slot in domain A (**DR-9** stands), `green`, `partial-live`, evidence
+`sha256-fe3dba96…b69e3`. Six mutations of the federated answers each turn it red.
+
+| Folded clause | Step | Now asserted by |
+|---|---|---|
+| KINP §4.1 — weakest link; cut or re-evaluate at the boundary (MA-1) | 3 | `closure_carries_weakest_link`, `closure_bounded_at_the_authority_boundary` |
+| KINP §4.5 — never `same_as` on an unresolvable operand (MA-2) | 2 | `no_sameas_on_unresolvable_operand` + `based_on_exists` |
+| KINP §6 — convergence is domain-scoped (MA-3) | 4 | `convergence_is_domain_scoped` + `claim_in_world` |
+| KINP §4.2 / §5 — `world_aligns_with`, asserted and never identity (MA-4) | 4 | `world_alignment_asserted`, `world_alignment_is_not_identity` |
+| KINP §3.4 — the non-federated prefix commons (MA-7) | 5 | `prefix_disjointness_established`, `prefix_collision_reported` |
+| KMI §2, §7.1(d)(e) — the pair travels; the gate reads it; no policy, no onward serve (MA-5) | 8, 9 | `policy_travelled_with_the_copy`, `egress_refused_on_its_own_policy`, `no_policy_no_onward_serve` + `refused` |
+
+**What it does and does not license.** Every clause KINP folded at 0.4.0 now has an encoded
+assertion, so KINP's encoding condition is met for that fold. It was written against 0.4.0, and
+0.5.0's `activity` kind (§3.1) is not asserted; whether that matters to a promotion is the owner's
+call. KMI and KCB are not moved: **MA-13…MA-20** and MA-6's unit half are replayed and deliberately
+unasserted, and their counts stay open.
+
 ### Findings — from the downstream run
 
 | # | Severity | Gap | Consequence |
 |---|---|---|---|
-| DR-8 | **High** (reading hazard, not a new break) | `kcs:multi-authority` returns **`green`** over a pass with MA-1…MA-11 open and six blocking. The encoding is right to be silent on the broken properties, but the evidence artifact records only the aggregate, so nothing in it says which properties were skipped — and the skipped set is where every blocking delta lives. | A green line here may **not** be cited as evidence for KINP §11.1, KCB §3.1 or KMI §7.1. All three stay candidate on exactly the terms the *Re-ratification — what this pass gates* section above sets, and this run moves none of them. What it **does** support is the eight rows above, most usefully ADR-0012's central invariant (minting with both authorities dark) and the three §7.1 CAS clauses. |
+| DR-8 | ~~High~~ **CLOSED 2026-09-12** (reading hazard, not a new break) | `kcs:multi-authority` returns **`green`** over a pass with MA-1…MA-11 open and six blocking. The encoding is right to be silent on the broken properties, but the evidence artifact records only the aggregate, so nothing in it says which properties were skipped — and the skipped set is where every blocking delta lives. | A green line here may **not** be cited as evidence for KINP §11.1, KCB §3.1 or KMI §7.1. All three stay candidate on exactly the terms the *Re-ratification — what this pass gates* section above sets, and this run moves none of them. What it **does** support is the eight rows above, most usefully ADR-0012's central invariant (minting with both authorities dark) and the three §7.1 CAS clauses. |
 | DR-9 | Minor | Every live slot sits in domain **A**; domain **B**'s authority and both CAS stores are delta-N stand-ins. The federation was therefore tested across a boundary with a **recorded** counterparty on the far side. | The properties that depend on the far authority being *independently operated* — MA-2's missing operands, MA-8/MA-9's peer attribution — cannot be distinguished here from a fixture that simply did not model them. Closing this needs a second adopter, not a document change. |
 
 Suite-wide limits **DR-1** and **DR-2** are recorded in
