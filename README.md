@@ -9,9 +9,9 @@
 
 The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**5 of 47 items done** — 31 todo · 3 in-progress · 6 decision owed · 1 blocked · 1 parked · 5 done. *Updated 2026-12-24 09:28.*
+**5 of 48 items done** — 28 todo · 7 in-progress · 6 decision owed · 1 blocked · 1 parked · 5 done. *Updated 2026-12-24 09:32.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="5 of 47 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="5 of 48 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -29,7 +29,7 @@ The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 
 |---|---|---|---|
 | 0 | Shipped | The last folds and version bumps | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Ratification, agora's proposals, profile reframings | <img src=".github/roadmap/wave-1.svg" width="220" alt="0 of 7"> 0 / 7 |
-| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="0 of 10"> 0 / 10 |
+| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="0 of 11"> 0 / 11 |
 | 3 | Folds to promotability | The spec edits each Candidate needs before a gate re-run | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 14"> 0 / 14 |
 | 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 9"> 0 / 9 |
 | 5 | Spec browser | A generated static site, judged until wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 2"> 0 / 2 |
@@ -50,16 +50,17 @@ The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 
 | 1 | `spec-browser-allowed` | Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? | decision | feature | backlog scan 2026-12-23 |
 | 1 | `w3-second-impl` | Find a second independent implementation of KCB §4.3 | blocked | unblock | ADR-0013 W3 |
 | 1 | `d14-prior-art` | Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs | decision | unblock | rosetta DECISIONS D14 |
-| 2 | `roadmap-reconcile` | Header 50→62 records; DR-7 row; the nonexistent queued chief/980 fold; KCS 0.3.0 prose<br>*Done when: every count, version and status ROADMAP.md states matches the tree (62 records = 52 merged + 10 retired, header versions, 13 encodings), no row names a tasklist that does not exist, DR-7/DR-8/DR-14 read as closed there, and .chief/verify.sh is green.* · rounds 6 → 7 | in-progress | fix | ROADMAP.md |
-| 2 | `record-agora-910` | Record agora 910's DR-7/DR-8/DR-14 encodings in scenarios and promotability<br>*Done when: agora 910's extensions (DR-7, DR-8) and the audio encoding (DR-14) are recorded in the three scenarios they bite, scenarios/README's column, run-of-record and DR index, promotability.md, the encoding-gate verification and the CLAUDE.md/spec mirrors; still-open objections (DR-1…6, 9, 10, W3, unfolded deltas) stay open; no spec's status, version or clause moves; verify green.* · rounds 6 | in-progress | fix | scenarios/README.md |
-| 2 | `kgp-number-jcs` | Reconcile KGP §3.2 number canonicalisation with RFC 8785 / ECMA-262; state the NFC divergence | todo | fix | rosetta DECISIONS; grounding-pack.md |
-| 2 | `imp-blocking-encoding` | Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2) | todo | fix | implementability-audit §3.1–3.2 |
-| 2 | `imp-blocking-schema` | csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15) | todo | fix | implementability-audit §3.4, §3.6 |
-| 2 | `int-pack-shape` | Entity record shape, pack_id clock in the hash, undefined ⊕ (INT-5/6/7) | todo | fix | interop-trial §4 |
+| 2 | `roadmap-reconcile` | Header 50→62 records; DR-7 row; the nonexistent queued chief/980 fold; KCS 0.3.0 prose<br>*Done when: every count, version and status ROADMAP.md states matches the tree (62 records = 52 merged + 10 retired, header versions, 13 encodings), no row names a tasklist that does not exist, DR-7/DR-8/DR-14 read as closed there, and .chief/verify.sh is green.* · rounds 6 → 7 → 7 | in-progress | fix | ROADMAP.md |
+| 2 | `record-agora-910` | Record agora 910's DR-7/DR-8/DR-14 encodings in scenarios and promotability<br>*Done when: agora 910's extensions (DR-7, DR-8) and the audio encoding (DR-14) are recorded in the three scenarios they bite, scenarios/README's column, run-of-record and DR index, promotability.md, the encoding-gate verification and the CLAUDE.md/spec mirrors; still-open objections (DR-1…6, 9, 10, W3, unfolded deltas) stay open; no spec's status, version or clause moves; verify green.* · rounds 6 → 6 | in-progress | fix | scenarios/README.md |
+| 2 | `kgp-number-jcs` | Reconcile KGP §3.2 number canonicalisation with RFC 8785 / ECMA-262; state the NFC divergence<br>*Done when: decimals follow RFC 8785, NFC and string divergences stated, pin row added, no claim id moves* | in-progress | fix | rosetta DECISIONS; grounding-pack.md |
+| 2 | `imp-blocking-encoding` | Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2)<br>*Done when: KGP 0.8.0 fixes the TSV columns, HASH_INPUT bytes, collation and claim-id form with test vectors that an independent implementation reproduces; IMP-1..5, INT-1, INT-2 closed on the record; gate walk recorded* | in-progress | fix | implementability-audit §3.1–3.2 |
+| 2 | `imp-blocking-schema` | csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15)<br>*Done when: csid admits KINP CURIEs, prov and provenance are separate, egress is on records only, a spec-faithful pack validates; IMP-8, 9, 15 closed* | in-progress | fix | implementability-audit §3.4, §3.6 |
+| 2 | `int-pack-shape` | Entity record shape, pack_id clock in the hash, undefined ⊕ (INT-5/6/7)<br>*Done when: entity record defined, pack_id reproducible from the text and matched by a golden pack; INT-5, 6, 7 closed* | in-progress | fix | interop-trial §4 |
 | 2 | `imp-gaps` | Remaining IMP-6/10/11/13/16/17/18 and INT-4/9/10/11 gaps | todo | fix | both audit docs |
 | 2 | `kft-dep-repin` | KFT header pins are stale on 4 of 5 planes | todo | fix | ROADMAP KFT row |
 | 2 | `uri-w3id` | koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions | todo | fix | rosetta DECISIONS D15 |
 | 2 | `readme-two-company` | README states the two-company interop framing | todo | fix | rosetta DECISIONS (koine) |
+| 2 | `kgp-predicate-iri` | KGP 4.1: no rule gives a registry relation its IRI in the RDF projection | todo | fix | found by koine-main |
 | 3 | `kcb-ma-14-16` | One §3/§3.1(d) edit for MA-14/15/16, then re-run steps 5–7 | todo | unblock | Phase F1 |
 | 3 | `kcb-mt-2-3` | Path request/result shape and named resolved major (MT-2/MT-3) | todo | unblock | Phase F2 |
 | 3 | `kcb-v-12-15` | §7.1(d), §7.2 and §2/§7.3a edits (V-12…V-15) | todo | unblock | Phase F2 |

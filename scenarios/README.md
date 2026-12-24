@@ -75,8 +75,8 @@ break-test of its versioning section, which has now **landed and been run**
 also discharges §2.2's long-declared standalone-manifest removal — with V-8 closed unfolded as
 evidence for KCS §7 open question 1, two remainders deferred with triggers and the shape-registry
 alternative rejected on the record. **KCB nevertheless stays candidate**: a fold does not close its
-own gate, so that count now reads as a **re-run of Steps 3, 5, 7, 8, 9 and 10 against the folded
-text**, and it has not happened. That scenario's *Fold status* section re-reads each finding against
+own gate, so that count became a re-run against the folded text. It was walked on 2026-09-03 and
+again on 2026-09-12, did not close either time, and now waits on **V-12…V-16** and a further re-run. That scenario's *Fold status* section re-reads each finding against
 the folded spec; its *Re-ratification — what this pass gates* section states what a clean re-run
 would license; and its *Conformance case* section is the assertion set (**F1–F13**) the KCS
 encoding needed before a re-run could assert the fold at all — grown downstream on 2026-09-12
@@ -399,7 +399,7 @@ of them preconditioned stays open on its own terms.
 | DR-2 | Minor | *here* | The evidence artifact records a per-scenario aggregate, not pass/fail per assertion with its cited clause |
 | DR-3 | High | [`e2e-worlds-to-fabric.md`](e2e-worlds-to-fabric.md#findings-from-the-downstream-run) | The KGP **R3** projection round-trip is not encoded, so the fully-live pass does not touch KGP's outstanding fixture gate |
 | DR-4 | High | [`kmi-otio-roundtrip.md`](kmi-otio-roundtrip.md#findings-from-the-downstream-run) | Its encoding is `kcs:media-transform` re-titled; **M-1** and the KMI 0.3.3 fold are unexercised |
-| DR-5 | High | [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-downstream-run) | The suite pins KFT 0.5.0 and asserts nothing over §3.3's conversion round-trip or §8.1's graded refusals |
+| DR-5 | High | [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-downstream-run) | The suite asserts nothing (pinned at KFT 0.5.0 on the 2026-08-24 run, 0.8.0 since) over §3.3's conversion round-trip or §8.1's graded refusals |
 | DR-6 | Minor | [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-downstream-run) | The **training-provider** role is a stand-in in all three KFT passes; no live participant has held it |
 | DR-7 | ~~High~~ **CLOSED 2026-09-12** | [`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md#findings-from-the-downstream-run) | `green` over a pass with four blocking deltas open. The deltas folded at KCB 0.5.0 and `agora:910` extended the encoding to all of F1–F13 (44 assertions); **KCB count (ii) stays open** on V-12…V-16 and its re-run |
 | DR-8 | ~~High~~ **CLOSED 2026-09-12** | [`e2e-multi-authority.md`](e2e-multi-authority.md#findings-from-the-downstream-run) | `green` over a pass with six blocking deltas open. They folded at KINP 0.4.0 / KMI 0.3.5 / KCB 0.4.9 and `agora:910` extended the encoding to assert KINP's and KMI's (27 assertions); **KINP's gate has its artefact**, KMI's and KCB's counts stay open |

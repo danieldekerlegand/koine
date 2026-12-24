@@ -110,9 +110,10 @@ vocabulary.
   `specs/README.md` § *The ratification gate*: `kcs:multi-authority` predates the fold and asserts
   none of §4.1's weakest-link rule, §4.2's `world_aligns_with`, §4.5's fourth branch, §6's
   domain-scoping or §3.4's non-federated commons, so it had to be **extended**, not re-run — and **it was, downstream, on 2026-09-12
-  (`agora:910`; DR-8 closed; verified here 2026-12-24)**. KINP therefore waits on **no work**, only on
-  its owner's promotion decision; the encoding was written against 0.4.0, so 0.5.0's `activity` kind
-  has no encoded assertion. The walk
+  (`agora:910`; DR-8 closed; verified here 2026-12-24)**. KINP's prose and its 0.4.0
+  clauses are therefore done; what is left is **one downstream assertion** — the encoding was written
+  against 0.4.0 and 0.5.0's `activity` kind has none — or its owner's ruling that the gate does not
+  reach it, and then the promotion decision itself. The walk
   also left one blocker on **KCB** (Step 5 — ADR-0014's decided-but-unwritten clause) and one on
   **KMI** (Step 10 — new delta **MA-12**); it clears at most one of KCB's five counts and one of
   KMI's two, and **promotes neither**.

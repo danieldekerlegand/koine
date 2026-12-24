@@ -172,7 +172,7 @@ once its deltas fold. Each row's own blocker is separate from that.
 **Two of the six specs have no row here.** Phase 1 was scoped to the four candidates of its day;
 **KINP** and **KCS** were still ratified then and were demoted later (2026-08-23 and 2026-08-20).
 Their gates are real — KINP's MA-1…MA-4 fold landed at 0.4.0 (`85`) and its re-run was walked clean
-on 2026-09-03 (`89`), leaving only the **KCS-encoding extension**, which landed downstream on 2026-09-12 (`agora:910`; **DR-8** closed) — so KINP's promotion is now an operator decision (`kinp-first-promotion` in the README tracker), not outstanding work; **KCS's own
+on 2026-09-03 (`89`), leaving only the **KCS-encoding extension**, which landed downstream on 2026-09-12 (`agora:910`; **DR-8** closed) — so KINP's **0.4.0** clauses have their artefact. **0.5.0's §3.1 `activity` clause has no encoded assertion**, so promoting KINP as published needs either a one-assertion extension of `kcs:multi-authority` (downstream, unowned) or an explicit owner ruling that the gate does not reach it; that is what `kinp-first-promotion` in the README tracker puts to the operator; **KCS's own
 re-validation was walked on 2026-09-03 (`90`) and was NOT clean**, so that count did not close — it
 changed shape. Deltas M/N/O/P flip (three corroborated by the 2026-08-24 run, with one declared
 residual on P: no run has ever exceeded a `timeout_ms`), but the 0.3.0 determinism fold under test
