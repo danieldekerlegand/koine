@@ -284,6 +284,14 @@ what the encoding rule below produces: `refkb:ent:%6eapoleon` fits the grammar a
 kind or reports it, and MUST NOT repair it. The test is to decode each local id and world name, encode it
 again and compare.
 
+**One Unicode version.** NFC changes as characters are added, so an id minted under one release could be
+spelled differently under the next. Text that is hashed or encoded as identity, here and in KGP §3.2, holds
+only code points **assigned in Unicode 15.1.0** (pinned in
+[`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md)). A minter MUST refuse text
+with any other, noncharacters and unpaired surrogates included. For text within that set, every later release
+gives the same NFC, so a current library is safe once the check has been made. A library older than 15.1 is not.
+Raising the pin admits text that was refused and moves no id.
+
 **Percent-encoding has one form.** Take the local id's text in Unicode NFC, then its UTF-8 octets. An
 octet the grammar admits literally at that position is written literally, and every other octet as a
 triplet with **lowercase** hex: `é` is `%c3%a9`, never `%C3%A9`. Three consequences:
@@ -974,7 +982,8 @@ rather than a re-run of it. *(That extension landed 2026-09-12; see §11 decisio
   `#` is written `;`. **§4.4** fixes how an external authority's id is written. Three spellings of one
   Wikidata entity were in this repo (`wikidata:Q517`, `id(ent, wikidata, 'Q517')`, and the lowercase form
   a conformant producer emits); it is `wikidata:ent:q517`. **§7.1** says `embedding_model` is a CURIE,
-  which only an optional projection table had said (KGP §4.1). **§7.2** adopts KMI §2's reading of
+  which only an optional projection table had said (KGP §4.1). *Added in review the same day:* the pinned
+  Unicode version, without which NFC had two answers for a character newer than one side's library. **§7.2** adopts KMI §2's reading of
   `source_world`: required for an ingested asset that depicts a world, `null` for a generated one.
 
   **Why lowercase hex, against RFC 3986.** That RFC recommends uppercase. Here everything else in a CURIE

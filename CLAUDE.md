@@ -264,8 +264,9 @@ vocabulary.
   lossy where one claim has two records. **0.8.1**, the same day, folds that: one node per record
   (`kgp:record`, `kgp:recordId`, `kgp:method`), a relation IRI under `https://w3id.org/koine/relation/`, and
   the `kgp:` root and every schema `$id` moved from `koine.ecosystem` to `w3id.org/koine` (IMP-13; both
-  `kgp:` roots are read until 0.9.0). §5: a pack's `dialect` comes from the **rules** in it, never from its
-  relations' registry `tier` (INT-10).
+  `kgp:` roots are read until 0.9.0). §5: a pack of this version has no place for a
+  rule, so its `dialect` is `grounding-only`, whatever its relations' registry `tier` (INT-10). §3.1 fixes an
+  equivalence link's `world`, and KINP §3.5 pins the Unicode version NFC is taken over (15.1.0).
 - `specs/capability-bus.md` — KCB 0.5.9, **candidate**. Control plane over MCP/A2A; cross-plane
   ports (§2.1), `fetch` verb + grant, `world_pattern` on media ports, capability `cost` + grant
   spend ceilings, dangling-ref tolerance. §2 manifest redefined as a named A2A **AgentCard

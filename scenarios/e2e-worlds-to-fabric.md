@@ -568,7 +568,7 @@ as they were.
 
 | Leg | Against 0.6.0 / 0.8.1 | Result |
 |---|---|---|
-| Step 1's anchor | `same_as(refkb:ent:napoleon-i, wikidata:ent:q517)` has one spelling, so an anchor asserted by two participants is one claim | **holds** |
+| Step 1's anchor | `same_as(refkb:ent:napoleon-i, wikidata:ent:q517)` has one spelling. Asserted by two participants of one identity authority it is one claim, since KGP §3.1 fixes the link's world; by participants of two authorities it is two, which the equivalence view reads alike | **holds**, within one authority |
 | The trial's *Élodie* | `…:ent:npc-%c3%a9lodie` only. The uppercase form is not an id | **holds** |
 | **R3** the projections | Each record is its own node, so the golden pack's two `cine:commands` records keep their confidence, licence and agent apart. Two producers of one relation emit one predicate IRI | **holds in the text**; no reader has run it |
 | A pack's `dialect` | The golden pack is `grounding-only` though it holds a `located_in` fact, which is `horn-safe` in the registry | **holds** |

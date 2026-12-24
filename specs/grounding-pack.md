@@ -41,7 +41,7 @@ semantics, or storage engines.
 **Upstream pins.** KGP names external standards in three normative places — §4.1's annotation
 vocabulary (W3C PROV-O, W3C OWL-Time, DCMI Metadata Terms, JSON-LD as the wire form) and §7.1's
 SPDX licence identifiers, joined since 0.8.0 by RFC 8785 for number form and JSON cells (§3.2 rule 5,
-§4.2) — and one rationale place, §3.4's argument from RDF / RDFC-1.0. Every one
+§4.2), Unicode for NFC and ISO 8601 for date/times (§3.2) — and one rationale place, §3.4's argument from RDF / RDFC-1.0. Every one
 of those is pinned to a version or dated revision in
 [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md), which is the **table of record**
 and carries the drift-check cadence; the clauses below cite the standards by name and do not
@@ -231,6 +231,14 @@ carries: the same hash, with the namespace of the participant that asserted it i
 - Where an argument is a claim, the record's `world` is **that claim's world** (for `supersedes`, which
   takes two, the world of argument 2, the superseded claim), so two participants
   withdrawing one assertion do not disagree about where the withdrawal holds.
+- An **equivalence link** (`same_as`, `exact_match`, `based_on`, `world_aligns_with`) says which ids denote
+  one thing, which is not a fact inside some world its asserter may pick. Its `world` is therefore fixed by its
+  arguments, in the order they are hashed: the world the first world-scoped argument is scoped to
+  (`worldsim:world:alderforest` for `…:alderforest:ent:npc-renaud`). Where no argument is world-scoped, a pair
+  of world ids included, it is the `consensus-reality` world of the asserter's own identity authority (KINP
+  §5). A producer MUST NOT emit such a link under another world. So participants of one authority reach one id
+  for one link, and participants of two reach two for a link between unscoped ids, as KINP §6 has it for every
+  other claim. The links still agree: an equivalence view reads their arguments.
 
 **Excluded from the hash** (metadata *about* the claim, not the claim's identity):
 `confidence`, `embedding`, `valid_time`, and all of `prov`. Consequence — and this is the
@@ -269,7 +277,7 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
 5. **Literal arguments** — the rule for a position the registry types with a literal token,
    and for no other. **The token names the branch**; a producer does not choose among the
    branches below, it reads which one applies:
-   - *string*: NFC, wrapped in `"`, inner `"` and `\` backslash-escaped; no other escapes, so a
+   - *string*: NFC, over code points assigned in the Unicode version KINP §3.5 pins, wrapped in `"`, inner `"` and `\` backslash-escaped; no other escapes, so a
      line break or tab inside the string stands as itself. This is **not** a JSON string.
    - *integer*: base-10, no leading zeros, no leading `+`, `-0` → `0`.
    - *decimal*: the value as an IEEE 754 binary64 number, serialized as RFC 8785 §3.2.2.3 does, which
@@ -280,7 +288,8 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
    - *date/time*: ISO-8601 in **UTC**, `Z` suffix, millisecond precision fixed
      (`2026-07-17T12:00:00.000Z`); finer digits are truncated, not rounded.
      The year has four digits, or a sign and six digits outside 0000–9999 (`-000043-03-15T…`, where
-     year `0000` is 1 BCE). A value with no time or no UTC offset is not a date/time: a producer
+     year `0000` is 1 BCE). Seconds run from 00 to 59: a leap second has no
+     form here, and a producer that holds one refuses it or resolves it to an instant it can state. A value with no time or no UTC offset is not a date/time: a producer
      resolves it to an instant first, and a reader MUST NOT assume an offset.
    - *typed literal*: `value^^type-curie` (e.g. `"42"^^xsd:integer`) when a bare literal is
      ambiguous — a condition that **cannot arise for a claim argument**, because rule 1 has the
@@ -582,7 +591,7 @@ normative, so the documents that define them are too. Their versions live there 
 | `confidence` | `kgp:confidence` | `xsd:decimal`, §3.2's shortest round-tripping form | **Minted.** Neither PROV nor any W3C vocabulary defines a statement-level confidence; the candidates in the wild are ad-hoc, which is precisely the interop gap this row closes. |
 | `valid_time` | `time:hasTime` → a `time:ProperInterval` bearing `time:hasBeginning` / `time:hasEnd`, each an instant with `time:inXSDDateTimeStamp` | `xsd:dateTimeStamp`, §3.2's fixed-precision UTC form | **Reused** — W3C OWL-Time. An open-ended interval omits the missing bound rather than encoding a sentinel. |
 | `embedding_model` | `kgp:embeddingModel` | the KINP canonical IRI of the model entity (KINP §3.5, §7.1) | **Minted.** The value is an identity-plane reference, so no external metadata term fits; naming the model as an entity keeps it resolvable rather than a bare string. |
-| `license` (§7.1) | `dcterms:license` for the SPDX identifier, **and** `kgp:licenseClass` for its §7.1 class | `xsd:string` (SPDX id) / `xsd:string` (one of §7.1's six classes) | **Reused + minted.** The SPDX identifier goes under the established term; the *class* is koine's own admission enum and has no external equivalent. Both travel, because the class is what §7.1 filters on and the identifier is what a consumer re-classifies from. |
+| `license` (§7.1) | `dcterms:license` for the SPDX identifier, **and**, until 0.7.0, `kgp:licenseClass` for its §7.1 class | `xsd:string` (SPDX id) / `xsd:string` (one of §7.1's six classes) | **Reused + minted.** The SPDX identifier goes under the established term; the *class* is koine's own admission enum and has no external equivalent. The identifier and the class both travel (the class now under the next row's term), because the class is what §7.1 filters on and the identifier is what a consumer re-classifies from. |
 | `license` (§7.1), the classes held — **since 0.7.0** | `kgp:holdsLicenseClass`, emitted **once per class** the identifier holds (§7.1's multi-class rule) | `xsd:string` — a class name defined in [`../policy/license-classes.json`](../policy/license-classes.json); repeatable, unordered | **Minted, superseding `kgp:licenseClass` above.** That term was ratified at 0.5.2 as *one* value from a six-class set that named `permissive` and not `personal`; 0.7.0's class set and its two-class identifiers are a different value space, so by the rule below they are a new term, not an edit. A 0.7.0 producer MUST emit `kgp:holdsLicenseClass` and MUST NOT emit `kgp:licenseClass`, which would force it to pick one class. A consumer reading a graph written under ≤ 0.6.x MAY read `kgp:licenseClass` under its 0.5.2 value space, and SHOULD re-classify from `dcterms:license` either way. |
 | egress class (§7.2) | `kgp:egressClass` | `xsd:string` — `exportable` \| `local-only` | **Minted.** No external vocabulary models a boundary-crossing prohibition of this kind; carried for re-checking only (§7.2 — the filter itself ran at pack construction). |
 | dialect tier (§5) | `kgp:dialect` | `xsd:string` — `grounding-only` \| `horn-safe` \| `full-prolog` | **Minted.** A koine portability tier with no external counterpart. |
@@ -805,7 +814,8 @@ lists, so `kgp_version`, `pack_id`, `producer`, `worlds` (in the order of `HEAD`
 `dialect`, `manifest` and any member this version does not name.
 
 **The JSON twin** is that same object with `entities`, `assertions`, `links` and `provenance` added as
-arrays. An absent array reads as empty. Whitespace, member order and the order of those four arrays
+arrays. `entities` and `assertions` are always present, empty or not; an absent `links` or `provenance`
+reads as empty, and so does an optional text member holding an empty string. Whitespace, member order and the order of those four arrays
 carry nothing; a producer SHOULD write them in row order.
 TSV → JSON → TSV MUST reproduce the five files byte for byte. JSON → TSV → JSON reproduces the values,
 with defaults written out and date/times and claim arguments in canonical form.
@@ -850,19 +860,25 @@ pack (`"dialect"`, §2) and per relation in the registry:
 Rule: **a producer must ship the lowest tier that carries the needed content; a consumer must
 reject a pack whose tier exceeds what it can safely evaluate.**
 
-**A pack's tier comes from the rules in it (NORMATIVE — INT-10).** A pack holding only ground facts is
-`grounding-only`, whichever relations those facts use. A pack that ships rules takes the lowest tier that
-admits every one of them. The registry's `tier` column answers a different question: which tier a consumer
-needs in order to apply the **rules a relation implies**, such as the transitive closure of `located_in`,
-which is `horn-safe`. So a `located_in` fact in a `grounding-only` pack is conformant. A consumer at that
-floor reads the fact and derives nothing from it, which costs it completeness and nothing else, and it MUST
-NOT refuse a fact for its relation's tier. Reading the pack's tier as the highest of its relations' would
-lift nearly every pack off the floor, since `part_of` and `instance_of` are `horn-safe` too. A producer that
-computed it that way over-declared, and a consumer MAY accept such a pack as it stands.
+**This version carries no rules, so every pack is `grounding-only` (NORMATIVE — INT-10).** §2 names no member
+for a rule and §4.2 no file. A producer MUST NOT ship one in a member of its own, because that member would be
+outside the `pack_id`, and two packs with the same facts and different rules would share an id. A pack
+declaring `kgp_version` 0.8.0 or later therefore declares `grounding-only`, whichever relations its facts use.
+The two tiers above it are used by the registry, by a consumer stating what it can evaluate, and by a later
+version that gives rules a hashed place of their own. A participant that must hand over rules today publishes
+them as an asset (KMI §2) and says so outside the pack.
+
+The registry's `tier` column answers a different question: which tier a consumer needs in order to apply the
+**rules a relation implies**, such as the transitive closure of `located_in`, which is `horn-safe`. So a
+`located_in` fact in a `grounding-only` pack is conformant. A consumer at that floor reads the fact and derives
+nothing from it, which costs it completeness and nothing else, and it MUST NOT refuse a fact for its relation's
+tier. Reading a pack's tier as the highest of its relations' would lift nearly every pack off the floor, since
+`part_of` and `instance_of` are `horn-safe` too. A producer that computed it that way over-declared; its pack is
+not conformant, and a consumer that can evaluate the declared tier MAY still load it.
 
 Authority → knowledge-producer
-transfer defaults to `grounding-only`; transfer internal to one participant may use
-`full-prolog`.
+transfer is `grounding-only`; what moves inside one participant is that participant's own affair, `full-prolog`
+included.
 
 The floor is deliberately cheap: producing a conformant `grounding-only` pack needs a SHA-256
 implementation, the relation registry (§3.2), and a TSV writer — no graph store, no JSON-LD
@@ -1063,7 +1079,7 @@ and for why the shared vocabulary carries no `egress` column.
 
 | Role | KGP participation | Emits / accepts |
 |---|---|---|
-| **Knowledge authority** | **Producer + authority** | Emits `grounding-only`/`horn-safe` snapshots + deltas of consensus reality; hosts the canonical store; runs resolver `resolve`/`reconcile` (KINP §8). |
+| **Knowledge authority** | **Producer + authority** | Emits `grounding-only` snapshots + deltas of consensus reality; hosts the canonical store; runs resolver `resolve`/`reconcile` (KINP §8). |
 | **Media producer** | Producer + consumer | Consumes grounding packs to ground ingestion; emits `grounding-only` deltas of knowledge extracted from ingested media (with `source_world` from the asset, KINP §7.2). |
 | **World producer** | Producer + consumer | Consumes packs to ground world generation; emits world facts back to the authority (may be `full-prolog` internally, downshifted to `grounding-only` for export). |
 | **Domain consumer** | Consumer | Consumes domain knowledge to ground its own generation or design work; ingests only what its declared portability tier admits (§5). |
@@ -1107,8 +1123,14 @@ Ratified 2026-07-17.
   *Added in review the same day, no clause moved:* that the w3id entry is requested and not yet merged, and a
   conditional in `grounding-pack.schema.json` for the rule that `embedding` needs `embedding_model`.
 
-  **§5** says a pack's `dialect` comes from the rules in it and not from its relations' registry tier
-  (INT-10). **§3.2 rule 3** defers to KINP 0.6.0 §3.5 for the spelling of an identifier (IMP-6, INT-4).
+  *And in a second review, also before publication, four clauses that were open.* **§3.1**: the `world` of an
+  equivalence link follows from its arguments. **§3.2**: text is refused where it holds a code point
+  KINP §3.5's pinned Unicode version does not assign, and a leap second has no form. **§4.2**: which arrays may be
+  absent. **§5**: this version carries no rules. The first moves the claim id of a link whose producer picked
+  another world; no link in this tree is one.
+
+  **§5** says a pack's `dialect` does not come from its relations' registry tier (INT-10), and that a pack
+  of this version, having no place for a rule, is `grounding-only`. **§3.2 rule 3** defers to KINP 0.6.0 §3.5 for the spelling of an identifier (IMP-6, INT-4).
 
   **What moves.** No canonical byte of a pack moves by §4.1 or §5: the projection is optional and is not
   hashed, and a producer that already declared `grounding-only` for facts changes nothing. One that

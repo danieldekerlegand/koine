@@ -574,8 +574,8 @@ carries **and** the logic it contains — or an explicit statement that a rule-f
 `grounding-only` whatever its relations, in which case the registry's `tier` column governs rule
 admission only and should say so.
 
-**CLOSED 2026-12-24**, by the second route. KGP 0.8.1 §5: a pack of ground facts is `grounding-only` whichever
-relations it uses, and [`../../registry/README.md`](../../registry/README.md) says what a relation's `tier`
+**CLOSED 2026-12-24**, by the second route. KGP 0.8.1 §5: a pack of this version has no place for a rule, so it
+is `grounding-only` whichever relations it uses, and [`../../registry/README.md`](../../registry/README.md) says what a relation's `tier`
 governs instead.
 
 ---

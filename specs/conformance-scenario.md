@@ -108,16 +108,18 @@ what live participants did. A document MAY declare the artefacts it brings, and 
 
 **The artefact.** An entry carries a `kind` and either `value`, the JSON itself, or `path` with `sha256`.
 A `path` is relative to the scenario document. For a file, `sha256` is `sha256-<hex>` over its bytes. For a
-pack in the canonical TSV (KGP §4.2) the path is the directory, and `sha256` is omitted because the `pack_id`
-covers the content. A runner that finds other bytes than `sha256` names stops there and reports the
+pack in the canonical TSV (KGP §4.2) the path is the directory, and `files` replaces `sha256`: one entry per
+file of the pack, all five, `{"manifest.json": "sha256-…", "entities.tsv": "sha256-…", …}`. The pack's own
+`pack_id` is no substitute. It is part of what is being checked, and it does not cover `manifest`, `producer` or
+`kgp_version`. A runner that finds other bytes than the document names stops there and reports the
 **document** as broken. That is not a verdict on the artefact.
 
 **What is checked.** The step runs every clause in the row for its kind:
 
 | `kind` | Clauses |
 |---|---|
-| `grounding-pack` | KGP§2 (the document shape), KGP§2.1 (`pack_id`, and `manifest` against the records), KGP§2.2 (records), KGP§3 (every claim id re-derived), KGP§4.2 (canonical bytes; TSV form only), KGP§5 (`dialect` against the rules carried), KGP§7.1 (each `license` is classified by the policy file), KGP§7.2 (no `local-only` record) |
-| `finetune-job` | KFT§3 (the document shape and id spellings), KFT§3.1 (`modality` with `method`) |
+| `grounding-pack` | KGP§2 (the document shape), KGP§2.1 (`pack_id`, and `manifest` against the records), KGP§2.2 (records), KGP§3 (every claim id re-derived), KGP§4.2 (both encodings: what makes that encoding malformed; canonical bytes for TSV only), KGP§5 (`dialect` is the tier §5 requires a producer to declare, whatever a consumer may tolerate), KGP§7.1 (each `license` is an identifier the policy file lists), KGP§7.2 (no `local-only` record) |
+| `finetune-job` | KFT§3 (the document shape and id spellings), KFT§3.1 (`modality` and `method` are published tokens; their combination is violated only where KFT §3.1 names it as incompatible, `dpo` with `text-to-image`, because the table's `method` column is what is typical and the rest is each provider's admission check) |
 | `timeline` | KMI§4 |
 | `self-description` | ADR-0007 (the document shape) |
 | `claim` | none on its own; it is an operand of `normalizes_to` (§5) |
@@ -128,14 +130,27 @@ clause says more.
 
 **Which version governs.** The one the artefact declares (`kgp_version`, `kft_version`), so an older pack is
 held to the rules it was built under, reading windows included. An artefact that declares none is checked at
-the version the step names in `against` (`"KMI 0.3.8"`). A step whose `against` contradicts the artefact's own
-declaration is a broken document.
+the version the step names in `against` (`"KMI 0.3.8"`). A step that omits `against` for such an artefact, or
+whose `against` contradicts the artefact's own declaration, makes the document broken. A pack declaring
+`kgp_version` 0.7.x or earlier is checked for KGP§2, §3, §7.1 and §7.2; KGP§2.1, §2.2, §4.2 and §5 are
+`not-applicable` to it, because each states a rule 0.8.x introduced.
 
-**The result.** For each clause: `holds`, `violated`, or `not-evaluated`, with a reason and, for a violation,
-where. The step passes when every clause holds, and with `expect: "reject"` when at least one is violated.
-`not-evaluated` never passes either form. It is the answer when the runner does not implement the declared
-version, when the relation registry it holds lacks a relation the pack uses, or when an earlier failure leaves
-nothing to check, and it says nothing against the artefact. `${step}` binds this result (§2.1).
+**The result.** For each clause, one of four, with a reason and, for a violation, where:
+
+| Result | When |
+|---|---|
+| `violated` | the runner found **one** place where the artefact breaks the clause, whatever else it could not check |
+| `not-evaluated` | it found none, and could not finish: it does not implement the declared version, its registry lacks a relation the pack uses, its policy file is older than the one the declared version names and lacks an identifier, or the artefact cannot be read far enough |
+| `not-applicable` | the clause has nothing to say about this artefact's declared version |
+| `holds` | it checked everything the clause says, and found none |
+
+A runner MUST NOT stop at the first problem: it evaluates every clause it can, so the result does not depend on
+the order it works in. A relation the runner's registry lacks makes KGP§3 `not-evaluated` for that record alone,
+and a wrong id in another record still makes the clause `violated`.
+
+The step passes when no clause is `violated` or `not-evaluated` and at least one `holds`. With `expect: "reject"`
+it passes when at least one clause is `violated`, whatever the others are. `not-evaluated` says nothing against
+the artefact, and `not-applicable` blocks nothing. `${step}` binds this result (§2.1).
 
 A pack that holds `local-only` records violates KGP§7.2 unless the step declares `"boundary": "inside"`, which
 states that the check is run inside the project the pack was built in.
@@ -197,9 +212,9 @@ four planes:
   `tier_resolved(invoke, tier)`, `dangling_ref_tolerated(ref)`, `refused(step)` (a step with
   `expect: reject` was correctly refused — e.g. an unauthorized `fetch` or over-ceiling `invoke`).
 - **Artefacts (§3.1):** `conforms_to(result, clause)` and `violates(result, clause)` read one clause out of a
-  `validate` result: `holds` and `violated` respectively, and `not-evaluated` fails both. The clause MUST be
-  one the row for that `kind` lists. `normalizes_to(claim, hash)` derives the claim's id under KGP §3.2 at the
-  version the document declares, and compares it with the bare `sha256-<hex>`. It is KGP §3.3's test vector
+  `validate` result: `holds` and `violated` respectively; `not-evaluated` and `not-applicable` fail both. The clause MUST be
+  one the row for that `kind` lists. `normalizes_to(claim, hash)` derives the claim's id under KGP §3 as of
+  **0.8.1**, and compares it with the bare `sha256-<hex>`. It is KGP §3.3's test vector
   in executable form. The three read nothing but the artefact, so §5.1 does not reach them.
 - **Liveness/timing:** `completes(step)`, `always_completes(scenario)` (the zero-spend property).
 - **Determinism/invariants:** `structure_matches(a, b)` (the outputs may differ in generated
@@ -832,6 +847,9 @@ count above, *fold R and re-validate*, is restated and does not move; the re-val
   step and must refuse the document. A 0.4.0 document runs unchanged. **Not** folded: delta **R**, §7
   question 1, §7 question 3 (though a `validate` result is reported per clause, which that question asks of
   every assertion). The status does not move and no count closes.
+  *Corrected in review the same day, before publication:* how clause results combine, a fourth result
+  (`not-applicable`), five file hashes for a TSV pack, and what KGP§4.2, KGP§5 and KFT§3.1 mean as clauses. Each
+  had let two runners return different verdicts on one document.
 
 - **0.4.0** (2026-09-12) — **Candidate.** Added **§9, the exchange record**, and **§5.1, the
   evidence-precedence rule** — two halves of one fold, published together because the first is

@@ -36,7 +36,7 @@
     },
     "dialect": {
       "$ref": "provenance.schema.json#/$defs/dialect",
-      "description": "Pack-level logic dialect (KGP §2 envelope, §5) — the logic tier of the rules the pack carries, never of the relations its facts use; a pack of ground facts is grounding-only (KGP §5). NOT an egress or trust field; local-only is excluded here because it is an egress class, not a dialect tier (KGP §5). The grounding-only floor is deliberately cheap: a SHA-256 implementation, the relation registry and a TSV writer — no graph store, no JSON-LD processor, no context resolution (KGP §3.4, §5)."
+      "description": "Pack-level logic dialect (KGP §2 envelope, §5) — never the tier of the relations its facts use. A 0.8.x pack carries no rules, so its producer declares grounding-only; this schema does not enforce that, because a consumer may still load an over-declared pack (KGP §5). NOT an egress or trust field; local-only is excluded here because it is an egress class, not a dialect tier (KGP §5). The grounding-only floor is deliberately cheap: a SHA-256 implementation, the relation registry and a TSV writer — no graph store, no JSON-LD processor, no context resolution (KGP §3.4, §5)."
     },
     "entities": {
       "type": "array",

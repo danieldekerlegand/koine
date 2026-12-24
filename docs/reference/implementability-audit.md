@@ -97,7 +97,8 @@ visible. **Fixed** = closed in this pass.
 A finding closed **after** this pass carries a dated **CLOSED** tag and a subsection of its own
 instead — the finding's own text is never rewritten, because it describes the day it was written.
 So tagged: **IMP-7** (2026-09-12, § 3.3), and **IMP-1…IMP-5**, **IMP-8**, **IMP-9** and **IMP-15**
-(2026-12-24, §§ 3.1, 3.2, 3.4, 3.6).
+(2026-12-24, §§ 3.1, 3.2, 3.4, 3.6), then **IMP-6**, **IMP-10**, **IMP-11**, **IMP-13**, **IMP-17** and
+**IMP-18** later that day.
 
 ### 3.1 The canonical encoding does not exist (blocking)
 
@@ -590,7 +591,8 @@ text: it was scheduled and carried out by the spec owner, which is the route thi
 a finding must take. Nothing else in §3 is re-derived here, and no other finding's grade moves.
 
 **And six more later on 2026-12-24**: IMP-6, IMP-10, IMP-11, IMP-13, IMP-17 and IMP-18, by KINP 0.6.0 and
-KGP 0.8.1. **IMP-16 alone** stands open, and what is left of it is a runner, which koine does not ship
+KGP 0.8.1. **IMP-16** stands open, beside **IMP-14**, which this pass
+left *partly fixed* and nothing has taken further. For IMP-16, what is left is a runner, which koine does not ship
 (§ 3.7).
 
 **Eight closed earlier on 2026-12-24**: **IMP-1…IMP-5**, **IMP-8**, **IMP-9** and **IMP-15**, by
