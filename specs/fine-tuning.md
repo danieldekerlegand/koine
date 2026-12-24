@@ -221,7 +221,7 @@ that the job picks up from.
 
 ```jsonc
 {
-  "kft_version": "0.1.0",
+  "kft_version": "0.8.1",
   "job":        "orchestrator:activity:ft-run.9f2a",       // KINP activity id — this run (PROV, §5)
   "base_model": "refkb:ent:qwen2.5-3b-instruct",           // intake 1 — KINP model-entity ref, externally anchored (§5.1)
   "base_model_descriptor": ["refkb:asset:blake3-mk1f…"],   // the base's published card / ModelKit, by reference (§3.2)

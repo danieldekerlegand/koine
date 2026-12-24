@@ -147,7 +147,7 @@ it does and does not carry:
 Stated plainly, because a positioning document that omits this is advertising:
 
 > **koine has never been implemented by anyone outside this tree.** Every implementation of every
-> spec is the work of **one operator**. A contract exercised only by its author is a format, not a
+> spec is the work of **one operator**, for the products of the companies the README names. A contract exercised only by its author is a format, not a
 > standard.
 
 Two measurements dated 2026-08-18, both run by koine against koine, both in this repository:
@@ -168,11 +168,14 @@ Two measurements dated 2026-08-18, both run by koine against koine, both in this
   both producers emit well-formed packs, both pass a syntactic check, and the claims that should
   have merged simply do not — with no signal to either side.
 
-And the honest note on conformance machinery: koine's conformance-scenario spec is ratified, but
-there is **no runnable suite and no console** in this repository yet, and the scenario vocabulary
-cannot currently express the first question an implementer has — *"is what I produced conformant?"*
-— because every step it defines is an interaction between live participants. That gap is recorded
-as a finding against a ratified spec, not glossed.
+Since then the specs have answered every finding of the trial, and every blocking one of the audit, in their
+text (most of them on 2026-12-24). That is the authors correcting their own document. Neither measurement has
+been taken again, so the numbers above still stand as the last ones there are.
+
+And the honest note on conformance machinery: koine's conformance-scenario spec is a **candidate**, not
+ratified. Since 0.5.0 it can state the first question an implementer has — *"is what I produced
+conformant?"* — with no second party online, but **nothing runs it**. This repository ships no runner by
+design. A console downstream replays the live scenarios, and it does not implement that check.
 
 ## 6. What would change this
 

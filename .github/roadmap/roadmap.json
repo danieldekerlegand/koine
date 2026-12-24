@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 0.3.8, KCS 0.5.0, KFT 0.8.1), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-24T23:08:20+00:00",
+  "updated": "2026-12-24T23:14:21+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -185,6 +185,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at 13a56dc: scenarios register understated KGP's open count; fixed"
+        },
+        {
+          "at": "2026-12-24T23:14:21+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Fresh critic at be5d139: ROADMAP F4 still said no promotion is blocked. Fixed"
         }
       ]
     },
@@ -231,6 +238,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Fresh critic at 13a56dc"
+        },
+        {
+          "at": "2026-12-24T23:14:21+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Fresh critic at be5d139: KFT recorded as meeting the gate despite DR-5. Fixed"
         }
       ]
     },
@@ -406,7 +420,7 @@
       "wave": 2,
       "id": "kft-dep-repin",
       "title": "KFT header pins are stale on 4 of 5 planes",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "ROADMAP KFT row",
       "note": "Done when: KFT's five pins name current versions and every cited section has been re-read, with what moved recorded",
@@ -417,8 +431,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Fresh critic at 13a56dc"
+        },
+        {
+          "at": "2026-12-24T23:14:21+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fresh critic at be5d139"
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T23:14:21+00:00"
     },
     {
       "wave": 2,
@@ -460,6 +482,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Fresh critic at 13a56dc"
+        },
+        {
+          "at": "2026-12-24T23:14:21+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Fresh critic at be5d139: layer-claim page called KCS ratified; README text sound. Fixed"
         }
       ]
     },
@@ -758,6 +787,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at 13a56dc: assetRef refused provisional and world-scoped asset ids; fixed"
+        },
+        {
+          "at": "2026-12-24T23:14:20+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Fresh critic at be5d139: old spellings refused in provisional namespaces; fixture asset ids not hashes. Fixed"
         }
       ]
     },

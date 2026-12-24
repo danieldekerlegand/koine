@@ -10,7 +10,7 @@
         { "$ref": "provenance.schema.json#/$defs/entityId" },
         {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9-]*:(?:model|org):[^\\s:]+$",
+          "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?(?:model|org):[^\\s:]+$",
           "description": "DEPRECATED, read until KFT 0.10.0: a model or provider under a kind KINP §3.1 does not have. Read <ns>:model:x as <ns>:ent:x and <ns>:org:x as <ns>:agent:x."
         }
       ],
@@ -18,12 +18,12 @@
     },
     "assetRef": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?asset:[a-z0-9][a-z0-9._-]*$",
-      "description": "A KMI asset id, in any namespace KINP §3.5 admits. The hash is not checked for algorithm or length here; provenance.schema.json#/$defs/assetId checks both."
+      "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?asset:(?:blake3|sha256)-[0-9a-f]{64}$",
+      "description": "A KMI asset id, in any namespace KINP §3.5 admits, with its whole hash: the current form of provenance.schema.json#/$defs/assetId, without the legacy bare form, which no job manifest ever used."
     },
     "packId": {
       "type": "string",
-      "pattern": "^(?:kgp:pack:)?sha256-[0-9a-f]+$",
+      "pattern": "^(?:kgp:pack:)?sha256-[0-9a-f]{64}$",
       "description": "A KGP pack_id (KGP §2.1), written bare: sha256-7b1e…. The kgp:pack: prefix is DEPRECATED and read until KFT 0.10.0."
     },
     "scenarioId": {

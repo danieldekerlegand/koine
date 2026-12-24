@@ -2218,7 +2218,7 @@ every live slot in domain A (**DR-9** stands), `green`, `partial-live`, evidence
 
 **What it does and does not license.** Every clause KINP folded at 0.4.0 now has an encoded
 assertion, so KINP's encoding condition is met for that fold. It was written against 0.4.0, and
-0.5.0's `activity` kind (§3.1) is not asserted; whether that matters to a promotion is the owner's
+0.5.0's `activity` kind (§3.1) and 0.6.0's identifier grammar (§3.5) are not asserted; whether that matters to a promotion is the owner's
 call. KMI and KCB are not moved: **MA-13…MA-20** and MA-6's unit half are replayed and deliberately
 unasserted, and their counts stay open.
 

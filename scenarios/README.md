@@ -259,7 +259,8 @@ stood until 2026-09-12 — **DR-7** (count (ii)'s encoding **predated** its fold
 *extended*, not re-run) and **DR-8** (the same for `kcs:multi-authority`) — and both are closed. What
 a promotion argument has to answer now is the same objection where it still holds: the KGP
 `kcs:worlds-to-fabric` encoding predates 0.6.0, 0.7.0 and 0.8.x, the §4.2 and §4.3 encodings predate
-KCB's later folds of those sections, KCB §4.4c, §4.5 and §4.6 are asserted by none, and neither is KMI
+KCB's later folds of those sections, KCB §4.4c, §4.5 and §4.6 are asserted by none, nor are KFT
+§3.3, §8.1 (**DR-5**) and its third audio row, nor KCS §3.1, §5.1 and §9, and neither is KMI
 0.3.8's rule for which policy pair governs. **This is the cleanest demonstration the register has of what the gate is
 worth**: the two encodings arrived, the artefact objection lifted, and the two counts they
 preconditioned are exactly as open as they were — because an encoding is a precondition and never a
