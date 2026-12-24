@@ -176,7 +176,8 @@ Step 8 holds and Step 10 re-confirms MA-12, but **Step 9 reverses**: two conform
 a holder can obtain is a property of *an envelope*, and nothing ranks them → new delta **MA-13** (High,
 structural, KMI-only and additive). That pass is still the whole of KINP's gate, one of KCB's five
 counts, and one of KMI's two; **KINP is not promoted** (its encoding predated the fold; it was
-extended on 2026-09-12, **DR-8** closed, so a promotion is now its owner's call) and **neither KCB nor
+extended on 2026-09-12, **DR-8** closed, which covers 0.4.0's clauses; 0.5.0's `activity` kind needs one
+more assertion, or an owner's ruling that it is not owed, before the promotion decision) and **neither KCB nor
 KMI is promotable**. **KCB's steps were
 then walked a third time on 2026-09-12**, against the version that writes ADR-0014's clause (**KCB
 0.5.1**): the 2026-09-03 blocker **does not reproduce**, Step 6 flips and Step 7 half-flips, but
@@ -255,7 +256,7 @@ perimeter, with that encoding now predating **three** publications of the sectio
 stood until 2026-09-12 — **DR-7** (count (ii)'s encoding **predated** its fold, so it had to be
 *extended*, not re-run) and **DR-8** (the same for `kcs:multi-authority`) — and both are closed. What
 a promotion argument has to answer now is the same objection where it still holds: the KGP
-`kcs:worlds-to-fabric` encoding predates 0.6.0 and 0.7.0, and the §4.2 and §4.3 encodings predate
+`kcs:worlds-to-fabric` encoding predates 0.6.0, 0.7.0 and 0.8.0, and the §4.2 and §4.3 encodings predate
 KCB's later folds of those sections. **This is the cleanest demonstration the register has of what the gate is
 worth**: the two encodings arrived, the artefact objection lifted, and the two counts they
 preconditioned are exactly as open as they were — because an encoding is a precondition and never a
@@ -402,7 +403,7 @@ of them preconditioned stays open on its own terms.
 | DR-5 | High | [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-downstream-run) | The suite asserts nothing (pinned at KFT 0.5.0 on the 2026-08-24 run, 0.8.0 since) over §3.3's conversion round-trip or §8.1's graded refusals |
 | DR-6 | Minor | [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-downstream-run) | The **training-provider** role is a stand-in in all three KFT passes; no live participant has held it |
 | DR-7 | ~~High~~ **CLOSED 2026-09-12** | [`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md#findings-from-the-downstream-run) | `green` over a pass with four blocking deltas open. The deltas folded at KCB 0.5.0 and `agora:910` extended the encoding to all of F1–F13 (44 assertions); **KCB count (ii) stays open** on V-12…V-16 and its re-run |
-| DR-8 | ~~High~~ **CLOSED 2026-09-12** | [`e2e-multi-authority.md`](e2e-multi-authority.md#findings-from-the-downstream-run) | `green` over a pass with six blocking deltas open. They folded at KINP 0.4.0 / KMI 0.3.5 / KCB 0.4.9 and `agora:910` extended the encoding to assert KINP's and KMI's (27 assertions); **KINP's gate has its artefact**, KMI's and KCB's counts stay open |
+| DR-8 | ~~High~~ **CLOSED 2026-09-12** | [`e2e-multi-authority.md`](e2e-multi-authority.md#findings-from-the-downstream-run) | `green` over a pass with six blocking deltas open. They folded at KINP 0.4.0 / KMI 0.3.5 / KCB 0.4.9 and `agora:910` extended the encoding to assert KINP's and KMI's (27 assertions); **KINP's 0.4.0 clauses have their artefact**, 0.5.0's `activity` kind does not, KMI's and KCB's counts stay open |
 | DR-9 | Minor | [`e2e-multi-authority.md`](e2e-multi-authority.md#findings-from-the-downstream-run) | Every live slot sits in domain **A** — the federation was tested against a recorded far side |
 | DR-10 | High | [`kcs-format-stress.md`](kcs-format-stress.md#findings-from-the-downstream-run) | The downstream §5 vocabulary drifted from KCS §5 both ways: no `structure_matches`, plus a `media_map_complete` koine does not name |
 | DR-11 | ~~Blocking~~ **CLOSED 2026-08-26** | [`kft-resume-checkpoint.md`](kft-resume-checkpoint.md#findings-from-the-absence-of-a-downstream-run) | The tenth scenario had no encoding and no run — `resume-checkpoint.ts` landed at `agora` `378fd3c` and ran `green`/`partial-live`; **KFT keeps the artefact gate** and is still blocked by its two open counts |

@@ -196,8 +196,8 @@ encoding that **predates the fold it would have to assert** satisfies the count 
 count (**DR-8**) both came back `green` over open blocking deltas, because an encoding deliberately
 does not assert a delta koine has not folded. Each had to be **extended**, not re-run, and both were,
 downstream on **2026-09-12** (verified 2026-12-24,
-[§6.5](../docs/reference/kcs-encoding-gate-verification.md)) — so KINP's gate now has its artefact, and
-KCB count (ii) waits on its own unfolded deltas alone. The rule outlives the two instances. Adding a document
+[§6.5](../docs/reference/kcs-encoding-gate-verification.md)) — so KINP's 0.4.0 clauses now have their
+artefact (0.5.0's §3.1 `activity` kind still has no assertion citing it), and KCB count (ii) waits on its own unfolded deltas alone. The rule outlives the two instances. Adding a document
 to [`../scenarios/`](../scenarios/) incurs this gate, and no koine guard notices — the red light is
 downstream, in both directions: nothing here goes red when a scenario arrives without an encoding, and
 nothing here goes green when the encoding lands. **A third spec now shows the same shape, and it is the one that had been promoted.** KGP 0.5.2
@@ -209,8 +209,9 @@ Its **0.6.0** fold (2026-09-12) returned it to `candidate`, and `kcs:worlds-to-f
 fold exactly as the two above predated theirs: every claim in the scenario stands on an `id|id`
 relation, so the encoding asserts no literal-typed argument position and would come back `green`
 without touching the fold. It must be **extended** too. **All six are `candidate`** — the count is back to **0 of 6** — five for
-spec-specific reasons this section no longer supplies, and **KINP** because its promotion is its
-owner's decision and has not been taken. One line per
+spec-specific reasons this section no longer supplies, and **KINP** because one assertion for
+0.5.0's `activity` kind, or an owner's ruling that it is not owed, still stands before the promotion
+decision. One line per
 spec naming that reason — and ranking the six by what a promotion actually costs from here — is
 [`../docs/reference/promotability.md`](../docs/reference/promotability.md); the *program* view, with
 tasklists and phases, stays in [`../ROADMAP.md`](../ROADMAP.md) *Phase 1*, which covers four of the

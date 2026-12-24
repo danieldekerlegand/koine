@@ -342,8 +342,9 @@ happened. The assertion counts above are read off the encodings.
 0.6.0, KFT 0.8.0 and KCS 0.4.0.
 
 **What it does not do.** It promotes nothing. No KCB, KMI or KFT count closes, and KINP — whose prose
-leg was clean on 2026-09-03 and whose encoding now asserts the fold — is a decision for its owner, not
-a status this record can set.
+leg was clean on 2026-09-03 and whose encoding now asserts the 0.4.0 fold — still lacks an
+assertion for 0.5.0's §3.1 `activity` kind, or an owner's ruling that none is owed. The promotion decision
+comes after that, and it is the owner's.
 
 ## 7. How to re-run this check
 
