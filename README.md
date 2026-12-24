@@ -9,7 +9,7 @@
 
 The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**5 of 47 items done** — 33 todo · 1 in-progress · 6 decision owed · 1 blocked · 1 parked · 5 done. *Updated 2026-12-23 23:30.*
+**5 of 47 items done** — 31 todo · 3 in-progress · 6 decision owed · 1 blocked · 1 parked · 5 done. *Updated 2026-12-24 09:21.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="5 of 47 items done">
 
@@ -17,7 +17,9 @@ The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 
 
 ### Where things stand
 
-*No loop is running on this repo.* Next up: the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.
+| Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
+|---|---|---|---|---|---|---|
+| Wave 2: roadmap truth, agora 910, claim-identity findings | ▶ active |  |  | claude-code · cloud container | 2026-12-24 09:17 |  |
 
 **Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs
 
@@ -48,8 +50,8 @@ The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 
 | 1 | `spec-browser-allowed` | Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? | decision | feature | backlog scan 2026-12-23 |
 | 1 | `w3-second-impl` | Find a second independent implementation of KCB §4.3 | blocked | unblock | ADR-0013 W3 |
 | 1 | `d14-prior-art` | Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs | decision | unblock | rosetta DECISIONS D14 |
-| 2 | `roadmap-reconcile` | Header 50→62 records; DR-7 row; the nonexistent queued chief/980 fold; KCS 0.3.0 prose | todo | fix | ROADMAP.md |
-| 2 | `record-agora-910` | Record agora 910's DR-7/DR-8/DR-14 encodings in scenarios and promotability | todo | fix | scenarios/README.md |
+| 2 | `roadmap-reconcile` | Header 50→62 records; DR-7 row; the nonexistent queued chief/980 fold; KCS 0.3.0 prose<br>*Done when: every count, version and status ROADMAP.md states matches the tree (62 records = 52 merged + 10 retired, header versions, 13 encodings), no row names a tasklist that does not exist, DR-7/DR-8/DR-14 read as closed there, and .chief/verify.sh is green.* | in-progress | fix | ROADMAP.md |
+| 2 | `record-agora-910` | Record agora 910's DR-7/DR-8/DR-14 encodings in scenarios and promotability<br>*Done when: agora 910's extensions (DR-7, DR-8) and the audio encoding (DR-14) are recorded in the three scenarios they bite, scenarios/README's column, run-of-record and DR index, promotability.md, the encoding-gate verification and the CLAUDE.md/spec mirrors; still-open objections (DR-1…6, 9, 10, W3, unfolded deltas) stay open; no spec's status, version or clause moves; verify green.* | in-progress | fix | scenarios/README.md |
 | 2 | `kgp-number-jcs` | Reconcile KGP §3.2 number canonicalisation with RFC 8785 / ECMA-262; state the NFC divergence | todo | fix | rosetta DECISIONS; grounding-pack.md |
 | 2 | `imp-blocking-encoding` | Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2) | todo | fix | implementability-audit §3.1–3.2 |
 | 2 | `imp-blocking-schema` | csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15) | todo | fix | implementability-audit §3.4, §3.6 |
