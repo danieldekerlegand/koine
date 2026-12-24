@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 0.3.8, KCS 0.5.0, KFT 0.8.1), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-24T23:15:37+00:00",
+  "updated": "2026-12-24T23:15:57+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -278,10 +278,10 @@
       "wave": 2,
       "id": "imp-blocking-encoding",
       "title": "Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2)",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "implementability-audit §3.1–3.2",
-      "note": "Done when: KGP 0.8.0 fixes the TSV columns, HASH_INPUT bytes, collation and claim-id form with test vectors that an independent implementation reproduces; IMP-1..5, INT-1, INT-2 closed on the record; gate walk recorded",
+      "note": "Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.",
       "rounds": [
         {
           "at": "2026-12-24T09:40:26+00:00",
@@ -324,10 +324,10 @@
       "wave": 2,
       "id": "imp-blocking-schema",
       "title": "csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15)",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "implementability-audit §3.4, §3.6",
-      "note": "Done when: csid admits KINP CURIEs, prov and provenance are separate, egress is on records only, a spec-faithful pack validates; IMP-8, 9, 15 closed",
+      "note": "Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.",
       "rounds": [
         {
           "at": "2026-12-24T09:40:26+00:00",
@@ -370,10 +370,10 @@
       "wave": 2,
       "id": "int-pack-shape",
       "title": "Entity record shape, pack_id clock in the hash, undefined ⊕ (INT-5/6/7)",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "interop-trial §4",
-      "note": "Done when: entity record defined, pack_id reproducible from the text and matched by a golden pack; INT-5, 6, 7 closed",
+      "note": "Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.",
       "rounds": [
         {
           "at": "2026-12-24T09:40:26+00:00",
@@ -856,8 +856,8 @@
       "harness": "claude-code",
       "machine": "cloud container",
       "title": "Wave 2: roadmap truth, agora 910, claim-identity findings",
-      "updatedAt": "2026-12-24T20:15:50+00:00",
-      "summary": "Resumed: closing the INT-11 / IMP-16 record and critic minors, then a fresh critic round"
+      "updatedAt": "2026-12-24T23:15:57+00:00",
+      "summary": "Wave 2: last critic round on imp-gaps, uri-w3id, kft-kind-segments, readme-two-company; then wave 3"
     }
   ]
 }
