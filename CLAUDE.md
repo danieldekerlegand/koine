@@ -1404,7 +1404,7 @@ vocabulary.
   it — the same property that made delta R unfindable by replay. What would exercise it is a leg
   putting a record and an observation in disagreement **on purpose**, and no document in
   `scenarios/` does.
-- `specs/fine-tuning.md` — KFT 0.8.0, **candidate** (ratified 2026-07-23 on two pressure passes:
+- `specs/fine-tuning.md` — KFT 0.8.1, **candidate** (ratified 2026-07-23 on two pressure passes:
   `scenarios/e2e-finetune.md` → FT-A…H, `scenarios/e2e-finetune-multimodal.md` → FT-I…L; a **third**
   pass, `scenarios/e2e-producer-exhaust-finetune.md`, then pressure-tested a *producing application's*
   training exhaust arriving via ADR-0008 and found the §4 **intake** incomplete — FT-M `dataset.records[]`
@@ -1649,6 +1649,11 @@ vocabulary.
   AUD-5's failure mode — and **AUD-6 stays open for this row alone**: it is *published*, not
   *exercised*. The leg's encoding landed downstream the same day (**DR-14**, closed), asserts none of
   AU-1…AU-6 and does not walk this row.
+  **0.8.1 (2026-12-24, patch) fixes id kinds and re-pins the header.** A model is `<ns>:ent:…` (type `model` on
+  its record), a provider `<ns>:agent:…`, a pack its bare `pack_id`, a Hub anchor `hf:ent:…` (KINP §4.4), an
+  `eval[]` entry `kcs:<name>`; the earlier spellings are read until **KFT 0.10.0**. All five pins are current and
+  the cited sections were re-read, so the precondition the paragraphs above record as reopened is **met**
+  until the next minor bump of a pinned plane. No count closes: FT-W, FT-X, FT-Y and AU-1…AU-6 stand.
 - `registry/` — shared **agnostic** vocabularies only: `relations.tsv` (core, **binary** relations
   only) + `relations/cinematography.tsv` (cine:) + `relations/media.tsv` (media:) +
   `relations/social.tsv` (soc:) + `relations/eval.tsv` (eval: — **added 2026-09-12**, two

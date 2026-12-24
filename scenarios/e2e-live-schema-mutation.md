@@ -1,5 +1,10 @@
 # Scenario: a capability mutates under a live subscriber (KCB §7 break-test)
 
+> **Id spelling (2026-12-24).** The ids below are the ones this pass was walked with. Since KFT 0.8.1 §3 a model
+> is `<ns>:ent:…`, a provider `<ns>:agent:…`, a pack its bare `pack_id`, and a Hub anchor `hf:ent:…`. The
+> `…:model:…`, `…:org:…`, `kgp:pack:…` and `ext:hf:…` spellings are read until KFT 0.10.0. No finding turns
+> on them.
+
 **Purpose:** break-test [`../specs/capability-bus.md`](../specs/capability-bus.md) **§7**
 (KCB 0.4.0, *Candidate*) — the versioning, compatibility and deprecation surface encoded from
 [`../decisions/ADR-0009-capability-versioning-deprecation.md`](../decisions/ADR-0009-capability-versioning-deprecation.md).

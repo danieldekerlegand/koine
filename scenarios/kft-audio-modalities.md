@@ -1,5 +1,10 @@
 # Scenario: the two audio modality rows, walked end to end (KFT pressure leg)
 
+> **Id spelling (2026-12-24).** The ids below are the ones this pass was walked with. Since KFT 0.8.1 §3 a model
+> is `<ns>:ent:…`, a provider `<ns>:agent:…`, a pack its bare `pack_id`, and a Hub anchor `hf:ent:…`. The
+> `…:model:…`, `…:org:…`, `kgp:pack:…` and `ext:hf:…` spellings are read until KFT 0.10.0. No finding turns
+> on them.
+
 **Purpose:** pressure-test [`../specs/fine-tuning.md`](../specs/fine-tuning.md) (KFT 0.7.1,
 *Candidate*) §3.1's two audio rows — `text-to-audio` and `audio-to-audio` — which have been
 published since **0.7.0** and which that spec's own *Pressure test* section records as

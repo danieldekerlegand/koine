@@ -1,16 +1,16 @@
 # Koine Fine-Tuning Protocol (KFT)
 
-**Spec version:** 0.8.0
+**Spec version:** 0.8.1
 **Status:** Candidate
-**Last updated:** 2026-09-12
+**Last updated:** 2026-12-24
 **Applies to:** `finetune` capability providers (general and specialized), the control-plane host
 (registry, grants, orgs), training-data producers, and finetuned-model consumers.
-**Depends on:** [`identity.md`](identity.md) (KINP 0.2.x) for model/entity ids, lineage
-relations, and provenance; [`capability-bus.md`](capability-bus.md) (KCB 0.4.x) for the
-capability shape, verbs, cost, and grants; [`grounding-pack.md`](grounding-pack.md) (KGP 0.5.x)
+**Depends on:** [`identity.md`](identity.md) (KINP 0.6.x) for model/entity ids, lineage
+relations, and provenance; [`capability-bus.md`](capability-bus.md) (KCB 0.5.x) for the
+capability shape, verbs, cost, and grants; [`grounding-pack.md`](grounding-pack.md) (KGP 0.8.x)
 for knowledge training data and the egress/license/trust axes; [`media-interchange.md`](media-interchange.md)
 (KMI 0.3.x) for media training data and weight/export assets;
-[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.2.x) for eval/reward.
+[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.4.x) for eval/reward.
 
 > **How to read these pins — track-current, `MAJOR.MINOR.x`.** Every pin above is spelled
 > `MAJOR.MINOR.x` and names the plane's **current published version**, not its last-ratified one.
@@ -20,19 +20,20 @@ for knowledge training data and the egress/license/trust axes; [`media-interchan
 >   `Depends on:` resolves to that plane's current version. A pin to a superseded version
 >   therefore names a document no reader can retrieve. Through 0.4.0 the KCB/KGP/KMI pins read
 >   0.2.0 / 0.4.0 / 0.2.0 — each plane's *last-ratified* version — and had gone silently stale as
->   the planes moved; they now track KCB 0.4.x, KGP 0.5.x, KMI 0.3.x.
-> - **A candidate profile may compose candidate planes.** Three of the five pins (KGP, KMI, KCB)
->   are candidate, as is KFT itself. That is deliberate and not a defect: what a profile may not
+>   the planes moved; they have tracked the current version since 0.4.0.
+> - **A candidate profile may compose candidate planes.** All five pinned planes are candidate,
+>   as is KFT itself. That is deliberate and not a defect: what a profile may not
 >   do is compose a version whose text is unavailable.
 > - **Re-check trigger.** A **minor or major** bump in any pinned plane obliges a re-read of the
->   sections KFT cites (§2 → KCB §2/§2.1, §4 → KGP §7/§7.2, §5 → KMI assets/lineage, §7 → KCB §5)
+>   sections KFT cites (§2 → KCB §2/§2.1, §4 → KGP §7/§7.2, §5 → KMI assets/lineage, §7 → KCB §5,
+>   §3 → KINP §3.1/§3.5)
 >   before KFT's next status transition. A **patch** bump does not: in koine's lifecycle a patch
 >   carries editorial, rationale, or deprecation-naming changes that do not move a cited clause,
 >   and a patch that does move one is a defect in that plane's versioning — the spec-level analogue
 >   of KCB §7.2's *digest-without-a-bump*.
 
 > **A profile, not a fifth plane.** Fine-tuning does not move a new kind of data — it *composes*
-> the four ratified planes into one operation: consume training data (KGP knowledge / KMI media)
+> the four data and control planes into one operation: consume training data (KGP knowledge / KMI media)
 > and a base-model entity (KINP), produce a new model entity (KINP) plus weight assets (KMI),
 > orchestrated as a capability on the bus (KCB). KFT fixes only what is finetuning-specific — the
 > `finetune` capability shape, the job manifest, the run/metrics lifecycle, and the model-artifact
@@ -84,7 +85,7 @@ Once the three adoptions above are subtracted and the fourth standard's shape is
 things are left that no maintained standard holds. They are collected here, in one place, so an
 implementer can see what KFT is *for* rather than inferring it from the sections it is spread across —
 and each is stated with the reason nothing else covers it, because a claim without that reason is
-marketing. Everything else in this document is either composition of the four ratified planes or a
+marketing. Everything else in this document is either composition of the four planes or a
 reference to somebody else's standard.
 
 **1. The `objective × adaptation` taxonomy (§3, §3.1).** Fine-tuning varies along **two independent
@@ -157,12 +158,12 @@ disagrees with them, they win.
 ## 2. The `finetune` capability
 
 A training provider advertises `finetune` in its KCB capability manifest (KCB §2). At the pinned
-**KCB 0.4.x that manifest is one named extension of the provider's A2A AgentCard**, not a document
+**KCB 0.5.x that manifest is one named extension of the provider's A2A AgentCard**, not a document
 of its own: the block below is an entry in `capabilities.extensions[].params.capabilities` on the
 card the provider already serves (KCB §2). The standalone `/.well-known/kcb-manifest.json` that
-KFT's earlier KCB 0.2.0 pin implied is deprecated, and KCB §7.3 fixes its removal at **KCB 0.5.0**
-(KCB §2.2 carries the field-by-field migration) — so a provider that advertises `finetune` only on
-the standalone file is conformant today and unreachable after that version. Inputs and
+KFT's earlier KCB 0.2.0 pin implied was **removed at KCB 0.5.0** (KCB §2.2 carries the field-by-field
+migration), so a registry need not crawl it and a provider that advertises `finetune` only there may
+never be found. Inputs and
 outputs are **plane-typed ports** (KCB §2.1), so a single capability spans the entity, knowledge,
 and media planes — which is exactly what fine-tuning needs (data in one plane, model out in
 another):
@@ -192,9 +193,11 @@ another):
   that accepts its modality. They all share the **name** `finetune` and are told apart by their
   *ports*: a specialized variant advertised as `finetune-image` would be invisible to a consumer
   searching for `finetune`, which is exactly the fragmentation KCB §7.1 forbids.
-- **Versioning fields (KCB 0.4.x).** A capability is a `(name, semver version)` pair and every port
+- **Versioning fields (KCB 0.5.x).** A capability is a `(name, semver version)` pair and every port
   SHOULD carry a content-addressed `schema_id` over its declared shape (KCB §7.1); `cost` sits
-  outside that digest, so a re-price does not re-digest the contract. The `schema_id`s are elided
+  outside that digest, so a re-price does not re-digest the contract. A
+  knowledge port's `shape` (`training-set` above) routes and does not describe the payload: a consumer with
+  no `payload_schema_id` to compare has no cross-check on it (KCB §7.1). The `schema_id`s are elided
   from the illustration above for brevity — that is abridgement, not a KFT exemption, and KFT
   restates neither rule. §11.5 records the one consequence specific to fine-tuning: what a
   finetuned model's pinned versions mean once the capability moves.
@@ -220,7 +223,7 @@ that the job picks up from.
 {
   "kft_version": "0.1.0",
   "job":        "orchestrator:activity:ft-run.9f2a",       // KINP activity id — this run (PROV, §5)
-  "base_model": "refkb:model:qwen2.5-3b-instruct",         // intake 1 — KINP model-entity ref, externally anchored (§5.1)
+  "base_model": "refkb:ent:qwen2.5-3b-instruct",           // intake 1 — KINP model-entity ref, externally anchored (§5.1)
   "base_model_descriptor": ["refkb:asset:blake3-mk1f…"],   // the base's published card / ModelKit, by reference (§3.2)
   "modality":   "text-generation",                         // §3.1
   "method":     "qlora",                                   // sft | lora | qlora | full | dpo
@@ -230,7 +233,7 @@ that the job picks up from.
     "at_step":    4000                                     // the §6 step it was published at (§7 nets the estimate from here)
   },
   "dataset": {                                             // intake 2 — data-plane refs (§4), never inline
-    "knowledge": ["kgp:pack:sha256-7b1e…"],                // KGP GroundingPack ids
+    "knowledge": ["sha256-7b1e…"],                         // KGP pack ids (KGP §2.1), written bare
     "media":     ["analyzer:asset:blake3-a1b2…"],          // KMI asset ids (multimodal)
     "records":   ["mediastore:asset:blake3-e9d7…"],        // training-record JSONL, as KMI assets (§4.1, FT-M)
     "header":    [ { /* dataset-jsonl-header — one per records[] entry (§4.1, FT-O) */ } ],
@@ -241,10 +244,27 @@ that the job picks up from.
                              "target_modules": ["q_proj","k_proj","v_proj","o_proj"] } },
   "export":  ["gguf:Q4_K_M", "safetensors-adapter"],       // requested output variants (§5)
   "compute": { "class": "single-gpu-a100-80gb", "egress": "derived" }, // egress computed from data (§4)
-  "eval":    ["kcs:scenario:vespace-rule-gen", "kcs:scenario:cefr-grade"], // KCS reward/eval (§6)
+  "eval":    ["kcs:vespace-rule-gen", "kcs:cefr-grade"], // KCS reward/eval (§6)
   "signing": { "key_id": "…", "alg": "ed25519" }           // shared signing shape (KCB §5 / KGP §9.3)
 }
 ```
+
+**Which ids are KINP CURIEs, and which are not (NORMATIVE).** `job`, `base_model`, `resume.*`, and every
+asset reference are KINP ids and follow KINP §3.5. Three spellings earlier versions showed do not:
+
+| Thing | Written | Earlier spelling | Why |
+|---|---|---|---|
+| a model | `<ns>:ent:<local>`, with entity type `model` on its record | `<ns>:model:<local>` | `model` is an entity **type** ([`../registry/entity-types.tsv`](../registry/entity-types.tsv)), not a KINP kind (KINP §3.1) |
+| a provider | `<ns>:agent:<local>` | `<ns>:org:<local>` | `org` is not a kind either |
+| a grounding pack | its `pack_id`, `sha256-<hex>`, bare | `kgp:pack:sha256-<hex>` | KGP §2.1 defines no namespaced form; `kgp` mints nothing |
+
+`eval[]` names KCS scenarios by the `id` in the scenario document, `kcs:<name>` (KCS §2). That is not a
+KINP id. The `kcs:scenario:<name>` form shown before matched no document. A producer MUST NOT emit any of
+the four earlier spellings. A provider MUST accept them **on read** until **KFT 0.10.0** (KCB §7.3), reading
+`<ns>:model:x` as `<ns>:ent:x`, `<ns>:org:x` as `<ns>:agent:x`, and the last two by dropping the extra
+segments, and it writes the present spelling into every record it mints. A claim that carries a
+`…:model:…` argument keeps the id it was minted with. Its corrected twin is another claim, and nothing
+merges the two.
 
 The machine-readable twin is [`../schemas/finetune-job.schema.json`](../schemas/finetune-job.schema.json)
 (draft-2020-12), which sits alongside its `$ref`ed
@@ -450,7 +470,7 @@ a registered `dataset_info.json`), **TRL** (Python config objects — `SFTConfig
 
 | KFT §3 field | Axolotl | LLaMA-Factory | TRL | OpenAI FT API | Disposition when `—` |
 |---|---|---|---|---|---|
-| `base_model` (via its `ext:hf:…` anchor, §5.1) | `base_model` | `model_name_or_path` | model id argument to the trainer | `model` (allow-listed bases only) | n/a |
+| `base_model` (via its `hf:ent:…` anchor, §5.1) | `base_model` | `model_name_or_path` | model id argument to the trainer | `model` (allow-listed bases only) | n/a |
 | `dataset.{knowledge,media,records}[]` | `datasets[].path` | `dataset` (name registered in `dataset_info.json`) | a `datasets.Dataset` | `training_file` (an uploaded file id) | n/a |
 | `dataset.header[]` (license · trust · **egress** · `recordCount`) | — | — | — | — | **out of band, and its egress axis gates** (below) |
 | `dataset.descriptor[]` (Croissant, §4.1.1) | — | — | — | — | droppable |
@@ -615,7 +635,7 @@ turns those planes' existing axes into fine-tuning admission control.
 
 Training data is referenced under **three** slots, one per kind of thing a corpus can be:
 
-- **Knowledge/text data** (`dataset.knowledge[]`) is one or more KGP GroundingPacks (`kgp:pack:…`);
+- **Knowledge/text data** (`dataset.knowledge[]`) is one or more KGP GroundingPacks, by `pack_id`;
   their `dialect` (KGP §5) and the shared relation registry describe the content.
 - **Media data** (`dataset.media[]`, multimodal) is one or more KMI assets (`…:asset:…`), fetched
   lazily via the KCB `fetch:asset` verb + grant (KMI §7, KCB delta G). Augmented/derived training
@@ -748,20 +768,27 @@ set**." KFT operationalizes that sentence:
   the job (e.g. `local-only` video-diffusion data on a tier without the required GPU), the provider
   **MUST fail at admission with a report** — never hang, never silently cloud-place (a privacy
   breach), never silently downscope the data. An impossible-to-place gated job is a rejected job.
-- **The gate sits upstream of every encoding (KGP 0.5.x) — no clause added.** KGP §7.2 filters
+- **A `local-only` pack reaches a provider only inside its own boundary (KGP 0.8.x).** KGP §7.2 has a
+  consumer reject a pack that holds `local-only` content unless it knows the pack was built inside its own
+  project boundary. An in-tier provider is that case. A provider that cannot tell rejects, with a report.
+  Egress is read from each **record**: the shared relation registry publishes none.
+- **The gate sits upstream of every encoding — no clause added.** KGP §7.2 filters
   `local-only` at pack construction and states that enforcement is **never delegated to a
-  serialization or projection**, so the RDF-star / PROV / JSON-LD projection KGP 0.5.x specifies
+  serialization or projection**, so the RDF-star / PROV / JSON-LD projection KGP specifies
   (KGP §4.1) carries the egress class only so a consumer can *re-check* it. A projected corpus is
   therefore not a route around this gate: the rules above already bind the referenced pack, whatever
-  encoding it arrives in. The claim-identity surface KFT depends on (KGP §3/§3.3) is byte-unchanged
-  across 0.4.0 → 0.5.x, so no `kgp:pack:…` reference in a job manifest (§3) moved.
+  encoding it arrives in. **Pack ids did move:** KGP 0.8.0 §2.1 made the `pack_id` reproducible, so
+  the same records have another id than they did under 0.7.x. An id in an archived job or run record stays
+  valid as it was written (KGP §2.1). A new job names the pack by its current id.
 
 This makes the local-vs-cloud placement decision **contract-governed**, not an operator setting:
 the same axis that keeps private knowledge out of cross-project packs keeps it off rented GPUs.
 
 ### 4.3 License & trust lineage
 
-- Every training record/asset carries an SPDX **license class** (KGP §7.1). The finetuned model's
+- Every training record/asset carries an SPDX license identifier, and an identifier may hold **several
+  license classes** (KGP §7.1: a NonCommercial-ShareAlike licence is in two). The union below takes every class
+  held, and a consumer admits the model only if it allows all of them. The finetuned model's
   provenance (§5) records the **union** of license classes across its training corpus **and the base
   model's own license (FT-B)** — a non-commercial base (e.g. FLUX.1-dev) makes the model
   non-commercial regardless of the data. A downstream consumer admits or rejects the *model* with the
@@ -795,10 +822,15 @@ reserved lifecycle relations (KINP §4):
 
 ```prolog
 % base is a minted entity with an external anchor to the Hub coordinate (FT-G):
-same_as(refkb:model:qwen2.5-3b-instruct, ext:hf:Qwen/Qwen2.5-3B-Instruct).
-based_on(orchestrator:model:qwen2.5-3b-worldsim-slm, refkb:model:qwen2.5-3b-instruct).
-derived_from(orchestrator:model:qwen2.5-3b-worldsim-slm, refkb:model:qwen2.5-3b-instruct).
+same_as(refkb:ent:qwen2.5-3b-instruct, hf:ent:%51wen%2f%51wen2.5-3%42-%49nstruct).
+based_on(orchestrator:ent:qwen2.5-3b-worldsim-slm, refkb:ent:qwen2.5-3b-instruct).
+derived_from(orchestrator:ent:qwen2.5-3b-worldsim-slm, refkb:ent:qwen2.5-3b-instruct).
 ```
+
+The anchor is an external id under KINP §4.4: prefix `hf`, and the Hub's `<owner>/<name>` as the local id,
+case kept, so `/` and every uppercase letter are percent-encoded. Decoding it returns the exact coordinate
+§5.1.1 publishes, `Qwen/Qwen2.5-3B-Instruct`. The `ext:hf:<owner>/<name>` form shown before is not a KINP
+id, and is read until KFT 0.10.0 like the spellings in §3.
 
 #### 5.1.1 Published lineage — the Hugging Face `base_model` convention, adopted by reference
 
@@ -812,7 +844,7 @@ by millions of repos and **validated and linked by the Hub itself**, alongside
 and lose; there is nothing KFT could put in such a field that `base_model` does not already say.
 
 - When a producer **publishes** a weight or export asset (§5.3) to the Hub, it **MUST** populate
-  `base_model` from the base entity's **external anchor** — the `same_as ext:hf:…` link §5.1
+  `base_model` from the base entity's **external anchor** — the `same_as hf:ent:…` link §5.1, decoded,
   already requires (FT-G) — and **SHOULD** populate `base_model_relation` from the job's `method`
   and artifact kind:
 
@@ -824,7 +856,7 @@ and lose; there is nothing KFT could put in such a field that `base_model` does 
   | GGUF / ONNX / CoreML / TFLite export | any (quantize/convert, §5.3) | `quantized` |
 
 - **When the base has no Hub coordinate.** A locally-trained base, a licensed vendor checkpoint, or
-  an earlier finetune of the fabric's own has no `ext:hf:…` anchor. The producer **MUST NOT** invent,
+  an earlier finetune of the fabric's own has no `hf:ent:…` anchor. The producer **MUST NOT** invent,
   guess, or approximate one: an unresolvable `base_model` value is strictly worse than an absent one,
   because the Hub validates and links the key and a dangling coordinate misattributes lineage to
   whatever repo it happens to name. Instead, `base_model` is **omitted**, and the base's **KINP
@@ -859,10 +891,10 @@ derives from this base?"):
 
 ```jsonc
 { "activity": "orchestrator:activity:ft-run.9f2a",
-  "agent":    "provider:org:trainer",              // signed (§7); the training provider
-  "used":     ["kgp:pack:sha256-7b1e…", "analyzer:asset:blake3-a1b2…",
-               "refkb:model:qwen2.5-3b-instruct"],        // the base entity, not a raw hf:… string (FT-G)
-  "generated":["orchestrator:model:qwen2.5-3b-worldsim-slm",
+  "agent":    "provider:agent:trainer",            // signed (§7); the training provider
+  "used":     ["sha256-7b1e…", "analyzer:asset:blake3-a1b2…",
+               "refkb:ent:qwen2.5-3b-instruct"],          // the base entity, not a raw hf:… string (FT-G)
+  "generated":["orchestrator:ent:qwen2.5-3b-worldsim-slm",
                "orchestrator:asset:blake3-w0…"],    // the weight asset(s), §5.3
   "seed": 42, "config_hash": "sha256-cfg…",         // reproducibility anchor lives on the RUN (FT-C)
   "budget_units": 1800000, "spent_units": 1732004 } // §7
@@ -919,8 +951,10 @@ Quantizations are `variant_of` (same model, different byte encoding) exactly as 
 resolution variants of a video — so a host's GGUF/ONNX/CoreML/TFLite export surface
 falls out of the ratified media plane for free, with lineage, rather than as a new subsystem.
 
-**What the KMI 0.3.x pin changes here: nothing.** KFT uses only the asset envelope (KMI §2), the
-lineage graph (KMI §3), and byte transport (KMI §7) — the surfaces 0.3.x left untouched. It cites
+**What the KMI 0.3.x pin changes here.** KFT uses the asset envelope (KMI §2), the lineage graph (KMI §3)
+and byte transport (KMI §7). KMI 0.3.5 gave the envelope optional `license` and `egress` fields and 0.3.8
+said which of two differing pairs governs a serve. How §4.2 and §4.3 read those fields is **open**, as FT-W
+and FT-X in *Pressure test* below. KFT cites
 no clause of KMI §4, so neither the OTIO adoption nor the deprecation of
 `application/vnd.koine.edl+json` (KMI §4.4, removed at **KMI 0.4.0** under KCB §7.3) reaches a
 model artifact: weights and exports are plain assets, never timeline items.
@@ -1047,13 +1081,18 @@ published model would exfiltrate exactly what §4.2 protected).
   most expensive capability class, the ceiling is a hard admission gate: a run whose projected
   `cost` (§2, `gpu-seconds`) exceeds the ceiling is **rejected before it starts**, and placement
   (§4.2) selects a backend that respects both the ceiling and the egress class.
-- **What the grant is scoped to (KCB 0.4.x).** A grant binds to `(capability, major)` (KCB §5): an
+- **Whose grant, and in what unit (KCB 0.5.x).** A grant names its issuing host, and a provider honours only
+  the issuers it lists (KCB §5). Where the grant crosses an authority domain its ceiling states its unit, and
+  a provider that cannot interpret that unit refuses the run. `gpu-seconds` is KFT's meter, not an assumed
+  unit for somebody else's `budget_units`.
+- **What the grant is scoped to (KCB 0.5.x).** A grant binds to `(capability, major)` (KCB §5): an
   `invoke:finetune` token issued while `finetune` was at major 1 authorizes every **1.x** and does
   **not** authorize major 2, and the major never enters the grant name. Two consequences for a
   training run, neither of them a KFT clause: a provider cannot widen an already-issued ceiling by
   publishing a breaking `finetune`, and a **re-price** is a version bump the pinned caller can see
   rather than a silent bill — the ceiling is evaluated at invoke against the *then-published* cost,
-  so a raise past the remaining ceiling fails at the gate (KCB §5). The per-job estimate below is
+  so a raise past the remaining ceiling fails at the gate (KCB §5). Which major a job runs under is the
+  `invoke`'s `version`, else the grant's, else a refusal, never the highest published (KCB §4.4c). The per-job estimate below is
   KFT's own addition on top of that machinery, not a replacement for it.
 - **Admission-time estimate (FT-E).** The manifest's static `cost.est_units` (§2) cannot gate a
   variable-size job whose data is `fetch`ed lazily (KMI §7). The provider therefore computes a
@@ -1380,6 +1419,20 @@ FT-M…FT-Q fold — it is on §7's grant surface, not §4's admission path — 
 is a **precondition on the status transition**, and it is recorded rather than quietly re-inherited as
 closed, because *closed by `chief/71`* was true on 2026-08-13 and has not been true since.
 
+**The precondition was met again on 2026-12-24 (0.8.1).** The five pins read KINP 0.6.x, KCB 0.5.x, KGP 0.8.x,
+KMI 0.3.x and KCS 0.4.x, and the cited sections were re-read against those texts:
+
+| Cited | What had moved | Here |
+|---|---|---|
+| KINP §3.1, §3.5, §4.4 | a grammar, and one spelling for an external id | §3's id table, §5.1's anchor |
+| KCB §2, §2.1, §2.2, §7.1 | the standalone manifest is gone; `payload_schema_id` | §2 |
+| KCB §5, §4.4c | issuer, unit of a ceiling, which major runs | §7 |
+| KGP §2.1, §7.1, §7.2 | pack ids, several classes per licence, egress on records only | §3, §4.2, §4.3 |
+| KMI §2, §3, §7 | `license`/`egress` on the envelope, and which pair governs | §5.3 points at FT-W and FT-X, **not folded** |
+| KCS §2, §5.1 | nothing KFT relied on; the `eval[]` spelling never matched §2 | §3 |
+
+None of it closes a count. The trigger stands and fires again at the next minor bump of any of the five.
+
 **0.6.0 adds a second gate, and it is narrow.** A re-run of
 [`../scenarios/kft-resume-checkpoint.md`](../scenarios/kft-resume-checkpoint.md) against the folded
 text: the leg was written against 0.5.0 and each of its five findings is now answered by normative
@@ -1559,6 +1612,17 @@ re-ratification:
 ---
 
 ## Changelog
+
+- **0.8.1** (2026-12-24) — **Id kinds and dependency pins.** §3 fixes how a job names a model (`…:ent:…`), a
+  provider (`…:agent:…`), a pack (the bare `pack_id`) and an evaluation scenario (`kcs:<name>`), because the
+  `model`, `org` and `pack` kinds shown before are not in KINP §3.1's closed list and `kcs:scenario:…` named no
+  document. §5.1's Hub anchor becomes `hf:ent:…` under KINP §4.4. The earlier spellings are read until **KFT
+  0.10.0**. The five pins in the header move to the current versions, after re-reading what KFT cites; *Pressure
+  test* says what had moved, and §2, §4.2, §4.3, §5.3 and §7 state the consequences, each of which is the cited
+  plane's rule and not a new one of KFT's. The schema twin and its fixture move with it.
+  **Patch**, on the ground 0.7.1 gave: no spelling corrected here was ever admitted by the plane that defines it.
+  §3.1's vocabulary, §4's admission rules, §6 and §8.1 do not move. **No count closes and none is added**, and
+  the status stays candidate. The scenarios keep the spelling they were walked with and say so.
 
 - **Editorial** (2026-12-24) — **DR-14 is closed: the audio leg has an encoding and a run.**
   `kcs:audio-modalities` landed downstream on 2026-09-12, the day the scenario did, and was verified

@@ -253,7 +253,7 @@ Two rows are **normative**, not illustrative:
 
 | Namespace | Registered to | Notes |
 |---|---|---|
-| `wikidata`, `musicbrainz`, `geonames`, … | external authorities | For anchoring; never minted by a Koine participant. §4.4 fixes how each one's ids are written. A registration for another authority states the identifier it uses and whether case is significant in it. |
+| `wikidata`, `musicbrainz`, `geonames`, `hf`, … | external authorities | For anchoring; never minted by a Koine participant. §4.4 fixes how each one's ids are written. A registration for another authority states the identifier it uses and whether case is significant in it. |
 | `<ns>:local` | any participant | Provisional, pre-reconciliation locals under that participant's own prefix (§6). |
 
 ### 3.5 Grammar, parsing and IRI expansion (NORMATIVE — IMP-6, INT-4)
@@ -466,6 +466,7 @@ identifier**. Never without the kind segment (`wikidata:Q517`), and never as a U
 | `wikidata` | the entity id, `Q517` | `wikidata:ent:q517` | uppercase it |
 | `musicbrainz` | the MBID, a UUID | `musicbrainz:ent:<uuid>` in lowercase | as it stands |
 | `geonames` | the numeric id | `geonames:ent:2988507` | as it stands |
+| `hf` | the Hugging Face Hub's `<owner>/<name>`, case kept | `hf:ent:%51wen%2f%51wen2.5-3%42-%49nstruct` | decode the triplets |
 
 - A participant that meets a prefix whose registration does not say MUST encode the uppercase letters. That
   loses nothing, where lowercasing a case-sensitive id would merge two things.
@@ -982,7 +983,8 @@ rather than a re-run of it. *(That extension landed 2026-09-12; see §11 decisio
   run over every CURIE in this tree
   ([record](../scenarios/e2e-worlds-to-fabric.md#identifier-grammar-kinp-060-walked-2026-12-24)), and no
   downstream encoding asserts it yet. One thing it exposes is not fixed here: KFT's examples use kinds
-  §3.1 does not have (`refkb:model:…`, `provider:org:…`, `kgp:pack:…`).
+  §3.1 does not have (`refkb:model:…`, `provider:org:…`, `kgp:pack:…`); KFT 0.8.1 corrects them, and `hf`
+  is registered in §4.4 for them.
 
 - **0.5.1** (2026-12-24) — **What the namespace on a claim id means (IMP-5), and two examples made
   real (INT-1).** §6 gains one normative paragraph: an assertion is identified by the hash and

@@ -1,5 +1,10 @@
 # Scenario: a producing application's training exhaust becomes a finetune (KFT third pass)
 
+> **Id spelling (2026-12-24).** The ids below are the ones this pass was walked with. Since KFT 0.8.1 §3 a model
+> is `<ns>:ent:…`, a provider `<ns>:agent:…`, a pack its bare `pack_id`, and a Hub anchor `hf:ent:…`. The
+> `…:model:…`, `…:org:…`, `kgp:pack:…` and `ext:hf:…` spellings are read until KFT 0.10.0. No finding turns
+> on them.
+
 **Purpose:** stress-test [`../specs/fine-tuning.md`](../specs/fine-tuning.md) (KFT 0.3.0, *Ratified*)
 against the path [`../decisions/ADR-0008-fabric-producer-adapter.md`](../decisions/ADR-0008-fabric-producer-adapter.md)
 opens — an ordinary application joining the fabric as a **producer** and offering its own **training

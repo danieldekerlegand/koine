@@ -2,8 +2,8 @@
   "schemaVersion": "chief.readme-tracker/v0",
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
-  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-24T09:47:06+00:00",
+  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.1), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
+  "updated": "2026-12-24T09:49:28+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -334,9 +334,10 @@
       "wave": 2,
       "id": "kft-dep-repin",
       "title": "KFT header pins are stale on 4 of 5 planes",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "ROADMAP KFT row"
+      "source": "ROADMAP KFT row",
+      "note": "Done when: KFT's five pins name current versions and every cited section has been re-read, with what moved recorded"
     },
     {
       "wave": 2,
@@ -589,9 +590,10 @@
       "wave": 2,
       "id": "kft-kind-segments",
       "title": "KFT, and one agent field, use id kinds KINP 3.1 does not have: refkb:model:…, provider:org:…, kgp:pack:…",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by koine-main, KINP 0.6.0 fold"
+      "source": "found by koine-main, KINP 0.6.0 fold",
+      "note": "Done when: every id KFT, its schema and its fixture show is admitted by the plane that defines it, with the old spellings readable for a stated window"
     }
   ],
   "loops": [

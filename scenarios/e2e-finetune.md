@@ -1,5 +1,10 @@
 # Scenario: Fine-tune across participants (KFT pressure test)
 
+> **Id spelling (2026-12-24).** The ids below are the ones this pass was walked with. Since KFT 0.8.1 §3 a model
+> is `<ns>:ent:…`, a provider `<ns>:agent:…`, a pack its bare `pack_id`, and a Hub anchor `hf:ent:…`. The
+> `…:model:…`, `…:org:…`, `kgp:pack:…` and `ext:hf:…` spellings are read until KFT 0.10.0. No finding turns
+> on them.
+
 **Purpose:** stress-test [`../specs/fine-tuning.md`](../specs/fine-tuning.md) (KFT 0.1.0)
 against two concrete finetune jobs crossing multiple participants and modalities, deliberately
 hunting for seam bugs **before** it leaves Draft. Same method as the media pressure test

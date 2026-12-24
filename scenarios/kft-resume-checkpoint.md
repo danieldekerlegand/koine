@@ -1,5 +1,10 @@
 # Scenario: an interrupted run resumes from its checkpoint (KFT pressure leg)
 
+> **Id spelling (2026-12-24).** The ids below are the ones this pass was walked with. Since KFT 0.8.1 §3 a model
+> is `<ns>:ent:…`, a provider `<ns>:agent:…`, a pack its bare `pack_id`, and a Hub anchor `hf:ent:…`. The
+> `…:model:…`, `…:org:…`, `kgp:pack:…` and `ext:hf:…` spellings are read until KFT 0.10.0. No finding turns
+> on them.
+
 **Purpose:** pressure-test [`../specs/fine-tuning.md`](../specs/fine-tuning.md) (KFT 0.5.0,
 *Candidate*) §11.3 — *"a run `based_on` a prior finetuned model … is expressible via §5 lineage;
 **confirm the job manifest carries a resume checkpoint ref cleanly**."* §11.3 is two claims in one
