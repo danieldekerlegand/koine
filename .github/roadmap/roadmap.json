@@ -1,0 +1,423 @@
+{
+  "schemaVersion": "chief.readme-tracker/v0",
+  "project": "koine",
+  "title": "koine — roadmap and loop tracker",
+  "lede": "The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
+  "updated": "2026-12-23T23:30:00-06:00",
+  "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
+  "waves": [
+    {
+      "id": 0,
+      "theme": "Shipped",
+      "focus": "The last folds and version bumps"
+    },
+    {
+      "id": 1,
+      "theme": "Decisions owed",
+      "focus": "Ratification, agora's proposals, profile reframings"
+    },
+    {
+      "id": 2,
+      "theme": "Truth and blocking findings",
+      "focus": "Stale rows and the implementability audit's blockers"
+    },
+    {
+      "id": 3,
+      "theme": "Folds to promotability",
+      "focus": "The spec edits each Candidate needs before a gate re-run"
+    },
+    {
+      "id": 4,
+      "theme": "Features and removals",
+      "focus": "Governance, lifecycle relations, the next minor versions"
+    },
+    {
+      "id": 5,
+      "theme": "Spec browser",
+      "focus": "A generated static site, judged until wowed"
+    }
+  ],
+  "items": [
+    {
+      "wave": 0,
+      "id": "kcb-0-5-9",
+      "title": "KCB 0.5.9 §4.6 invocation context; KGP 0.6.1 and 0.7.0; policyVersion 0.2.0",
+      "status": "done",
+      "category": "feature",
+      "source": "PRs #1–#5",
+      "doneAt": "2026-10-31"
+    },
+    {
+      "wave": 0,
+      "id": "kcs-0-4-0",
+      "title": "KCS 0.4.0: §9 exchange record and §5.1 evidence precedence",
+      "status": "done",
+      "category": "feature",
+      "source": "completed/990"
+    },
+    {
+      "wave": 0,
+      "id": "kgp-0-6-0-kinp-0-5-0",
+      "title": "KGP 0.6.0 arg_types (INT-3) and KINP 0.5.0 activity grammar (IMP-7)",
+      "status": "done",
+      "category": "fix",
+      "source": "completed/1000, 1010, 1020"
+    },
+    {
+      "wave": 0,
+      "id": "kft-audio",
+      "title": "KFT 0.8.0 audio modalities scenario",
+      "status": "done",
+      "category": "feature",
+      "source": "completed/980"
+    },
+    {
+      "wave": 0,
+      "id": "kcb-folds-910-970",
+      "title": "The KCB 0.5.1–0.5.8 folds, each followed by a hand re-run",
+      "status": "done",
+      "category": "unblock",
+      "source": "completed/910–970"
+    },
+    {
+      "wave": 1,
+      "id": "kinp-first-promotion",
+      "title": "Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification?",
+      "status": "decision",
+      "category": "unblock",
+      "source": "docs/reference/promotability.md"
+    },
+    {
+      "wave": 1,
+      "id": "receive-agora-proposals",
+      "title": "Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6",
+      "status": "decision",
+      "category": "unblock",
+      "source": "agora uncontracted-surfaces.md"
+    },
+    {
+      "wave": 1,
+      "id": "adopt-profiles",
+      "title": "Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS",
+      "status": "decision",
+      "category": "replace",
+      "source": "rosetta DECISIONS (koine)"
+    },
+    {
+      "wave": 1,
+      "id": "count-vii-home",
+      "title": "Where the KCB §4.6 hostile walk lives: new scenario or new steps",
+      "status": "decision",
+      "category": "unblock",
+      "source": "promotability item 9"
+    },
+    {
+      "wave": 1,
+      "id": "spec-browser-allowed",
+      "title": "Is a generated static spec site acceptable in a spec-only repo (ADR-0001)?",
+      "status": "decision",
+      "category": "feature",
+      "source": "backlog scan 2026-12-23"
+    },
+    {
+      "wave": 1,
+      "id": "w3-second-impl",
+      "title": "Find a second independent implementation of KCB §4.3",
+      "status": "blocked",
+      "category": "unblock",
+      "source": "ADR-0013 W3"
+    },
+    {
+      "wave": 1,
+      "id": "d14-prior-art",
+      "title": "Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs",
+      "status": "decision",
+      "category": "unblock",
+      "source": "rosetta DECISIONS D14"
+    },
+    {
+      "wave": 2,
+      "id": "roadmap-reconcile",
+      "title": "Header 50→62 records; DR-7 row; the nonexistent queued chief/980 fold; KCS 0.3.0 prose",
+      "status": "todo",
+      "category": "fix",
+      "source": "ROADMAP.md"
+    },
+    {
+      "wave": 2,
+      "id": "record-agora-910",
+      "title": "Record agora 910's DR-7/DR-8/DR-14 encodings in scenarios and promotability",
+      "status": "todo",
+      "category": "fix",
+      "source": "scenarios/README.md"
+    },
+    {
+      "wave": 2,
+      "id": "kgp-number-jcs",
+      "title": "Reconcile KGP §3.2 number canonicalisation with RFC 8785 / ECMA-262; state the NFC divergence",
+      "status": "todo",
+      "category": "fix",
+      "source": "rosetta DECISIONS; grounding-pack.md"
+    },
+    {
+      "wave": 2,
+      "id": "imp-blocking-encoding",
+      "title": "Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2)",
+      "status": "todo",
+      "category": "fix",
+      "source": "implementability-audit §3.1–3.2"
+    },
+    {
+      "wave": 2,
+      "id": "imp-blocking-schema",
+      "title": "csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15)",
+      "status": "todo",
+      "category": "fix",
+      "source": "implementability-audit §3.4, §3.6"
+    },
+    {
+      "wave": 2,
+      "id": "int-pack-shape",
+      "title": "Entity record shape, pack_id clock in the hash, undefined ⊕ (INT-5/6/7)",
+      "status": "todo",
+      "category": "fix",
+      "source": "interop-trial §4"
+    },
+    {
+      "wave": 2,
+      "id": "imp-gaps",
+      "title": "Remaining IMP-6/10/11/13/16/17/18 and INT-4/9/10/11 gaps",
+      "status": "todo",
+      "category": "fix",
+      "source": "both audit docs"
+    },
+    {
+      "wave": 2,
+      "id": "kft-dep-repin",
+      "title": "KFT header pins are stale on 4 of 5 planes",
+      "status": "todo",
+      "category": "fix",
+      "source": "ROADMAP KFT row"
+    },
+    {
+      "wave": 2,
+      "id": "uri-w3id",
+      "title": "koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions",
+      "status": "todo",
+      "category": "fix",
+      "source": "rosetta DECISIONS D15"
+    },
+    {
+      "wave": 2,
+      "id": "readme-two-company",
+      "title": "README states the two-company interop framing",
+      "status": "todo",
+      "category": "fix",
+      "source": "rosetta DECISIONS (koine)"
+    },
+    {
+      "wave": 3,
+      "id": "kcb-ma-14-16",
+      "title": "One §3/§3.1(d) edit for MA-14/15/16, then re-run steps 5–7",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase F1"
+    },
+    {
+      "wave": 3,
+      "id": "kcb-mt-2-3",
+      "title": "Path request/result shape and named resolved major (MT-2/MT-3)",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase F2"
+    },
+    {
+      "wave": 3,
+      "id": "kcb-v-12-15",
+      "title": "§7.1(d), §7.2 and §2/§7.3a edits (V-12…V-15)",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase F2"
+    },
+    {
+      "wave": 3,
+      "id": "kcb-v16-ap10",
+      "title": "entry_changed carries the new values (§7.3g)",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase F2"
+    },
+    {
+      "wave": 3,
+      "id": "kcb-bp-9-10",
+      "title": "Name the §4.2 adjustment and answer frames; settle atomicity",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase F2"
+    },
+    {
+      "wave": 3,
+      "id": "kcb-ma-17-18",
+      "title": "Name the fetch outcome field; KCB's own refusal minimum",
+      "status": "todo",
+      "category": "unblock",
+      "source": "promotability item 8"
+    },
+    {
+      "wave": 3,
+      "id": "kcb-count-vii",
+      "title": "Hostile walk of the §4.6 invocation context",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase F2"
+    },
+    {
+      "wave": 3,
+      "id": "kmi-ma-19-20",
+      "title": "Carry attributed pairs as a set under §7.1(d); re-run steps 8–10",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase F1"
+    },
+    {
+      "wave": 3,
+      "id": "kcs-fold-r",
+      "title": "Fix the structure_matches comparison basis (delta R); re-validate",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase 1 KCS"
+    },
+    {
+      "wave": 3,
+      "id": "kcs-disagreement-leg",
+      "title": "A scenario leg where the record and the observation disagree (§5.1/§9)",
+      "status": "todo",
+      "category": "feature",
+      "source": "KCS 0.4.0 pressure test"
+    },
+    {
+      "wave": 3,
+      "id": "kft-ft-w-x-y",
+      "title": "Fold FT-W, FT-X and FT-Y; re-run gates (i)/(ii)",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase 1 KFT"
+    },
+    {
+      "wave": 3,
+      "id": "kft-au-1-6",
+      "title": "Fold AU-1…AU-6 (audio pairing, ports, pricing, export row)",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase 1 KFT (iii)"
+    },
+    {
+      "wave": 3,
+      "id": "kgp-extend-worlds",
+      "title": "worlds-to-fabric: literal-typed claim, untyped refusal, reproduction, multi-class legs",
+      "status": "todo",
+      "category": "unblock",
+      "source": "Phase 1 KGP 0.7.0"
+    },
+    {
+      "wave": 3,
+      "id": "aud-4-lugh",
+      "title": "lugh adopts the audio rows",
+      "status": "parked",
+      "category": "unblock",
+      "source": "Phase F3"
+    },
+    {
+      "wave": 4,
+      "id": "gov-1-3",
+      "title": "Grant withdrawal/expiry, gate audit records, a replay guarantee (GOV-1…3)",
+      "status": "todo",
+      "category": "feature",
+      "source": "governance-taxonomy-map"
+    },
+    {
+      "wave": 4,
+      "id": "governance-contract",
+      "title": "Voting and escalation behaviour gets a contract (cuneiform has none to implement)",
+      "status": "todo",
+      "category": "feature",
+      "source": "rosetta COMPETITORS (koine)"
+    },
+    {
+      "wave": 4,
+      "id": "lifecycle-relations",
+      "title": "A scenario exercising retracts / supersedes / retrains",
+      "status": "todo",
+      "category": "feature",
+      "source": "ROADMAP wishlist"
+    },
+    {
+      "wave": 4,
+      "id": "perceptual-match",
+      "title": "Choose a pHash backend and record provenance (KMI §9.4)",
+      "status": "todo",
+      "category": "feature",
+      "source": "ROADMAP wishlist"
+    },
+    {
+      "wave": 4,
+      "id": "open-questions",
+      "title": "KCS §7.1/§7.3, KFT §11 and the remaining KMI §9 questions",
+      "status": "todo",
+      "category": "feature",
+      "source": "Phase F6"
+    },
+    {
+      "wave": 4,
+      "id": "kcb-0-6-0",
+      "title": "KCB 0.6.0: remove the legacy extension-URI root",
+      "status": "todo",
+      "category": "replace",
+      "source": "KCB §2.3"
+    },
+    {
+      "wave": 4,
+      "id": "kmi-0-4-0",
+      "title": "KMI 0.4.0: remove the deprecated edl+json",
+      "status": "todo",
+      "category": "replace",
+      "source": "KMI §4.4"
+    },
+    {
+      "wave": 4,
+      "id": "registry-growth",
+      "title": "Grow cine:/media:/soc: by PR as producers ask",
+      "status": "in-progress",
+      "category": "feature",
+      "source": "ROADMAP Ongoing"
+    },
+    {
+      "wave": 4,
+      "id": "prune-proposal-branches",
+      "title": "Delete the five spent proposal/koine-* branches",
+      "status": "todo",
+      "category": "fix",
+      "source": "git branch -r"
+    },
+    {
+      "id": "spec-browser",
+      "title": "Generated static spec site: specs, promotability dashboard, registry and scenario explorer",
+      "status": "todo",
+      "category": "feature",
+      "source": "owner request 2026-12-23",
+      "note": "Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.",
+      "target": 9,
+      "wave": 5
+    },
+    {
+      "id": "spec-browser-wow",
+      "title": "Spec site UI gauntlet until the judge is wowed",
+      "status": "todo",
+      "category": "feature",
+      "source": "owner request 2026-12-23",
+      "target": 9,
+      "wave": 5
+    }
+  ],
+  "loops": []
+}

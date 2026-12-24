@@ -3,6 +3,93 @@
 > *koinē* (κοινή) — "the common tongue." A shared language that lets independent AI
 > systems understand each other's identity, knowledge, and media without custom glue.
 
+<!-- roadmap:start -->
+<!-- Rendered from .github/roadmap/roadmap.json by scripts/roadmap-tracker.mjs; do not edit by hand. -->
+## koine — roadmap and loop tracker
+
+The contracts source of truth: six specs (KINP 0.5.0, KGP 0.7.0, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
+
+**5 of 47 items done** — 33 todo · 1 in-progress · 6 decision owed · 1 blocked · 1 parked · 5 done. *Updated 2026-12-23 23:30.*
+
+<img src=".github/roadmap/overall.svg" width="640" alt="5 of 47 items done">
+
+*One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
+
+### Where things stand
+
+*No loop is running on this repo.* Next up: the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.
+
+**Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs
+
+**Recently done:** `kcb-0-5-9` (2026-10-31)
+
+| Wave | Theme | Focus | Progress |
+|---|---|---|---|
+| 0 | Shipped | The last folds and version bumps | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
+| 1 | Decisions owed | Ratification, agora's proposals, profile reframings | <img src=".github/roadmap/wave-1.svg" width="220" alt="0 of 7"> 0 / 7 |
+| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="0 of 10"> 0 / 10 |
+| 3 | Folds to promotability | The spec edits each Candidate needs before a gate re-run | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 14"> 0 / 14 |
+| 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 9"> 0 / 9 |
+| 5 | Spec browser | A generated static site, judged until wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 2"> 0 / 2 |
+
+<details><summary><b>Every item, by wave</b></summary>
+
+| Wave | Item | What | Status | Category | Comes from |
+|---|---|---|---|---|---|
+| 0 | `kcb-0-5-9` | KCB 0.5.9 §4.6 invocation context; KGP 0.6.1 and 0.7.0; policyVersion 0.2.0 | done | feature | PRs #1–#5 |
+| 0 | `kcs-0-4-0` | KCS 0.4.0: §9 exchange record and §5.1 evidence precedence | done | feature | completed/990 |
+| 0 | `kgp-0-6-0-kinp-0-5-0` | KGP 0.6.0 arg_types (INT-3) and KINP 0.5.0 activity grammar (IMP-7) | done | fix | completed/1000, 1010, 1020 |
+| 0 | `kft-audio` | KFT 0.8.0 audio modalities scenario | done | feature | completed/980 |
+| 0 | `kcb-folds-910-970` | The KCB 0.5.1–0.5.8 folds, each followed by a hand re-run | done | unblock | completed/910–970 |
+| 1 | `kinp-first-promotion` | Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? | decision | unblock | docs/reference/promotability.md |
+| 1 | `receive-agora-proposals` | Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 | decision | unblock | agora uncontracted-surfaces.md |
+| 1 | `adopt-profiles` | Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS | decision | replace | rosetta DECISIONS (koine) |
+| 1 | `count-vii-home` | Where the KCB §4.6 hostile walk lives: new scenario or new steps | decision | unblock | promotability item 9 |
+| 1 | `spec-browser-allowed` | Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? | decision | feature | backlog scan 2026-12-23 |
+| 1 | `w3-second-impl` | Find a second independent implementation of KCB §4.3 | blocked | unblock | ADR-0013 W3 |
+| 1 | `d14-prior-art` | Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs | decision | unblock | rosetta DECISIONS D14 |
+| 2 | `roadmap-reconcile` | Header 50→62 records; DR-7 row; the nonexistent queued chief/980 fold; KCS 0.3.0 prose | todo | fix | ROADMAP.md |
+| 2 | `record-agora-910` | Record agora 910's DR-7/DR-8/DR-14 encodings in scenarios and promotability | todo | fix | scenarios/README.md |
+| 2 | `kgp-number-jcs` | Reconcile KGP §3.2 number canonicalisation with RFC 8785 / ECMA-262; state the NFC divergence | todo | fix | rosetta DECISIONS; grounding-pack.md |
+| 2 | `imp-blocking-encoding` | Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2) | todo | fix | implementability-audit §3.1–3.2 |
+| 2 | `imp-blocking-schema` | csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15) | todo | fix | implementability-audit §3.4, §3.6 |
+| 2 | `int-pack-shape` | Entity record shape, pack_id clock in the hash, undefined ⊕ (INT-5/6/7) | todo | fix | interop-trial §4 |
+| 2 | `imp-gaps` | Remaining IMP-6/10/11/13/16/17/18 and INT-4/9/10/11 gaps | todo | fix | both audit docs |
+| 2 | `kft-dep-repin` | KFT header pins are stale on 4 of 5 planes | todo | fix | ROADMAP KFT row |
+| 2 | `uri-w3id` | koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions | todo | fix | rosetta DECISIONS D15 |
+| 2 | `readme-two-company` | README states the two-company interop framing | todo | fix | rosetta DECISIONS (koine) |
+| 3 | `kcb-ma-14-16` | One §3/§3.1(d) edit for MA-14/15/16, then re-run steps 5–7 | todo | unblock | Phase F1 |
+| 3 | `kcb-mt-2-3` | Path request/result shape and named resolved major (MT-2/MT-3) | todo | unblock | Phase F2 |
+| 3 | `kcb-v-12-15` | §7.1(d), §7.2 and §2/§7.3a edits (V-12…V-15) | todo | unblock | Phase F2 |
+| 3 | `kcb-v16-ap10` | entry_changed carries the new values (§7.3g) | todo | unblock | Phase F2 |
+| 3 | `kcb-bp-9-10` | Name the §4.2 adjustment and answer frames; settle atomicity | todo | unblock | Phase F2 |
+| 3 | `kcb-ma-17-18` | Name the fetch outcome field; KCB's own refusal minimum | todo | unblock | promotability item 8 |
+| 3 | `kcb-count-vii` | Hostile walk of the §4.6 invocation context | todo | unblock | Phase F2 |
+| 3 | `kmi-ma-19-20` | Carry attributed pairs as a set under §7.1(d); re-run steps 8–10 | todo | unblock | Phase F1 |
+| 3 | `kcs-fold-r` | Fix the structure_matches comparison basis (delta R); re-validate | todo | unblock | Phase 1 KCS |
+| 3 | `kcs-disagreement-leg` | A scenario leg where the record and the observation disagree (§5.1/§9) | todo | feature | KCS 0.4.0 pressure test |
+| 3 | `kft-ft-w-x-y` | Fold FT-W, FT-X and FT-Y; re-run gates (i)/(ii) | todo | unblock | Phase 1 KFT |
+| 3 | `kft-au-1-6` | Fold AU-1…AU-6 (audio pairing, ports, pricing, export row) | todo | unblock | Phase 1 KFT (iii) |
+| 3 | `kgp-extend-worlds` | worlds-to-fabric: literal-typed claim, untyped refusal, reproduction, multi-class legs | todo | unblock | Phase 1 KGP 0.7.0 |
+| 3 | `aud-4-lugh` | lugh adopts the audio rows | parked | unblock | Phase F3 |
+| 4 | `gov-1-3` | Grant withdrawal/expiry, gate audit records, a replay guarantee (GOV-1…3) | todo | feature | governance-taxonomy-map |
+| 4 | `governance-contract` | Voting and escalation behaviour gets a contract (cuneiform has none to implement) | todo | feature | rosetta COMPETITORS (koine) |
+| 4 | `lifecycle-relations` | A scenario exercising retracts / supersedes / retrains | todo | feature | ROADMAP wishlist |
+| 4 | `perceptual-match` | Choose a pHash backend and record provenance (KMI §9.4) | todo | feature | ROADMAP wishlist |
+| 4 | `open-questions` | KCS §7.1/§7.3, KFT §11 and the remaining KMI §9 questions | todo | feature | Phase F6 |
+| 4 | `kcb-0-6-0` | KCB 0.6.0: remove the legacy extension-URI root | todo | replace | KCB §2.3 |
+| 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json | todo | replace | KMI §4.4 |
+| 4 | `registry-growth` | Grow cine:/media:/soc: by PR as producers ask | in-progress | feature | ROADMAP Ongoing |
+| 4 | `prune-proposal-branches` | Delete the five spent proposal/koine-* branches | todo | fix | git branch -r |
+| 5 | `spec-browser` | Generated static spec site: specs, promotability dashboard, registry and scenario explorer<br>*Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.* | todo | feature | owner request 2026-12-23 |
+| 5 | `spec-browser-wow` | Spec site UI gauntlet until the judge is wowed | todo | feature | owner request 2026-12-23 |
+
+</details>
+
+*Loops: update `.github/roadmap/roadmap.json` with `node scripts/roadmap-tracker.mjs set|round|loop …`, re-render, and commit the state, the SVGs and this README together. `--check` fails when this section is stale.*
+<!-- roadmap:end -->
+
+
 Koine is a set of **open specifications** — protocols, not programs. If you are building AI
 systems that need to exchange data with each other (who an entity is, what is known about it,
 the media that depicts it, the capabilities each system offers), Koine defines a common format
