@@ -343,7 +343,7 @@ happened. The assertion counts above are read off the encodings.
 
 **What it does not do.** It promotes nothing. No KCB, KMI or KFT count closes, and KINP — whose prose
 leg was clean on 2026-09-03 and whose encoding now asserts the 0.4.0 fold — still lacks an
-assertion for 0.5.0's §3.1 `activity` kind, or an owner's ruling that none is owed. The promotion decision
+assertion for 0.5.0's §3.1 `activity` kind and 0.6.0's §3.5 grammar, or an owner's ruling that none is owed. The promotion decision
 comes after that, and it is the owner's.
 
 ## 7. How to re-run this check

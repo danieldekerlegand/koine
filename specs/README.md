@@ -11,8 +11,8 @@ reference by name. No runtime code lives here — *koine specifies, implementers
 
 | Spec | Protocol | Plane | Version · status |
 |---|---|---|---|
-| [`identity.md`](identity.md) | **KINP** — Identity & Namespace | keystone — the shared namespace every join is expressed in | 0.5.1 · 🟡 candidate |
-| [`grounding-pack.md`](grounding-pack.md) | **KGP** — Grounding-Pack | data — knowledge (claims / predicates / graph) | 0.8.0 · 🚧 candidate |
+| [`identity.md`](identity.md) | **KINP** — Identity & Namespace | keystone — the shared namespace every join is expressed in | 0.6.0 · 🟡 candidate |
+| [`grounding-pack.md`](grounding-pack.md) | **KGP** — Grounding-Pack | data — knowledge (claims / predicates / graph) | 0.8.1 · 🚧 candidate |
 | [`media-interchange.md`](media-interchange.md) | **KMI** — Media-Interchange | data — media (assets, lineage, OTIO timelines, transforms) | 0.3.8 · 🚧 candidate |
 | [`capability-bus.md`](capability-bus.md) | **KCB** — Capability-Bus | control — discovery / invoke / subscribe over MCP + A2A | 0.5.9 · 🚧 candidate |
 | [`conformance-scenario.md`](conformance-scenario.md) | **KCS** — Conformance-Scenario | test — declarative scenario data that drives **N real** participants over their actual MCP/A2A connections, asserting cross-plane properties, each cited to the clause it checks and decided under §5.1's evidence-precedence rule, plus the optional emitted **exchange record** (§9) | 0.4.0 · 🚧 candidate |
@@ -171,7 +171,7 @@ content-addressed run record that koine has verified **exists and covers all nin
 
 So **every scenario has an encoding** — corrected **2026-09-03**, from *"four of the six"* specs.
 Whether an encoding cites the clauses being ratified is separate, and today it does not for KGP (0.6.0
-to 0.8.0), KMI (DR-4, and 0.3.8's rule), KINP (0.5.0's `activity`) or KCB's later folds. Beside that
+to 0.8.1), KMI (DR-4, and 0.3.8's rule), KINP (0.5.0's `activity`, 0.6.0's grammar) or KCB's later folds. Beside that
 stands each spec's own outstanding pass — an unfolded delta set, an un-re-run scenario, a missing downstream fixture. For
 **KGP** that outstanding pass was the whole of what remained, and it closed on 2026-08-28: the §4.1
 round-trip fixture landed downstream, was read and perturbed at a named sha, and KGP 0.5.2 was
@@ -198,7 +198,7 @@ count (**DR-8**) both came back `green` over open blocking deltas, because an en
 does not assert a delta koine has not folded. Each had to be **extended**, not re-run, and both were,
 downstream on **2026-09-12** (verified 2026-12-24,
 [§6.5](../docs/reference/kcs-encoding-gate-verification.md)) — so KINP's 0.4.0 clauses now have their
-artefact (0.5.0's §3.1 `activity` kind still has no assertion citing it), and KCB count (ii) waits on its own unfolded deltas alone. The rule outlives the two instances. Adding a document
+artefact (0.5.0's §3.1 `activity` kind and 0.6.0's §3.5 grammar have no assertion citing them), and KCB count (ii) waits on its own unfolded deltas alone. The rule outlives the two instances. Adding a document
 to [`../scenarios/`](../scenarios/) incurs this gate, and no koine guard notices — the red light is
 downstream, in both directions: nothing here goes red when a scenario arrives without an encoding, and
 nothing here goes green when the encoding lands. **A third spec now shows the same shape, and it is the one that had been promoted.** KGP 0.5.2
@@ -210,8 +210,8 @@ Its **0.6.0** fold (2026-09-12) returned it to `candidate`, and `kcs:worlds-to-f
 fold exactly as the two above predated theirs: every claim in the scenario stands on an `id|id`
 relation, so the encoding asserts no literal-typed argument position and would come back `green`
 without touching the fold. It must be **extended** too. **All six are `candidate`** — the count is back to **0 of 6** — five for
-spec-specific reasons this section no longer supplies, and **KINP** because one assertion for
-0.5.0's `activity` kind, or an owner's ruling that it is not owed, still stands before the promotion
+spec-specific reasons this section no longer supplies, and **KINP** because assertions for
+0.5.0's `activity` kind and 0.6.0's grammar, or an owner's ruling that they are not owed, still stand before the promotion
 decision. One line per
 spec naming that reason — and ranking the six by what a promotion actually costs from here — is
 [`../docs/reference/promotability.md`](../docs/reference/promotability.md); the *program* view, with
@@ -291,8 +291,8 @@ that no SPDX release has ever defined — which no amount of careful reading wou
 - **Status is a lifecycle:** `draft → candidate → ratified`, and the two promotions are gated
   differently — the second is **conformance-gated** ([The ratification gate](#the-ratification-gate)
   above). A spec is also demoted back to **candidate** when a later change touches its model shape.
-  **All six sit there now** — KINP 0.5.1, KMI 0.3.8, KCB 0.5.9, KCS 0.4.0, KFT 0.8.0 and, since
-  2026-09-12, KGP (0.6.0 then, 0.8.0 now) — each for its own reason; which re-validation is outstanding for which spec
+  **All six sit there now** — KINP 0.6.0, KMI 0.3.8, KCB 0.5.9, KCS 0.4.0, KFT 0.8.0 and, since
+  2026-09-12, KGP (0.6.0 then, 0.8.1 now) — each for its own reason; which re-validation is outstanding for which spec
   is tracked in [`../ROADMAP.md`](../ROADMAP.md). KGP **was** `ratified` from 2026-08-28, the first
   promotion under the conformance gate, and its 0.6.0 argument-type fold demoted it the ordinary
   way — which is the rule working, not a setback: the fold closed a blocking interoperability

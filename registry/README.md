@@ -70,8 +70,10 @@ from, not the only case it governs.
 | `inverse` | inverse relation name, if any (else empty) |
 | `description` | one line |
 
-The tiers **nest** (`grounding-only` ⊂ `horn-safe` ⊂ `full-prolog`): a relation's `tier` is the
-*lowest* tier that can carry it, so a `grounding-only` relation is safe in a `horn-safe` pack.
+The tiers **nest** (`grounding-only` ⊂ `horn-safe` ⊂ `full-prolog`). A relation's `tier` is the lowest
+tier at which a consumer can apply the **rules the relation implies**, such as a transitive closure. It
+does not decide a pack's `dialect`: a pack of ground facts is `grounding-only` whichever relations it uses
+(KGP §5).
 
 #### Why `arg_types` names the literal type, and not just `literal`
 

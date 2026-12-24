@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://koine.ecosystem/schemas/finetune-job.schema.json",
+  "$id": "https://w3id.org/koine/schemas/finetune-job.schema.json",
   "title": "FinetuneJob",
   "description": "The invoke payload for the KFT `finetune` capability (specs/fine-tuning.md §3, KFT 0.6.0). The machine-readable twin of the job manifest. Two intakes — a base model and a dataset — each a reference plus, optionally, the document that describes it in its own standard's terms, plus the optional `resume` ref that names an interrupted leg of this same training (§3.4) rather than a third intake; the shape follows Kubeflow TrainJob's initializer.{model,dataset}.storageUri precedent (§3.2). Data is referenced by KINP/KGP/KMI id, never inlined, and no descriptor is ever an admission input. The cross-schema $refs below resolve against schemas/provenance.schema.json (shared $defs) and schemas/dataset-jsonl-header.schema.json (the training-record header) in this directory. A golden positive example lives at schemas/fixtures/finetune-job.json; the validators + conformance suite that exercise this schema live downstream in a runtime commons per ADR-0001 (koine = contracts), NOT in koine.",
   "type": "object",

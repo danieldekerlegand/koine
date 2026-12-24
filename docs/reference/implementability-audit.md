@@ -197,7 +197,7 @@ not say which.
 
 ### 3.3 The identifier grammar does not cover the identifiers in use (gap)
 
-**IMP-6 · gap, claim-identity-bearing · KINP §3.1–§3.4.** The CURIE is defined as
+**IMP-6 · gap, claim-identity-bearing — CLOSED 2026-12-24 · KINP §3.1–§3.4.** The CURIE is defined as
 `<namespace>:<kind>:<local-id>` with a charset for `<local-id>` and **none for `<namespace>`**.
 World-scoped ids are multi-segment — `worldsim:world:alderforest:ent:npc-renaud`, used throughout
 KINP §4.3, KGP §3.3 and KMI §2 — because §3.4 says "entities within a world use that world as their
@@ -323,12 +323,12 @@ KINP §7.1 emits `prov` and fails validation, and a producer that satisfies the 
 the PROV shape §2 says the bundle carries. Two different provenance envelopes ship inside one
 bundle definition.
 
-**IMP-10 · gap · `provenance.schema.json#/$defs/assetId`.** `^sha256:[0-9a-f]{64}$` — colon
+**IMP-10 · gap — CLOSED 2026-12-24 · `provenance.schema.json#/$defs/assetId`.** `^sha256:[0-9a-f]{64}$` — colon
 separator, SHA-256 only — against KINP §6/§7.2 and KMI §2, which mint
 `<ns>:asset:blake3-<hex>` and explicitly permit `blake3-` for large bytes. Neither of the specs'
 asset-id examples validates (verified).
 
-**IMP-11 · gap · `schemas/fixtures/`.** Three golden-positive fixtures exist — finetune-job,
+**IMP-11 · gap — CLOSED 2026-12-24 · `schemas/fixtures/`.** Three golden-positive fixtures exist — finetune-job,
 media-timeline, participant-self-description — and **none for the knowledge plane**: no
 GroundingPack, no assertion envelope, no entity record. `check-schemas.mjs` additionally does not
 validate fixtures against their schemas by design (that is a validator's job, downstream per
@@ -354,7 +354,7 @@ type*). Corrected to §3.1's enum. Description-only; no validation behaviour cha
 
 ### 3.5 Normative term IRIs on a domain that cannot exist (gap)
 
-**IMP-13 · gap · KGP §4.1, all nine schemas.** The §4.1 annotation vocabulary is **normative** — "a
+**IMP-13 · gap — CLOSED 2026-12-24 · KGP §4.1, all nine schemas.** The §4.1 annotation vocabulary is **normative** — "a
 producer … MUST use them, and a consumer MUST read them" — and mints its terms under
 `kgp: https://koine.ecosystem/ns/kgp#`. `.ecosystem` is not a delegated TLD, so those IRIs cannot
 resolve, no `@context` can ever be published at them for the JSON-LD wire form §4.1 names, and the
@@ -403,6 +403,20 @@ The second half of the remedy was taken. [KGP **0.8.0**](../../specs/grounding-p
 says the shared registry publishes none. A producer whose policy is per relation resolves it to an
 explicit `egress` on each record before its export filter runs.
 
+#### IMP-6, IMP-10, IMP-11, IMP-13, IMP-17 and IMP-18 are CLOSED (2026-12-24)
+
+- **IMP-6**, with the interop trial's INT-4: KINP 0.6.0 §3.5 gives the namespace a grammar, a parse rule, one
+  percent-encoding and a reversible IRI expansion.
+- **IMP-10:** `$defs/assetId` takes the CURIE KINP §7.2 shows, `blake3-` or `sha256-`. The bare `sha256:` form
+  is read until KGP 0.9.0.
+- **IMP-11's check half:** `scripts/check-fixtures.mjs` holds koine's own fixtures to koine's own schemas and
+  re-derives the golden pack. It is a guard on this repository's examples. Validating a participant's payload
+  stays downstream (ADR-0001).
+- **IMP-13:** KGP 0.8.1 §4.1 moves the `kgp:` root to `https://w3id.org/koine/ns/kgp#`, with both roots read
+  until KGP 0.9.0, and every schema's `$id` moves to `https://w3id.org/koine/schemas/`.
+- **IMP-17:** KINP §7.2 states KMI §2's rule. A generated asset carries `source_world: null`.
+- **IMP-18:** KINP §7.1 says `embedding_model` is the model's entity CURIE.
+
 ### 3.7 The conformance suite is not yet an artefact (gap)
 
 **IMP-16 · gap · `scenarios/`, KCS.** What a third party receives as "the conformance suite" is one
@@ -419,13 +433,13 @@ position this whole line of work exists to leave.
 
 ### 3.8 Cross-spec drift a single-spec reader gets wrong (gap)
 
-**IMP-17 · gap · KINP §7.2 vs KMI §2.** KINP — *ratified*, and the keystone every other spec tells
+**IMP-17 · gap — CLOSED 2026-12-24 · KINP §7.2 vs KMI §2.** KINP — *ratified*, and the keystone every other spec tells
 you to read first — says `source_world` is "**REQUIRED at ingest**" with no carve-out. KMI §2
 (delta H) narrows it: required only for ingested assets that *depict* a world, `null` for generated
 ones. An implementer building the identity plane before the media plane implements the ratified
 rule and rejects every generated asset.
 
-**IMP-18 · gap · KINP §7.1 vs KGP §4.1.** `embedding_model` is REQUIRED-when-`embedding`-is-present
+**IMP-18 · gap — CLOSED 2026-12-24 · KINP §7.1 vs KGP §4.1.** `embedding_model` is REQUIRED-when-`embedding`-is-present
 (KINP §7.1) and its value is shown as `"…"`. The only place its value space is fixed is the
 **optional** RDF projection table (KGP §4.1: "the KINP canonical IRI of the model entity"). A
 producer that never emits the projection — the expected case, since §4.1 is optional and the
@@ -487,7 +501,7 @@ engineer will build them correctly from the text. What they cannot do:
   activity is now specified*: KINP 0.5.0 §3.1 admits kind `activity` and fixes the spelling
   `<namespace>:activity:<local-id>` normatively, so the one identifier every `prov` record carries —
   and which this section listed as having **no form at all** — has exactly one, recognisable by its
-  kind segment alone. **Parsing is still not**: IMP-6 stands unchanged, so there is still no namespace
+  kind segment alone. **Parsing was still not** *(closed 2026-12-24 by KINP 0.6.0 §3.5)*: IMP-6 stood unchanged, so there was still no namespace
   grammar, no parse rule for the multi-segment world-scoped form and no IRI expansion for it. The two
   halves are independent, and the half that remains is the claim-identity-bearing one — §3.2 rule 3
   puts the canonical CURIE inside `HASH_INPUT`, so a parse disagreement still moves a `claim` id where
@@ -565,9 +579,11 @@ value-only corrections in KMI 0.3.6 and KFT 0.7.1 — so of the sixteen recorded
 text: it was scheduled and carried out by the spec owner, which is the route this document said such
 a finding must take. Nothing else in §3 is re-derived here, and no other finding's grade moves.
 
-**And eight more closed on 2026-12-24**: **IMP-1…IMP-5**, **IMP-8**, **IMP-9** and **IMP-15**, by
-[KGP **0.8.0**](../../specs/grounding-pack.md) with KINP 0.5.1. Every finding graded **blocking** in this audit is now closed; **seven** stand
-open: IMP-6, IMP-10, IMP-11 (its check half), IMP-13, IMP-16, IMP-17 and IMP-18. § 4's answer
+**And six more later on 2026-12-24**: IMP-6, IMP-10, IMP-11, IMP-13, IMP-17 and IMP-18, by KINP 0.6.0 and
+KGP 0.8.1. **IMP-16 alone** stands open.
+
+**Eight closed earlier on 2026-12-24**: **IMP-1…IMP-5**, **IMP-8**, **IMP-9** and **IMP-15**, by
+[KGP **0.8.0**](../../specs/grounding-pack.md) with KINP 0.5.1. Every finding graded **blocking** in this audit is now closed. § 4's answer
 (*cannot be built from the specs alone*) is a dated reading of 2026-08-18 and is not re-taken here;
 the clean-room attempt recorded in
 [`e2e-worlds-to-fabric.md`](../../scenarios/e2e-worlds-to-fabric.md#re-ratification-what-kgp-080-gates-here-2026-12-24)
@@ -576,6 +592,9 @@ is the newer evidence.
 ---
 
 ## Changelog
+
+- **2026-12-24** — **IMP-6, IMP-10, IMP-11, IMP-13, IMP-17 and IMP-18 closed** by KINP 0.6.0, KGP 0.8.1, the
+  schemas and a fixture guard. § 3.6 gains the *CLOSED* subsection. IMP-16 is the one finding left open.
 
 - **2026-12-24** — **IMP-1…IMP-5, IMP-8, IMP-9 and IMP-15 closed** by KGP 0.8.0 and KINP 0.5.1. Each
   finding keeps its text and is tagged; §§ 3.1, 3.2, 3.4 and 3.6 gain a *CLOSED* subsection saying what

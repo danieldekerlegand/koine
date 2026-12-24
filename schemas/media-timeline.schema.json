@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://koine.ecosystem/schemas/media-timeline.schema.json",
+  "$id": "https://w3id.org/koine/schemas/media-timeline.schema.json",
   "title": "MediaTimeline",
   "description": "koine's additive profile over an OpenTimelineIO (OTIO) Timeline — the canonical timeline / composition model a media authority (producer + authority for assets and timelines) serves to any media consumer, per KMI media-interchange.md §4 and decisions/ADR-0005. This schema deliberately does NOT re-specify OTIO: composition structure is OTIO's own, unmodified, and stays open (KMI adds no classes to OTIO's schema — §4.1). It checks only koine's additive layer (§4.2): every clip's media reference carries the KINP asset id at metadata.koine.asset, timing is OTIO RationalTime / TimeRange with no separate frame-rate field, and the optional asset-id ↔ resolved-path media map (delta I, §4.3). The asset-lineage graph (§3) and the analysis → knowledge bridge (§5) are KGP assertions that live OUTSIDE the timeline and are therefore out of scope here. The deprecated application/vnd.koine.edl+json form (§4.4) is not modelled: this schema validates the canonical form only, and rejects the legacy clip shape it maps from.",
   "type": "object",

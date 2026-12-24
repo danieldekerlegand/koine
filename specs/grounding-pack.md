@@ -1,11 +1,11 @@
 # Koine Grounding-Pack Protocol (KGP)
 
-**Spec version:** 0.8.0
+**Spec version:** 0.8.1
 **Status:** candidate
 **Last updated:** 2026-12-24
 **Applies to:** knowledge authorities (producer/authority), knowledge producers and consumers,
 and control-plane hosts that broker packs on behalf of agents.
-**Depends on:** [`identity.md`](identity.md) (KINP 0.5.x) — uses its identifiers, envelopes,
+**Depends on:** [`identity.md`](identity.md) (KINP 0.6.x) — uses its identifiers, envelopes,
 worlds, and resolution semantics; **satisfies KINP's normative dependency on claim
 normalization (KINP §6, delta B).**
 
@@ -259,9 +259,10 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
    the order of the UTF-8 bytes. It is never a locale-aware or numeric-aware collation:
    `…:banner-100` sorts before `…:banner-9`.
 3. **Identifier arguments** — the rule for a position the registry types `id`, and for no
-   other. Emitted as the **canonical CURIE** (KINP §3.2), never the IRI:
-   lowercase namespace and kind, Unicode NFC, no percent-encoding beyond what the grammar
-   requires. A provisional-local id is emitted as-is (it will re-normalize post-reconciliation
+   other. Emitted as the **canonical CURIE**, never the IRI, in the one spelling KINP §3.5's grammar
+   admits: lowercase throughout, a percent triplet's hex digits included, and nothing encoded that the
+   grammar admits literally. An external authority's id is spelled as KINP §4.4 fixes
+   (`wikidata:ent:q517`). An argument the grammar does not admit is not canonicalizable. A provisional-local id is emitted as-is (it will re-normalize post-reconciliation
    — KINP §6).
 4. **World** — the claim's world as a canonical CURIE, prepended as shown. A claim with no
    explicit world uses the producer's declared default world (KINP §5).
@@ -527,12 +528,20 @@ wire form; none of the three is canonical, and none is authoritative on ingest.
 | KGP construct | Projection |
 |---|---|
 | a claim's `world` (§3.1) | the **named graph**, identified by the world's KINP canonical IRI (KINP §3) |
-| a **binary** relation and its two arguments (§3.2) | the **triple** — predicate and identifier arguments as KINP canonical IRIs; literal arguments as typed RDF literals per §3.2's types |
-| `confidence`, `valid_time`, `embedding_model` | **annotations on the quoted triple** (RDF-star), under the terms named in the annotation vocabulary below |
-| `prov` (§2, §7) | **PROV-O terms** — the shape §2 already carries, named in the vocabulary it was shaped after (below) |
+| a **binary** relation and its two arguments (§3.2) | the **triple** — the predicate as the relation's IRI (below); identifier arguments as KINP canonical IRIs (KINP §3.5); literal arguments as typed RDF literals per §3.2's types |
 | the `claim` id (§3) | an **annotation on the quoted triple** (`kgp:claimId`, below), so an RDF consumer can round-trip back to the canonical and verify the hash |
-| `license` (§7.1), egress class (§7.2), dialect tier (§5) | record-level annotations, carried for filtering by the consumer, under the terms named below |
+| each assertion or link **record** of the claim (§2.2) | **one node per record**, linked from the quoted triple by `kgp:record`. A claim two producers assert is one triple with two record nodes. The node is blank: a record's `id` names a claim and an asserter, and one participant may assert a claim twice |
+| a record's `id`, `confidence`, `valid_time`, `embedding_model`, `prov`, `license` (§7.1), egress class (§7.2), and the pack's dialect tier (§5) | properties of **that record's node**, under the terms named below. `prov` takes PROV-O terms, the vocabulary its shape came from |
+| `embedding`, the acquisition `provenance`, any member this section does not name, and entity records | **not projected**, and the emitter's report says which of them the pack held |
 | a relation of arity > 2 (registry extension, §3.2) | **not projected as a bare triple.** The projection is defined only for the binary core; a higher-arity relation is emitted through whatever reification the consuming ecosystem uses, or omitted **with a report** — never silently dropped. |
+
+**A relation's IRI (NORMATIVE).** A registry relation (§3.2) is
+`https://w3id.org/koine/relation/<name>`, and a domain relation is
+`https://w3id.org/koine/relation/<domain>/<name>`: `located_in` is
+`https://w3id.org/koine/relation/located_in` and `cine:commands` is
+`https://w3id.org/koine/relation/cine/commands`. The mapping is reversible, because a registry name holds
+no `/`. A prefix such as `cine:` in a Turtle document is the document's own shorthand; the IRI is what two
+producers must agree on.
 
 **Annotation vocabulary (NORMATIVE).** The table above fixes which KGP construct becomes an
 annotation; it is not interop until the annotations are *named*. Two producers that both follow the
@@ -541,12 +550,22 @@ The terms below are therefore **normative**: a producer that emits this projecti
 and a consumer MUST read them.
 
 ```
-kgp:      https://koine.ecosystem/ns/kgp#      koine-minted, defined by this section
+kgp:      https://w3id.org/koine/ns/kgp#       koine-minted, defined by this section
 prov:     http://www.w3.org/ns/prov#           W3C PROV-O
 time:     http://www.w3.org/2006/time#         W3C OWL-Time
 dcterms:  http://purl.org/dc/terms/            DCMI Metadata Terms
 xsd:      http://www.w3.org/2001/XMLSchema#
 ```
+
+**The `kgp:` root moved at 0.8.1, and until KGP 0.9.0 a consumer reads both.** It was
+`https://koine.ecosystem/ns/kgp#`, on a top-level domain that does not exist, so no document could ever be
+served there and nobody could be given authority over the name. It now sits under the permanent identifier
+KCB already uses (KCB §2.3), and the rule is the same: a producer MUST emit the `w3id.org` form, and until
+**KGP 0.9.0** a consumer MUST read either root and MUST treat a term as the same term under both. These are
+string keys, so no request to either host is needed. A graph under the old root was also written before
+record nodes existed: its record properties sit directly on the quoted triple, and a consumer reads them as
+those of a single record. If such a triple carries two values for a property that a record holds once, the
+pairing is lost, and the consumer MUST report the claim instead of guessing.
 
 The three reused vocabularies above are **pinned by version** in
 [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md) — the terms this table names are
@@ -555,9 +574,12 @@ normative, so the documents that define them are too. Their versions live there 
 | Annotation | Term | Value | Reused or minted |
 |---|---|---|---|
 | `claim` id (§3) | `kgp:claimId` | `xsd:string` — the algorithm-prefixed hash exactly as §3 emits it | **Minted.** No external term carries the obligation that makes this one work — that the id is *re-derivable* from the recovered canonical and MUST be checked against it (rule 2 below). `dcterms:identifier` names any identifier and would not distinguish a content address from an accession number. |
+| a record (§2.2) — **since 0.8.1** | `kgp:record`, from the quoted triple to the record's node, once per record | a blank node | **Minted.** RDF-star annotates a triple, and a claim with two asserters needs its confidences, licences and agents kept apart. |
+| a record's `id` — **since 0.8.1** | `kgp:recordId` | `xsd:string` — the namespaced claim CURIE as the record carries it | **Minted.** It says whose assertion the record is, which `kgp:claimId` by design does not (§3.1). |
+| `prov.method` — **since 0.8.1** | `kgp:method` | `xsd:string`, copied unchanged | **Minted.** PROV-O has no plain-string property for it. |
 | `confidence` | `kgp:confidence` | `xsd:decimal`, §3.2's shortest round-tripping form | **Minted.** Neither PROV nor any W3C vocabulary defines a statement-level confidence; the candidates in the wild are ad-hoc, which is precisely the interop gap this row closes. |
 | `valid_time` | `time:hasTime` → a `time:ProperInterval` bearing `time:hasBeginning` / `time:hasEnd`, each an instant with `time:inXSDDateTimeStamp` | `xsd:dateTimeStamp`, §3.2's fixed-precision UTC form | **Reused** — W3C OWL-Time. An open-ended interval omits the missing bound rather than encoding a sentinel. |
-| `embedding_model` | `kgp:embeddingModel` | the KINP canonical IRI of the model entity (KINP §3) | **Minted.** The value is an identity-plane reference, so no external metadata term fits; naming the model as an entity keeps it resolvable rather than a bare string. |
+| `embedding_model` | `kgp:embeddingModel` | the KINP canonical IRI of the model entity (KINP §3.5, §7.1) | **Minted.** The value is an identity-plane reference, so no external metadata term fits; naming the model as an entity keeps it resolvable rather than a bare string. |
 | `license` (§7.1) | `dcterms:license` for the SPDX identifier, **and** `kgp:licenseClass` for its §7.1 class | `xsd:string` (SPDX id) / `xsd:string` (one of §7.1's six classes) | **Reused + minted.** The SPDX identifier goes under the established term; the *class* is koine's own admission enum and has no external equivalent. Both travel, because the class is what §7.1 filters on and the identifier is what a consumer re-classifies from. |
 | `license` (§7.1), the classes held — **since 0.7.0** | `kgp:holdsLicenseClass`, emitted **once per class** the identifier holds (§7.1's multi-class rule) | `xsd:string` — a class name defined in [`../policy/license-classes.json`](../policy/license-classes.json); repeatable, unordered | **Minted, superseding `kgp:licenseClass` above.** That term was ratified at 0.5.2 as *one* value from a six-class set that named `permissive` and not `personal`; 0.7.0's class set and its two-class identifiers are a different value space, so by the rule below they are a new term, not an edit. A 0.7.0 producer MUST emit `kgp:holdsLicenseClass` and MUST NOT emit `kgp:licenseClass`, which would force it to pick one class. A consumer reading a graph written under ≤ 0.6.x MAY read `kgp:licenseClass` under its 0.5.2 value space, and SHOULD re-classify from `dcterms:license` either way. |
 | egress class (§7.2) | `kgp:egressClass` | `xsd:string` — `exportable` \| `local-only` | **Minted.** No external vocabulary models a boundary-crossing prohibition of this kind; carried for re-checking only (§7.2 — the filter itself ran at pack construction). |
@@ -576,20 +598,33 @@ normative, so the documents that define them are too. Their versions live there 
   never silently dropped — the same *complete or reported* obligation the projection carries for
   everything else.
 
-Illustrative (KINP §3.4 placeholder namespaces; a claim `C` with one admitted `prov` record):
+Illustrative (KINP §3.4 placeholder namespaces; one claim, two producers):
 
 ```turtle
 GRAPH <https://id.koine.example/world/worldsim/alderforest> {
-  ex:npc-renaud cine:commands ex:army-of-ash .
+  ex:npc-renaud cine:commands ex:army-of-ash .          # cine: <https://w3id.org/koine/relation/cine/>
 
   << ex:npc-renaud cine:commands ex:army-of-ash >>
-      kgp:claimId       "sha256-f9993df2…" ;
-      kgp:confidence    "0.55"^^xsd:decimal ;
-      prov:wasGeneratedBy <https://id.koine.example/agent/analyzer/run-1a2b> ;
-      dcterms:license   "CC-BY-4.0" ;
-      kgp:holdsLicenseClass "attribution" ;
-      kgp:egressClass   "exportable" ;
-      kgp:dialect       "grounding-only" .
+      kgp:claimId "sha256-f9993df2…" ;
+      kgp:record [
+          kgp:recordId          "worldsim:claim:sha256-f9993df2…" ;
+          kgp:confidence        "1"^^xsd:decimal ;
+          prov:wasAttributedTo  <https://id.koine.example/agent/worldsim/simulator> ;
+          prov:wasGeneratedBy   <https://id.koine.example/activity/worldsim/gen.4f0c> ;
+          dcterms:license       "CC0-1.0" ;
+          kgp:holdsLicenseClass "public-domain" ;
+          kgp:egressClass       "exportable" ;
+          kgp:dialect           "grounding-only"
+      ] , [
+          kgp:recordId          "analyzer:claim:sha256-f9993df2…" ;
+          kgp:confidence        "0.62"^^xsd:decimal ;
+          prov:wasAttributedTo  <https://id.koine.example/agent/analyzer/vision-critic> ;
+          prov:wasGeneratedBy   <https://id.koine.example/activity/analyzer/1a2b> ;
+          dcterms:license       "CC-BY-4.0" ;
+          kgp:holdsLicenseClass "attribution" ;
+          kgp:egressClass       "exportable" ;
+          kgp:dialect           "grounding-only"
+      ] .
 }
 ```
 
@@ -810,7 +845,19 @@ pack (`"dialect"`, §2) and per relation in the registry:
 | **`full-prolog`** | arbitrary Prolog (cut, NAF, non-termination risk) | a consumer with a full Prolog / SWI core only. Never shipped to a consumer that cannot sandbox it. |
 
 Rule: **a producer must ship the lowest tier that carries the needed content; a consumer must
-reject a pack whose tier exceeds what it can safely evaluate.** Authority → knowledge-producer
+reject a pack whose tier exceeds what it can safely evaluate.**
+
+**A pack's tier comes from the rules in it (NORMATIVE — INT-10).** A pack holding only ground facts is
+`grounding-only`, whichever relations those facts use. A pack that ships rules takes the lowest tier that
+admits every one of them. The registry's `tier` column answers a different question: which tier a consumer
+needs in order to apply the **rules a relation implies**, such as the transitive closure of `located_in`,
+which is `horn-safe`. So a `located_in` fact in a `grounding-only` pack is conformant. A consumer at that
+floor reads the fact and derives nothing from it, which costs it completeness and nothing else, and it MUST
+NOT refuse a fact for its relation's tier. Reading the pack's tier as the highest of its relations' would
+lift nearly every pack off the floor, since `part_of` and `instance_of` are `horn-safe` too. A producer that
+computed it that way over-declared, and a consumer MAY accept such a pack as it stands.
+
+Authority → knowledge-producer
 transfer defaults to `grounding-only`; transfer internal to one participant may use
 `full-prolog`.
 
@@ -1043,6 +1090,28 @@ Ratified 2026-07-17.
 
 ## Changelog
 
+- **0.8.1** (2026-12-24) — **The projection keeps two assertions of one claim apart, relations get IRIs,
+  and a pack's dialect has one derivation.**
+
+  **§4.1.** Since 0.8.0 a claim can have several records, and the projection put all their confidences,
+  licences and agents on one quoted triple with nothing pairing them. Each record is now a node
+  (`kgp:record`), with `kgp:recordId` and `kgp:method` minted beside it. A relation has an IRI under
+  `https://w3id.org/koine/relation/`. The `kgp:` root moves from `koine.ecosystem`, which is on no
+  delegated top-level domain, to `https://w3id.org/koine/ns/kgp#`, with both read until **KGP 0.9.0**
+  (IMP-13, the discipline of KCB §2.3). The `$id` of every schema under [`../schemas/`](../schemas/) moves
+  with it, to `https://w3id.org/koine/schemas/`. What the projection does not carry is listed.
+
+  **§5** says a pack's `dialect` comes from the rules in it and not from its relations' registry tier
+  (INT-10). **§3.2 rule 3** defers to KINP 0.6.0 §3.5 for the spelling of an identifier (IMP-6, INT-4).
+
+  **What moves.** No canonical byte of a pack moves by §4.1 or §5: the projection is optional and is not
+  hashed, and a producer that already declared `grounding-only` for facts changes nothing. One that
+  declared `horn-safe` for a pack of facts now declares less, and that pack's id changes, `dialect` being
+  in `HEAD`. Claim ids move only where KINP 0.6.0 says. **Patch:** 0.9.0 is spoken for by the removals
+  0.8.0 declared. **Status stays candidate.** No count is added: the round-trip fixture that already owes
+  `kgp:holdsLicenseClass` owes the record node, the relation IRI and the new root in the same extension.
+  Walk: [`../scenarios/e2e-worlds-to-fabric.md`](../scenarios/e2e-worlds-to-fabric.md#identifier-grammar-kinp-060-walked-2026-12-24).
+
 - **0.8.0** (2026-12-24) — **The claim-identity fold: a claim id and a pack id are reproducible from
   this text.** Folds IMP-1 to IMP-5, IMP-8, IMP-9 and IMP-15 of the
   [implementability audit](../docs/reference/implementability-audit.md) and INT-1, INT-2, INT-5, INT-6,
@@ -1090,11 +1159,10 @@ Ratified 2026-07-17.
   [`../scenarios/e2e-worlds-to-fabric.md`](../scenarios/e2e-worlds-to-fabric.md#re-ratification-what-kgp-080-gates-here-2026-12-24).
   Known open beside it, each older than this fold: how an external authority's id is spelled as an
   argument, the percent-encoding of a local id (IMP-6, INT-4), how a pack's `dialect` is derived
-  (INT-10), and which IRI a relation takes in the §4.1 projection. **Opened by this fold:** §4.1 annotates
+  (INT-10), and which IRI a relation takes in the §4.1 projection. All four were folded the same day, in 0.8.1
+  and KINP 0.6.0. **Opened by this fold, and closed with them:** §4.1 annotates
   one quoted triple per claim, so two records of one claim put two confidences, licences and agents on it
-  with nothing pairing them, and the record's namespaced `id` has no term. Until §4.1 gives each record
-  its own node, a pack holding one claim twice does **not** round-trip through the projection, the golden
-  pack included.
+  with nothing pairing them.
 
 - **0.7.0 — the licence-class fold: §7.1 and the policy file state one class set, and a share-alike
   non-commercial licence holds both classes** (2026-10-31). Folds

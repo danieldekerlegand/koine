@@ -28,8 +28,8 @@
  *
  * Fixtures under `schemas/fixtures/` are checked only for the two things that
  * need no validator: they parse, and each names a schema that exists. Whether a
- * golden-positive fixture still SATISFIES its schema is a validator's job, and
- * validators live downstream (ADR-0001).
+ * golden-positive fixture still SATISFIES its schema is check-fixtures.mjs's job.
+ * Validating anyone else's payload lives downstream (ADR-0001).
  *
  * Usage: node scripts/check-schemas.mjs [--json]
  */
@@ -41,7 +41,7 @@ const asJson = process.argv.includes('--json');
 const DIR = 'schemas';
 const FIXTURE_DIR = join(DIR, 'fixtures');
 const DIALECT = 'https://json-schema.org/draft/2020-12/schema';
-const ID_BASE = 'https://koine.ecosystem/schemas/';
+const ID_BASE = 'https://w3id.org/koine/schemas/';
 
 /** Keywords whose value is itself a schema. */
 const SCHEMA_VALUED = [

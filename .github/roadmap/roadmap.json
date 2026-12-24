@@ -2,8 +2,8 @@
   "schemaVersion": "chief.readme-tracker/v0",
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
-  "lede": "The contracts source of truth: six specs (KINP 0.5.1, KGP 0.8.0, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-24T09:43:56+00:00",
+  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 0.3.8, KCS 0.4.0, KFT 0.8.0), all Candidate, none ratified yet. The work left is spec work: blocking implementability findings, the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
+  "updated": "2026-12-24T09:47:06+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -325,9 +325,10 @@
       "wave": 2,
       "id": "imp-gaps",
       "title": "Remaining IMP-6/10/11/13/16/17/18 and INT-4/9/10/11 gaps",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "both audit docs"
+      "source": "both audit docs",
+      "note": "Done when: IMP-6, 10, 11, 13, 17, 18 and INT-4, 10, 11 are closed on the record and IMP-16 is disposed of"
     },
     {
       "wave": 2,
@@ -341,9 +342,10 @@
       "wave": 2,
       "id": "uri-w3id",
       "title": "koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "rosetta DECISIONS D15"
+      "source": "rosetta DECISIONS D15",
+      "note": "Done when: no koine-minted IRI or schema id stands on koine.dev or koine.ecosystem outside a stated dual-read window or a historical record, and external standards are pinned"
     },
     {
       "wave": 2,
@@ -560,25 +562,28 @@
       "wave": 2,
       "id": "kgp-predicate-iri",
       "title": "KGP 4.1: no rule gives a registry relation its IRI in the RDF projection",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by koine-main"
+      "source": "found by koine-main",
+      "note": "Done when: KGP 4.1 gives every registry relation one reversible IRI"
     },
     {
       "wave": 2,
       "id": "kinp-external-ids",
       "title": "KINP 4.4: an external authority's id has three spellings (wikidata:Q517, wikidata:ent:Q517, lowercased), so three claim ids",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by koine-main"
+      "source": "found by koine-main",
+      "note": "Done when: KINP fixes one spelling for an external authority's id and every use in the tree follows it"
     },
     {
       "wave": 2,
       "id": "kgp-projection-records",
       "title": "KGP 4.1 annotates one triple per claim, so two records of one claim lose their pairing; give each record a node and a term for its id",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "KGP 0.8.0 critic round 1"
+      "source": "KGP 0.8.0 critic round 1",
+      "note": "Done when: 4.1 keeps two records of one claim apart and names a term for a record's id"
     },
     {
       "wave": 2,

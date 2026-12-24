@@ -496,7 +496,7 @@ that text, by hand, together with the clean-room attempt that tested whether the
 |---|---|---|
 | **R1** convergence | Steps 1, 3 and 4 write the relation as `commands`. The registry has `cine:commands`, and §3.2 rule 1 now says the registry's spelling is the one hashed, so the ids printed above are ids of an unregistered relation. Read with the prefix, both producers reach vector **V1** of §3.3, `sha256-f9993df2…`. They carry it as `worldsim:claim:…` and `analyzer:claim:…`, and §3.1 says the two are one claim. | **holds**, on corrected bytes. The steps are left as written |
 | **R2** the §7 filters | Licence, confidence and egress are per record, and §2.2 makes each producer's assertion its own record, so a filter can admit one assertion of a claim and refuse the other. | **holds** |
-| **R3** the projections | §4.1's mapping is unchanged except that `kgp:confidence` is written without an exponent. It never carried `provenance`, which is a separate object since 0.8.0, and no annotation term exists for it. Worse, the mapping annotates **one quoted triple per claim**, and since §2.2 a claim can have several records: the golden pack's two `cine:commands` records land two confidences, two licences and two agents on one triple with nothing pairing them, and the record's namespace has no term. | **breaks** for a pack holding one claim twice. Open, on the board as `kgp-projection-records` |
+| **R3** the projections | §4.1's mapping is unchanged except that `kgp:confidence` is written without an exponent. It never carried `provenance`, which is a separate object since 0.8.0, and no annotation term exists for it. Worse, the mapping annotates **one quoted triple per claim**, and since §2.2 a claim can have several records: the golden pack's two `cine:commands` records land two confidences, two licences and two agents on one triple with nothing pairing them, and the record's namespace has no term. | **broke** for a pack holding one claim twice; **folded the same day** in KGP 0.8.1 §4.1 ([below](#identifier-grammar-kinp-060-walked-2026-12-24)) |
 | Step 6, a correction | `retracts` now says what its first argument is: the withdrawing run's `activity` id. The step's own form gives one operand and a `reason(…)`, which §3 cannot hash. | **the step's syntax does not mint**; the clause does |
 | *Leg 1*: a literal-typed claim, two producers, one id | `cine:reads(mediastore:ent:frame-9,"EXIT")` from two participants gives vector **V3**, `sha256-1893b75a…`, in both. A participant that renders the span as a CURIE mints another id. | **holds in the text** |
 | *Leg 2*: an untyped position | §3.2 refuses it. Every published position is typed, so the leg needs a stale or private registry entry. | **holds in the text** |
@@ -522,7 +522,7 @@ It also reported nineteen places where the text forced a guess. Two passes were 
 The two left open are blocking for a claim that touches them, and neither is KGP's to decide: **how an
 external authority's id is spelled** (`wikidata:Q517` in the registry, `wikidata:ent:Q517` by KINP §4.4,
 and an uppercase `Q` that KINP §3.1's charset does not admit), and **percent-encoding** (IMP-6, INT-4).
-Both are on the board, as `kinp-external-ids` and `imp-gaps`.
+Both were folded the same day, in KINP 0.6.0 ([below](#identifier-grammar-kinp-060-walked-2026-12-24)).
 
 Two limits. The implementer is a second implementation, not a second organization. And the golden pack
 holds no external id, no `reproduction` and no `retracts`, so those clauses were read and tried but have
@@ -535,9 +535,46 @@ answer; nothing runs it. The one count is what it was, `kcs:worlds-to-fabric` ex
 it now has **five** legs: the four above, and leg 5, the golden pack read by a participant and its
 `pack_id` re-derived. The encoding must also move from `commands` to `cine:commands`, which the
 downstream document hashes today. Beside the count, §4.1's round-trip fixture still owes the
-`kgp:holdsLicenseClass` term, and **§4.1 itself owes a fold**: R3 breaks above. All of it is downstream under
+`kgp:holdsLicenseClass` term. §4.1 owed a fold of its own for R3, made in 0.8.1. All of it is downstream under
 [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) and **unowned**.
 
 The downstream implementation also lags this fold as a whole: its packs carry `provenance` and no
 `prov`, and its decimal form is the pre-0.8.0 one. Both are admissible in a pack that declares the
 older `kgp_version` until KGP 0.9.0.
+
+## Identifier grammar — KINP 0.6.0, walked 2026-12-24
+
+KINP 0.6.0 §3.5 and §4.4 and KGP 0.8.1 §4.1 and §5 close what the walk above left open. This is the walk of
+those clauses, by hand and with a throwaway script that is not checked in.
+
+**The grammar over this tree.** The script implemented §3.5 from its text and read every CURIE-shaped
+string in `specs/`, `schemas/`, `registry/`, `scenarios/`, `policy/` and `docs/`.
+
+| What | Result |
+|---|---|
+| Distinct strings read | 117 |
+| Admitted by the grammar | 88. Each expands to an IRI and comes back byte-identical, both directly and after a normalizer that uppercases percent hex and decodes unreserved characters |
+| Refused, correctly | 7 are legacy or example text about another form (`analyzer:run/1a2b`, `subscribe:world/…`, `hf:model:…`, `wikidata:ent:Q517` quoted as a wrong spelling); 11 are cut off by an ellipsis or a placeholder |
+| Refused, and a real defect | 11 strings with a kind KINP §3.1 does not have: `refkb:model:…`, `orchestrator:model:…`, `provider:org:…`, `kgp:pack:…`. All come from KFT's examples. On the board as `kft-kind-segments` |
+
+**Hostile cases.** `%C3%A9`, a literal `Q517`, `wikidata:Q517`, a leading `-`, an unknown shape
+(`a:b:c:ent:x`), a kind as a prefix (`ent:ent:x`) and a world inside a world are refused. `%51wen`, `a%3bb`,
+`%7ea`, `%2dq`, `a%25b` and a fork whose name contains an encoded `;` survive the normalizer and come back
+as they were.
+
+| Leg | Against 0.6.0 / 0.8.1 | Result |
+|---|---|---|
+| Step 1's anchor | `same_as(refkb:ent:napoleon-i, wikidata:ent:q517)` has one spelling, so an anchor asserted by two participants is one claim | **holds** |
+| The trial's *Élodie* | `…:ent:npc-%c3%a9lodie` only. The uppercase form is not an id | **holds** |
+| **R3** the projections | Each record is its own node, so the golden pack's two `cine:commands` records keep their confidence, licence and agent apart. Two producers of one relation emit one predicate IRI | **holds in the text**; no reader has run it |
+| A pack's `dialect` | The golden pack is `grounding-only` though it holds a `located_in` fact, which is `horn-safe` in the registry | **holds** |
+
+**What it costs downstream.** The reference implementation refuses a relation above the consumer's tier and
+computes a pack's dialect as the highest of its relations', which §5 now says is over-declared; its identifier
+grammar admits no triplet; and it hard-codes the old schema and `kgp:` roots. Those are its own changes to make
+([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)). Until **KGP 0.9.0** both `kgp:` roots are read,
+and a schema `$id` is a name inside the document it ships with, so a vendored copy keeps working as it is.
+
+**No count closes.** KINP's count gains the grammar as a clause with no encoded assertion. KGP's is unchanged
+in number: the round-trip fixture's owed extension now covers `kgp:holdsLicenseClass`, the record node, the
+relation IRI and the new root together.

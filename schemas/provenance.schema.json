@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://koine.ecosystem/schemas/provenance.schema.json",
+  "$id": "https://w3id.org/koine/schemas/provenance.schema.json",
   "title": "Koine shared building blocks",
   "description": "Shared $defs used by every interchange schema — the machine-readable form of the KINP identity.md §7.1 assertion envelope's `prov` and of KGP grounding-pack.md §2.2's acquisition record and §7.1 license axis. `prov` (who asserted it) and `provenance` (where the material came from) are two objects and neither substitutes for the other (KGP §2.2). Field names are contractual: agent, activity, asserted, method; source, source_url, retrieved_at, confidence, reproduction, license, tier. Do not rename.",
   "$defs": {
@@ -108,8 +108,8 @@
     },
     "entityId": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*:(local:|world:[^:\\s]+:)?(ent|agent|activity|world):[^:\\s]+$",
-      "description": "The canonical KINP CURIE of a thing that is not a claim or an asset (identity.md §3.2, §5, §6): refkb:ent:napoleon-i, the world-scoped worldsim:world:alderforest:ent:npc-renaud, the provisional-local analyzer:local:ent:e-8842, or a world, agent or activity id."
+      "pattern": "^[a-z][a-z0-9-]*:(?:world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?|(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?(?:ent|agent|activity):(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)$",
+      "description": "The canonical KINP CURIE of a thing that is not a claim or an asset (the grammar of identity.md §3.5): refkb:ent:napoleon-i, the world-scoped worldsim:world:alderforest:ent:npc-renaud, the provisional-local analyzer:local:ent:e-8842, or a world, agent or activity id."
     },
     "csid": {
       "anyOf": [
@@ -129,8 +129,19 @@
       "description": "The id an assertion record carries: <namespace>:claim:sha256-<hex> (identity.md §3.2, §7.1). The claim's identity is the sha256-<hex> part ALONE (KGP §3.1); the namespace names the participant that asserted it. Two ids over one hash are one claim asserted twice, so compare, dedup and merge on the hash part. The hash is minted from KGP §3's byte canonicalization alone (a hash function plus the immutable relation registry, with no context document in the identity path — KGP §3.4, ADR-0006); confidence, embedding, valid_time and all of prov are excluded from it. A consumer MUST re-derive it from the record's world, relation, subject and object and reject a disagreement (KGP §4.2, and §4.1 for a projection's kgp:claimId)."
     },
     "assetId": {
-      "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?asset:(?:blake3|sha256)-[0-9a-f]{64}$",
+          "description": "The KINP CURIE of an asset, <namespace>:asset:<algorithm>-<hex> (identity.md §6, §7.2)."
+        },
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "deprecated": true,
+          "description": "Legacy bare form, which no spec ever minted. Accepted until KGP 0.9.0; a producer MUST NOT emit it."
+        }
+      ],
       "description": "Content-addressed asset id — a KMI asset reference (media-interchange.md §2)."
     },
     "nodeRef": {

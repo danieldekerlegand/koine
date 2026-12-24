@@ -49,7 +49,8 @@ vocabulary.
   downstream repo vendors by drift-gated copy: `node scripts/check-schemas.mjs` checks every
   `schemas/*.schema.json` for the draft-2020-12 dialect, keywords that are actually keywords
   (a misspelled one is silently ignored, so the constraint it means is absent) and `$ref`s
-  that resolve; `node scripts/check-registry.mjs` checks `registry/`'s column shape, that no
+  that resolve; `node scripts/check-fixtures.mjs`, run by the same gate, holds koine's own fixtures to koine's
+  own schemas and re-derives the golden pack; `node scripts/check-registry.mjs` checks `registry/`'s column shape, that no
   id is declared twice across the core file and every domain file, and that each cross-file
   pointer resolves. Every guard runs at merge — `.chief/verify.sh` selects them from the
   changed paths, and `.chief/verify-test.sh` asserts that mapping.
@@ -74,8 +75,12 @@ vocabulary.
   as clearly-marked illustrative examples or in informative "known implementations" pointers.
 
 ## Current state
-- `specs/identity.md` — KINP 0.5.1, **candidate** (0.5.1, 2026-12-24, a patch: §6 says a claim's identity
-  is the bare hash and the namespace attributes it; no id moves). ADR-0012 makes the canonical
+- `specs/identity.md` — KINP 0.6.0, **candidate** (0.5.1, 2026-12-24: §6 says a claim's identity
+  is the bare hash and the namespace attributes it. **0.6.0**, the same day, is the identifier-grammar fold,
+  IMP-6/17/18 and INT-4: §3.5 has the grammar, a parse rule read from the right, one percent-encoding with
+  **lowercase** hex, and a reversible IRI form with `#` as `;`; §4.4 fixes an external id as
+  `wikidata:ent:q517`; §7.1 makes `embedding_model` a CURIE; §7.2 takes KMI's conditional `source_world`.
+  An id with uppercase hex or a literal uppercase letter was never admitted and is refused). ADR-0012 makes the canonical
   identity-authority role federable: a single designated holder remains conformant, while
   multiple independently operated holders reconcile through KINP's existing namespace,
   provenance, and §4 safeguards; local offline-first minting remains unchanged. Candidate pending
@@ -112,8 +117,8 @@ vocabulary.
   none of §4.1's weakest-link rule, §4.2's `world_aligns_with`, §4.5's fourth branch, §6's
   domain-scoping or §3.4's non-federated commons, so it had to be **extended**, not re-run — and **it was, downstream, on 2026-09-12
   (`agora:910`; DR-8 closed; verified here 2026-12-24)**. KINP's prose and its 0.4.0
-  clauses are therefore done; what is left is **one downstream assertion** — the encoding was written
-  against 0.4.0 and 0.5.0's `activity` kind has none — or its owner's ruling that the gate does not
+  clauses are therefore done; what is left is **two downstream assertions** — the encoding was written
+  against 0.4.0, so 0.5.0's `activity` kind and 0.6.0's grammar have none — or its owner's ruling that the gate does not
   reach it, and then the promotion decision itself. The walk
   also left one blocker on **KCB** (Step 5 — ADR-0014's decided-but-unwritten clause) and one on
   **KMI** (Step 10 — new delta **MA-12**); it clears at most one of KCB's five counts and one of
@@ -157,7 +162,7 @@ vocabulary.
   schema twin and golden fixture moved with KFT and `finetune-job.schema.json`'s `kinpId` **pattern
   deliberately not tightened** to §3.1's charset (a KINP id may be world-scoped, so the third group
   must stay permissive; enforcing the full grammar is a KINP-side artifact, not opened here).
-- `specs/grounding-pack.md` — KGP 0.8.0, **candidate** (ratified 2026-08-28 at 0.5.2; demoted again 2026-09-12 by the `arg_types` fold near the end of this bullet; 0.6.1, 0.7.0 — the licence-class fold — and 0.8.0 — the claim-identity fold — close this bullet). Knowledge data plane; normative §3
+- `specs/grounding-pack.md` — KGP 0.8.1, **candidate** (ratified 2026-08-28 at 0.5.2; demoted again 2026-09-12 by the `arg_types` fold near the end of this bullet; 0.6.1, 0.7.0 — the licence-class fold — and 0.8.0 — the claim-identity fold, with 0.8.1 — close this bullet). Knowledge data plane; normative §3
   normalization (KINP delta B); §9 decisions closed. Per ADR-0006 the bespoke canonical is
   **retained** (TSV canonical, §3 the identity mechanism, §3.3 convergence untouched); §3.4 states
   the requirements RDF-star / PROV / JSON-LD do not meet natively plus the re-open test, and §4.1
@@ -256,7 +261,11 @@ vocabulary.
   pre-0.8.0 record shape and the `cs:` entity id are accepted until **KGP 0.9.0**. Walked and put to a
   clean-room implementer the same day. Status stays candidate: the scenario half of the count is
   written, the encoding (now five legs) is downstream and unowned, and the walk found §4.1's projection
-  lossy where one claim has two records — an open koine fold (`kgp-projection-records`).
+  lossy where one claim has two records. **0.8.1**, the same day, folds that: one node per record
+  (`kgp:record`, `kgp:recordId`, `kgp:method`), a relation IRI under `https://w3id.org/koine/relation/`, and
+  the `kgp:` root and every schema `$id` moved from `koine.ecosystem` to `w3id.org/koine` (IMP-13; both
+  `kgp:` roots are read until 0.9.0). §5: a pack's `dialect` comes from the **rules** in it, never from its
+  relations' registry `tier` (INT-10).
 - `specs/capability-bus.md` — KCB 0.5.9, **candidate**. Control plane over MCP/A2A; cross-plane
   ports (§2.1), `fetch` verb + grant, `world_pattern` on media ports, capability `cost` + grant
   spend ceilings, dangling-ref tolerance. §2 manifest redefined as a named A2A **AgentCard
@@ -1698,7 +1707,7 @@ vocabulary.
   `docs/reference/promotability.md` restate it and are the bug on disagreement.
 - `schemas/` — the machine-readable twin of the prose specs (JSON Schema draft-2020-12):
   `provenance.schema.json` shared `$defs` + grounding-pack / entity-grounding-snapshot /
-  canonical-world-export / canonical-graph-export / dataset-jsonl-header, updated to KGP 0.8.0
+  canonical-world-export / canonical-graph-export / dataset-jsonl-header, updated to KGP 0.8.1
   (a pack's declared `kgp_version` selects which record shape it is held to)
   (grounding-pack = the §4 **JSON** encoding, not a JSON-LD document; no schema models a §4
   projection — a projection's conformance is the round-trip, not a document shape);

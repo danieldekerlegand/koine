@@ -15,8 +15,8 @@
 > allowlist; see [§ INT-8](#int-8-new-blocking-the-licence-classes-in-the-spec-and-in-the-policy-file-are-different-sets).
 >
 > **2026-12-24 — six more are closed: INT-1, INT-2, INT-5, INT-6, INT-7 and INT-9**, by
-> [KGP 0.8.0](../../specs/grounding-pack.md); each section below says how. **Three remain open:
-> INT-4, INT-10 and INT-11**, none of them blocking.
+> [KGP 0.8.0](../../specs/grounding-pack.md); each section below says how. **INT-4 and
+> INT-10 closed later that day**, by KINP 0.6.0 §3.5 and KGP 0.8.1 §5. **INT-11 alone remains open.**
 
 **This document binds no clause.** It is the record of one trial, not a contract: where a finding
 and a spec disagree the spec wins and the finding is the thing to re-check. Nothing here adds a
@@ -352,6 +352,9 @@ hash silently switches branches.
 namespace charset, no parse rule for the multi-segment world-scoped form): the same clause should
 say whether percent-encoding applies to the namespace segments too.
 
+**CLOSED 2026-12-24.** KINP 0.6.0 §3.5 fixes lowercase hex (R1), and the world name inside a namespace takes
+the same encoding. KGP 0.8.1 §3.2 rule 3 points at it.
+
 ### C6 · bare or namespaced — IMP-5, re-confirmed at the point it bites
 
 C4 converged. Then both producers had to write the id into the envelope, and the receivable set
@@ -570,6 +573,10 @@ carries **and** the logic it contains — or an explicit statement that a rule-f
 `grounding-only` whatever its relations, in which case the registry's `tier` column governs rule
 admission only and should say so.
 
+**CLOSED 2026-12-24**, by the second route. KGP 0.8.1 §5: a pack of ground facts is `grounding-only` whichever
+relations it uses, and [`../../registry/README.md`](../../registry/README.md) says what a relation's `tier`
+governs instead.
+
 ---
 
 ## 6. The measurement
@@ -655,13 +662,13 @@ visibly.
 | **INT-1** ✅ | blocking — **CLOSED 2026-12-24** | KGP §3.3, KINP §7.1, `registry/relations/cinematography.tsv` | The only worked normalization example hashes `commands`; the registry holds `cine:commands`. KINP's envelope example uses `fought`, registered nowhere. Two hashes computed |
 | **INT-2** ✅ | blocking — **CLOSED 2026-12-24** | KGP §3.2 r2, §2.1 | Symmetric-operand collation diverges on plain ASCII inside KINP's local-id charset (`banner-9` vs `banner-100`). Sharpens IMP-4 with a computed pair |
 | **INT-3** ✅ | blocking — **CLOSED 2026-09-12** | `registry/*.tsv`, KGP §3.2 r3/r5 | No `arg_types` column: an implementer cannot tell whether an argument position takes a CURIE or a literal. Three defensible renderings of one claim, three ids. **Closed** by the `arg_types` column on all four relation files (29 relations typed, no position blank) and KGP 0.6.0 §3.2 rule 1 reading it — two of the three renderings are now non-conformant. Reproduced independently by a producer role before it closed; see [§ C3](#c3-is-an-argument-a-curie-or-a-literal-int-3-new-blocking) |
-| **INT-4** | gap | KINP §3.1, KGP §3.2 r3 | Percent-triplet hex case unspecified and claim-identity-bearing; RFC 3986 normalizes the opposite way to §3.1's "lowercase" |
+| **INT-4** ✅ | gap — **CLOSED 2026-12-24** | KINP §3.1, KGP §3.2 r3 | Percent-triplet hex case unspecified and claim-identity-bearing; RFC 3986 normalizes the opposite way to §3.1's "lowercase" |
 | **INT-5** ✅ | blocking — **CLOSED 2026-12-24** | KGP §2, KINP §7, `grounding-pack.schema.json` | The entity record shape is defined nowhere: KGP §2 defers to a KINP entity envelope that does not exist, and prose and twin give four different key names each. The pack's first required array is unimplementable without invention |
 | **INT-6** ✅ | blocking — **CLOSED 2026-12-24** | KGP §2.1, §2 | `manifest.created` is inside the pack hash, so §2.1's stated reproducibility guarantee is refuted by §2.1's own formula. No ambiguity required |
 | **INT-7** ✅ | blocking — **CLOSED 2026-12-24** | KGP §2.1 | `⊕` undefined; §3 supplies no canonical for a manifest, entity or provenance record; and the whole envelope (`kind`, `basis`, `worlds`, `dialect`, `producer`) is outside the hash, so a snapshot and a delta collide |
 | **INT-8** ✅ | blocking — **CLOSED 2026-10-31** | KGP §7.1 vs `policy/license-classes.json` | Three contradictions: `permissive`/`non-commercial` absent from the policy file, `personal` absent from the spec, and two different default allowlists. Apache-2.0 admission differs by artefact. **Closed** by KGP 0.7.0 §7.1 and `policyVersion` 0.2.0: one class set and one default, defined in the policy file; `non-commercial` added, `permissive` dropped, `personal` named |
 | **INT-9** ✅ | gap — **CLOSED 2026-12-24** | KINP §7.1 vs KGP §7.1 + `grounding-pack.schema.json` | The ratified assertion envelope has no `license`; the pack requires one on every record |
-| **INT-10** | gap | KGP §5 vs `registry/README.md` | The pack `dialect` is defined by the logic a pack contains and a relation's tier by what the relation needs; no rule says how to combine them. A rule-free pack using one `horn-safe` core relation has two defensible tiers |
+| **INT-10** ✅ | gap — **CLOSED 2026-12-24** | KGP §5 vs `registry/README.md` | The pack `dialect` is defined by the logic a pack contains and a relation's tier by what the relation needs; no rule says how to combine them. A rule-free pack using one `horn-safe` core relation has two defensible tiers |
 | **INT-11** | gap | KCS §3, §5 | No step and no assertion expresses a static artefact conformance check — the first verdict a third-party implementer needs |
 
 **Audit findings this trial re-executed**, with what was observed:
@@ -690,8 +697,8 @@ it.** INT-3 was closed on 2026-09-12 by the spec and registry owner, in the regi
 §3.2, and this document records the closure *after* the fact instead of performing it — the row
 above is annotated, the C3 measurement is untouched, and §6's number is left as taken. INT-8
 followed on 2026-10-31, in KGP §7.1 and the policy file, recorded the same way, and
-INT-1, INT-2, INT-5, INT-6, INT-7 and INT-9 on 2026-12-24 in KGP 0.8.0. **Three remain open**
-(INT-4, INT-10, INT-11). The audit rows marked ✅ above closed the same day, by the same version.
+INT-1, INT-2, INT-5, INT-6, INT-7 and INT-9 on 2026-12-24 in KGP 0.8.0. INT-4 and INT-10
+followed the same day, in KINP 0.6.0 and KGP 0.8.1. **INT-11 remains open.** The audit rows marked ✅ above closed the same day, by the same version.
 
 ---
 
@@ -706,7 +713,7 @@ In order of how much they buy, cheapest first:
    elsewhere in the fabric (KCB §7.1's collation and serialization discipline; the registry's own
    qualification rule). **One is done: C3 / INT-3**, closed 2026-09-12 by one registry column and
    one clause, which is the size this item predicted. The blocking forks
-   among the rest closed on 2026-12-24; C5's percent-triplet case (INT-4) is still open.
+   among the rest closed on 2026-12-24; C5's percent-triplet case (INT-4) with them.
 3. **A static-artefact check in KCS** (INT-11), which is what turns "here is my pack" into a verdict
    without requiring a second party to exist.
 4. **A clean-room build (E2)** by an engineer with no access to this tree — which becomes worth
@@ -723,9 +730,12 @@ about other people, and this trial contains none.
 
 ## Changelog
 
+- **2026-12-24** — **INT-4 and INT-10 closed** by KINP 0.6.0 §3.5 and KGP 0.8.1 §5. INT-11 is the one finding
+  left open.
+
 - **2026-12-24** — **INT-1, INT-2, INT-5, INT-6, INT-7 and INT-9 closed** by KGP 0.8.0 (with KINP 0.5.1
   for INT-1's second example). Each section gains a *CLOSED* subsection and its row in §8 is annotated;
-  no measurement is re-taken and §6's number stands. INT-4, INT-10 and INT-11 remain open.
+  no measurement is re-taken and §6's number stands. INT-4, INT-10 and INT-11 remained open then.
 
 - **2026-10-31** — **INT-8 closed**, and nothing else about this trial changed. **KGP 0.7.0** §7.1
   and `policy/license-classes.json` `policyVersion` 0.2.0 state one class set (`public-domain` /

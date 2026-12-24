@@ -751,7 +751,7 @@ target reinstates ADR-0012's rejected option (a); a federation-scoped canonical 
 mandatory and would move ids already minted → **DEFER-B**).
 
 **MA-4's independent half** was re-walked too, on the case that needs no reconciliation ambiguity at
-all — both domains anchoring to `wikidata:Q517` under §4.4. The two claims still hash differently on
+all — both domains anchoring to Wikidata's Q517 under §4.4. The two claims still hash differently on
 the **world** axis, and §5 now says so deliberately: each authority's `…:world:consensus-reality` is
 its own, sameness is *asserted, never assumed*, a consumer **MUST NOT** infer world identity from the
 local part of a world id, and **MUST NOT** rewrite either into the other — which is the clause that

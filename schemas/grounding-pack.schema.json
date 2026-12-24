@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://koine.ecosystem/schemas/grounding-pack.schema.json",
+  "$id": "https://w3id.org/koine/schemas/grounding-pack.schema.json",
   "title": "GroundingPack",
   "description": "The machine-readable form of the KGP grounding-pack.md §2 envelope: a content-addressed, self-describing bundle of knowledge scoped to one or more worlds (KINP §5). The envelope is exactly the KGP §2 shape (kgp_version / pack_id / producer / worlds / kind / basis / dialect + entities / assertions / links / provenance / manifest): no hard-coded producer discriminator and no free-string pack id — any KINP namespace may produce a pack, and the pack id is content-addressed (KGP §2.1). Exact on the envelope, ids, prov, provenance, license; permissive on entity fields. Record requirements are selected by kgp_version: a pack declaring 0.8.0 or later must carry KGP §2.2's assertion record, an earlier one is held to the shape it was written under. This is the KGP §4 JSON encoding — the lossless twin of the canonical TSV, and deliberately NOT a JSON-LD document: per ADR-0006 the RDF-star / W3C PROV / JSON-LD form is a one-directional projection (§4.1) that is never authoritative on ingest, so nothing here depends on a resolvable @context and no koine schema models a projection. The pack — manifest included — is the unit of transfer; a bare projection is not.",
   "type": "object",
@@ -121,7 +121,10 @@
           "properties": { "start": {"type": ["string", "null"]}, "end": {"type": ["string", "null"]} }
         },
         "embedding": { "type": "array", "items": {"type": "number"} },
-        "embedding_model": { "type": "string", "minLength": 1 },
+        "embedding_model": {
+          "$ref": "provenance.schema.json#/$defs/entityId",
+          "description": "The model as an entity CURIE, never a bare name (identity.md §7.1)."
+        },
         "provenance": { "$ref": "provenance.schema.json#/$defs/provenance" },
         "license": { "$ref": "provenance.schema.json#/$defs/license" },
         "egress": { "$ref": "provenance.schema.json#/$defs/egress" },
