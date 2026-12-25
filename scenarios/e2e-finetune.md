@@ -294,3 +294,7 @@ Step 7 asked for a relation between a model and its re-train, and `retrains` was
 | R2 | the authority prefers the new model and says `supersedes(new, old)` | the old model is not withdrawn: it stays resolvable, with its lineage and policy (KGP §6.1, last paragraph) |
 | R3 | in another re-train the first leg fails at step 400, and a second takes it up | the second leg's activity is linked `continues` to the first, not `retrains`. The first minted no model. The model the second mints is the one linked `retrains` to the old model |
 | R4 | the provider, which asserted `retrains(new, old)`, finds that the two runs had different corpora | it retracts the **link**, a claim of its own. Both models stand |
+
+**Walked by hand, 2026-12-25, by a reader who had not written the text: every step holds, on the third version of KGP §6.1.** The first let a
+restored claim bring its old records back and gave a relay no duty. The second owed a withdrawal to readers who may not see it. No runner has
+executed this leg, and no encoding asserts it.

@@ -454,10 +454,10 @@ no longer a note about one row — it is a standing rule in
 Smaller open threads noted across the specs/registry, not big enough to anchor a phase:
 
 - ✅ **Reconcile the dangling `ECOSYSTEM.md` references** — resolved 2026-08-11: [`ECOSYSTEM.md`](ECOSYSTEM.md) now exists as the thin, informative, shape-level living topology (planes + status, role map, ADR-0001 topology principles, cross-repo conventions) carrying **no instance data** — the instance topology stays in the private integration repo, per its §7.
-- **Reserved-but-unexercised lifecycle relations** — KINP `retracts` / `supersedes` (delta D, identity.md §4.2) and KFT `retrains` / `supersedes` (registry) are registered but never driven by a scenario.
+- *(Done 2026-12-25: KGP §6.1, and a Lifecycle leg in `e2e-worlds-to-fabric.md` and `e2e-finetune.md`.)* **Reserved-but-unexercised lifecycle relations** — KINP `retracts` / `supersedes` (delta D, identity.md §4.2) and KFT `retrains` / `supersedes` (registry) are registered but never driven by a scenario.
 - **Perceptual / near-dup asset matching** — scoped *out* of KINP 0.2.0 (delta E) and still unbacked; the `media:perceptual_match` relation has no chosen backend (ties to KMI §9.4).
 - **Registry vocabulary growth** — the `cine:` / `media:` / `soc:` / `eval:` domain families grow by PR (new immutable names), driven by real producer needs.
-- **Perceptual-hash provenance recording** — record which pHash/fingerprint/embedding backs a match (the way KGP records `embedding_model`) so scores are comparable (KMI §9.4).
+- *(Done 2026-12-25: KMI §3, `prov.method` names the matcher.)* **Perceptual-hash provenance recording** — record which pHash/fingerprint/embedding backs a match (the way KGP records `embedding_model`) so scores are comparable (KMI §9.4).
 
 ---
 

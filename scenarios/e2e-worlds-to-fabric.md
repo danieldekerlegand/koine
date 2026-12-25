@@ -600,3 +600,7 @@ Step 6 reserved `retracts` and `supersedes`, and no walk had ever used them. Thi
 | L8 | a consumer filters at confidence 0.9, and the withdrawal says 0.6 | the withdrawal is applied first, so the claim goes |
 | L9 | a consumer that missed the delta takes `A`'s next snapshot | the withdrawal is in it |
 | L10 | `A` withdraws a `same_as` that joined two entities | where nobody else asserts the link, it leaves the closure, and facts that crossed it no longer do |
+
+**Walked by hand, 2026-12-25, by a reader who had not written the text: every step holds, on the third version of KGP §6.1.** The first let a
+restored claim bring its old records back and gave a relay no duty. The second owed a withdrawal to readers who may not see it. No runner has
+executed this leg, and no encoding asserts it.

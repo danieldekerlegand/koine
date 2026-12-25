@@ -941,7 +941,7 @@ argument is a namespaced id, so it names one participant's assertion.
   From anyone else it is an opinion about someone else's assertion: a consumer keeps the claim, and MAY send both to review (KINP §11
   decision 2).
 - **The latest word decides, record by record.** A record is **in force** where its `prov.asserted` is later than that of the latest
-  withdrawal of its claim. At the same instant it is withdrawn. Instants are compared in §3.2's form, to the millisecond, and a record from before
+  withdrawal of its claim, or where there is no withdrawal. At the same instant it is withdrawn. Instants are compared in §3.2's form, to the millisecond, and a record from before
   0.8.0 that has none counts as earlier than any withdrawal, and a withdrawal that has none as earlier than any record that has one. To restore a claim, or to correct its confidence or license, its
   asserter withdraws it and asserts it again **at a later instant**: the new record is in force and the earlier ones stay history.
 - **A withdrawal cannot itself be withdrawn.** A withdrawal that names another withdrawal has no effect. The first argument of `supersedes` is the replacement, and may be
@@ -953,7 +953,7 @@ argument is a namespaced id, so it names one participant's assertion.
 - **A withdrawal goes where the claim went.** Its `egress` MUST NOT be narrower than that of any record it withdraws. A consumer applies withdrawals
   **before** the filters of §7, so no threshold or allowlist can drop one and keep the claim.
 - **Whoever ships a claim ships its withdrawals.** A producer that has shipped a claim to someone, its own or a relayed one, MUST ship them every withdrawal of it that it
-  **holds**: in the next delta they get for that world, and in every snapshot of it they get. A consumer
+  **holds**: in the same pack where it holds it by then, otherwise in the next delta they get for that world, and in every snapshot of it they get. A consumer
   MUST NOT take a claim's absence from a later pack as a withdrawal.
 
 `supersedes` between two entities, as between two models (KFT §5.2), withdraws nothing, whoever asserts it. It says which one is newer, and is a link like any other, which its asserter can withdraw.
