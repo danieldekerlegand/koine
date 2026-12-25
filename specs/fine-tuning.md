@@ -10,7 +10,7 @@ relations, and provenance; [`capability-bus.md`](capability-bus.md) (KCB 0.5.x) 
 capability shape, verbs, cost, and grants; [`grounding-pack.md`](grounding-pack.md) (KGP 0.8.x)
 for knowledge training data and the egress/license/trust axes; [`media-interchange.md`](media-interchange.md)
 (KMI 0.4.x) for media training data and weight/export assets;
-[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.5.x) for eval/reward.
+[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.5.x) for eval.
 
 > **How to read these pins — track-current, `MAJOR.MINOR.x`.** Every pin above is spelled
 > `MAJOR.MINOR.x` and names the plane's **current published version**, not its last-ratified one.
@@ -255,7 +255,7 @@ that the job picks up from.
                              "target_modules": ["q_proj","k_proj","v_proj","o_proj"] } },
   "export":  ["gguf:Q4_K_M", "safetensors-adapter"],       // requested output variants (§5)
   "compute": { "class": "single-gpu-a100-80gb", "egress": "derived" }, // egress computed from data (§4)
-  "eval":    ["kcs:vespace-rule-gen", "kcs:cefr-grade"], // KCS reward/eval (§6)
+  "eval":    ["kcs:vespace-rule-gen", "kcs:cefr-grade"], // KCS eval (§6)
   "signing": { "key_id": "…", "alg": "ed25519" }           // shared signing shape (KCB §5 / KGP §9.3)
 }
 ```
@@ -353,10 +353,15 @@ and the rejected grains are in
 [`../docs/reference/generative-audio-modalities.md`](../docs/reference/generative-audio-modalities.md)
 §7 (informative).
 
-**What an unpinned axis means (NORMATIVE).** `method: sft` or `dpo` with a `hyperparams.lora` block is a low-rank run. Without the block the
+**What an unpinned axis means (NORMATIVE).** `method: sft` or `dpo` with a `hyperparams.lora` block is a low-rank run, and the provider may load the base quantized. Without the block the
 job leaves the adaptation to the provider, and that is a choice given away, not a mistake: the provider picks one its card
-admits, prices the job for it (§7), and MUST write what it picked in the run's record as **`adaptation`**, one of `full`, `lora` or `qlora`. A caller that
-cares pins it. A provider MUST NOT refuse a job for leaving it open.
+admits and prices the job for it (§7). A provider MUST NOT refuse a job for leaving it open. A caller that cares pins it. `method: full` with a
+`hyperparams.lora` block contradicts itself and is refused `invalid`.
+
+- The run's record MUST name what was run, pinned or picked, as **`adaptation`**: `full`, `lora` or `qlora`. It is written when the record is opened (§5.2),
+  before the work starts. It is `null` only where a conversion target chose and does not say (§3.3.2).
+- A **continuation leg** has the adaptation of the leg it continues, whose checkpoint has that form. A `resume` job that pins another is refused `invalid`. Where the
+  earlier record names none, the provider reads it off the checkpoint.
 
 `modality` and `method` are **not** independent: a provider **MUST validate** the
 `modality × method` combination (and the base model's architecture) **at admission** and reject an
@@ -535,8 +540,8 @@ Six consequences are normative:
   `qlora` onto a bare `method.type: supervised` silently trains a different model than the one the
   manifest describes, at a different cost, with a different artifact kind on the far side (§5.1.1's
   `base_model_relation` would be wrong too). If the job leaves the adaptation axis unpinned (`sft`,
-  `dpo` with no `hyperparams.lora` block), the conversion proceeds and the record notes that the
-  target chose.
+  `dpo` with no `hyperparams.lora` block), the conversion proceeds, the conversion record notes that the
+  target chose, and the run's `adaptation` is what the target reports, or `null` where it reports nothing.
 - **An eval binding is never demoted to a validation file.** `eval[]` names **KCS scenarios** run
   against the finetuned model *as a capability* (§6.1). A held-out file is not that, and mapping one
   onto the other converts a conformance gate into a loss number. It is carried out of band and the
@@ -941,13 +946,13 @@ and lose; there is nothing KFT could put in such a field that `base_model` does 
 
 - When a producer **publishes** a weight or export asset (§5.3) to the Hub, it **MUST** populate
   `base_model` from the base entity's **external anchor** — the `same_as hf:ent:…` link §5.1, decoded,
-  already requires (FT-G) — and **SHOULD** populate `base_model_relation` from the job's `method`
-  and artifact kind:
+  already requires (FT-G) — and **SHOULD** populate `base_model_relation` from the artifact kind and the run's
+  `adaptation` (§3.1), and leave it out where that is `null` and the artifact does not show it:
 
-  | KFT artifact | `method` | `base_model_relation` |
+  | KFT artifact | `adaptation` | `base_model_relation` |
   |---|---|---|
   | LoRA / QLoRA adapter | `lora`, `qlora` | `adapter` |
-  | full or preference-tuned weights | `sft`, `full`, `dpo` | `finetune` |
+  | full weights, supervised or preference-tuned | `full` | `finetune` |
   | merged fp16 weights | any (merge step, §5.3) | `merge` |
   | GGUF / ONNX / CoreML / TFLite export | any (quantize/convert, §5.3) | `quantized` |
 
@@ -1019,7 +1024,7 @@ checkpoint. The record of a run is therefore open while the run is, and closes a
 ends `failed` or `canceled`, or whose process simply dies, leaves the entries already written, and those
 are what §3.4 resumes from and what §7 checks. A telemetry stream is not a record: a subscriber may join late, and a
 producer may shed events (§6). The record **MUST** also be opened, with the
-job id, the `continues` link and the estimate the leg was admitted on (`est_units`), before the leg starts work, so that a leg
+job id, the `continues` link, the `adaptation` (§3.1) and the estimate the leg was admitted on (`est_units`), before the leg starts work, so that a leg
 which dies early is still on record. Where a leg ended without a final `spent_units`, it is **charged its `est_units`** for §7,
 unless its provider can establish the real figure and writes it. The last figure in `checkpoints` is only
 a floor: the work after it was spent too. A record from before 0.9.0 may hold neither figure. Its provider **MAY** add one, closed or not;
@@ -1072,7 +1077,11 @@ are the KMI relations in [`../registry/relations/media.tsv`](../registry/relatio
 | ONNX / CoreML / TFLite | `application/vnd.koine.model+onnx` (etc.) | `media:variant_of` merged fp16, or the full weights |
 
 A `full` run has no adapter and no merge step: its weights are complete as they leave the run, and every export is a
-variant of them. A run whose job leaves the adaptation open (§1.1) is recorded by what it produced.
+variant of them. A run whose job leaves the adaptation open (§3.1) is recorded by what it produced.
+
+**One asset is one file (NORMATIVE).** A checkpoint, and each row above, is one run of bytes in one file of a registered type, because an `asset` id is the
+hash of one. A run that writes shards merges them into such a file before it publishes. A package of several blobs, such as an OCI artifact (§5.3.1), is a way
+to ship assets and is not itself an asset: its parts are.
 
 Quantizations are `variant_of` (same model, different byte encoding) exactly as KMI models
 resolution variants of a video — so a host's GGUF/ONNX/CoreML/TFLite export surface
@@ -1203,11 +1212,11 @@ published model would exfiltrate exactly what §4.2 protected).
   loses nothing.
 - **Completion.** The terminal event carries the generated finetuned-model entity id, its weight
   asset ids (§5.3), the resolved eval results (§6.1), and `spent_units` (§7).
-- **Eval / reward** *(§6.1)*. `job.eval` names KCS conformance scenarios (a world producer's
+- **Eval** *(§6.1)*. `job.eval` names KCS conformance scenarios (a world producer's
   rule-generation and grading harnesses, an authority's frozen eval protocols) run against the
   finetuned model **as a capability**, over the real path, in a downstream conformance console
   (KCS, ADR-0001 §7). The same scenarios serve as
-  reward signals for preference methods (`method: dpo`) and as release gates. **Eval respects the
+  release gates. A result is no training signal: `method: dpo` learns from the preference rows in `dataset` (§4.1). **Eval respects the
   egress gate (FT-D):** a model that inherits `local-only` (§5.4) is evaluated **in-tier**, never
   shipped to the console across the boundary, and eval data carries its own egress class.
 
@@ -1434,8 +1443,7 @@ configuration, not a dedicated wiring program.
    ran is not portable across providers, which is what §1.1 claims of it. A caller that must have one engine picks a provider
    that runs it. Reopened by a job whose result is wrong, and not only different, on an engine that §3.1 admits.
 2. **Multi-node / distributed runs** — **closed 2026-12-25: nothing here depends on the number of machines.** A run is one `job` with one
-   `spent_units`, however many devices spent it. A checkpoint is one `asset`: a provider that writes shards publishes them as one
-   file or package (§5.3.1), because `resume` names one id.
+   `spent_units`, however many devices spent it. A checkpoint is one `asset` and one file, whatever shards it was written in (§5.3).
 3. **Resumption & warm-start** — **resolved** (2026-08-26) by
    [`../scenarios/kft-resume-checkpoint.md`](../scenarios/kft-resume-checkpoint.md), the focused
    pressure leg this note's own *unless a pressure test forces it into the contract* clause was

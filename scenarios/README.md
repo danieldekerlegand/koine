@@ -435,8 +435,9 @@ to rely on.
 The shape this section asks for is *pass/fail per assertion, each assertion carrying the spec clause
 it cites*. What the committed artifact carries is per **scenario**: `green`, live/stand-in coverage,
 the cast, and `transport_failures`. Per-assertion results exist in the run's own conformance report
-but are not what koine can cite, and there is no `clause` field on an assertion — **KCS does not
-define one**; traceability today is by step title and by the §5 predicate's own citation.
+but are not what koine can cite, and there is no `clause` field on an assertion — **KCS did not
+define one** then; traceability was by step title and by the §5 predicate's own citation. *(2026-12-25: KCS §4 now defines one entry per assertion, with its
+`clause`, from a table in KCS §5. The committed artifact predates that.)*
 
 Consequence: a recorded result can tell an owner *this scenario's encoded assertions held*, and
 cannot tell them *this clause was exercised and passed*. Every `## Downstream results` section in

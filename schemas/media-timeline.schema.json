@@ -109,8 +109,8 @@
       "properties": {
         "OTIO_SCHEMA": { "type": "string", "pattern": "^Clip\\.\\d+$" },
         "name": { "type": "string" },
-        "source_range": { "$ref": "#/$defs/timeRange" },
-        "media_reference": { "$ref": "#/$defs/mediaReference" },
+        "source_range": { "anyOf": [{ "$ref": "#/$defs/timeRange" }, { "type": "null" }] },
+        "media_reference": { "$ref": "#/$defs/mediaReference", "description": "Clip.1 only. Clip.2 replaced it with media_references." },
         "media_references": {
           "type": "object",
           "minProperties": 1,
@@ -125,7 +125,11 @@
         },
         "metadata": { "type": "object" }
       },
-      "anyOf": [{ "required": ["media_reference"] }, { "required": ["media_references"] }],
+      "allOf": [
+        { "if": { "properties": { "OTIO_SCHEMA": { "const": "Clip.1" } } },
+          "then": { "required": ["media_reference"] },
+          "else": { "required": ["media_references", "active_media_reference_key"] } }
+      ],
       "not": {
         "anyOf": [
           { "required": ["in_ms"] },
@@ -147,7 +151,7 @@
           "description": "Location — advisory, and may be stale. Absent on a MissingReference.",
           "examples": ["file:///conform/renaud-approach.mov"]
         },
-        "available_range": { "$ref": "#/$defs/timeRange" },
+        "available_range": { "anyOf": [{ "$ref": "#/$defs/timeRange" }, { "type": "null" }] },
         "metadata": {
           "type": "object",
           "properties": { "koine": { "$ref": "#/$defs/koineMediaMetadata" } },

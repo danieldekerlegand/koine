@@ -536,12 +536,17 @@ id of the media it plays, in `metadata.koine.asset`:
     "OTIO_SCHEMA": "TimeRange.1",
     "start_time": { "OTIO_SCHEMA": "RationalTime.1", "value": 288, "rate": 23.976 },
     "duration":   { "OTIO_SCHEMA": "RationalTime.1", "value":  96, "rate": 23.976 } },
-  "media_reference": {
+  "media_references": { "DEFAULT_MEDIA": {
     "OTIO_SCHEMA": "ExternalReference.1",
     "target_url":  "file:///conform/renaud-approach.mov",          // location — may be stale
     "metadata": { "koine": { "asset": "analyzer:asset:blake3-c3d4…" } }   // identity — always
-  } }
+  } },
+  "active_media_reference_key": "DEFAULT_MEDIA" }
 ```
+
+`Clip.2` holds its references in `media_references`, under names, with `active_media_reference_key` saying which one is played. `Clip.1` holds one, in
+`media_reference`. The two forms are not interchangeable: the pinned release refuses a `Clip.2` in the older form.
+
 
 - The **id is authoritative; the `target_url` is advisory.** A consumer that can `fetch` by asset
   id (§7) MUST prefer the id over the URL when the two disagree or the URL does not resolve.
@@ -638,7 +643,7 @@ An archived edit is still convertible. Every legacy construct maps totally onto 
 | `tracks[]` with `kind: video\|audio` | `Track` with `kind: Video\|Audio` inside the `Stack` |
 | clip `{ in_ms, out_ms }` | `Clip.source_range` — a `TimeRange` (start + duration) at that rate |
 | clip `timeline_ms` | position in the track's ordered children, with `Gap` filling any lead-in |
-| clip `asset` (KINP id) | `media_reference.metadata.koine.asset` (§4.2a) |
+| clip `asset` (KINP id) | the clip's active media reference, `metadata.koine.asset` (§4.2a) |
 | clip `effects[]`, `gain_db` | `Clip.effects` / namespaced clip metadata |
 | `transitions[]` | `Transition` items placed in the track at the cut |
 
@@ -681,7 +686,7 @@ Consequences that fall out of the earlier planes for free:
 "Any-to-any" conversion (PDF→movie, movie→PDF) is realized as **typed transforms**, not a gateway.
 A transform is a **KCB capability** whose inputs/outputs are **ports** (KCB §2.1), which span
 all planes. KMI owns only the **media profile** — the `media`-plane port type: a `media_type`
-plus optional constraints (resolution ceiling, codec, duration) and `world_pattern`. Knowledge-
+plus optional constraints (resolution ceiling, codec, duration ceiling) and `world_pattern`. Knowledge-
 and entity-plane port types are owned by KGP / KINP.
 
 ```jsonc
@@ -690,11 +695,12 @@ and entity-plane port types are owned by KGP / KINP.
   "outputs": [ { "plane": "media", "media_types": ["audio/wav"], "constraints": { "tts": true } } ] }
 ```
 
-- **`constraints` is a description, not a matching key (NORMATIVE).** It is an object. A key with the name of a `probe` stream field (§2:
-  `codec`, `width`, `sample_rate`) has that field's meaning and gives the value the port takes or produces, and the same name after `max_` gives
-  its upper limit. Any other key is the provider's own. Constraints never decide whether one port feeds another (KCB §3.2). A
-  caller reads them on the entries a query returns and chooses, and a caller that does not know a key cannot assume it is met. A query whose `port` names
-  `constraints` asks for exactly that object.
+- **`constraints` is a description, not a matching key (NORMATIVE).** It is an object. A key with the name of a field of `probe`, or of one of its streams (§2:
+  `duration_ms`, `codec`, `width`, `sample_rate`), has that field's meaning and gives the value the port takes or produces, and the same name after `max_` gives
+  its upper limit. A stream field is about every stream that has it, unless the stream's `kind` and a dot stand before it: `video.codec`, `max_video.width`.
+  Any other key is the provider's own. Between two legs of a chain, constraints never decide whether one port feeds the next (KCB §3.2). A
+  caller reads them on the entries a query returns and chooses, and a caller that does not know a key cannot assume it is met. A query that itself names
+  `constraints`, in its `port` or in a path's `from` or `to`, asks for a port with exactly that object.
 - Because ports span planes (KCB §2.1), a transform may consume **knowledge** and produce
   **media** — e.g. `mood(knowledge) → score(audio)`, or `analysis: media → knowledge` (§5).
   Media-profile-only typing (this spec's 0.1.0 draft) could not express those; **delta F** fixed
@@ -1303,6 +1309,10 @@ Neither closes a count, and one carries a caveat an owner must read before citin
 
   **§9 has no open question left.** §4.1 says which OTIO schema versions a timeline may declare (question 1), and §6 what a port's
   `constraints` mean (question 2).
+
+  **koine's timeline example and golden fixture were not readable by OTIO, and now are.** Both wrote a `Clip.2` with the single `media_reference` of
+  `Clip.1`, and v0.18.1 refuses that. The schema now holds each version to its own form and admits the `null` ranges OTIO itself writes. Checked by loading
+  the fixture with that release and holding what it writes back to the schema. A downstream copy of either file has to be taken again.
 
 - **0.3.9** (2026-12-25) — **What travels with a replicated copy (MA-19, MA-20).** §7.1(d) let the
   `license`/`egress` pair accompany the bytes and named no form for it, and it sent the *evaluated* pair, which

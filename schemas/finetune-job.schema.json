@@ -159,7 +159,7 @@
     },
     "hyperparams": {
       "type": "object",
-      "description": "Method-specific hyperparameters (epochs, lr, max_seq_len, lora{r,alpha,dropout,target_modules}, …). Permissive — engine adapters own the detail (KFT §9) — and read by NO normative clause, which is why a resume checkpoint ref carried here is refused rather than executed (KFT §3.4). With `method`, this is KFT's deliberate divergence from TrainJob, which passes adaptation through spec.trainer.args (KFT §3.2).",
+      "description": "Method-specific hyperparameters (epochs, lr, max_seq_len, lora{r,alpha,dropout,target_modules}, …). Permissive — engine adapters own the detail (KFT §9). One key is read by a normative clause: a `lora` block pins low-rank adaptation (KFT §3.1), and contradicts `method: full`. No admission gate reads this object, which is why a resume checkpoint ref carried here is refused rather than executed (KFT §3.4). With `method`, this is KFT's deliberate divergence from TrainJob, which passes adaptation through spec.trainer.args (KFT §3.2).",
       "additionalProperties": true
     },
     "export": {
@@ -189,7 +189,7 @@
     "eval": {
       "type": "array",
       "items": { "$ref": "#/$defs/scenarioId" },
-      "description": "KCS conformance-scenario ids used as eval/reward (KFT §6.1). A local-only model is evaluated in-tier (FT-D)."
+      "description": "KCS conformance-scenario ids used as eval (KFT §6.1). A result is not a training reward. A local-only model is evaluated in-tier (FT-D)."
     },
     "seed": {
       "type": "integer",

@@ -202,7 +202,7 @@ guard checks its examples and is not one.
 1. **Discover** participants via the registry; **open direct** MCP/A2A links (no proxy). A document with
    no participants opens none.
 2. **Run** steps (honoring `after` / `timeout_ms`), recording every request, response, and
-   stream frame into an **observation log** (each entry stamped with participant, plane, KINP ids
+   stream frame, and the result of every `validate` step, into an **observation log** (each entry stamped with participant, plane, KINP ids
    touched, transaction time); a step exceeding its `timeout_ms` fails liveness rather than
    hanging the run.
 3. **Evaluate** every `assert` **once, after the last step of the document, `teardown` included, has ended, against the whole log**,
@@ -228,10 +228,19 @@ guard checks its examples and is not one.
    A value the runner could not learn is `null`, never left out and never guessed. A provider names the version it ran only in some cases (KCB §4.4c), so
    `{"name": "compose", "version": null}` is common in `resolved`: a part that is known is written. A `broken` report has `document` and `kcs_version` and no other pin.
 
-   Each `assert` step has **one entry**: `step`, its id; `that`, as written; `result`, `pass` or `fail`; `reason`, where it failed; `clause`, the
-   clause the predicate tests; and `evidence`, the positions in the log of the entries that decided it. `clause` is the predicate's own second operand for
-   `conforms_to` and `violates`, `KGP§3` for `normalizes_to`, and for any other predicate the spec its group in §5 names, such as `KCB`, or `KCS` for
-   the last two groups. For an extension it is what its author declared, or `null`. A total such as *15 of 16 passed* may stand
+   Each `assert` step has **one entry**:
+
+   | Member | Value |
+   |---|---|
+   | `step`, `that` | the step's id, and the assertion as written |
+   | `result` | `pass` or `fail`, with a `reason` where it failed |
+   | `clause` | the clause the predicate tests, from the table in §5. For an extension it is what its author declared, or `null` |
+   | `evidence` | the positions in the log of the entries that decided it, in order. The first entry of the log is `0` |
+   | `basis` | for the three predicates of §5.1 only: an array of the kinds of evidence there were, `observed`, `attributed`, both, or `[]`. `["attributed"]` alone is the mark §5.1(d) requires |
+   | `emitters` | beside `basis`: the KINP ids of the emitters of the attributed records, sorted, `[]` for none |
+
+   The run is **green** where every assertion passed and every step ended as the document expects. Otherwise it is **red**: a step that timed out,
+   failed, or was refused without `expect: reject` makes it so with no assertion about it. A total such as *15 of 16 passed* may stand
    beside the entries and never in their place.
 
    Pins let a reader **compare** two runs, and say why they differ. They do not let anyone
@@ -244,9 +253,10 @@ addressed claim/asset ids make redelivery safe (KGP §6, KCB §4).
 **What the log keeps (NORMATIVE).** Every request, answer, refusal and frame, whole, with each claim, link and envelope in it. The
 bytes of an asset are left out: the entry has the `asset` id, the length, and whether the bytes matched the id. So a report's evidence can be
 read by someone who was not there, and a log does not become a second store of media. Credentials MUST NOT be logged. The log keeps the `egress` of what it
-holds: a report leaves an authority domain only with the `local-only` records in it reduced to their ids, and says that it did so.
-A gate-decision record that §9(j) keeps inside stays out of it. Its place in the log is left there, empty but for a note that something was withheld, so that
-the positions `evidence` gives still hold.
+holds. A report leaves an authority domain only as a **reduced report**: every `local-only` record in it is cut to its id, and so is every asset envelope that is `local-only` or
+says nothing about egress (KMI §2). A gate-decision record that §9(j) keeps inside is taken out. The entry stays in its place in both cases, with
+`"withheld": true`, so that the positions `evidence` gives still hold. A reduced report is another document, with another hash, and names the whole one in
+**`reduced_from`**, as `sha256-` and the hex SHA-256 of its bytes. A report with nothing to withhold is not reduced.
 
 **What a runner owes (NORMATIVE).** It names in its own documentation the `kcs_version`s it implements, and implements each of them whole: every step,
 every §5 predicate and §5.1's evidence rule. It finds a document that declares another version `broken`. It adds a predicate only as a
@@ -290,6 +300,27 @@ four planes:
 When a scenario exercises generated or otherwise nondeterministic output, its assertions MUST
 test the stable structure/invariants that the contract promises, rather than exact generated
 content. Exact-content assertions remain valid only where exact content is itself the contract.
+
+**The clause each predicate tests (NORMATIVE).** It is the value of `clause` in the report (§4 step 4).
+
+| Predicate | Clause |
+|---|---|
+| `no_sameas_across_worlds`, `based_on_exists`, `firewall_holds` | `KINP§4.3` |
+| `resolves_to` | `KINP§8` |
+| `claim_in_world` | `KINP§5` |
+| `claims_converge` | `KGP§3.3` |
+| `provenance_present` | `KGP§2.2` |
+| `asset_attaches_to`, `source_world_is` | `KMI§2` |
+| `analysis_attributed_to_constituent` | `KMI§5` |
+| `capability_path_exists` | `KCB§3.2` |
+| `cost_within_ceiling` | `KCB§5` |
+| `tier_resolved` | `KCS§9` |
+| `dangling_ref_tolerated` | `KCB§4` |
+| `refused` | `KCB§4.7` |
+| `conforms_to`, `violates` | the second operand |
+| `normalizes_to` | `KGP§3` |
+| `completes`, `always_completes` | `KCS§4` |
+| `structure_matches` | `KCS§5.2` |
 
 ### 5.1 Evidence precedence — which evidence decides a predicate (NORMATIVE)
 
@@ -431,8 +462,8 @@ It is also why this publication is a **minor** and not a patch.
   two runners can agree on every predicate name, reject the same unknown ones, and still return
   different reports, because the evidence rule those names are evaluated under **is not visible in a
   scenario document**. Whether the fixed core needs a conformance obligation on the *runner* —
-  declare the vocabulary version **and** the evidence rule you implement — is the question, it is
-  recorded in §7 question 1, and it is **not closed here**.
+  declare the vocabulary version **and** the evidence rule you implement — was the question, and §4's *What a runner owes* answers it:
+  a runner names the versions it implements and implements each one whole, this rule included.
 - A **declared console extension** (§7 question 1's escape hatch, used as designed by **V-8** and
   **MA-11**) that decides its predicate off an exchange record is bound by (a)'s ordering — a record
   never outranks the runner's own observation, whatever predicate reads it — and its author declares
@@ -836,7 +867,7 @@ not default them into a comparison; and where both parties to one exchange emit,
 **i. What this section does not do.** (Said of the exchange record; (j) keeps to the same limits.)
 
 - It adds **no obligation to instrument**, no sampling rule, no retention or redaction policy (how
-  much the log retains is §7 question 3), no collector, no exporter and no transport.
+  much the log retains is §4's *What the log keeps*), no collector, no exporter and no transport.
 - It adds **no schema twin**. [`../schemas/`](../schemas/) models interchange documents a producer
   must hit; KCS has no twin for §2's scenario document either, and minting one for §9 alone would
   put a machine-checkable floor under one section and none under the document that carries it. If a
@@ -1016,6 +1047,9 @@ disagreement on purpose, and compare two generated outputs under named invariant
   the fact `cost_within_ceiling` compares, against the operand; a stand-in's answers are observed; §4 has a third result,
   `broken`, found before anything runs; asserts are evaluated once, at the end, against the whole log; and §2 gains
   the optional `settle_ms`.
+  *Added 2026-12-25, still before publication:* the shape of a report's entry for an assertion (§4), with the table of clauses in §5, what the log keeps,
+  the **reduced report** that may leave a domain, what makes a run red, and what a runner owes. They close §7 questions 1 and 3.
+
   *Added 2026-12-25, still before publication:* a report carries the run's **pins** (§4, **GOV-3**), and §9(j) gives a gate decision an
   optional record (**GOV-2**). The first is a new duty on a runner; the second binds only who emits one. §4 also says what a log keeps, what
   an assertion's entry in the report holds and what a runner owes, which closes §7 questions 1 and 3.
