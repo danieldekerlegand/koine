@@ -934,26 +934,29 @@ provenance trust is carried per §7 and drives the merge-review queue (KINP §11
 
 ### 6.1 What a withdrawal does (NORMATIVE)
 
-A `retracts` record, and a `supersedes` record whose arguments are claims, is a **withdrawal** of the claim its second argument names. Below,
-an *assertion* is everything one participant has said under one namespaced claim id, however many records that took.
+A `retracts` record, and a `supersedes` record whose arguments are claims, is a **withdrawal** of the claim its second argument names. That
+argument is a namespaced id, so it names one participant's assertion.
 
 - **Only the asserter withdraws.** A withdrawal counts only where the namespace of its own `id` is the namespace of the claim it names.
-  From anyone else it is an opinion about someone else's assertion: a consumer keeps the assertion, and MAY send both to review (KINP §11
-  decision 2). `supersedes` names a replacement as its first argument, which may be anyone's claim. It is not itself asserted by the
-  withdrawal, and withdrawing it later does not bring the old claim back.
-- **The latest word decides.** An assertion is **in force** where its latest record's `prov.asserted` is later than that of its latest
-  withdrawal. At the same instant it is withdrawn. To restore a claim, its asserter asserts it again. A withdrawal cannot itself be withdrawn: one
-  that names a `retracts` or `supersedes` claim has no effect.
+  From anyone else it is an opinion about someone else's assertion: a consumer keeps the claim, and MAY send both to review (KINP §11
+  decision 2).
+- **The latest word decides, record by record.** A record is **in force** where its `prov.asserted` is later than that of the latest
+  withdrawal of its claim. At the same instant it is withdrawn. Instants are compared in §3.2's form, to the millisecond, and a record from before
+  0.8.0 that has none counts as earlier than any withdrawal. To restore a claim, or to correct its confidence or license, its
+  asserter withdraws it and asserts it again: the new record is in force and the earlier ones stay history.
+- **A withdrawal cannot itself be withdrawn.** A withdrawal that names another withdrawal has no effect. The first argument of `supersedes` is the replacement, and may be
+  anyone's claim. The `supersedes` record does not assert that replacement, and if the replacement is withdrawn later, the old claim stays withdrawn.
 - **Order of arrival does not matter.** A consumer that meets a withdrawal first keeps it, and applies it when the claim comes.
 - **Withdrawn is not false.** The asserter no longer says it. Another participant's assertion of the same claim stands (§3.1), and no
-  claim is asserted to the contrary. A withdrawn record stays readable, with its history. Queries, views and projections of what is held now leave it out, and a
-  withdrawn link leaves the closure of KINP §4.1.
-- **A withdrawal goes where the claim went.** It MUST carry an `egress` and a `license` that let it reach everyone the
-  claim's records could reach. A consumer applies withdrawals **before** the filters of §7, so that no threshold can drop one and keep the claim.
-- **A snapshot carries them.** It holds the current withdrawal of every claim its producer has published for its worlds. A consumer
+  claim is asserted to the contrary. A withdrawn record stays readable, with its history. A query or a view of what is held **now** leaves it out, and a
+  withdrawn link leaves the closure of KINP §4.1 unless someone else asserts the same link. The projection of a pack (§4.1) is not such a view, and keeps both records.
+- **A withdrawal goes where the claim went.** Its `egress` MUST NOT be narrower than that of any record it withdraws. A consumer applies withdrawals
+  **before** the filters of §7, so no threshold or allowlist can drop one and keep the claim.
+- **Whoever ships a claim ships its withdrawals.** A producer that has shipped a claim, its own or a relayed one, MUST ship every withdrawal of it that it
+  **holds**: in its next delta for that world, and in every snapshot of that world. A consumer
   MUST NOT take a claim's absence from a later pack as a withdrawal.
 
-`supersedes` between two entities, as between two models (KFT §5.2), withdraws nothing. It says which one is newer.
+`supersedes` between two entities, as between two models (KFT §5.2), withdraws nothing, whoever asserts it. It says which one is newer, and is a link like any other, which its asserter can withdraw.
 
 ### 6.2 Pull and push
 

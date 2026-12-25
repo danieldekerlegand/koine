@@ -593,10 +593,10 @@ Step 6 reserved `retracts` and `supersedes`, and no walk had ever used them. Thi
 | L1 | `A` retracts `A:claim:h` | `A`'s assertion is withdrawn. `B`'s stands, so the claim is still held, on `B`'s word alone |
 | L2 | `A` retracts `B:claim:h` | nothing is withdrawn. The record is an opinion, and may go to review |
 | L3 | the delta with L1 arrives before the snapshot with the claim | the same end state as in order |
-| L4 | `A` asserts the claim again, later | `A:claim:h` has its old id and is in force |
+| L4 | `A` asserts the claim again, later | the claim has its old id. The new record is in force, with its own confidence and license, and the first record is history |
 | L5 | `A` supersedes `A:claim:h` with `A:claim:k`, then retracts `k` | neither `h` nor `k` is in force from `A` |
 | L6 | `A` retracts its own retraction of L1 | no effect. L4 is the way back |
 | L7 | the claim was `exportable` and `A` marks the withdrawal `local-only` | not conformant: whoever has the claim would never learn |
 | L8 | a consumer filters at confidence 0.9, and the withdrawal says 0.6 | the withdrawal is applied first, so the claim goes |
 | L9 | a consumer that missed the delta takes `A`'s next snapshot | the withdrawal is in it |
-| L10 | `A` withdraws a `same_as` that joined two entities | the link leaves the closure, and facts that crossed it no longer do |
+| L10 | `A` withdraws a `same_as` that joined two entities | where nobody else asserts the link, it leaves the closure, and facts that crossed it no longer do |
