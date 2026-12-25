@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:31:22+00:00",
+  "updated": "2026-12-25T01:33:33+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -585,6 +585,13 @@
           "blockers": 1,
           "majors": 5,
           "note": "hand walk of 0.5.10 first text: filed findings gone, edges of 3.2 and 4.7 broke; corrected in place"
+        },
+        {
+          "at": "2026-12-25T01:33:33+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "count (iii) closes on the second walk"
         }
       ]
     },
@@ -603,6 +610,13 @@
           "blockers": 1,
           "majors": 5,
           "note": "hand walk of 0.5.10 first text: filed findings gone, edges of 3.2 and 4.7 broke; corrected in place"
+        },
+        {
+          "at": "2026-12-25T01:33:33+00:00",
+          "score": 7,
+          "blockers": 1,
+          "majors": 0,
+          "note": "port matching undefined for worlds, patterns and legs; corrected"
         }
       ]
     },
@@ -621,6 +635,13 @@
           "blockers": 1,
           "majors": 3,
           "note": "hand walk of 0.5.10 first text: filed findings gone, new breaks beside the folds; corrected in place"
+        },
+        {
+          "at": "2026-12-25T01:33:33+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "count (ii) closes on the second walk"
         }
       ]
     },
@@ -639,6 +660,13 @@
           "blockers": 1,
           "majors": 3,
           "note": "hand walk of 0.5.10 first text: filed findings gone, new breaks beside the folds; corrected in place"
+        },
+        {
+          "at": "2026-12-25T01:33:33+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "one harmless port hid an undeclared capability class; corrected"
         }
       ]
     },
@@ -657,6 +685,13 @@
           "blockers": 1,
           "majors": 3,
           "note": "hand walk of 0.5.10 first text: filed findings gone, new breaks beside the folds; corrected in place"
+        },
+        {
+          "at": "2026-12-25T01:33:33+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "subscribe target and max_in_flight had no carrier; corrected"
         }
       ]
     },
@@ -675,6 +710,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "fetch refusal contradicted itself; no reason for a missing grant; corrected"
+        },
+        {
+          "at": "2026-12-25T01:33:33+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "MA-17/18 do not reproduce; step 10 holds"
         }
       ]
     },
@@ -693,6 +735,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "first walk ever: context refusal had no place over plain HTTP; corrected with KCB-Refused"
+        },
+        {
+          "at": "2026-12-25T01:33:33+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "second walk of 4.6: clean, declared residual only"
         }
       ]
     },
@@ -711,6 +760,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "a lost policy set failed open beside the receiver's own pair; corrected"
+        },
+        {
+          "at": "2026-12-25T01:33:33+00:00",
+          "score": 7,
+          "blockers": 1,
+          "majors": 0,
+          "note": "the later-pair rule could drop a restriction; removed"
         }
       ]
     },

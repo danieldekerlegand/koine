@@ -796,9 +796,11 @@ participant that **asserted** it:
 
 - `asserter` is the `prov.agent` of the envelope the pair was read from. A pair received under this clause is
   passed on with the `asserter` it came with, never with the sender's own id, and exact repeats are dropped. A
-  value the envelope did not state is left out, and is not filled in. Where one asserter has replaced its own pair, a
-  sender that holds both sends the later one. A copy already passed on keeps the pair it was given until it is fetched
-  again.
+  value the envelope did not state is left out, and is not filled in. Two different pairs under one
+  `asserter` are **both** sent, and (e) ranks them: they carry no time, so nobody but the asserter can say which is
+  current, and the order in which they arrived is not evidence. The asserter itself sends only the pair it now asserts, and a
+  holder that fetches from it replaces what it held under that name. A pair that was relaxed therefore reaches another
+  holder by a `fetch` from the asserter and by no other route.
 - **The result of (e)'s ranking is never sent.** On two axes it can be a pair nobody asserted, as it is in the
   example: `PROPRIETARY` from one and `local-only` from the other. That is right for deciding **this serve** and
   wrong as something to hand on, because no one could be asked to reconsider it and each hop could only
