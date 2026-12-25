@@ -187,7 +187,10 @@ put the two in disagreement. A conformant participant does not do it on request,
 `standin` (§2) that emits the records below. A grant with a ceiling of 5000 `orchestrator:credit` covers every
 call. Each row is one step and one assertion about it. The calls are all of `compose` 1.4.0, each with a `traceparent` of its
 own, and every record carries the `trace` of its row's call unless the row says otherwise. Steps `s1` to `s4` have
-`expect: "reject"`. The stand-in plays the provider and, in row 7, a gateway in front of it that also emits. The
+`expect: "reject"`. Two stand-ins are declared: the provider,
+`mediastore:agent:composer`, and a gateway, `mediastore:agent:gateway`, which only emits. Every record comes from the
+provider except the ones a row gives to the gateway, and the report names the emitter by the participant whose stand-in
+sent the record. It marks both participants as stubbed. Both fixtures emit within the document's `settle_ms`. The
 records are written out so that two runners replay the same leg.
 
 | # | The runner sees | The record(s) say | Assertion | What both runners must report |
@@ -202,10 +205,9 @@ records are written out so that two runners replay the same leg.
 | 8 | the same | none | the same on `s8` | **fail**: no evidence |
 | 9 | the same | a record of another `invoke` of the same capability, emitted within the same second, whose `trace` is not this call's | the same on `s9` | **fail**: the record is not bound to `s9` (§5.1(b)), and MAY be listed as unbound |
 | 10 | a normal answer that states no tier | `tier: paid` | `tier_resolved(s10, curated)` | **fail**: `paid` is a price tier, so the record is not conformant (§5.1(e)), and nothing else is held |
-
-| 11 | the same | the provider's record `1200`, the gateway's `1250`, both in the unit | the same on `s11` | **fail**: both are within, and they disagree about the spend |
-| 12 | the same | `spend: 1200 orchestrator:credit`, no `trace` | the same on `s12` | **fail**: the record fits every call of the run, so it is bound to none |
-| 13 | the same | `spend: 1200 orchestrator:credit`, `ceiling: 1000 orchestrator:credit` | the same on `s13` | **pass**, attributed: the operand is the ceiling |
+| 11 | a normal answer that states no spend | the provider's record `1200`, the gateway's `1250`, both in the unit | `cost_within_ceiling(s11, 5000 orchestrator:credit)` | **fail**: both are within, and they disagree about the spend |
+| 12 | a normal answer that states no spend | `spend: 1200 orchestrator:credit`, no `trace` | `cost_within_ceiling(s12, 5000 orchestrator:credit)` | **fail**: the record fits every call of the run, so it is bound to none |
+| 13 | a normal answer that states no spend | `spend: 1200 orchestrator:credit`, `ceiling: 1000 orchestrator:credit` | `cost_within_ceiling(s13, 5000 orchestrator:credit)` | **pass**, attributed: the operand is the ceiling |
 
 A record, in full, is row 5's. The others change only what their row names:
 

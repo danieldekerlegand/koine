@@ -107,11 +107,11 @@
     },
     "asset_policy": {
       "type": "array",
-      "description": "OPTIONAL. What the KMI envelope of each media, records and resume.checkpoint asset says, sent with the job so that the KFT §4.2 egress gate and the §4.3 license union can run before any fetch. A claim: the provider compares it with the policy set that arrives with the bytes. An asset with no entry, or an entry with no egress, reads as local-only unless the provider already holds its envelope.",
+      "description": "OPTIONAL. What the KMI envelope of each media, records and resume.checkpoint asset says, sent with the job so that the KFT §4.2 egress gate and the §4.3 license union can run before any fetch. A claim: the provider compares it with the policy set that arrives with the bytes. An input with no entry, or an entry with no egress, reads as local-only unless the provider already holds its policy. An input under several licenses has one pair for each. Two entries for one input are read as one set.",
       "items": {
         "type": "object",
         "properties": {
-          "asset": { "$ref": "#/$defs/assetRef" },
+          "asset": { "anyOf": [ { "$ref": "#/$defs/assetRef" }, { "$ref": "#/$defs/modelId" } ], "description": "An entry of dataset.media or dataset.records, resume.checkpoint, or base_model." },
           "policy": {
             "type": "array",
             "minItems": 1,
@@ -142,6 +142,11 @@
         "of_job": {
           "$ref": "#/$defs/activityId",
           "description": "KINP activity id of the leg that published the checkpoint. The target of this leg's `continues` edge (KFT §5.2, registry/relations.tsv) — distinct from `retrains` (a re-train from scratch) and `supersedes` (a replacement). A continuation leg MUST mint its own `job` activity and MUST NOT reuse this one."
+        },
+        "other_legs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/activityId" },
+          "description": "The legs under the same root that are not on this job's own chain, such as one that died before its first checkpoint. The provider nets the ceiling over them too (KFT §7). REQUIRED where there are any, which a schema cannot see."
         },
         "at_step": {
           "type": "integer",

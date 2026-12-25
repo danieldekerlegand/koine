@@ -40,6 +40,7 @@ define the console UI, transport internals (that's MCP/A2A + KCB), or payload fo
   "id":    "kcs:worlds-to-fabric",
   "title": "Fiction stays uncontaminated across the media→knowledge bridge",
   "timeout_ms": 120000,                     // scenario-level liveness bound (delta P)
+  "settle_ms": 5000,                        // OPTIONAL: how long the log stays open after the last step (§4)
   "participants": [                         // capability providers, by KINP identity (KCB §2)
     { "identity": "refkb:agent:resolver",      "planes": ["knowledge"] },
     { "identity": "analyzer:agent:pipeline",   "planes": ["media", "knowledge"] },
@@ -189,16 +190,21 @@ guard checks its examples and is not one.
 
 ## 4. Execution & observation model
 
+0. **Check the document**, before anything is contacted: that every step type, predicate, operand count and named value is
+   one its `kcs_version` has; that every `${…}`, `after` and step operand names a step or a declared entry; that an amount
+   states its unit; and that every artefact has the hash given. If one of these is wrong the result is **`broken`**, a third
+   overall result beside green and red. The report names what is wrong and holds no assertion results. Anything that shows only while running is a
+   failure and never `broken`.
 1. **Discover** participants via the registry; **open direct** MCP/A2A links (no proxy). A document with
    no participants opens none.
 2. **Run** steps (honoring `after` / `timeout_ms`), recording every request, response, and
    stream frame into an **observation log** (each entry stamped with participant, plane, KINP ids
    touched, transaction time); a step exceeding its `timeout_ms` fails liveness rather than
    hanging the run.
-   **Before step 1** a runner checks the document itself: every step type, predicate and operand it can check without
-   running, and the hash of every artefact. If one is wrong the result is **`broken`**, a third overall result beside green
-   and red. The report names what is wrong, holds no assertion results, and no participant is contacted.
-3. **Evaluate** `assert` steps against the log.
+3. **Evaluate** every `assert` **once, after the last step of the document has ended, against the whole log**,
+   wherever among the steps it is written. The log closes when the last step ends, or after the scenario's
+   `settle_ms`, an OPTIONAL top-level integer, if it has one. What arrives later is not in the run. A scenario that counts on
+   records exported after the answer gives them that time.
 4. **Report** a conformance result: per-assertion pass/fail + the supporting log slice, plus
    overall green/red, or `broken`. The report is itself content-addressable and archivable.
 
@@ -272,9 +278,10 @@ false.
 
 - A **direct observation** is an entry the runner recorded in §4 step 2's observation log from a
   connection it opened itself — a request it sent, a response it received, a stream frame it read.
-  It is the runner's own account of the exchange.
+  It is the runner's own account of the exchange. It is *present* for a predicate only where it states the
+  predicate's own fact (e): an answer that says nothing about spend is no observation of the spend.
 - An **attributed record** is a §9 exchange record. It is its emitter's assertion and nobody else's
-  (§9g): a runner never composes one, never completes a field its emitter left absent, and never
+  (§9g): a runner never composes one for another party, never completes a field its emitter left absent, and never
   rewrites one.
 - **A direct observation outranks an attributed record, always. The reverse ordering is
   forbidden.** The reason is fixed by §9(a) and is not a preference: emission is OPTIONAL and this
@@ -290,10 +297,13 @@ in the log. A record the runner cannot so bind is **not evidence for that step**
 for it, and MAY be reported as unbound. This clause comes first because two runners that bound
 different records to one step would diverge *before* the ordering rule was ever reached.
 
-**A record binds to a step only if that step is the one step of the run it fits.** It fits a step when every fact it
-states equals that step's. Where it carries a `trace`, both `trace_id` and `parent_id` must be the ones the runner sent
-with that step's call. Where facts it states fit two steps, it is unbound, however many fit it better in time. A runner
-that wants records it can use on a repeated call therefore sends each call a `traceparent` of its own.
+**A record binds to a step only if that step is the one step of the run it fits.** Five things are compared, and nothing
+else a record states takes part: `verb`; the capability's `name`; its `version`, only where the step's call or its answer
+stated one; `caller` and `callee`; and `trace`, where the record carries one, in which both `trace_id` and `parent_id`
+must be the ones the runner sent with that step's call. `status`, `spend`, `ceiling`, `tier`, `world` and `refs` are never
+compared here: they are what the record is evidence of. Where a record fits two steps it is unbound, however well
+its time fits one of them. A runner that wants records it can use on a repeated call therefore sends each
+call a `traceparent` of its own.
 
 **The runner is a party too.** It is the caller of the calls it makes. A record it writes about its own call is its
 observation, not a second attribution. Where a scenario declares a `standin` (§2), the runner calls it as it would a
@@ -348,9 +358,11 @@ It is also why this publication is a **minor** and not a patch.
   disagreement.
   - `refused(step)` reads whether a **gate refused**. §9(d)'s `refused` against an observed refusal
     agrees; `failed` is *not* `refused` in §9(d)'s closed enum, so a record reading `failed` against
-    an observed refusal (or the reverse) **is** a disagreement, and so is `ok` against one.
+    an observed refusal (or the reverse) **is** a disagreement, and so is `ok` against one. A call that timed out
+    observed neither a refusal nor its absence, so there the record decides.
   - `cost_within_ceiling(invoke, budget)`: the fact is the **spend**, an amount and its unit. `budget`, the operand, is
-    the ceiling, and states its unit (§9c). A record's own `ceiling` is not read, so its absence changes nothing. Two
+    the ceiling, written `<amount> <unit>`, as in `5000 orchestrator:credit`. One with no unit makes the document `broken`; in a
+    document of an earlier version than 0.5.0 it leaves nothing to compare, and the assertion fails. A record's own `ceiling` is not read, so its absence changes nothing. Two
     accounts of the spend that differ are a disagreement even where both are within the ceiling. Nothing is
     converted, by the emitter or by the runner: a spend in another unit than the ceiling's is no evidence.
   - `tier_resolved(invoke, tier)` reads the **provenance trust tier** §9(e) fixes that field on. A
@@ -923,7 +935,8 @@ disagreement on purpose, and compare two generated outputs under named invariant
   `participants` may be empty, §3 gains the step, §4 opens no link for such a document, and §5 gains
   `conforms_to`, `violates` and `normalizes_to`. The first runnable document in this repository is
   `schemas/fixtures/conformance-scenario/grounding-pack-static.json`. **Minor**: a runner of 0.4.0 does not know the
-  step and must refuse the document. A 0.4.0 document runs unchanged, except where it used `structure_matches` (below). **Not** folded: §7
+  step and must refuse the document. A 0.4.0 document still runs. Its verdicts can change where it used `structure_matches`, or relied on a record that §5.1(b)
+  no longer binds (below). **Not** folded: §7
   question 1, §7 question 3 (though a `validate` result is reported per clause, which that question asks of
   every assertion). The status does not move and no count closes.
   *Corrected in review the same day, before publication:* how clause results combine, a fourth result
@@ -934,7 +947,8 @@ disagreement on purpose, and compare two generated outputs under named invariant
   0.4.0 document that used the two-operand form fails on it with *no basis*, where before its verdict was the runner's guess.
   *Corrected in review, the same day:* §5.1(b) binds a record only where exactly one step fits it; (e) fixes the spend as
   the fact `cost_within_ceiling` compares, against the operand; a stand-in's answers are observed; §4 has a third result,
-  `broken`, found before anything runs.
+  `broken`, found before anything runs; asserts are evaluated once, at the end, against the whole log; and §2 gains
+  the optional `settle_ms`.
 
 - **0.4.0** (2026-09-12) — **Candidate.** Added **§9, the exchange record**, and **§5.1, the
   evidence-precedence rule** — two halves of one fold, published together because the first is

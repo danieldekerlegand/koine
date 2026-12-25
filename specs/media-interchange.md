@@ -200,6 +200,9 @@ those bytes and is **excluded from the id** (a re-encode is a different asset �
     §7.2 filters `local-only` **records** out at pack construction. These fields govern **bytes**,
     and they are evaluated by the participant that *serves* them, in its own authority domain, at
     the moment of a `fetch` — §7.1(e). No KGP clause changes and no KGP enforcement point moves.
+  - **`license` is one identifier, or an array of them** where the bytes carry several and all of them hold, as weights
+    trained on two corpora do. In a set of pairs (§7.1(d)) such an envelope is one pair per identifier, each
+    with the same `asserter` and `egress`, and (e) has every one of them checked.
   - **Both are optional, and absent is not `exportable`.** An envelope carrying neither is
     conformant and is exactly a 0.3.4 envelope; what absence means at a domain boundary is fixed by
     §7.1(e), which fails closed on it.
@@ -1280,8 +1283,9 @@ Neither closes a count, and one carries a caveat an owner must read before citin
   `license`/`egress` pair accompany the bytes and named no form for it, and it sent the *evaluated* pair, which
   on two axes can be one nobody asserted. What travels is now the **set** of pairs, each with the participant
   that asserted it, carried where KCB §4.7 says; the ranking in (e) decides a serve and is never sent. (e) says
-  what *narrowest* means for licence classes, which have no order. **Patch**: no §2 field, no `asset` id, no
-  KGP clause and no schema moves, and a single-store deployment behaves as before. **No count closes**: Steps
+  what *narrowest* means for licence classes, which have no order. §2's `license` may be an array, for bytes under
+  several licences at once, and travels as one pair each. **Patch**: no `asset` id, no
+  KGP clause and no schema moves, a single identifier is written as before, and a single-store deployment behaves as before. **No count closes**: Steps
   8–10 of `scenarios/e2e-multi-authority.md` re-enter against this text and KCB 0.5.10.
 
 - **Editorial** (2026-12-24) — **DR-8 is closed, so the conformance gate fails on one document, not

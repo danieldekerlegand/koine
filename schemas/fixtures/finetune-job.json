@@ -26,12 +26,15 @@
     ]
   },
   "asset_policy": [
+    { "asset": "refkb:ent:qwen2.5-vl-3b-instruct",
+      "policy": [{ "asserter": "refkb:agent:resolver", "license": "Apache-2.0", "egress": "exportable" }] },
     { "asset": "analyzer:asset:blake3-bde81e9384b7848e57951ec32c7344459233235bfa519d7396ae3406014a06f4",
       "policy": [{ "asserter": "analyzer:agent:pipeline", "license": "CC-BY-4.0", "egress": "exportable" }] },
     { "asset": "analyzer:asset:blake3-98da8b9e08835652427ff25f1ec47d6bac4ac7fc336f05896b229d5fae580bb2",
       "policy": [{ "asserter": "analyzer:agent:pipeline", "license": "CC-BY-4.0", "egress": "exportable" }] },
     { "asset": "orchestrator:asset:blake3-b766e6722bfcbabbcd76b4259f5a998038a267b553738c011595115c7bd8676c",
-      "policy": [{ "asserter": "orchestrator:agent:trainer", "license": "CC-BY-4.0", "egress": "exportable" }] }
+      "policy": [{ "asserter": "orchestrator:agent:trainer", "license": "CC-BY-4.0", "egress": "exportable" },
+                 { "asserter": "orchestrator:agent:trainer", "license": "Apache-2.0", "egress": "exportable" }] }
   ],
   "resume": {
     "checkpoint": "orchestrator:asset:blake3-b766e6722bfcbabbcd76b4259f5a998038a267b553738c011595115c7bd8676c",
