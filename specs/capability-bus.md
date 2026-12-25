@@ -2634,10 +2634,11 @@ Before it, two participants could implement every rule and still not hear each o
     since `fields` describes it;
   - an element of a pack's `provenance` only where the `prov` of a record sent in the same pack names it;
   - an asset whose `source_world` it is;
-  - an asset whose `source_world` is `null`, only where everything it came from is of this world or of none: every asset in its KMI
-    §3 lineage, everything it `attaches_to`, and **everything the run in its `produced_by` consumed**, knowledge included. A film cut from
+  - an asset whose `source_world` is `null`, only where everything it came from is of this world or of none: every asset reached from
+    it, step by step, by following `media:derived_from`, `media:variant_of` and `media:excerpt_of` to the source (KMI §3), everything it `attaches_to`, and **everything the run in its `produced_by` consumed**, knowledge included. A film cut from
     another world's clips has `null` and shows that world, and so does a reading of its script. A thing it came from that has `null` itself counts as
-    of no world only where it passes this same test. An asset whose `source_world` is missing is
+    of no world only where it passes this same test. `media:perceptual_match` is not followed: it says that two assets look alike, not
+    that one came from the other. An asset whose `source_world` is missing is
     not sent.
 
   A profile
