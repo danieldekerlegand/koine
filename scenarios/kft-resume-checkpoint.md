@@ -799,3 +799,26 @@ downstream on 2026-08-26. The sentence below was written expecting the opposite 
 **right either way**, which is the point of separating the two questions.* **KFT is not promotable**,
 and the reason is two open counts — not, on this walk's evidence or on the artefact gate's, a missing
 document.
+
+## Re-run — KFT 0.9.0 (2026-12-25): FT-X and FT-Y are gone, and count (ii) is one walk short
+
+Walked by hand, by a reader who had not written the text, against each version of KFT 0.9.0 as it was corrected in
+review. No runner was involved. The encoding of this scenario predates 0.9.0 and asserts none of it.
+
+| Walk | Verdict | What it found, all corrected afterwards |
+|---|---|---|
+| 1 | does not close | the ceiling was net of the chain and not of every leg under the root; a checkpoint from before 0.9.0 has no record |
+| 2 | does not close | the output's inheritance left the checkpoint out; a provider cannot find sibling legs, because links run from child to parent |
+| 3 | does not close | Step 1: a base model's own weights could contradict the job, and nothing made the provider look |
+| 4 | **closes** | lows only |
+| 5 | does not close | Step 6: a leg from before 0.9.0 that crashed has neither `spent_units` nor `est_units`, so two providers charge it differently |
+
+**FT-X does not reproduce.** A checkpoint whose envelope states no `egress` is `local-only`. **FT-Y does not reproduce.** A
+leg's record lists its checkpoints and is written before the event that announces one (§5.2), such an event is never shed (§6), and §7
+checks `at_step` against that record.
+
+The fifth walk's finding is answered in §5.2: such a leg is refused `unsatisfiable-here` until its provider writes a figure.
+**Nobody has walked that sentence**, so the count is recorded as open on one confirming walk of Step 6 and nothing else.
+
+*Declared, not closed.* A caller that hides a leg is not found out by the provider, and a root leg that died before its first
+checkpoint is retried as a cold job with a ceiling of its own. In both cases only whoever issues the grants sees the total (§5.2, §7).

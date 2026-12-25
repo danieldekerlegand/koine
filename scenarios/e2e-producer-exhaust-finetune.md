@@ -584,3 +584,24 @@ and 5: a **cold** job carries no `resume`, so §4.2's aggregate and §4.3's unio
 same field set they were at 0.4.0, and §7 prices the whole run rather than a remainder. FT-W is a
 cold-path finding and does not depend on `resume`; the second gate inherits it as an input, not as a
 verdict.
+
+## Re-run — KFT 0.9.0 (2026-12-25): count (i) closes
+
+Walked by hand, by a reader who had not written the text, against each version of KFT 0.9.0 as it was corrected in
+review. No runner was involved. The encoding of this scenario predates 0.9.0 and asserts none of it.
+
+| Walk | Verdict | What it found, all corrected before the next walk |
+|---|---|---|
+| 1 | does not close | a provider could not know at admission what the envelopes say; silence of the base model was not read; only `records[]` was compared on arrival |
+| 2 | does not close | several licences could not be written in one field; packs were priced as one sample each |
+| 3 | **closes** | lows only |
+| 4 | **closes** | nothing |
+| 5 | **closes** | nothing. New inputs: an envelope naming a licence its header does not, a file with fewer rows than `recordCount`, an old finetune as the base |
+
+**FT-W does not reproduce.** A record file's header and envelope are both read and the more restrictive governs (§4.2).
+A job says in `asset_policy` what each envelope says, the bytes are compared with that when they arrive, and an input nobody
+spoke for is `local-only`. Steps 1, 6 and 7 hold. The two opposite defaults for a missing `egress`, which were the
+other half of FT-W, are one default now.
+
+*One low is left open.* For a base model from outside the fabric, no place is named where its minter's policy can be read. The
+gate fails closed without it.

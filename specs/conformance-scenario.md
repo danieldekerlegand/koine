@@ -824,8 +824,14 @@ both hand-written scenarios as KCS). Deltas folded in 0.3.0: **Q** (`structure_m
 stable-invariant rule, §5/§7.2) in response to Attempt 3's generated-output break. Earlier deltas
 remain in force: **M** (step `id` + `${id.path}` bindings, §2.1/§3), **O** (`expect: ok|reject` +
 `refused`, §3/§5), **N** (`standin` participants, §2), **P** (`timeout_ms`, §2/§3/§4). **Candidate**:
-that re-validation has now been walked, and it did **not** clear it — see *The re-validation, walked
-2026-09-03* below. §7.1 assertion extensibility and §7.3 recording fidelity remain open.
+the re-validation is walked and **clean at 0.5.0** (2026-12-25, fifth walk), and what is left is the encoding, downstream. §7.1
+assertion extensibility and §7.3 recording fidelity remain open.
+
+**The re-validation at 0.5.0.** Delta **R** does not reproduce, and §5.1 is exercised by a leg written for it (Attempt 5), which puts a record
+and an observation in disagreement on purpose. Four walks before the clean one each found something two runners
+would have reported differently; all are corrected here and listed in the scenario (§ *Re-validation — KCS 0.5.0, walked
+2026-12-25*). No runner has executed §3.1, §5.1 or §5.2, so the machine-replayable half of the gate is open and downstream, with
+DR-10. The paragraphs below are the history and are left as written.
 
 **Downstream evidence (2026-08-24), and the one thing it costs the pending re-validation.** KCS is
 the one spec whose conformance artefact is earned by **use** rather than by a run

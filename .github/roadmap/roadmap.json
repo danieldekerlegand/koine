@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:42:03+00:00",
+  "updated": "2026-12-25T01:42:57+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -680,7 +680,7 @@
       "wave": 3,
       "id": "kcb-v16-ap10",
       "title": "entry_changed carries the new values (§7.3g)",
-      "status": "in-progress",
+      "status": "review",
       "category": "unblock",
       "source": "Phase F2",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -712,6 +712,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "reconnect by an old card, unscoped ports, grant without a major; corrected"
+        },
+        {
+          "at": "2026-12-25T01:42:57+00:00",
+          "score": 8,
+          "blockers": 1,
+          "majors": 0,
+          "note": "V-16 and AP-10 hold; count (ii) held by the new world filter, see kcb-stream-world"
         }
       ]
     },
@@ -719,7 +726,7 @@
       "wave": 3,
       "id": "kcb-bp-9-10",
       "title": "Name the §4.2 adjustment and answer frames; settle atomicity",
-      "status": "in-progress",
+      "status": "review",
       "category": "unblock",
       "source": "Phase F2",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -751,6 +758,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "basis after a drop hid the gap; corrected"
+        },
+        {
+          "at": "2026-12-25T01:42:57+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 2,
+          "note": "BP-9 and BP-10 hold; count (iv) held by the new world filter, see kcb-stream-world"
         }
       ]
     },
@@ -791,7 +805,7 @@
       "wave": 3,
       "id": "kcb-count-vii",
       "title": "Hostile walk of the §4.6 invocation context",
-      "status": "in-progress",
+      "status": "done",
       "category": "unblock",
       "source": "Phase F2",
       "note": "Done when: §4.6 has been walked by a reader who did not write it, what it finds is folded, and the walk is recorded where the operator decides (count-vii-home). Until then the result is summarized in §4.6's own gate paragraph only.",
@@ -823,14 +837,22 @@
           "blockers": 0,
           "majors": 0,
           "note": "count (vii) closes"
+        },
+        {
+          "at": "2026-12-25T01:42:57+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "count (vii) closes; second clean round"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:42:57+00:00"
     },
     {
       "wave": 3,
       "id": "kmi-ma-19-20",
       "title": "Carry attributed pairs as a set under §7.1(d); re-run steps 8–10",
-      "status": "in-progress",
+      "status": "review",
       "category": "unblock",
       "source": "Phase F1",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -862,6 +884,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "own pairs with an array license; already corrected in 0a82d9d"
+        },
+        {
+          "at": "2026-12-25T01:42:57+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "KMI (i) closes; fifth round, not two in a row"
         }
       ]
     },
@@ -1285,6 +1314,24 @@
       "category": "fix",
       "source": "found by koine-main",
       "note": "Swept from published packages and search. F-2 closed; F-3 (C2PA 2.3) and F-4 (SPDX 3.29.0) open. Unread: hosts not allowed here"
+    },
+    {
+      "wave": 3,
+      "id": "kcb-stream-world",
+      "title": "What a world-scoped stream may send, and its basis chain (KCB §4.7, §4.2c)",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "found by koine-main",
+      "note": "Done when: P1-P3 are folded in KCB 0.5.10 and counts (ii) and (iv) close on two walks in a row by a fresh reader.",
+      "rounds": [
+        {
+          "at": "2026-12-25T01:42:57+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 2,
+          "note": "null source_world leaked, entity records, basis after filtering; corrected"
+        }
+      ]
     }
   ],
   "loops": [

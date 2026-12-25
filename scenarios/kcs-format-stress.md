@@ -483,3 +483,26 @@ happened. Worth recording plainly: a replay could not have found **R** even with
 implemented downstream, because a single runner is internally consistent — an open comparison basis
 is invisible from inside one implementation of it and shows up only in a read of the clause. That
 is an argument *for* the hand-walk requirement, not a complaint about it.
+
+## Re-validation — KCS 0.5.0, walked 2026-12-25
+
+Attempts 5 and 6 were read as two independent runners would run them, by a reader who had not written the text, against each
+version of 0.5.0 as it was corrected in review. The question for every row is whether **both** runners report the same result.
+No runner executed anything: the one that exists predates §5.1, §5.2 and §3.1.
+
+| Walk | Verdict | What it found, all corrected before the next walk |
+|---|---|---|
+| 1 | does not close | which record belongs to a step; whether the runner's own record counts as a second party; what a stand-in's answer is worth |
+| 2 | does not close | **when** an assert is evaluated, and whether a record that states more than the call did still binds |
+| 3 | does not close | a declared extension was read as a mistake in the document |
+| 4 | does not close | whether a retraction later in the log undoes a claim predicate |
+| 5 | **closes** | one low |
+
+**Delta R does not reproduce**, from the second walk on. `structure_matches(a, b, [invariant…])` names what is compared, each invariant has
+a clause in another plane behind it, and a document that names none is `broken` (§5.2). **§5.1 is exercised**: all 22 printed
+rows of Attempts 5 and 6 give one report from both runners, among them the rows that set a record against an observation on purpose.
+The fifth walk added seven inputs of its own (a call that times out with two records against each other, one `traceparent` on two steps, spend
+in another unit), with one result each.
+
+**What this is not.** Two readings by one reader are evidence about the text, not about two programs. The downstream encoding
+must be extended to 0.5.0, and the vocabulary drift recorded as **DR-10** is still there. Promotion waits for both and for the owner.

@@ -1707,9 +1707,10 @@ Normative:
   producer that silently starts at now while a `resume` was asked for is **not**.
 - A subscriber that receives a delivery whose `basis` (KGP §6) it has not seen MUST NOT merge it
   silently. It MUST resume (per this clause), or record the gap. So that a lossless adaptation never looks like a gap,
-  a producer that coalesces gives each pack it sends the `basis` of the last pack it sent **on that stream**, and
+  a producer that coalesces, or that sends only the part of a pack that is of the subscribed world, gives each pack it sends the `basis` of the last pack it sent **on that stream**, and
   accepts in `resume.after`, where it can resume at all, any id it sent there within its `resume_horizon`. After a **drop** the chain must show it: the
-  next pack's `basis` is the id of the last pack that was dropped, which the subscriber has not seen. Recording it is enough — the
+  next pack's `basis` is the id of the last pack that was dropped, which the subscriber has not seen. What is
+  withheld because it is of another world is not dropped. Recording it is enough — the
   requirement is that a gap be **detectable**, which before this clause it was not.
 - A producer SHOULD declare its `resume_horizon` on the port (a), so a subscriber can tell before it
   binds whether resumption after a plausible outage is available to it at all.
@@ -2613,9 +2614,14 @@ Before it, two participants could implement every rule and still not hear each o
   `world`. Here, unlike in a query, a port that states no scope **fits** a stated `world`: the caller has named what it wants and the
   producer answers by what it sends. The grant is checked against that one world. A `subscribe:world/…` grant names no
   capability, so it carries no major and §4.4b does not apply to it: a `subscribe` without `version` goes from §4.4c(1) to (3).
-  Only material of that world is sent: a KGP record whose `world` it is, and an asset whose `source_world` it is or is stated as
-  `null` (KMI §2: generated, and so of no world). An asset whose `source_world` is missing is not sent, because
-  it may be of another. A profile
+  Only material of that world is sent:
+  - a KGP assertion or link whose `world` it is, and an entity record only where a record sent in the same pack names that entity;
+  - an asset whose `source_world` it is;
+  - an asset whose `source_world` is `null`, only where nothing ties it to another world: no asset in its KMI §3 lineage has another
+    `source_world`, and nothing it `attaches_to` is scoped to another. A film cut from another world's clips has
+    `null` and shows that world.
+
+  A producer that cannot tell does not send the asset, which includes one whose `source_world` is missing. A profile
   whose stream has no world, and which names its own operand, says what is granted instead.
 - An operand the provider **knows** and whose value is missing where it is required, or malformed, is refused
   `malformed-operand`. It is never ignored.

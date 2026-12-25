@@ -495,3 +495,27 @@ inheritance and §8.1's grades were attacked directly and **all held** — on a 
 written for. What broke was §3.1's sentence about them, §2's sentence about ports, §3.3's sentence
 about portability, and §4.1's sentence about rows. Six findings, **zero** model breaks, and every
 fold additive and KFT-only.
+
+## Re-run — KFT 0.9.0 (2026-12-25): count (iii) closes
+
+Walked by hand, by a reader who had not written the text, against each version of KFT 0.9.0 as it was corrected in
+review. No runner was involved. The encoding of this scenario predates 0.9.0 and asserts none of it. Both jobs of this leg were walked, and a third beside them: a question-answering
+job over `audio-text-to-text`, the row 0.8.0 added and nobody had walked.
+
+| Walk | Verdict | What it found, all corrected before the next walk |
+|---|---|---|
+| 1 | does not close | a question had no key in a row; nothing said which side of a row is the output; `records[]` was not required where it is needed |
+| 2 | does not close | packs beside the rows were priced as one sample each; text-only rows had no keys |
+| 3 | **closes** | lows only |
+| 4 | **closes** | lows only |
+
+| Delta | Now |
+|---|---|
+| AU-1 | gone: a row names `source` and `target`, or `asset`, `prompt` and `text` (§4.1) |
+| AU-2 | gone: §3.1 says which rows are pairs |
+| AU-3 | gone: ports that are otherwise equal are told apart by `shape` (§2), and the refusal can route (§8.1) |
+| AU-4 | gone: rows are counted, not the assets in them (§7) |
+| AU-5 | gone: a modality the target does not train is refused (§3.3.2) |
+| AU-6 | gone: full weights have a row (§5.3) |
+
+The `audio-text-to-text` row is therefore **exercised by a pass** and still not by an encoding (AUD-6's other half, downstream).
