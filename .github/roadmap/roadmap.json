@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T06:17:31+00:00",
+  "updated": "2026-12-25T06:21:20+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -92,7 +92,7 @@
       "wave": 1,
       "id": "receive-agora-proposals",
       "title": "Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6",
-      "status": "in-progress",
+      "status": "review",
       "category": "unblock",
       "source": "agora uncontracted-surfaces.md",
       "note": "Ruled 2026-12-25, proposal by proposal (docs/reference/owner-rulings.md). Done when: the accepted ones are folded in KCB 0.5.11, KCS 0.6.0 and KFT 0.9.1, and KCB's eighth count is walked clean twice by fresh readers.",
@@ -1651,6 +1651,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Second and third blind judges, at 55838b3: both 8.0 for the lowest page; corrected"
+        },
+        {
+          "at": "2026-12-25T06:21:20+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Third round at 621cf3f, two blind judges: seven of eleven pages at 9 for one, lowest 8.0 for both; corrected"
         }
       ]
     },

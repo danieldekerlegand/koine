@@ -50,8 +50,8 @@
     if (!found.length) { hits.append(el('p', {}, index.length ? 'Nothing matches. Try one word, or a spec and a section number.' : 'Loading…')); input.removeAttribute('aria-activedescendant'); return; }
     found.forEach(({ x, words }, i) => {
       const at = words.length ? Math.max(0, x.x.toLowerCase().indexOf(words[0]) - 50) : 0;
-      let snip = x.x.slice(at, at + 150); if (at) snip = `…${snip.replace(/^\S*\s/, '')}`; if (at + 150 < x.x.length) snip = `${snip.replace(/\s\S*$/, '')}…`;
-      const a = el('a', { href: root + x.u, id: `hit-${i}`, className: `x-${x.k.toLowerCase()}`, tabIndex: -1 }, el('b', {}, x.n ? `${x.k} §${x.n}` : x.k), el('span', {}, mark(x.t, words)), el('small', {}, mark(snip, words)));
+      let snip = x.x.slice(at, at + 150); if (at) snip = `…${snip.replace(/^\S*\s/, '')}`; if (at + 150 < x.x.length) snip = `${snip.replace(/\s\S*$/, '').replace(/[\s—∪,;:({\[-]+$/, '')}…`;
+      const a = el('a', { href: root + x.u, id: `hit-${i}`, className: `x-${x.k.toLowerCase()}`, tabIndex: -1 }, el('b', {}, x.n ? `${x.k} §${x.n}` : x.k), el('span', {}, mark(x.t.replace(/(\w)'(?=\w)/g, '$1’'), words)), el('small', {}, mark(snip, words)));
       a.setAttribute('role', 'option'); a.addEventListener('mousemove', () => pick(i)); a.addEventListener('click', () => dlg.close()); hits.append(a);
     });
     pick(0);
@@ -75,9 +75,10 @@
   const data = $('#rail-data') && JSON.parse($('#rail-data').textContent); let now = null;
   const line = 20 + parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 110);
   function spy() {
-    let cur = heads[0]; for (const h of heads) { if (h.getBoundingClientRect().top < line) cur = h; else break; }
-    if (!cur || cur === now) return; now = cur;
+    let cur = data || heads[0]?.getBoundingClientRect().top < line ? heads[0] : null; for (const h of heads) { if (h.getBoundingClientRect().top < line) cur = h; else break; }
+    if (cur === now) return; now = cur;
     links.forEach((a) => { a.classList.remove('on'); a.removeAttribute('aria-current'); });
+    if (!cur) return;
     let on = cur; while (on && !links.has(on.id)) on = heads[heads.indexOf(on) - 1];
     const a = on && links.get(on.id); const side = $('.side');
     if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'true'); if (side.scrollHeight > side.clientHeight) { const r = a.getBoundingClientRect(); const s = side.getBoundingClientRect(); if (r.top < s.top + 40 || r.bottom > s.bottom - 40) side.scrollTop += r.top - s.top - s.height / 2; } }

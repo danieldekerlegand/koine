@@ -1,8 +1,8 @@
 {
   "identifier": [
     "namespace",
-    "scope",
-    "world",
+    "kind",
+    "name",
     "kind",
     "name"
   ],
@@ -186,11 +186,11 @@
     "walkthrough-capability-bus": "One call, from finding a provider to reading its answer",
     "self-describing-participant": "What to put in your own repository so that others can find you",
     "promotability": "What each spec still needs before it can be ratified",
-    "upstream-standards": "Every outside standard koine uses, with the exact version",
+    "upstream-standards": "Every outside standard Koine uses, with the exact version",
     "owner-rulings": "Which proposals were accepted, which were not, and why",
-    "positioning": "What koine adds to A2A and MCP, and what it leaves to them",
-    "layer-claim": "The three things koine does that no neighbouring standard does",
-    "governance-taxonomy-map": "How koine measures up to an outside list of governance needs",
+    "positioning": "What Koine adds to A2A and MCP, and what it leaves to them",
+    "layer-claim": "The three things Koine does that no neighbouring standard does",
+    "governance-taxonomy-map": "How Koine measures up to an outside list of governance needs",
     "interop-trial": "Two systems built from the text alone, and where they disagreed",
     "implementability-audit": "What an outside implementer gets, and what was missing",
     "kcs-encoding-gate-verification": "What the machine-readable scenarios really test",
@@ -205,6 +205,13 @@
     "dead-code-inventory": "What looked unused, and what was removed",
     "dead-code-undecidable": "What could not be settled from this repository alone",
     "doc-drift-corrections": "Statements that had gone out of date, and their corrections",
-    "tasklist-ledger": "Every finished piece of planned work, with its commit"
+    "tasklist-ledger": "Every finished piece of planned work, with its commit",
+    "ECOSYSTEM": "Who plays which part, and how the parts connect",
+    "ROADMAP": "What is planned, in order",
+    "specs": "Versions, and how a spec gets ratified",
+    "scenarios": "How they are run, and what each run found",
+    "schemas": "Which schema checks what",
+    "registry": "How a name is added, and why it never changes",
+    "policy": "What the license classes and trust tiers decide"
   }
 }

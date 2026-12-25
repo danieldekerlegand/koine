@@ -223,7 +223,7 @@ function render(tokens, env) {
       t.attrSet('id', id);
       const n = text.match(/^(\d+(?:\.\d+)*)\.?\s+/);
       const label = plain(text);
-      env.here = { id, num: n?.[1], label: untag(env.name ? `${env.name}: ${label}` : label) };
+      env.here = { id, num: n?.[1], label: untag(env.name ? `${env.name}: ${label}` : label).replace(/\s*\((?:rationale|NORMATIVE|INFORMATIVE|informative)[^)]*\)\s*$/, '') };
       if (env.toc && t.tag !== 'h1') { const step = label.match(/^(?:Step|Job|Leg) (\w+)\s*[—:-]\s*(.+)/); env.toc.push({ id, level: Number(t.tag[1]), num: n?.[1] ?? step?.[1], title: step ? step[2].replace(/^\w/, (c) => c.toUpperCase()) : label.replace(/^(\d+(?:\.\d+)*)\.?\s+/, '') }); }
       if (n) env.sec = `${id}`;
       tokens[i + 1].isHeading = n?.[0];
@@ -246,7 +246,7 @@ function render(tokens, env) {
       }
     }
   }
-  return md.renderer.render(tokens, md.options, env).replace(/\s*\((NORMATIVE|INFORMATIVE)\b((?:(?!<\/?h\d)[\s\S])*?)\)(?=<\/h\d>)/g, (_, w) => ` <span class="nb">${w.toLowerCase()}</span>`).replace(/\s*\((NORMATIVE|INFORMATIVE)\)([.:]?)<\/strong>/g, (_, w, p) => `${p}</strong> <span class="nb">${w.toLowerCase()}</span>`);
+  return md.renderer.render(tokens, md.options, env).split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<[^>]*>)/).map((x, k) => (k % 2 ? x : x.replace(/(^|[\w)\]])'(?=s\b)/g, '$1’'))).join('').replace(/\s*\((NORMATIVE|INFORMATIVE)\b((?:(?!<\/?h\d)[\s\S])*?)\)(?=<\/h\d>)/g, (_, w) => ` <span class="nb">${w.toLowerCase()}</span>`).replace(/\s*\((NORMATIVE|INFORMATIVE)\)([.:]?)<\/strong>/g, (_, w, p) => `${p}</strong> <span class="nb">${w.toLowerCase()}</span>`);
 }
 const untag = (s) => s.replace(/\s*\((?:NORMATIVE|INFORMATIVE)\b[^)]*\)/, '').replace(/\s*\(\d+\.\d+\.\d+[^)]*\)$/, '');
 const raw = (html) => { const t = new Token('html_inline', '', 0); t.content = html; return t; };
@@ -311,7 +311,7 @@ ${body}
 </main>
 <footer class="foot">
   <p>Generated from <a class="out" href="${REPO}">the repository</a>, which is what counts. Apache-2.0.</p>
-  <p>Koine specifies. <a class="out" href="${AGORA}">agora</a> is the runtime that implements it, and its Studio can explore live participants.</p>
+  <p>Koine specifies. <a class="out" href="${AGORA}">Agora</a> is the runtime that implements it, and its Studio can explore live participants.</p>
 </footer>
 <dialog class="search" aria-label="Search">
   <form method="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 4 4"/></svg><input type="search" placeholder="A word, or a section: kcb 4.8" aria-label="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="hits"><button aria-label="Close search"><span class="esc">Esc</span><span class="x" aria-hidden="true">Close</span></button></form>
@@ -437,7 +437,7 @@ function docPage({ file, url, section, crumb, crumbUrl, extra = '', title: force
   deferred.push(() => shell({
     url, title: show, section: section === 'Decisions' ? 'Docs' : section, cls: 'doc plain', description: show,
     body: `<div class="cols"><div class="side"><p class="crumb"><a href="${rel(url, crumbUrl)}">← ${crumb}</a></p>${toc.length > 1 ? `<details class="toc" open><summary>On this page</summary>${tocHtml(toc, toc.length > 40 || section === 'Scenarios' ? 2 : 3)}</details>` : ''}</div>
-<article><header class="head"><p class="eyebrow">${section === 'Decisions' ? title.slice(0, 8) : esc(section === 'Scenarios' ? 'Scenario' : 'Document')}</p><h1>${esc(curl(show))}</h1>${extra || `<div class="tools"><a class="out" href="${sourceLink(file)}">Source</a></div>`}</header>
+<article><header class="head">${section === 'Scenarios' ? '' : `<p class="eyebrow">${section === 'Decisions' ? title.slice(0, 8) : 'Document'}</p>`}<h1>${esc(curl(show))}</h1>${extra || `<div class="tools"><a class="out" href="${sourceLink(file)}">Source</a></div>`}</header>
 <div class="prose">${html}</div></article></div>`,
   }));
   search.push({ k: section === 'Decisions' ? title.slice(0, 8) : section === 'Scenarios' ? 'Scenario' : 'Doc', n: '', t: show, u: url, x: plain(src).replace(/\s+/g, ' ').slice(0, 900) });
@@ -446,17 +446,21 @@ function docPage({ file, url, section, crumb, crumbUrl, extra = '', title: force
 }
 
 // scenarios
+/** How many findings a list such as "F–L, MT-1…MT-3" names. */
+const count = (s) => { const ord = (x) => (/^\d+$/.test(x) ? Number(x) : x.charCodeAt(0));
+  const n = s.split(/,\s*/).reduce((sum, r) => { const m = r.trim().match(/^(?:[A-Z]+-)?([A-Z]|\d+)(?:[…–/](?:[A-Z]+-)?([A-Z]|\d+))?$/); if (!m) fail(`a list of findings I cannot count: ${r}`); return sum + (m[2] ? ord(m[2]) - ord(m[1]) + 1 : 1); }, 0);
+  return `${n} finding${n === 1 ? '' : 's'}`; };
 const scenarioRows = tables('scenarios/README.md', '## The scenarios')[0].map(([file, tests, hunts, deltas, enc]) => {
   const f = `scenarios/${file.match(/\(([^)]+)\)/)[1]}`;
   const specs = SPECS.filter((s) => tests.includes(s.code)).map((s) => s.code);
   const [, lead, tail] = hunts.match(/\*\*(.+?)\*\*\s*(?:[—–-]\s*)?([\s\S]*)/) ?? [null, '', hunts];
-  return { file: f, url: urls.get(f), specs, lead: plain(lead), tail, deltas: plain(deltas).replace(/\s*✅/g, '').replace(/(\d|[A-Z])[…–/](?:[A-Z]+-)?(\w)/g, '$1 to $2'), run: enc.match(/kcs:[a-z0-9-]+/)?.[0] };
+  return { file: f, url: urls.get(f), specs, lead: plain(lead), tail, deltas: count(plain(deltas).replace(/\s*✅/g, '')), run: enc.match(/kcs:[a-z0-9-]+/)?.[0] };
 });
 for (const r of scenarioRows) { r.story = json('site/src/figures.json').scenarios[r.url.split('/').at(-2)] ?? fail(`site/src/figures.json has no line for ${r.url}`); }
 if (scenarioRows.length !== scenarioFiles.length) fail('scenarios/README.md and scenarios/*.md disagree');
 for (const row of scenarioRows) {
   const p = docPage({ file: row.file, url: row.url, section: 'Scenarios', crumb: 'All scenarios', crumbUrl: 'scenarios/',
-    extra: `<p class="lede">${esc(row.story)}</p><p class="tags">Tests ${row.specs.map((c) => specLink(row.url, byCode[c])).join(' ')}<a class="out" href="${sourceLink(row.file)}">Source</a></p><p class="when">Version numbers in the text are those of the day each part was written.</p>` });
+    extra: `<p class="lede">${esc(row.story)}</p><p class="tags">Tests ${row.specs.map((c) => specLink(row.url, byCode[c])).join(' ')}<a class="out" href="${sourceLink(row.file)}">Source</a></p><p class="when">First read against older versions of the specs. <a href="${rel(row.url, 'status/')}">Where they stand today</a>.</p>` });
   row.findings = p.toc.find((x) => /^Findings/.test(x.title))?.id;
   row.title = p.title.replace(/\s*\([^)]*\)\s*$/, '');
 }
@@ -466,10 +470,10 @@ for (const row of scenarioRows) {
     url, title: 'Scenarios', section: 'Scenarios', cls: 'wide', description: 'The end-to-end stories each spec has to survive.',
     body: `<header class="head"><h1>Thirteen stories, told to break things</h1>
 <p class="lede">Each scenario pushes concrete data through several participants and marks, step by step, what held and what broke. A spec is promoted only after it survives the scenarios that test it.</p></header>
-<div class="table" tabindex="0" role="region" aria-label="Scenarios and the specs they test"><table class="matrix"><thead><tr><th scope="col">Scenario</th>${SPECS.map((s) => `<th scope="col"><a class="tag t-${s.code.toLowerCase()}" href="${rel(url, s.url)}">${s.code}</a></th>`).join('')}<th scope="col">Findings raised</th></tr></thead><tbody>
-${scenarioRows.map((r) => `<tr><th scope="row"><a href="${rel(url, r.url)}">${esc(r.title)}</a><span>${esc(r.story)}</span></th>${SPECS.map((s) => `<td>${r.specs.includes(s.code) ? `<i class="dot t-${s.code.toLowerCase()}"><span class="vh">${s.code}</span></i>` : ''}</td>`).join('')}<td class="d"><a href="${rel(url, r.url)}${r.findings ? `#${r.findings}` : ''}">${esc(r.deltas)}</a></td></tr>`).join('\n')}
+<div class="table" tabindex="0" role="region" aria-label="Scenarios and the specs they test"><table class="matrix"><thead><tr><th scope="col">Scenario</th>${SPECS.map((s) => `<th scope="col"><a class="tag t-${s.code.toLowerCase()}" href="${rel(url, s.url)}">${s.code}</a></th>`).join('')}<th scope="col">What broke</th></tr></thead><tbody>
+${scenarioRows.map((r) => `<tr><th scope="row"><a href="${rel(url, r.url)}">${esc(curl(r.title))}</a><span>${esc(r.story)}</span></th>${SPECS.map((s) => `<td>${r.specs.includes(s.code) ? `<i class="dot t-${s.code.toLowerCase()}"><span class="vh">${s.code}</span></i>` : ''}</td>`).join('')}<td class="d"><a href="${rel(url, r.url)}${r.findings ? `#${r.findings}` : ''}">${esc(r.deltas)}</a></td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">Every scenario also exists as a machine-readable document that the runtime replays. <a href="${rel(url, 'docs/about-the-scenarios/')}">How they are run, and what each run found</a>. A finding is a place where a spec broke. Its letters say where it was found, and the scenario says what was done about it.</p>`.replace('Thirteen', scenarioRows.length === 13 ? 'Thirteen' : String(scenarioRows.length)),
+<p class="note">Every scenario also exists as a machine-readable document that the runtime replays. <a href="${rel(url, 'docs/about-the-scenarios/')}">How they are run, and what each run found</a>. A finding is a place where a spec broke. The scenario says what was done about each.</p>`.replace('Thirteen', scenarioRows.length === 13 ? 'Thirteen' : String(scenarioRows.length)),
   });
 }
 
@@ -489,12 +493,12 @@ const REFERENCE = [
 for (const d of docs) if (d.group === 'reference' && !REFERENCE.some(([, n]) => n.includes(basename(d.file, '.md')))) fail(`${d.file} has no group on the documents page: add it to REFERENCE in site/build.mjs`);
 {
   const url = 'docs/'; const about = json('site/src/figures.json').docs;
-  const entry = (d) => `<li><a href="${rel(url, d.url)}">${esc(curl(d.title.replace(/^Guide: p/, 'P').split(' — ')[0].replace(/koine$/, 'Koine')))}<small>${esc(about[basename(d.file, '.md')] ?? fail(`site/src/figures.json has no line for ${d.file}`))}</small></a></li>`;
-  const list = (g) => `<ul class="list">${docs.filter((d) => d.group === g).map((d) => `<li><a href="${rel(url, d.url)}">${esc(d.title)}</a></li>`).join('')}</ul>`;
+  const entry = (d) => `<li><a href="${rel(url, d.url)}">${esc(curl(d.title.replace(/^Guide: p/, 'P').split(' — ')[0].replace(/koine$/, 'Koine')))}<small>${esc(about[basename(d.file) === 'README.md' ? d.file.split('/')[0] : basename(d.file, '.md')] ?? fail(`site/src/figures.json has no line for ${d.file}`))}</small></a></li>`;
+  const list = (g) => `<ul class="list">${docs.filter((d) => d.group === g).map(entry).join('')}</ul>`;
   shell({ url, title: 'Docs', section: 'Docs', cls: 'wide', description: 'Guides, reference and decisions.',
     body: `<header class="head"><h1>Documents</h1><p class="lede">None of these binds an implementer. They explain the specs, record why they are as they are, and keep the evidence.</p></header>
 <div class="split"><section><h2>Start here</h2>${`<ul class="list big">${docs.filter((d) => ['guides', 'explanation'].includes(d.group)).map(entry).join('')}</ul>`}<h2>Overviews</h2>${list('overview')}</section>
-<section><h2 id="decisions">Decisions</h2><ul class="list">${adrs.map((d) => `<li><a href="${rel(url, d.url)}"><span class="n">${basename(d.file).slice(4, 8)}</span><span>${esc(curl(d.title))}<small><time>${d.date ?? ''}</time></small></span></a></li>`).join('')}</ul><p class="note">0002 to 0004 were about one deployment and are kept with it.</p></section>
+<section><h2 id="decisions">Decisions</h2><ul class="list">${adrs.map((d) => `<li><a href="${rel(url, d.url)}"><span class="n">${basename(d.file).slice(4, 8)}</span><span>${esc(curl(d.title))}<small>Accepted <time>${d.date ?? ''}</time></small></span></a></li>`).join('')}</ul><p class="note">0002 to 0004 were about one deployment and are kept with it.</p></section>
 <section>${REFERENCE.map(([h, names]) => `<h2>${h}</h2><ul class="list">${docs.filter((d) => d.group === 'reference' && names.includes(basename(d.file, '.md'))).map(entry).join('')}</ul>`).join('')}</section></div>` });
   shell({ url: 'decisions/', title: 'Decisions', section: 'Docs', cls: 'wide', description: 'Architecture decision records.',
     body: `<header class="head"><h1>Decisions</h1><p class="lede">Why the fabric is shaped the way it is: one record for each decision, with what was rejected.</p></header><ul class="list big">${adrs.map((d) => `<li><a href="${rel('decisions/', d.url)}"><span class="n">${basename(d.file).slice(4, 8)}</span>${esc(d.title)}</a></li>`).join('')}</ul>` });
@@ -520,13 +524,13 @@ function tsv(path) {
   const relHtml = domains.map((d) => `<section class="rels" data-domain="${d}"><h3 id="d-${d}">${NAMES[d] ?? d}</h3>${rels.filter((r) => r.domain === d).map((r) => {
     const roles = r.arg_roles.split('|'); const types = r.arg_types.split('|'); const q = equiv[r.relation];
     search.push({ k: 'Relation', n: '', t: r.relation, u: `${url}#r-${slugify(r.relation.replace(':', '-'))}`, x: r.description });
-    return `<div class="relrow" id="r-${slugify(r.relation.replace(':', '-'))}" data-text="${esc(`${r.relation} ${r.description} ${r.arg_roles} ${q ? short(q.property) : ''}`.toLowerCase())}"><p class="sig"><b>${esc(r.relation)}</b><span>(</span>${roles.map((x, i) => `<span class="arg">${esc(x)}<i>${esc(types[i])}</i></span>`).join('<span>, </span>')}<span>)</span></p><p>${mdInline(stop(r.description), env)}</p>${q || r.inverse || r.symmetric === 'true' ? `<p class="near">${[r.symmetric === 'true' ? 'Symmetric' : '', r.inverse ? `Inverse: ${esc(r.inverse)}` : '', q ? `${NEAR[q.match].replace(/^\w/, (c) => c.toUpperCase())} <a class="out" href="${esc(q.property)}">${esc(short(q.property))}</a>` : ''].filter(Boolean).join(' · ')}</p>${q?.note ? `<p class="near">${mdInline(stop(q.note), env)}</p>` : ''}` : ''}</div>`;
+    return `<div class="relrow" id="r-${slugify(r.relation.replace(':', '-'))}" data-text="${esc(`${r.relation} ${r.description} ${r.arg_roles} ${q ? short(q.property) : ''}`.toLowerCase())}"><p class="sig"><b>${esc(r.relation)}</b><span>(</span>${roles.map((x, i) => `<span class="arg">${esc(x)}<i>: ${esc(types[i])}</i></span>`).join('<span>, </span>')}<span>)</span></p><p>${mdInline(stop(r.description), env)}</p>${q || r.inverse || r.symmetric === 'true' ? `<p class="near">${[r.symmetric === 'true' ? 'Symmetric' : '', r.inverse ? `Inverse: ${esc(r.inverse)}` : '', q ? `${NEAR[q.match].replace(/^\w/, (c) => c.toUpperCase())} <a class="out" href="${esc(q.property)}">${esc(short(q.property))}</a>` : ''].filter(Boolean).join(' · ')}</p>${q?.note ? `<p class="near">${mdInline(stop(q.note), env)}</p>` : ''}` : ''}</div>`;
   }).join('')}</section>`).join('');
   const lic = json('policy/license-classes.json'); const tiers = json('policy/trust-tiers.json');
   const cols = (title, rows, spec) => `<div class="table" tabindex="0" role="region" aria-label="${title}"><table class="stack" role="table"><thead><tr role="row">${spec.map(([h]) => `<th scope="col" role="columnheader">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr role="row">${spec.map(([h, f]) => `<td role="cell" data-label="${h}">${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const toc = [['relations', 'Relations'], ...domains.map((d) => [`d-${d}`, NAMES[d] ?? d, 3]), ['modalities', 'Model modalities'], ['entity-types', 'Entity types'], ['media-types', 'Media types'], ['licenses', 'License classes'], ['trust', 'Trust tiers']].map(([id, title, level = 2]) => ({ id, title, level }));
   shell({
-    url, title: 'Registry', section: 'Registry', cls: 'doc', description: 'The shared vocabularies.',
+    url, title: 'Registry', section: 'Registry', cls: 'doc wide-reg', description: 'The shared vocabularies.',
     body: `<div class="cols"><div class="side"><details class="toc" open><summary>On this page</summary>${tocHtml(toc)}</details></div><article>
 <header class="head"><h1>The shared vocabulary</h1><p class="lede">When two participants use one of these names, they mean the same thing by it. A published signature never changes, because every claim that uses it is hashed over it.</p></header>
 <div class="prose reg"><h2 id="relations">Relations</h2>
@@ -561,7 +565,7 @@ for (const f of schemaFiles) {
   search.push({ k: 'Schema', n: '', t: d.title, u: url, x: plain(d.description ?? '').slice(0, 300) });
   shell({ url, title: d.title, section: 'Schemas', cls: `doc plain${fx ? ' with-eg' : ''}`, description: d.title,
     body: `<div class="cols"><div class="side"><p class="crumb"><a href="${rel(url, 'schemas/')}">← All schemas</a></p><details class="toc" open><summary>On this page</summary>${tocHtml(toc)}</details></div><article><header class="head"><p class="eyebrow">Schema</p><h1>${esc(d.title)}</h1><p class="lede">${mdInline(first(d.description ?? ''), env)}</p><div class="row"><details class="more"><summary>About this schema</summary><p>${mdInline((d.description ?? '').slice(first(d.description ?? '').length), env)}</p></details><a class="out" href="${sourceLink(f)}">Source</a></div></header><div class="prose">
-${d.properties ? `<h2 id="members">Members</h2>${props(d)}` : ''}${defs.length ? `<h2 id="defs">Definitions</h2>${defs.map(([k, v]) => `<h3 id="def-${esc(k)}">${esc(k)} <span class="ty">${ty(v)}</span></h3>${v.description ? `<p>${mdInline(codeify(v.description), env)}</p>` : ''}${props(v, 1)}`).join('')}` : ''}</div></article>${fx ? `<aside class="eg" aria-label="Example"><h2 id="example">Example</h2><div class="code"><pre tabindex="0"><code>${highlight(read(fx).trim(), 'json')}</code></pre></div></aside>` : ''}</div>` });
+${d.properties ? `<h2 id="members">Members</h2>${props(d)}` : ''}${defs.length ? `<h2 id="defs">Definitions</h2>${defs.map(([k, v]) => `<h3 id="def-${esc(k)}">${esc(k)} <span class="ty">${ty(v)}</span></h3>${v.description ? `<p>${mdInline(codeify(v.description), env)}</p>` : ''}${props(v, 1)}`).join('')}` : ''}</div></article>${fx ? `<aside class="eg" aria-label="Example"><h2 id="example">Example</h2><p>Hashes are shortened. <a class="out" href="${sourceLink(fx)}">The whole file</a></p><div class="code"><pre tabindex="0"><code>${highlight(JSON.stringify(JSON.parse(read(fx)), null, 2).replace(/((?:sha256|blake3)-[0-9a-f]{6})[0-9a-f]{20,}([0-9a-f]{4})/g, '$1…$2'), 'json')}</code></pre></div></aside>` : ''}</div>` });
 }
 shell({ url: 'schemas/', title: 'Schemas', section: 'Schemas', cls: 'wide', description: 'JSON Schema twins of the specs.',
   body: `<header class="head"><h1>Schemas</h1><p class="lede">The machine-readable twin of the prose, in JSON Schema 2020-12. Check your data against it in your own repository.</p></header><ul class="cards">${schemaList.map((s) => `<li><a href="${rel('schemas/', s.url)}"><b>${esc(s.title)}</b><span>${esc(plain(s.description).split(/(?<=[.:])\s/)[0].slice(0, 190))}</span></a></li>`).join('')}</ul>` });
@@ -586,9 +590,9 @@ const ratified = SPECS.filter((s) => s.status === 'ratified').length;
   const items = road.items ?? road.waves?.flatMap((w) => w.items) ?? [];
   const waves = [...new Set(items.map((i) => i.wave))].sort((a, b) => a - b).map((w) => { const its = items.filter((i) => i.wave === w); return { w, title: (road.waves ?? []).find((x) => (x.n ?? x.id ?? x.wave) === w)?.theme ?? `Wave ${w}`, done: its.filter((i) => i.status === 'done').length, all: its.length, open: its.filter((i) => i.status !== 'done') }; });
   shell({ url, title: 'Status', section: 'Status', cls: 'wide', description: 'What stands between each spec and ratification.',
-    body: `<header class="head"><h1>${ratified} of ${SPECS.length} specs are ratified</h1><p class="lede">All six are published and can be implemented today. A spec is ratified when a scenario has been read against it by hand without a finding, a machine-readable test of that scenario covers what it now says, and the owner promotes it. Those tests live in <a class="out" href="${AGORA}">agora</a>, the runtime that implements Koine.</p></header>
+    body: `<header class="head"><h1>${ratified} of ${SPECS.length} specs are ratified</h1><p class="lede">All six are published and can be implemented today. A spec is ratified when a scenario has been read against it by hand without a finding, a machine-readable test of that scenario covers what it now says, and the owner promotes it. Those tests live in <a class="out" href="${AGORA}">Agora</a>, the runtime that implements Koine.</p></header>
 <div class="standhead" aria-hidden="true"><span>Spec</span><span>Read by hand</span><span>What is left</span><span>Waits on</span></div>
-<ol class="stand">${SPECS.map((s) => `<li class="t-${s.code.toLowerCase()}"><div><h2><a href="${rel(url, s.url)}">${s.code} <small>${esc(s.version)}</small></a></h2><p>${esc(s.title)}, ${esc(s.status)}</p></div><div><h3>Read by hand</h3><p class="${today[s.code].hand === 'clean' ? 'ok' : 'part'}">${esc(today[s.code].hand.replace(/^\w/, (c) => c.toUpperCase()))}</p></div><div><h3>What is left</h3><p>${mdInline(today[s.code].left.replace(/^\w/, (c) => c.toUpperCase()), { file: s.file, url, code: s.code })}</p></div><div><h3>Waits on</h3><p>${esc(today[s.code].who.replace(/\b(koine|agora)\b|^\w/g, (c) => c[0].toUpperCase() + c.slice(1)))}</p></div></li>`).join('')}</ol>
+<ol class="stand">${SPECS.map((s) => `<li class="t-${s.code.toLowerCase()}"><div><h2><a href="${rel(url, s.url)}">${s.code} </a><small>${esc(s.version)} ${esc(s.status)}</small></h2><p>${esc(s.title)}</p></div><div><h3>Read by hand</h3><p class="${today[s.code].hand === 'clean' ? 'ok' : 'part'}">${esc(today[s.code].hand.replace(/^\w/, (c) => c.toUpperCase()))}</p></div><div><h3>What is left</h3><p>${mdInline(today[s.code].left.replace(/^\w/, (c) => c.toUpperCase()), { file: s.file, url, code: s.code })}</p></div><div><h3>Waits on</h3><p>${esc(today[s.code].who.replace(/\b(koine|agora)\b|^\w/g, (c) => c[0].toUpperCase() + c.slice(1)))}</p></div></li>`).join('')}</ol>
 <h2>Every release so far</h2>${timeline(url)}
 <h2>The work, wave by wave</h2><div class="waves">${waves.map((w) => `<section><h3>${esc(w.title)}</h3><p class="bar" role="img" aria-label="${w.done} of ${w.all} done"><i style="width:${(100 * w.done) / w.all}%"></i></p><p>${w.done} of ${w.all} done</p>${w.open.length ? `<ul>${w.open.map((i) => `<li><b class="st ${esc(i.status)}">${esc(i.status.replace('-', ' '))}</b> ${mdInline(i.title, { file: 'README.md', url })}</li>`).join('')}</ul>` : ''}</section>`).join('')}</div>
 <p class="note">The evidence for each line is in <a href="${rel(url, 'docs/promotability/')}">the promotability register</a>.</p>` });
