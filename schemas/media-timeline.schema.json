@@ -25,7 +25,7 @@
   "required": ["OTIO_SCHEMA", "tracks"],
   "not": {
     "required": ["fps"],
-    "$comment": "The rate is carried by each RationalTime / TimeRange (§4.1). A document-level `fps` is the deprecated EDL shape (§4.4 mapping table), not the canonical one."
+    "$comment": "The rate is carried by each RationalTime / TimeRange (§4.1). A document-level `fps` is the removed EDL shape (§4.4 mapping table), not the canonical one."
   },
   "additionalProperties": true,
   "$defs": {
