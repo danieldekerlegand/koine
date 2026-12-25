@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:38:54+00:00",
+  "updated": "2026-12-25T01:40:01+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -574,7 +574,7 @@
       "wave": 3,
       "id": "kcb-ma-14-16",
       "title": "One §3/§3.1(d) edit for MA-14/15/16, then re-run steps 5–7",
-      "status": "in-progress",
+      "status": "done",
       "category": "unblock",
       "source": "Phase F1",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -592,8 +592,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "count (iii) closes on the second walk"
+        },
+        {
+          "at": "2026-12-25T01:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "count (iii) closes again; second clean round"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:40:01+00:00"
     },
     {
       "wave": 3,
@@ -617,6 +625,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "port matching undefined for worlds, patterns and legs; corrected"
+        },
+        {
+          "at": "2026-12-25T01:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "count (i) closes on the third walk; lows only"
         }
       ]
     },
@@ -624,7 +639,7 @@
       "wave": 3,
       "id": "kcb-v-12-15",
       "title": "§7.1(d), §7.2 and §2/§7.3a edits (V-12…V-15)",
-      "status": "in-progress",
+      "status": "done",
       "category": "unblock",
       "source": "Phase F2",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -642,8 +657,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "count (ii) closes on the second walk"
+        },
+        {
+          "at": "2026-12-25T01:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "V-12..15 clean; count (ii) held by port findings filed on kcb-v16-ap10"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:40:01+00:00"
     },
     {
       "wave": 3,
@@ -667,6 +690,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "one harmless port hid an undeclared capability class; corrected"
+        },
+        {
+          "at": "2026-12-25T01:40:01+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "port found by a digest the same release may move; corrected"
         }
       ]
     },
@@ -692,6 +722,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "subscribe target and max_in_flight had no carrier; corrected"
+        },
+        {
+          "at": "2026-12-25T01:40:01+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 2,
+          "note": "subscribe world gate, candidate ports, coalescing basis; corrected"
         }
       ]
     },
@@ -699,7 +736,7 @@
       "wave": 3,
       "id": "kcb-ma-17-18",
       "title": "Name the fetch outcome field; KCB's own refusal minimum",
-      "status": "in-progress",
+      "status": "done",
       "category": "unblock",
       "source": "promotability item 8",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -717,8 +754,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "MA-17/18 do not reproduce; step 10 holds"
+        },
+        {
+          "at": "2026-12-25T01:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "count (vi) closes; second clean round"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:40:01+00:00"
     },
     {
       "wave": 3,
@@ -742,6 +787,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "second walk of 4.6: clean, declared residual only"
+        },
+        {
+          "at": "2026-12-25T01:40:01+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "applied contradicted 4.6(e); corrected"
         }
       ]
     },
@@ -767,6 +819,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "the later-pair rule could drop a restriction; removed"
+        },
+        {
+          "at": "2026-12-25T01:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "KMI (i) closes; first clean round"
         }
       ]
     },

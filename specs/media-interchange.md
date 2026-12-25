@@ -801,9 +801,9 @@ participant that **asserted** it:
   passed on with the `asserter` it came with, never with the sender's own id, and exact repeats are dropped. A
   value the envelope did not state is left out, and is not filled in. Two different pairs under one
   `asserter` are **both** sent, and (e) ranks them: they carry no time, so nobody but the asserter can say which is
-  current, and the order in which they arrived is not evidence. The asserter itself sends only the pair it now asserts, and a
-  holder that fetches from it replaces what it held under that name. A pair that was relaxed therefore reaches another
-  holder by a `fetch` from the asserter and by no other route.
+  current, and the order in which they arrived is not evidence. Of its **own** pairs the asserter itself sends only the one it now asserts, beside any
+  it holds from others, and a holder that fetches from the asserter replaces what it held under that name. A pair that was changed, relaxed or
+  tightened, therefore reaches a holder of a copy by a `fetch` from the asserter and by no other route.
 - **The result of (e)'s ranking is never sent.** On two axes it can be a pair nobody asserted, as it is in the
   example: `PROPRIETARY` from one and `local-only` from the other. That is right for deciding **this serve** and
   wrong as something to hand on, because no one could be asked to reconsider it and each hop could only

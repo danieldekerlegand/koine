@@ -1391,8 +1391,9 @@ What the document holds is fixed here.
 | `path` | `from` and `to`, each as `port` above | a chain between them, below |
 
 **Comparing two ports.** `media_types` and `types`: one value in common, where `image/*` stands for every
-`image/…`. `worlds` and `world_pattern`: at least one world id that both sides cover. `dialect`: equal, or the producing
-side is `grounding-only`, which every dialect can read. `shape`: equal. Any other member of a query's `port`: equal.
+`image/…`. `worlds` and `world_pattern`: at least one world id that both sides cover. `dialect`: equal, or the
+producing side, the port listed in `outputs` or `produces`, is of a lower tier (KGP §5: `grounding-only`, `horn-safe`, `full-prolog`), which a consumer of a higher one can
+read. `shape`: equal. Any other member of a query's `port`: equal.
 A query and a port are compared on what the query gives. An output and the input it is to **feed** (paths, below) are
 compared on `plane`, `media_types`, `types`, the world scope and `dialect`, and on `shape` for a knowledge port only, and there
 a member that **either** side leaves out does not stand in the way. `schema_id`, `payload_schema_id`, `cost`,
@@ -1705,7 +1706,9 @@ Normative:
   resume from; or (iii) refuse `resume-unsupported`. A producer that cannot resume is conformant; a
   producer that silently starts at now while a `resume` was asked for is **not**.
 - A subscriber that receives a delivery whose `basis` (KGP §6) it has not seen MUST NOT merge it
-  silently. It MUST resume (per this clause), or record the gap. Recording it is enough — the
+  silently. It MUST resume (per this clause), or record the gap. So that a lossless adaptation never looks like a gap,
+  a producer that coalesces gives each pack it sends the `basis` of the last pack it sent **on that stream**, and
+  accepts in `resume.after` any id it sent there within its `resume_horizon`. Recording it is enough — the
   requirement is that a gap be **detectable**, which before this clause it was not.
 - A producer SHOULD declare its `resume_horizon` on the port (a), so a subscriber can tell before it
   binds whether resumption after a plausible outage is available to it at all.
@@ -1942,7 +1945,7 @@ Normative:
   speaks for the whole leg (e), so where it is declared a port without one adds nothing. Where it is **not** declared,
   the call is `unknown` as well, unless **every** one of its ports declares a class: one harmless port is not
   a statement about the rest. A subscription is judged by the port it subscribes to and, where that port is a
-  capability's, by the capability as well. This is the fail-safe direction §4.2a took
+  capability's, by the capability as well: if either declares nothing, the subscription is `unknown`. This is the fail-safe direction §4.2a took
   for `volume`, for the same reason: a default that reads as benign converts a missing declaration into
   a silent grant, and here it would convert it into a silent grant of permanence.
 - `effect` is **not shape**. It sits **outside** the port's `schema_id` digest (§7.1) exactly as `cost`
@@ -2536,7 +2539,7 @@ Normative:
   ```
 
 - **An unparseable field is a malformed request, never an absent one.** A `KCB-Context` field that
-  fails RFC 9651 Dictionary parsing, or a member whose value is not a String, makes the request
+  fails RFC 9651 Dictionary parsing, a member whose value is not a String, or a name that is not a context key, makes the request
   malformed — RFC 9651 §4.2's second branch, chosen here over its first — and the provider MUST
   refuse it. Ignoring the field (the first branch) would drop a link target silently, which (b)
   forbids for a single key and could not sensibly permit for all of them.
@@ -2597,12 +2600,21 @@ Before it, two participants could implement every rule and still not hear each o
 - A capability's own input and output never hold these members, and a member found there is payload.
 - A participant that already carries an `invoke` over plain HTTP (§4.6(c)) has no place here for operands. KCB
   still defines no HTTP binding of `invoke`.
-- A `subscribe` that fits no port of the provider is refused `not-found`, and one that fits several `ambiguous`. The
-  provider does not choose. The port it is bound to is the one whose `volume` and `effect` are read.
+- **What a `subscribe` binds to.** Only ports a provider **emits** can fit: a capability's `outputs`, and a card's
+  top-level `produces`. Where the `subscribe` names a `capability`, its version is resolved first, by §4.4a to c as for an `invoke`,
+  and `resolved` is sent on the same terms. The caller's `port` is compared as §3.2 compares a query with a port, save that
+  `schema_id` decides only between ports that fit otherwise: it moves with a compatible release. A `subscribe` that fits no port
+  is refused `not-found`, and one that fits several `ambiguous`. The provider does not choose. The port it is
+  bound to is the one whose `volume` and `effect` are read.
+- **The world of a stream is stated.** Where `world` is absent and the bound port states exactly one world id, that is the
+  world. Where the port covers more than one or states no scope, a `subscribe` without `world` is refused `malformed-operand` with `operand`
+  `world`. The grant is checked against that one world, and nothing from another is sent on the stream. A profile
+  whose stream has no world, and which names its own operand, says what is granted instead.
 - An operand the provider **knows** and whose value is missing where it is required, or malformed, is refused
   `malformed-operand`. It is never ignored.
 - **`applied`** is the list of operand names the provider read and acted on. A provider that implements this section
-  MUST send it whenever the call carried operands. A name that is missing from it, or a missing list, means the
+  MUST send it whenever the call carried `kcb-operands`. It speaks of that member's names only and says nothing about `context`,
+  which is never acknowledged (§4.6(e)). A name that is missing from it, or a missing list, means the
   operand was **ignored**. Without it a checked plan and an unread one look the same.
 - A provider that receives an operand it does not know ignores it and MUST NOT refuse for that reason (§7.2). Two
   sections override this for a provider that knows them: §4.2b's limits, and `resume`, which is always answered
@@ -2641,7 +2653,7 @@ String parameter `key`, as in `KCB-Refused: context-refused;key="worldsim:produc
 | `no-satisfying-version` | §4.4c(1) | `published`: an array of the exact versions served |
 | `version-required` | §4.4c(3) | `published` |
 | `not-found` | §4 | — . No such capability, port or world here, or one that was removed |
-| `ambiguous` | above | `ports`: the ports that fit, each in §7.3g's form |
+| `ambiguous` | above | `ports`: the ports that fit, each in §7.3g's form, with the `name` and `version` of the capability where it belongs to one |
 | `malformed-operand` | above | `operand`: its name |
 | `policy` | KGP §7, in an `invoke` or `subscribe` | `gate`: `license`, `egress` or `tier` |
 | `no-grant` | §5 | — . No grant, one that is invalid, or one for another capability, world or verb |
@@ -2673,6 +2685,7 @@ not know as a refusal and nothing more. A profile's richer grades (KFT §8.1) tr
 | `removal` | producer → subscriber | `name`, `version`. The stream ends after it, with no further `ending` |
 | `entry_changed` | producer → subscriber | `changed[]`, and `name` and `version` (the new one) unless the port is a top-level one (§7.3g) |
 
+An operand in an `adjust` whose value is malformed is answered `cannot-honour`, with `null` for it in `limits`.
 A producer handles `adjust` frames in the order it receives them, so each `in_force` is the state after that frame.
 An `id` is used once per subscription. A producer that receives one again, whatever is in the frame, changes nothing
 and sends the same `answer` with the `in_force` of **now**, not of the first time.
@@ -2685,7 +2698,9 @@ and each of their counts walks it.
 ## 5. Trust & authorization
 
 - **Capability grants.** Invocation requires a capability token naming the granted verb + scope
-  — `invoke:compose`, `subscribe:world/consensus-reality`, `fetch:asset` (delta G). Grants are
+  — `invoke:compose`, `subscribe:world/refkb:world:consensus-reality`, `fetch:asset` (delta G). What follows
+  `subscribe:world/` is a whole KINP world id, compared as written with the world subscribed to; a bare world name names no
+  world and authorizes nothing. Grants are
   issued by the hosting org's governance (the control-plane host's workforce governance) and are
   **per-capability, per-world, and carry a spend ceiling** (`budget_units`, delta K), so a
   cross-participant chain (knowledge producer → media producer → paid model) cannot exceed the caller's authorized
@@ -3250,13 +3265,16 @@ media type, a manifest location (§2.2), an extension URI.
     { "frame": "entry_changed", "name": "watch", "version": "1.5.0", "changed": [
       { "operand": "binding", "value": { "tool": "watch_b" } },
       { "operand": "effect", "value": null,
-        "port": { "list": "outputs", "value": { "plane": "media", "media_types": ["audio/wav"], "schema_id": "sha256-…" } } } ] }
+        "port": { "list": "outputs", "bound_schema_id": "sha256-…",
+                  "value": { "plane": "media", "media_types": ["audio/wav"], "schema_id": "sha256-…" } } } ] }
     ```
 
     `port` is present when the operand is a port's, in the form §3.2 gives a port entry: the list it is in
     (`inputs`, `outputs`, `produces`, `consumes`) and the **port itself**, as on the card that carries the change. A
-    position in a list is not used, because the subscriber may hold the older card. It finds its port by
-    `schema_id`, which none of these operands moves, or by the port's shape members where there is none. `value` is
+    position in a list is not used, because the subscriber may hold the older card. The frame therefore
+    also carries, beside `value`, **`bound_schema_id`**: the `schema_id` the port had when this subscription was bound, where it
+    had one. The subscriber finds its port by that, or by the port's shape members where there is none. The release that moves an operand may
+    have moved the digest too. `value` is
     the operand whole, as on that card, and `null` where it is no longer declared, which reads as that
     operand's stated absence and never as *unchanged*. A port in a card's top-level `produces` or `consumes` belongs to
     no capability, so it has no `version` to bump and the frame carries neither `name` nor `version`. For such a
