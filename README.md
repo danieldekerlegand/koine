@@ -9,7 +9,7 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**19 of 53 items done** — 10 todo · 2 in-progress · 14 review · 6 decision owed · 1 blocked · 1 parked · 19 done. *Updated 2026-12-25 01:42.*
+**19 of 53 items done** — 10 todo · 2 in-progress · 14 review · 6 decision owed · 1 blocked · 1 parked · 19 done. *Updated 2026-12-25 01:44.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="19 of 53 items done">
 
@@ -79,7 +79,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 3 | `kgp-extend-worlds` | worlds-to-fabric: literal-typed claim, untyped refusal, reproduction, multi-class legs<br>*Scenario half written and walked (five legs, e2e-worlds-to-fabric, KGP 0.8.0 section). What remains is the downstream encoding, agora's, and nobody has taken it* | review | unblock | Phase 1 KGP 0.7.0 |
 | 3 | `aud-4-lugh` | lugh adopts the audio rows | parked | unblock | Phase F3 |
 | 3 | `upstream-sweep` | Quarterly upstream-standards sweep was due 2026-11-13; RFC 8785 and 3986 errata unread (errata.rfc-editor.org not allowed)<br>*Swept from published packages and search. F-2 closed; F-3 (C2PA 2.3) and F-4 (SPDX 3.29.0) open. Unread: hosts not allowed here* | review | fix | found by koine-main |
-| 3 | `kcb-stream-world` | What a world-scoped stream may send, and its basis chain (KCB §4.7, §4.2c)<br>*Done when: P1-P3 are folded in KCB 0.5.10 and counts (ii) and (iv) close on two walks in a row by a fresh reader.* · rounds 6 | in-progress | fix | found by koine-main |
+| 3 | `kcb-stream-world` | What a world-scoped stream may send, and its basis chain (KCB §4.7, §4.2c)<br>*Done when: P1-P3 are folded in KCB 0.5.10 and counts (ii) and (iv) close on two walks in a row by a fresh reader.* · rounds 6 → 6 | in-progress | fix | found by koine-main |
 | 4 | `gov-1-3` | Grant withdrawal/expiry, gate audit records, a replay guarantee (GOV-1…3) | todo | feature | governance-taxonomy-map |
 | 4 | `governance-contract` | Voting and escalation behaviour gets a contract (cuneiform has none to implement) | todo | feature | rosetta COMPETITORS (koine) |
 | 4 | `lifecycle-relations` | A scenario exercising retracts / supersedes / retrains | todo | feature | ROADMAP wishlist |

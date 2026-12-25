@@ -1706,11 +1706,14 @@ Normative:
   resume from; or (iii) refuse `resume-unsupported`. A producer that cannot resume is conformant; a
   producer that silently starts at now while a `resume` was asked for is **not**.
 - A subscriber that receives a delivery whose `basis` (KGP §6) it has not seen MUST NOT merge it
-  silently. It MUST resume (per this clause), or record the gap. So that a lossless adaptation never looks like a gap,
-  a producer that coalesces, or that sends only the part of a pack that is of the subscribed world, gives each pack it sends the `basis` of the last pack it sent **on that stream**, and
-  accepts in `resume.after`, where it can resume at all, any id it sent there within its `resume_horizon`. After a **drop** the chain must show it: the
-  next pack's `basis` is the id of the last pack that was dropped, which the subscriber has not seen. What is
-  withheld because it is of another world is not dropped. Recording it is enough — the
+  silently. It MUST resume (per this clause), or record the gap. So that nothing looks like a gap that is
+  not one, **the chain is the stream's own**. Where what a producer sends differs from its own chain, because it
+  coalesces or because it withholds anything as being of another world, whole packs included, the `basis` of each pack is
+  the last pack it sent **on that stream**. The first pack has none sent before it: after a `resume` that was honoured its `basis` is
+  `resume.after`; otherwise the producer starts with a snapshot, or with a delta whose `basis` the subscriber reads as its starting
+  point and not as a gap. A producer that can resume accepts in `resume.after` any id it sent within its `resume_horizon` to the same
+  subscriber for the same port and world, on this stream or an earlier one. After a **drop** the chain must show it: the next pack's `basis` is the id of
+  the last pack that was dropped, which the subscriber has not seen. What is withheld as being of another world is not dropped. Recording it is enough — the
   requirement is that a gap be **detectable**, which before this clause it was not.
 - A producer SHOULD declare its `resume_horizon` on the port (a), so a subscriber can tell before it
   binds whether resumption after a plausible outage is available to it at all.
@@ -2614,14 +2617,18 @@ Before it, two participants could implement every rule and still not hear each o
   `world`. Here, unlike in a query, a port that states no scope **fits** a stated `world`: the caller has named what it wants and the
   producer answers by what it sends. The grant is checked against that one world. A `subscribe:world/…` grant names no
   capability, so it carries no major and §4.4b does not apply to it: a `subscribe` without `version` goes from §4.4c(1) to (3).
-  Only material of that world is sent:
-  - a KGP assertion or link whose `world` it is, and an entity record only where a record sent in the same pack names that entity;
+  Only material of that world is sent, and **a producer that cannot show that a thing may be sent does not send it**:
+  - a KGP assertion or link whose `world` it is. It is sent whole, with any id of another world it names;
+  - an entity record only where a record sent in the same pack names that entity **and** its id is not scoped to another world,
+    since `fields` describes it;
+  - an element of a pack's `provenance` only where the `prov` of a record sent in the same pack names it;
   - an asset whose `source_world` it is;
-  - an asset whose `source_world` is `null`, only where nothing ties it to another world: no asset in its KMI §3 lineage has another
-    `source_world`, and nothing it `attaches_to` is scoped to another. A film cut from another world's clips has
-    `null` and shows that world.
+  - an asset whose `source_world` is `null`, only where everything it came from is of this world or of none: every asset in its KMI
+    §3 lineage, everything it `attaches_to`, and **everything the run in its `produced_by` consumed**, knowledge included. A film cut from
+    another world's clips has `null` and shows that world, and so does a reading of its script. An asset whose `source_world` is missing is
+    not sent.
 
-  A producer that cannot tell does not send the asset, which includes one whose `source_world` is missing. A profile
+  A profile
   whose stream has no world, and which names its own operand, says what is granted instead.
 - An operand the provider **knows** and whose value is missing where it is required, or malformed, is refused
   `malformed-operand`. It is never ignored.
