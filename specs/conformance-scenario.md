@@ -39,7 +39,7 @@ define the console UI, transport internals (that's MCP/A2A + KCB), or payload fo
   "kcs_version": "0.5.0",
   "id":    "kcs:worlds-to-fabric",
   "title": "Fiction stays uncontaminated across the media→knowledge bridge",
-  "timeout_ms": 120000,                     // scenario-level liveness bound (delta P)
+  "timeout_ms": 120000,                     // REQUIRED: scenario-level liveness bound (delta P)
   "settle_ms": 5000,                        // OPTIONAL: how long the log stays open after the last step (§4)
   "participants": [                         // capability providers, by KINP identity (KCB §2)
     { "identity": "refkb:agent:resolver",      "planes": ["knowledge"] },
@@ -194,7 +194,7 @@ guard checks its examples and is not one.
 
 0. **Check the document**, before anything is contacted: that every step type, predicate, operand count and named value is
    one its `kcs_version` has, or an extension this runner declares (§7 question 1); that every `${…}`, `after` and step operand names a step or a declared entry; that an amount
-   states its unit, in a document of 0.5.0 or later; that every artefact has the hash given; and whatever else a section calls
+   states its unit and the scenario its `timeout_ms`, in a document of 0.5.0 or later; that every artefact has the hash given; and whatever else a section calls
    `broken`. A predicate the runner does not have is reported by name as **not supported here**, so that a reader can tell it
    from a mistake in the document. If one of these is wrong the result is **`broken`**, a third
    overall result beside green and red. The report names what is wrong and holds no assertion results. Anything that shows only while running is a
@@ -208,7 +208,7 @@ guard checks its examples and is not one.
    **A step that fails does not stop the run (NORMATIVE).** The steps after it run as they would have, in `setup`, `steps` and `teardown` alike.
    A step, an `assert` included, that uses a `${…}` with no value is not run and has failed, and that is its end. `after` waits for a step to **end**, whether or not it
    succeeded. When the scenario's `timeout_ms` is spent, the steps still running have timed out and those not started are not run and have failed. `teardown`
-   always runs, outside that bound, each of its steps under its own `timeout_ms`. An `assert` that needs no such value is still evaluated.
+   always runs, outside that bound, each of its steps under its own `timeout_ms`, or under one as long as the scenario's where it has none. An `assert` that needs no such value is still evaluated.
 3. **Evaluate** every `assert` **once, after the last step of the document, `teardown` included, has ended, against the whole log**,
    wherever among the steps it is written. The log closes when the last step ends, or after the scenario's
    `settle_ms`, an OPTIONAL top-level integer, if it has one. That time is outside `timeout_ms`. What arrives later is not in the run, and an
@@ -297,7 +297,9 @@ four planes:
   one the row for that `kind` lists. `normalizes_to(claim, hash)` derives the claim's id under KGP §3 as of
   **0.8.1**, and compares it with the bare `sha256-<hex>`. It is KGP §3.3's test vector
   in executable form. The three read nothing but the artefact, so §5.1 does not reach them.
-- **Liveness/timing:** `completes(step)`, `always_completes(scenario)` (the zero-spend property).
+- **Liveness/timing:** `completes(step)` holds where the step was run and ended before its time was spent, whatever came of it, a refusal included. A step that was not
+  run did not complete. `always_completes(scenario)` (the zero-spend property) holds where that is true of every step but the `assert`s, `teardown` included, and
+  the scenario's `timeout_ms` was not spent.
 - **Determinism/invariants:** `structure_matches(a, b, [invariant, …])` — two generated outputs may differ in bytes and
   content, and the **named** invariants are the same. What each name compares is §5.2's. This predicate MUST NOT
   be interpreted as byte equality.
