@@ -268,7 +268,8 @@ segments, and it writes the present spelling into every record it mints. A claim
 merges the two.
 
 The machine-readable twin is [`../schemas/finetune-job.schema.json`](../schemas/finetune-job.schema.json)
-(draft-2020-12), which sits alongside its `$ref`ed
+(JSON Schema draft 2020-12, pinned in
+[`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md)), which sits alongside its `$ref`ed
 [`../schemas/dataset-jsonl-header.schema.json`](../schemas/dataset-jsonl-header.schema.json) and
 [`../schemas/provenance.schema.json`](../schemas/provenance.schema.json), and is validated **downstream** per
 [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) (koine specifies, implementers

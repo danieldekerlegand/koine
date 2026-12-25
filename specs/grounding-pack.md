@@ -119,7 +119,7 @@ pack's world scope and dialect tier decide whether it may be loaded at all.
 
 - `manifest.created` is a clock reading, and `manifest.signing` is made over the `pack_id`.
   `manifest.counts` (the rows of `entities`, `assertions` and `links`, after identical rows are
-  dropped; `provenance` is not counted) and `manifest.license_policy` (each `license` value present, with
+  dropped; `provenance` is not counted) and `manifest.license_policy` (over the same records: each `license` value present, with
   the number of entity, assertion and link records carrying it) restate the records. Both are
   required, and a consumer MUST check them against the records and reject the pack, with a report, on a mismatch.
 - `producer` says who shipped the pack. It is **not** authenticated by the `pack_id`; a signature
@@ -778,7 +778,7 @@ producer omits it.
 | 5 | `object` | `object` | argument 2, in its §3.2 canonical form; a string argument keeps rule 5's quotes and escapes |
 | 6 | `confidence` | `confidence` | decimal (§3.2 rule 5) |
 | 7 | `valid_start` | `valid_time.start` | date/time |
-| 8 | `valid_end` | `valid_time.end` | date/time. Where exactly one of 7 and 8 is empty it reads `null`, an open side; where both are, the record has no `valid_time` |
+| 8 | `valid_end` | `valid_time.end` | date/time. Where exactly one of 7 and 8 is empty, that cell stays empty and the JSON value is `null`, an open side; where both are, the record has no `valid_time` |
 | 9 | `embedding_model` | `embedding_model` | CURIE |
 | 10 | `embedding` | `embedding` | JSON array |
 | 11 | `prov_agent` | `prov.agent` | CURIE |

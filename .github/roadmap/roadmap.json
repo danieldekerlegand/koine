@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 0.3.8, KCS 0.5.0, KFT 0.8.1), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:14:38+00:00",
+  "updated": "2026-12-25T01:19:46+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -416,10 +416,10 @@
       "wave": 2,
       "id": "imp-gaps",
       "title": "Remaining IMP-6/10/11/13/16/17/18 and INT-4/9/10/11 gaps",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "both audit docs",
-      "note": "Done when: IMP-6, 10, 11, 13, 17, 18 and INT-4, 10, 11 are closed on the record and IMP-16 is disposed of",
+      "note": "Five rounds; the last is clean (9/0/0), one more clean read would close it.",
       "rounds": [
         {
           "at": "2026-12-24T09:51:41+00:00",
@@ -448,6 +448,13 @@
           "blockers": 1,
           "majors": 1,
           "note": "Fresh critic at b7a2c6d: finetune-job id spellings undefined; symmetric 0.7.x packs wrongly failed. Fixed"
+        },
+        {
+          "at": "2026-12-25T01:19:46+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fresh critic at cad529e"
         }
       ]
     },
@@ -481,10 +488,10 @@
       "wave": 2,
       "id": "uri-w3id",
       "title": "koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "rosetta DECISIONS D15",
-      "note": "Done when: no koine-minted IRI or schema id stands on koine.dev or koine.ecosystem outside a stated dual-read window or a historical record, and external standards are pinned",
+      "note": "Five rounds at the cap. IRIs are settled; every round found another unpinned standard. Last one (JSON Schema) fixed and not re-read.",
       "rounds": [
         {
           "at": "2026-12-24T09:51:41+00:00",
@@ -513,6 +520,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at b7a2c6d: SHA-256 and BLAKE3 unpinned. Fixed"
+        },
+        {
+          "at": "2026-12-25T01:19:46+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Fresh critic at cad529e: JSON Schema dialect had no pin row. Fixed"
         }
       ]
     },
@@ -520,7 +534,7 @@
       "wave": 2,
       "id": "readme-two-company",
       "title": "README states the two-company interop framing",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "rosetta DECISIONS (koine)",
       "note": "Done when: README names both companies, says why the edge between them needs a contract, and stays role-scoped. Already on the page; needs a reader to confirm",
@@ -545,8 +559,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Fresh critic at b7a2c6d"
+        },
+        {
+          "at": "2026-12-25T01:19:46+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fresh critic at cad529e"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:19:46+00:00"
     },
     {
       "wave": 3,
@@ -865,6 +887,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at b7a2c6d: schema accepted ids of the wrong kind. Fixed"
+        },
+        {
+          "at": "2026-12-25T01:19:46+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fresh critic at cad529e"
         }
       ]
     },

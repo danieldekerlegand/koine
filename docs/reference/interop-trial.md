@@ -695,7 +695,7 @@ visibly.
 | **IMP-7** (no activity-id minting rule) — **closed 2026-09-12** by KINP 0.5.0 §3.1 | confirmed — `analyzer:run/1a2b` was copied from an example because there is no rule |
 | **IMP-8** ✅ (`csid`'s literal `cs:`) | confirmed — 0 of 3 spec-faithful entity ids admitted |
 | **IMP-9** ✅ (two provenance envelopes) | confirmed — key intersection 0 |
-| **IMP-11** (no knowledge-plane fixture) | confirmed, and this trial did not close it: the pack above **cannot** be checked in under `schemas/fixtures/` because it fails `grounding-pack.schema.json`, which is IMP-8 and IMP-9 restated as a build error |
+| **IMP-11** ✅ (no knowledge-plane fixture) | confirmed, and this trial did not close it: the pack above **cannot** be checked in under `schemas/fixtures/` because it fails `grounding-pack.schema.json`, which is IMP-8 and IMP-9 restated as a build error |
 | **IMP-15** ✅ (egress class has no registry column) | confirmed — A9 is conformant-by-vacuum |
 | **IMP-16** (no runnable conformance suite) | confirmed, and extended: the gap is not only the console. See INT-11 |
 

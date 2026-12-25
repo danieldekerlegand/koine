@@ -9,9 +9,9 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 0.3.8, KCS 0.5.0, KFT 0.8.1), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**10 of 52 items done** — 24 todo · 5 in-progress · 5 review · 6 decision owed · 1 blocked · 1 parked · 10 done. *Updated 2026-12-25 01:14.*
+**11 of 52 items done** — 24 todo · 2 in-progress · 7 review · 6 decision owed · 1 blocked · 1 parked · 11 done. *Updated 2026-12-25 01:19.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="10 of 52 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="11 of 52 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -23,13 +23,13 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 
 
 **Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs
 
-**Recently done:** `kgp-projection-records` (2026-12-24) · `kft-dep-repin` (2026-12-24) · `kgp-predicate-iri` (2026-12-24) · `kinp-external-ids` (2026-12-24) · `kgp-number-jcs` (2026-12-24)
+**Recently done:** `readme-two-company` (2026-12-25) · `kgp-projection-records` (2026-12-24) · `kft-dep-repin` (2026-12-24) · `kgp-predicate-iri` (2026-12-24) · `kinp-external-ids` (2026-12-24)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The last folds and version bumps | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Ratification, agora's proposals, profile reframings | <img src=".github/roadmap/wave-1.svg" width="220" alt="0 of 7"> 0 / 7 |
-| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="5 of 14"> 5 / 14 |
+| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="6 of 14"> 6 / 14 |
 | 3 | Folds to promotability | The spec edits each Candidate needs before a gate re-run | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 15"> 0 / 15 |
 | 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 9"> 0 / 9 |
 | 5 | Spec browser | A generated static site, judged until wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 2"> 0 / 2 |
@@ -56,14 +56,14 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.9, KMI 
 | 2 | `imp-blocking-encoding` | Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2)<br>*Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.* · rounds 7 → 7 → 9 → 7 → 8 | review | fix | implementability-audit §3.1–3.2 |
 | 2 | `imp-blocking-schema` | csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15)<br>*Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.* · rounds 8 → 7 → 9 → 8 → 8 | review | fix | implementability-audit §3.4, §3.6 |
 | 2 | `int-pack-shape` | Entity record shape, pack_id clock in the hash, undefined ⊕ (INT-5/6/7)<br>*Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.* · rounds 7 → 8 → 9 → 8 → 8 | review | fix | interop-trial §4 |
-| 2 | `imp-gaps` | Remaining IMP-6/10/11/13/16/17/18 and INT-4/9/10/11 gaps<br>*Done when: IMP-6, 10, 11, 13, 17, 18 and INT-4, 10, 11 are closed on the record and IMP-16 is disposed of* · rounds 7 → 5 → 7 → 6 | in-progress | fix | both audit docs |
+| 2 | `imp-gaps` | Remaining IMP-6/10/11/13/16/17/18 and INT-4/9/10/11 gaps<br>*Five rounds; the last is clean (9/0/0), one more clean read would close it.* · rounds 7 → 5 → 7 → 6 → 9 | review | fix | both audit docs |
 | 2 | `kft-dep-repin` | KFT header pins are stale on 4 of 5 planes<br>*Done when: KFT's five pins name current versions and every cited section has been re-read, with what moved recorded* · rounds 9 → 9 | done | fix | ROADMAP KFT row |
-| 2 | `uri-w3id` | koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions<br>*Done when: no koine-minted IRI or schema id stands on koine.dev or koine.ecosystem outside a stated dual-read window or a historical record, and external standards are pinned* · rounds 9 → 8 → 7 → 8 | in-progress | fix | rosetta DECISIONS D15 |
-| 2 | `readme-two-company` | README states the two-company interop framing<br>*Done when: README names both companies, says why the edge between them needs a contract, and stays role-scoped. Already on the page; needs a reader to confirm* · rounds 9 → 8 → 9 | in-progress | fix | rosetta DECISIONS (koine) |
+| 2 | `uri-w3id` | koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions<br>*Five rounds at the cap. IRIs are settled; every round found another unpinned standard. Last one (JSON Schema) fixed and not re-read.* · rounds 9 → 8 → 7 → 8 → 7 | review | fix | rosetta DECISIONS D15 |
+| 2 | `readme-two-company` | README states the two-company interop framing<br>*Done when: README names both companies, says why the edge between them needs a contract, and stays role-scoped. Already on the page; needs a reader to confirm* · rounds 9 → 8 → 9 → 9 | done | fix | rosetta DECISIONS (koine) |
 | 2 | `kgp-predicate-iri` | KGP 4.1: no rule gives a registry relation its IRI in the RDF projection<br>*Done when: KGP 4.1 gives every registry relation one reversible IRI* · rounds 9 → 9 | done | fix | found by koine-main |
 | 2 | `kinp-external-ids` | KINP 4.4: an external authority's id has three spellings (wikidata:Q517, wikidata:ent:Q517, lowercased), so three claim ids<br>*Done when: KINP fixes one spelling for an external authority's id and every use in the tree follows it* · rounds 9 → 9 | done | fix | found by koine-main |
 | 2 | `kgp-projection-records` | KGP 4.1 annotates one triple per claim, so two records of one claim lose their pairing; give each record a node and a term for its id<br>*Done when: 4.1 keeps two records of one claim apart and names a term for a record's id* · rounds 8 → 9 → 9 | done | fix | KGP 0.8.0 critic round 1 |
-| 2 | `kft-kind-segments` | KFT, and one agent field, use id kinds KINP 3.1 does not have: refkb:model:…, provider:org:…, kgp:pack:…<br>*Done when: every id KFT, its schema and its fixture show is admitted by the plane that defines it, with the old spellings readable for a stated window* · rounds 7 → 7 → 7 | in-progress | fix | found by koine-main, KINP 0.6.0 fold |
+| 2 | `kft-kind-segments` | KFT, and one agent field, use id kinds KINP 3.1 does not have: refkb:model:…, provider:org:…, kgp:pack:…<br>*Done when: every id KFT, its schema and its fixture show is admitted by the plane that defines it, with the old spellings readable for a stated window* · rounds 7 → 7 → 7 → 9 | in-progress | fix | found by koine-main, KINP 0.6.0 fold |
 | 3 | `kcb-ma-14-16` | One §3/§3.1(d) edit for MA-14/15/16, then re-run steps 5–7 | todo | unblock | Phase F1 |
 | 3 | `kcb-mt-2-3` | Path request/result shape and named resolved major (MT-2/MT-3) | todo | unblock | Phase F2 |
 | 3 | `kcb-v-12-15` | §7.1(d), §7.2 and §2/§7.3a edits (V-12…V-15) | todo | unblock | Phase F2 |

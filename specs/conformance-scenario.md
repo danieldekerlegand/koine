@@ -132,15 +132,17 @@ rules a static check cannot see, and a runner that reports `holds` is reporting 
 | KGP§2 | the published schema, over the JSON twin where the pack is TSV; every relation in the list §2 puts it in |
 | KGP§2.1 | `pack_id` recomputes; `worlds`, the counts §2.1 names in `manifest.counts`, and `manifest.license_policy`, match the records |
 | KGP§2.2 | a symmetric pair is in sorted order; `provenance.confidence`, where present, equals the record's |
-| KGP§3 | every argument is one its type and KINP §3.5 admit, every claim id re-derives, and every link whose world §4.2's *Verification* can derive has that world. The world of a `retracts` or `supersedes` is **not** tested, because the claim it names is usually in another pack |
+| KGP§3 | the world and every argument is one its type and KINP §3.5 admit, every claim id re-derives, and every link whose world §4.2's *Verification* can derive has that world. The world of a `retracts` or `supersedes` is **not** tested, because the claim it names is usually in another pack |
 | KGP§4.2 | nothing §4.2 calls malformed for the encoding at hand; for TSV, the bytes are the canonical ones |
 | KGP§5 | `dialect` is the tier §5 requires a producer to declare, whatever a consumer may tolerate |
 | KGP§7.1 | every `license` is an identifier the policy file lists under a class, and a `US-GOV-PD` record has the `source_url` that file's rules require |
 | KGP§7.2 | no record is `local-only`, unless `boundary` says otherwise (below) |
-| KFT§3 | the published schema; every KINP id in the manifest is of the kind KFT §3 gives its field and is spelled as KINP §3.5 requires, so an escape for a character that needs none is a violation |
+| KFT§3 | the published schema; every id KFT §3 lists as a KINP id is of the kind it gives that field and is spelled as KINP §3.5 requires, so an escape for a character that needs none is a violation. What a dataset header carries in its own `provenance` is the emitter's and is not tested |
 | KFT§3.1 | `modality` and `method` are published tokens. A combination is violated only where KFT §3.1 names it as incompatible (`dpo` with `text-to-image`); the table's `method` column is what is typical, and the rest is each provider's admission check |
 
 For the other kinds a document shape is the published schema in [`../schemas/`](../schemas/) and nothing more.
+The schemas are JSON Schema draft 2020-12, pinned in
+[`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md).
 
 **Which version governs.** The one the artefact declares (`kgp_version`, `kft_version`), so an older pack is
 held to the rules it was built under. **A reading window is the consumer's, not the producer's**: where the
@@ -154,7 +156,7 @@ they test. KGP§2 is the schema alone. KGP§3 is one test: the hash in `id` is S
 from the record's cells, after sorting a symmetric pair and writing a literal argument the way §3.2 rule 5
 says, unless it is already written so. Identifiers, the world and the relation's name go in as they stand, and their spelling is not judged. A
 pack using a relation the runner's registry lacks is treated as below, and a pack whose records do not carry the four claim cells is `not-evaluated`. KGP§7.1 and §7.2 are tested
-as above, against the runner's current policy file.
+as above, a record with no `license` being a violation of §7.1, against the runner's current policy file.
 
 **The result.** For each clause, one of four, with a reason and, for a violation, where:
 
