@@ -13,6 +13,8 @@ vocabulary.
 ## What does NOT belong here
 - Application/runtime code. Koine is contracts only ("dumb pipes, smart endpoints"). Each
   participant implements Koine specs in its own repo.
+- `site/` is the one generator here, by the owner's ruling (`docs/reference/owner-rulings.md`): it builds a reading site from the specs alone, nothing depends
+  on it, and where they differ the repository is right. `cd site && npm ci && npm run build && npm run check`.
 - Anything specific to one participant or one deployment — that lives in that participant's repo.
 - **Instance data, as opposed to contract shape.** A schema's keys/patterns/enums are shape and
   belong here; a topology, a bridge/predicate mapping, a deployment's node/edge ontology, an
@@ -162,7 +164,7 @@ vocabulary.
   schema twin and golden fixture moved with KFT and `finetune-job.schema.json`'s `kinpId` **pattern
   deliberately not tightened** to §3.1's charset (a KINP id may be world-scoped, so the third group
   must stay permissive; enforcing the full grammar is a KINP-side artifact, not opened here).
-- `specs/grounding-pack.md` — KGP 0.8.1, **candidate** (ratified 2026-08-28 at 0.5.2; demoted again 2026-09-12 by the `arg_types` fold near the end of this bullet; 0.6.1, 0.7.0 — the licence-class fold — and 0.8.0 — the claim-identity fold, with 0.8.1 — close this bullet). Knowledge data plane; normative §3
+- `specs/grounding-pack.md` — KGP 0.8.2, **candidate** (0.8.2, 2026-12-25: a link between two claims takes the world of argument 2; ratified 2026-08-28 at 0.5.2; demoted again 2026-09-12 by the `arg_types` fold near the end of this bullet; 0.6.1, 0.7.0 — the licence-class fold — and 0.8.0 — the claim-identity fold, with 0.8.1 — close this bullet). Knowledge data plane; normative §3
   normalization (KINP delta B); §9 decisions closed. Per ADR-0006 the bespoke canonical is
   **retained** (TSV canonical, §3 the identity mechanism, §3.3 convergence untouched); §3.4 states
   the requirements RDF-star / PROV / JSON-LD do not meet natively plus the re-open test, and §4.1
@@ -268,7 +270,9 @@ vocabulary.
   rule, so its `dialect` is `grounding-only`, whatever its relations' registry `tier` (INT-10). §3.1 fixes an
   equivalence link's `world`, and KINP §3.5 pins the Unicode version NFC is taken over (15.1.0). **§6.1**, 2026-12-25,
   fixes what a withdrawal (`retracts`, `supersedes`) does; it was walked by hand in the *Lifecycle* legs of two scenarios.
-- `specs/capability-bus.md` — KCB 0.5.10, **candidate** (**0.5.10**, 2026-12-25, folds the fifteen findings
+- `specs/capability-bus.md` — KCB 0.5.11, **candidate** (**0.5.11**, 2026-12-25: §4.8 lets calls share a `budget`, report `spent` and pin
+  `egress: local-only`; a card lists its `operands`; §5 takes A2A's card signature. An eighth count, walked in
+  `scenarios/kcb-cross-owner-posture.md` Steps 9–12, where §4.6's walk also lives. **0.5.10**, 2026-12-25, folds the fifteen findings
   the paragraphs below still call open: MA-14…MA-18, MT-2, MT-3, BP-9, BP-10, AP-10, V-12…V-16. New §3.2 is the
   `find` query and answer, new §4.7 the one place that says where every operand, answer, refusal and frame
   travels. Walked by hand the same day: none of the fifteen reproduces;
@@ -1056,7 +1060,7 @@ vocabulary.
   added (RFC 9651). **A seventh count opens** — (vii), a hostile walk of §4.6, **unowned**, residual
   declared in advance (no echo, so a caller cannot tell a key read from a key ignored); no scenario file
   added (set-equality downstream), so where the walk lives is the owner's call.
-- `specs/media-interchange.md` — KMI 0.4.0, **candidate** (**0.4.0**, 2026-12-25: the bespoke
+- `specs/media-interchange.md` — KMI 0.4.1, **candidate** (0.4.1, 2026-12-25: a holder whose policy set was lost sends none on, §7.1(d); **0.4.0**, 2026-12-25: the bespoke
   `edl+json` is removed, §4.4, as declared, and a perceptual match names its matcher, §3. The golden timeline, which OTIO v0.18.1 refused, was corrected and loaded. §9 has no open question. **0.3.9**, 2026-12-25: §7.1(d) sends the **set** of
   attributed `license`/`egress` pairs, never the ranked result, which folds MA-19 and MA-20; both hand-walked counts close, and the encoding is what is left). Media data plane; asset envelope +
   probe, asset-lineage graph (KINP delta E), analysis→KGP bridge, transforms typed by KCB ports;
@@ -1313,7 +1317,8 @@ vocabulary.
   fold**. **No version and no clause moved for the walk**: §1–§6, §8, §9 and every normative clause of
   §7 byte-unchanged, no `asset` id moves, no schema twin touched; the edit is §7.1's gate paragraph, a
   changelog entry and a scenario section.
-- `specs/conformance-scenario.md` — KCS 0.5.0, **candidate** (0.5.0, 2026-12-24: §3.1's `validate` step checks a supplied artefact with no
+- `specs/conformance-scenario.md` — KCS 0.6.0, **candidate** (**0.6.0**, 2026-12-25: §4 names a report's members and its two addresses, the report id
+  and the outcome digest, over RFC 8785 bytes. 0.5.0, 2026-12-24: §3.1's `validate` step checks a supplied artefact with no
   second party, INT-11; §5.2 gives `structure_matches` a named list of invariants, which folds delta R, and the re-validation walked clean on 2026-12-25. The encoding is downstream. Added the same day and read by critics only, never run: a report's pins, its entry per assertion with the
   clause it tests, the reduced report, what a failed step does (§4), what `completes` tests (§5), and the gate-decision record, §9(j), for GOV-1…3). Declarative, replayable scenarios
   driving participants over their real MCP/A2A connections; cross-plane assertion vocabulary.
@@ -1415,7 +1420,8 @@ vocabulary.
   it — the same property that made delta R unfindable by replay. What would exercise it is a leg
   putting a record and an observation in disagreement **on purpose**, and no document in
   `scenarios/` does.
-- `specs/fine-tuning.md` — KFT 0.9.0, **candidate** (**0.9.0**, 2026-12-25, minor, folds FT-W, FT-X, FT-Y and AU-1…AU-6:
+- `specs/fine-tuning.md` — KFT 0.9.1, **candidate** (**0.9.1**, 2026-12-25: `hyperparams.dpo.beta`, and `objective` in the terminal event and the
+  record. **0.9.0**, 2026-12-25, minor, folds FT-W, FT-X, FT-Y and AU-1…AU-6:
   a silent envelope is `local-only`, a run's record lists its checkpoints, paired rows name their members; walked the
   same day, all three counts close; the encodings predate it. §3.1 says what an unpinned adaptation means and §5.3 how an artifact of several files
   is one asset; §11 has no open question. ratified 2026-07-23 on two pressure passes:
@@ -1675,7 +1681,8 @@ vocabulary.
   position; the proposal, the ACCEPT verdict and the **no-score boundary** with its reconsideration
   trigger are `docs/reference/eval-relation-domain.md`, and the landing moved **no clause, no
   version and no claim id** — a registry addition by PR is the mechanism working), plus
-  `entity-types.tsv`, `media-types.tsv`, and `enums/`.
+  `entity-types.tsv`, `media-types.tsv`, `equivalents.tsv` (nearest SKOS/PROV/DCMI terms; informative, no clause
+  reads it, correctable in place), and `enums/`.
   A relation's signature is immutable once published (changing it changes every dependent claim
   id), so a change means a NEW relation name, never an edit in place — and since **KGP 0.6.0** the
   signature includes each argument's **type**, published in the `arg_types` column (positional,
@@ -1708,10 +1715,10 @@ vocabulary.
   defined once in the document it bites; **DR-7, DR-8 and DR-11…DR-14 are CLOSED**, and a sentence in
   the bullets above that holds one of them open is dated before 2026-09-12 and reads as of its date.
   Four rules a reader needs: (1) **`green` is not a gate verdict** — it means every encoded step and
-  assertion passed, and four scenarios are green over open deltas today (`kcs:live-schema-mutation`
+  assertion passed, and four scenarios are green over deltas that no assertion covers, all folded by 2026-12-25 (`kcs:live-schema-mutation`
   over V-12…V-16, `kcs:multi-authority` over MA-14…MA-20, `kcs:resume-checkpoint` over FT-X/FT-Y,
   `kcs:audio-modalities` over AU-1…AU-6), because an encoding deliberately does not assert an unfolded
-  delta; (2) a green encoding is evidence only for what it **encodes**, and three clauses no assertion
+  delta and nobody has extended these since; (2) a green encoding is evidence only for what it **encodes**, and three clauses no assertion
   reaches are recorded (DR-3 KGP §4.1 round-trip, DR-4 KMI M-1, DR-5 KFT §3.3/§8.1); (3) every scenario
   has an encoding, and the artefact objections left are **DR-4** and 0.3.8's rule for KMI, the **KGP**
   `kcs:worlds-to-fabric` extension for 0.6.0 onward, and KCB's folds after 0.4.7/0.4.8 on §4.2/§4.3
@@ -1726,7 +1733,7 @@ vocabulary.
   `docs/reference/promotability.md` restate it and are the bug on disagreement.
 - `schemas/` — the machine-readable twin of the prose specs (JSON Schema draft-2020-12):
   `provenance.schema.json` shared `$defs` + grounding-pack / entity-grounding-snapshot /
-  canonical-world-export / canonical-graph-export / dataset-jsonl-header, updated to KGP 0.8.1
+  canonical-world-export / canonical-graph-export / dataset-jsonl-header, updated to KGP 0.8.2
   (a pack's declared `kgp_version` selects which record shape it is held to)
   (grounding-pack = the §4 **JSON** encoding, not a JSON-LD document; no schema models a §4
   projection — a projection's conformance is the round-trip, not a document shape);

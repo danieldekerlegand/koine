@@ -1,5 +1,5 @@
 {
-  "kft_version": "0.9.0",
+  "kft_version": "0.9.1",
   "job": "orchestrator:activity:ft-run.9f2a-r1",
   "base_model": "refkb:ent:qwen2.5-vl-3b-instruct",
   "base_model_descriptor": ["refkb:asset:blake3-2be09de6efb09bf6c9c1aa43c445a0ca4a75af2d358b7b522336526434809c70"],

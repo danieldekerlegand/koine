@@ -2,8 +2,8 @@
   "schemaVersion": "chief.readme-tracker/v0",
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
-  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T02:02:13+00:00",
+  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
+  "updated": "2026-12-25T06:46:27+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -83,41 +83,123 @@
       "wave": 1,
       "id": "kinp-first-promotion",
       "title": "Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification?",
-      "status": "decision",
+      "status": "blocked",
       "category": "unblock",
-      "source": "docs/reference/promotability.md"
+      "source": "docs/reference/promotability.md",
+      "note": "Ruled 2026-12-25: not yet. agora's kcs:multi-authority needs assertions for KINP 0.5.0's activity kind and 0.6.0's identifier grammar; then KINP is the first to put forward."
     },
     {
       "wave": 1,
       "id": "receive-agora-proposals",
       "title": "Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6",
-      "status": "decision",
+      "status": "review",
       "category": "unblock",
-      "source": "agora uncontracted-surfaces.md"
+      "source": "agora uncontracted-surfaces.md",
+      "note": "Ruled 2026-12-25, proposal by proposal (docs/reference/owner-rulings.md). Done when: the accepted ones are folded in KCB 0.5.11, KCS 0.6.0 and KFT 0.9.1, and KCB's eighth count is walked clean twice by fresh readers.",
+      "rounds": [
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 5,
+          "blockers": 2,
+          "majors": 2,
+          "note": "fresh critic on cd52680, 2026-12-25: an answer could not be returned; a budget's count could be reset"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: §4.8 walked clean once"
+        },
+        {
+          "at": "2026-12-25T02:44:58+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 0,
+          "note": "Third round, at 9b40c2a: a rule added in round two put a caller in the domain of whoever issued its grant; corrected"
+        },
+        {
+          "at": "2026-12-25T06:13:21+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 1,
+          "note": "Fourth round, at 15dec94: an answer from private material could come back unlabelled; the rule no longer depends on who the caller is"
+        },
+        {
+          "at": "2026-12-25T06:17:31+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 2,
+          "note": "Fifth round, at 55838b3, two readers: an asset answer could not be fetched, private material could come back unlabelled in plain text, a grant's ceiling was not counted; all three corrected and not yet re-read"
+        }
+      ]
     },
     {
       "wave": 1,
       "id": "adopt-profiles",
       "title": "Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS",
-      "status": "decision",
+      "status": "done",
       "category": "replace",
-      "source": "rosetta DECISIONS (koine)"
+      "source": "rosetta DECISIONS (koine)",
+      "note": "Ruled 2026-12-25: SKOS/PROV as an informative registry file, A2A card signatures in KCB §5, no Hurl/Karate. Done when both are in and two fresh critics in a row pass them.",
+      "rounds": [
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "fresh critic on cd52680, 2026-12-25: A2A's canonical form misstated"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Second round, at e375df6; found and corrected: the example card used protobuf names where A2A's JSON must be camelCase"
+        },
+        {
+          "at": "2026-12-25T02:44:58+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Third round, at 9b40c2a: protocolVersion is required on an A2A interface; added"
+        },
+        {
+          "at": "2026-12-25T06:13:21+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fourth round, at 15dec94: first clean one; three small points corrected"
+        },
+        {
+          "at": "2026-12-25T06:17:30+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fifth round, at 55838b3: clean a second time"
+        }
+      ],
+      "doneAt": "2026-12-25T06:17:30+00:00"
     },
     {
       "wave": 1,
       "id": "count-vii-home",
       "title": "Where the KCB §4.6 hostile walk lives: new scenario or new steps",
-      "status": "decision",
+      "status": "done",
       "category": "unblock",
-      "source": "promotability item 9"
+      "source": "promotability item 9",
+      "doneAt": "2026-12-25T02:26:36+00:00",
+      "note": "Ruled 2026-12-25: an existing scenario. It is Step 9 of scenarios/kcb-cross-owner-posture.md."
     },
     {
       "wave": 1,
       "id": "spec-browser-allowed",
       "title": "Is a generated static spec site acceptable in a spec-only repo (ADR-0001)?",
-      "status": "decision",
+      "status": "done",
       "category": "feature",
-      "source": "backlog scan 2026-12-23"
+      "source": "backlog scan 2026-12-23",
+      "doneAt": "2026-12-25T02:26:36+00:00",
+      "note": "Ruled 2026-12-25: yes, if generated from the specs, static, and nothing depends on it (ADR-0001 amendment log). Wave 5 is open."
     },
     {
       "wave": 1,
@@ -131,9 +213,11 @@
       "wave": 1,
       "id": "d14-prior-art",
       "title": "Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs",
-      "status": "decision",
+      "status": "done",
       "category": "unblock",
-      "source": "rosetta DECISIONS D14"
+      "source": "rosetta DECISIONS D14",
+      "doneAt": "2026-12-25T02:26:37+00:00",
+      "note": "All six are engaged in the specs already; docs/reference/owner-rulings.md says where."
     },
     {
       "wave": 2,
@@ -192,6 +276,27 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at be5d139: ROADMAP F4 still said no promotion is blocked. Fixed"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 6,
+          "note": "fresh critic on cd52680, 2026-12-25: stale sentences that called folded findings open"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 5,
+          "note": "Second round, at e375df6; found and corrected: lists of what encodings lack were stale in five places; they now point to one table"
+        },
+        {
+          "at": "2026-12-25T02:43:40+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Third round, at 9b40c2a; found and corrected: some owed encodings missing from the one table, undated sentences in old results"
         }
       ]
     },
@@ -245,6 +350,27 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at be5d139: KFT recorded as meeting the gate despite DR-5. Fixed"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "fresh critic on cd52680, 2026-12-25: three Downstream results sections were stale"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Second round, at e375df6; found and corrected: two results sections spoke of open counts, two rows lacked the predates mark"
+        },
+        {
+          "at": "2026-12-25T02:43:40+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Third round, at 9b40c2a; found and corrected: some owed encodings missing from the one table, undated sentences in old results"
         }
       ]
     },
@@ -278,7 +404,7 @@
       "wave": 2,
       "id": "imp-blocking-encoding",
       "title": "Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2)",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "implementability-audit §3.1–3.2",
       "note": "Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.",
@@ -317,14 +443,36 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at be5d139: link-world rule had no reader side. Fixed"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "fresh critic on cd52680, 2026-12-25: world of a link between two claims"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6, own encoder: clean"
+        },
+        {
+          "at": "2026-12-25T02:44:58+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Third round, at 9b40c2a, own encoder: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:44:58+00:00"
     },
     {
       "wave": 2,
       "id": "imp-blocking-schema",
       "title": "csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15)",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "implementability-audit §3.4, §3.6",
       "note": "Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.",
@@ -363,14 +511,29 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at be5d139: schema refused an empty method. Fixed"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "fresh critic on cd52680, 2026-12-25"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:40:01+00:00"
     },
     {
       "wave": 2,
       "id": "int-pack-shape",
       "title": "Entity record shape, pack_id clock in the hash, undefined ⊕ (INT-5/6/7)",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "interop-trial §4",
       "note": "Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.",
@@ -409,14 +572,29 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at be5d139: worlds unrelated to the records' worlds. Fixed"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "fresh critic on cd52680, 2026-12-25"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:40:01+00:00"
     },
     {
       "wave": 2,
       "id": "imp-gaps",
       "title": "Remaining IMP-6/10/11/13/16/17/18 and INT-4/9/10/11 gaps",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "both audit docs",
       "note": "Five rounds; the last is clean (9/0/0), one more clean read would close it.",
@@ -455,8 +633,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Fresh critic at cad529e"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "fresh critic on cd52680, 2026-12-25"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:34:59+00:00"
     },
     {
       "wave": 2,
@@ -527,6 +713,27 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fresh critic at cad529e: JSON Schema dialect had no pin row. Fixed"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "fresh critic on cd52680, 2026-12-25: JOSE had no pin"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Second round, at e375df6; found and corrected: the tar format of KFT §5.3 had no pin"
+        },
+        {
+          "at": "2026-12-25T02:44:58+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Third round, at 9b40c2a: HTTP had no pin; added, with JSON, UTF-8 and Ed25519"
         }
       ]
     },
@@ -680,7 +887,7 @@
       "wave": 3,
       "id": "kcb-v16-ap10",
       "title": "entry_changed carries the new values (§7.3g)",
-      "status": "review",
+      "status": "done",
       "category": "unblock",
       "source": "Phase F2",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -719,14 +926,29 @@
           "blockers": 1,
           "majors": 0,
           "note": "V-16 and AP-10 hold; count (ii) held by the new world filter, see kcb-stream-world"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "fresh critic on cd52680, 2026-12-25"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:40:01+00:00"
     },
     {
       "wave": 3,
       "id": "kcb-bp-9-10",
       "title": "Name the §4.2 adjustment and answer frames; settle atomicity",
-      "status": "review",
+      "status": "done",
       "category": "unblock",
       "source": "Phase F2",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -765,8 +987,23 @@
           "blockers": 0,
           "majors": 2,
           "note": "BP-9 and BP-10 hold; count (iv) held by the new world filter, see kcb-stream-world"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "fresh critic on cd52680, 2026-12-25"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:40:01+00:00"
     },
     {
       "wave": 3,
@@ -891,6 +1128,20 @@
           "blockers": 0,
           "majors": 0,
           "note": "KMI (i) closes; fifth round, not two in a row"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 3,
+          "note": "fresh critic on cd52680, 2026-12-25: a lost policy set was laundered by the next hop"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Second round, at e375df6; found and corrected: a barred holder kept quiet about a local-only pair it knew; the walk of 0.4.1 was not recorded"
         }
       ]
     },
@@ -977,6 +1228,20 @@
           "blockers": 0,
           "majors": 0,
           "note": "count closes; first clean round for this item, fifth round"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "fresh critic on cd52680, 2026-12-25: the sample record named a caller no runner has"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Second round, at e375df6; found and corrected: the gateway stand-in receives no call to copy caller and trace from"
         }
       ]
     },
@@ -1030,6 +1295,20 @@
           "blockers": 0,
           "majors": 0,
           "note": "count (ii) closes on a sixth walk; stays in review, never two in a row"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 3,
+          "note": "fresh critic on cd52680, 2026-12-25: run record had no member for continues; a header holds one licence"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 2,
+          "note": "Second round, at e375df6; found and corrected: a crashed leg that overran had two charges; no way to subscribe to a run was stated"
         }
       ]
     },
@@ -1077,10 +1356,10 @@
       "wave": 3,
       "id": "kgp-extend-worlds",
       "title": "worlds-to-fabric: literal-typed claim, untyped refusal, reproduction, multi-class legs",
-      "status": "review",
+      "status": "blocked",
       "category": "unblock",
       "source": "Phase 1 KGP 0.7.0",
-      "note": "Scenario half written and walked (five legs, e2e-worlds-to-fabric, KGP 0.8.0 section). What remains is the downstream encoding, agora's, and nobody has taken it"
+      "note": "koine's half is written and walked. What remains is agora's encoding, which nobody has taken."
     },
     {
       "wave": 3,
@@ -1094,7 +1373,7 @@
       "wave": 4,
       "id": "gov-1-3",
       "title": "Grant withdrawal/expiry, gate audit records, a replay guarantee (GOV-1…3)",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "governance-taxonomy-map",
       "note": "Five rounds: 6, 8, 9, 8, 9. The last is clean, but no two in a row were. Text is folded in KCB §5 and KCS §4, §9(j).",
@@ -1133,17 +1412,26 @@
           "blockers": 0,
           "majors": 0,
           "note": "clean"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "fresh critic on cd52680, 2026-12-25"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:34:59+00:00"
     },
     {
       "wave": 4,
       "id": "governance-contract",
       "title": "Voting and escalation behaviour gets a contract (cuneiform has none to implement)",
-      "status": "decision",
+      "status": "done",
       "category": "feature",
       "source": "rosetta COMPETITORS (koine)",
-      "note": "ADR-0011 decided voting and deliberation are non-goals. Giving them a contract re-opens that ADR, which is the operator's call; its own re-open trigger has not fired."
+      "note": "Ruled 2026-12-25: no contract. ADR-0011's non-goal stands and none of its triggers has fired.",
+      "doneAt": "2026-12-25T02:26:37+00:00"
     },
     {
       "wave": 4,
@@ -1222,7 +1510,7 @@
       "wave": 4,
       "id": "open-questions",
       "title": "KCS §7.1/§7.3, KFT §11 and the remaining KMI §9 questions",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "Phase F6",
       "note": "Five rounds: 4, 7, 7, 8, 9 (lowest of the three specs). The last is clean, no two in a row were. Every question is closed in a clause or with a reason.",
@@ -1261,8 +1549,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "one minor, folded"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "fresh critic on cd52680, 2026-12-25"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:34:59+00:00"
     },
     {
       "wave": 4,
@@ -1326,21 +1622,120 @@
     {
       "id": "spec-browser",
       "title": "Generated static spec site: specs, promotability dashboard, registry and scenario explorer",
-      "status": "todo",
+      "status": "review",
       "category": "feature",
       "source": "owner request 2026-12-23",
       "note": "Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.",
       "target": 9,
-      "wave": 5
+      "wave": 5,
+      "rounds": [
+        {
+          "at": "2026-12-25T06:28:10+00:00",
+          "score": 6,
+          "blockers": 2,
+          "majors": 4,
+          "note": "First functional review, at 1af52be: some § links opened the wrong spec, a filter hid text that binds, a schema and the policy rules were shown in part, search missed tables; all corrected, and the checker now tests the first against the source"
+        },
+        {
+          "at": "2026-12-25T06:36:26+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Second functional review, at 708abfe: ten places in the specs wrote a bare § that meant another spec, and the checker did not test where § links go; both corrected"
+        },
+        {
+          "at": "2026-12-25T06:46:27+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Third functional review, at bce4b10: four more bare § that meant another spec, and one header line missing; both corrected"
+        },
+        {
+          "at": "2026-12-25T06:46:27+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Fourth functional review, at bce4b10: an implementer working only from the site reproduced all four claim-id vectors; the same four §; corrected, not yet re-read"
+        }
+      ]
     },
     {
       "id": "spec-browser-wow",
       "title": "Spec site UI gauntlet until the judge is wowed",
-      "status": "todo",
+      "status": "review",
       "category": "feature",
       "source": "owner request 2026-12-23",
       "target": 9,
-      "wave": 5
+      "wave": 5,
+      "rounds": [
+        {
+          "at": "2026-12-25T06:13:21+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 0,
+          "note": "First blind judge at 15dec94: lowest page 7.5 of 10, 19 visible defects; corrected"
+        },
+        {
+          "at": "2026-12-25T06:17:31+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second and third blind judges, at 55838b3: both 8.0 for the lowest page; corrected"
+        },
+        {
+          "at": "2026-12-25T06:21:20+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Third round at 621cf3f, two blind judges: seven of eleven pages at 9 for one, lowest 8.0 for both; corrected"
+        },
+        {
+          "at": "2026-12-25T06:28:10+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fourth round at 1af52be, two blind judges: spec pages at 9 for both, lowest 8.0 for both; corrected"
+        },
+        {
+          "at": "2026-12-25T06:36:26+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fifth round at 708abfe, two blind judges: front and spec pages at 9 for both, lowest 8.0 for both; corrected, not judged again. The cap is reached"
+        }
+      ],
+      "shots": [
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/home-d-light.jpg",
+          "caption": "home-d-light",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/spec-d-light.jpg",
+          "caption": "spec-d-light",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/kcb-m-dark.jpg",
+          "caption": "kcb-m-dark",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/schema-d-dark.jpg",
+          "caption": "schema-d-dark",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/status-d-light.jpg",
+          "caption": "status-d-light",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/docs-m-light.jpg",
+          "caption": "docs-m-light",
+          "at": "2026-12-25T06:36:27+00:00"
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1478,16 +1873,16 @@
       "wave": 3,
       "id": "upstream-sweep",
       "title": "Quarterly upstream-standards sweep was due 2026-11-13; RFC 8785 and 3986 errata unread (errata.rfc-editor.org not allowed)",
-      "status": "review",
+      "status": "blocked",
       "category": "fix",
       "source": "found by koine-main",
-      "note": "Swept from published packages and search. F-2 closed; F-3 (C2PA 2.3) and F-4 (SPDX 3.29.0) open. Unread: hosts not allowed here"
+      "note": "F-3 (C2PA 2.3) and F-4 (SPDX 3.29.0) need hosts this session cannot reach."
     },
     {
       "wave": 3,
       "id": "kcb-stream-world",
       "title": "What a world-scoped stream may send, and its basis chain (KCB §4.7, §4.2c)",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "found by koine-main",
       "note": "Done when: P1-P3 are folded in KCB 0.5.10 and counts (ii) and (iv) close on two walks in a row by a fresh reader.",
@@ -1526,19 +1921,43 @@
           "blockers": 0,
           "majors": 0,
           "note": "(ii) and (iv) close; fifth round, one clean"
+        },
+        {
+          "at": "2026-12-25T02:34:59+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "fresh critic on cd52680, 2026-12-25"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:35:00+00:00"
+    },
+    {
+      "wave": 4,
+      "id": "pack-signature-value",
+      "title": "A pack, job or invocation 'signed' with {key_id, alg} has no place for the signature itself",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by koine-main (KCB §5)"
+    },
+    {
+      "wave": 4,
+      "id": "w3id-term-targets",
+      "title": "w3id sends ns/, relation/ and schemas/ IRIs to the repository root, not to the term; a second PR there could",
+      "status": "todo",
+      "category": "feature",
+      "source": "found by koine-main"
     }
   ],
   "loops": [
     {
       "id": "koine-main",
-      "status": "blocked",
+      "status": "active",
       "harness": "claude-code",
       "machine": "cloud container",
       "title": "Wave 2: roadmap truth, agora 910, claim-identity findings",
-      "updatedAt": "2026-12-25T02:01:22+00:00",
-      "summary": "Waves 2 to 4 have no ready item left: what is open is in review, blocked, parked or an operator decision. Wave 5 waits on spec-browser-allowed."
+      "updatedAt": "2026-12-25T02:26:36+00:00",
+      "summary": "Owner rulings of 2026-12-25 recorded; accepted proposals folded; confirming reads next, then wave 5."
     }
   ]
 }

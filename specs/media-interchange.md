@@ -1,6 +1,6 @@
 # Koine Media-Interchange Protocol (KMI)
 
-**Spec version:** 0.4.0
+**Spec version:** 0.4.1
 **Status:** Candidate
 **Last updated:** 2026-12-25
 **Applies to:** media authorities (producer/authority for assets + timelines), media producers of
@@ -186,7 +186,7 @@ those bytes and is **excluded from the id** (a re-encode is a different asset �
 - **`source_world` (delta H).** Required only for **ingested** assets that *depict* a world —
   it scopes any knowledge *extracted from* them (§5) and is what engages the firewall (KINP
   §4.3). **Generated/synthesized** assets (a TTS narration, a composed score, a render) depict
-  no world → `source_world: null`. The field is **per-asset**, so a composite never imposes one
+  no world → `source_world: null`, and so does an ingested one that shows none, such as a drum sample. The field is **per-asset**, so a composite never imposes one
   world on its ingested constituents (§5).
 - **`excerpt` (optional).** For an asset that is a rendered sub-range of another, records
   `{ "source": <asset id>, "start_ms", "end_ms" }` — the cut range that the binary
@@ -463,8 +463,7 @@ together account for every input edge — is a **downstream validator artifact**
 live with the implementing runtime, not in koine. It is **named here as a follow-up and not built
 here**, tracked cross-repo alongside KGP's equivalent projection fixture (see `../tasks/chief/`).
 Because emitting a projection is optional, this fixture gates the **projections'** conformance and
-**not** KMI's own re-ratification: that path is unchanged and remains the outstanding re-run of
-[`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md) (see **Pressure test**).
+**not** KMI's own re-ratification.
 ---
 
 ## 4. The timeline / composition model (OpenTimelineIO)
@@ -805,7 +804,7 @@ governed by `local-only` somewhere else was replicated under an `exportable` rea
 misbehaviour at any hop**.
 
 **What travels is the set of attributed pairs, not one combined pair (MA-19, MA-20).** NORMATIVE. A serving
-participant sends **every** pair it evaluated under (e) for that `asset` id, each with the KINP id of the
+participant sends **every** pair it evaluated under (e) for that `asset` id (one exception is below: *a lost set stays lost*), each with the KINP id of the
 participant that **asserted** it:
 
 ```jsonc
@@ -833,7 +832,11 @@ participant that **asserted** it:
   that cannot be read whole, MUST NOT be served across an authority-domain boundary, whatever other pairs the
   receiver holds**, its own included: a restriction may have been lost on the way, and a permissive pair at hand is
   not evidence that none was. The way out is to `fetch` again and get the set. A holder whose bytes did not
-  come by a `fetch` is not affected, and decides on the pairs it has.
+  come by a `fetch` is not affected, and decides on the pairs it has. One that already held a whole set and fetches again without getting one keeps the set it had. A
+  participant that asserts a pair for the asset itself, and has lost only the bytes, held such a set if it held one before the loss.
+- **A lost set stays lost for whoever fetches from the holder.** A holder barred by the rule above may still serve the copy inside its own domain. It then sends the pairs it has that say
+  `local-only`, and no other. With such a pair the copy cannot cross anyway, so nothing is lost by the set not being whole, and a restriction that is known is not kept quiet. Where it has none it sends
+  **no** `policy`, so that the receiver is barred as well: a permissive pair would look like a whole set and is not. An empty list is no set, and a holder with no pairs sends no `policy`.
 - An `asserter` here is a statement by the sender and is unsigned, as the envelope field is. A sender that
   misattributes a pair is in breach, and a receiver that doubts one can only refuse.
 
@@ -943,9 +946,9 @@ broken identifier.
 **Absence must be answerable, not merely unreached (MA-10).** *Pending* is the right default and it
 becomes unfalsifiable when the only two answers are *here* and *silence*: retention is a **MAY**
 (b), no clause requires a minimum replica count or a durable holder, and a consumer that polls every
-store it can reach cannot tell *not yet propagated* from *no holder remains*. So a store MUST be
-able to answer, for an id it is asked for, **not held, and not expected** — it holds no copy and has
-no replication of that id in flight or scheduled — **distinctly from** *not reachable* and from
+store it can reach cannot tell *not yet propagated* from *no holder remains*. So a store that knows, for an id it is asked for,
+that it is **not held, and not expected** — it holds no copy and has
+no replication of that id in flight or scheduled — MUST say so, **distinctly from** *not reachable* and from
 *not held, pending*. A consumer that reaches every store in the set it can see and gets *not held,
 and not expected* from all of them MAY conclude for **that set**; it MUST NOT conclude anything
 about a store it could not reach, and nothing above changes — the id, the envelope, a lineage edge,
@@ -1077,7 +1080,7 @@ inputs); and bullet 2's MUST is scoped to the pairs a holder holds or has receiv
 fail-closed default for **absence** unchanged. **No `asset` id moves, no envelope field is added, no
 KGP clause moves, no schema twin is touched, and DEFER-C is unmoved.** Count (i) therefore changed
 shape a third time — *fold **MA-12** and **MA-13**, then re-run Steps 8–10 again* — and both folds are
-**unowned**. One premise was tested rather than inherited: as a **count**, (i) is still KMI's own and
+**unowned** then (folded by KMI 0.3.9 and KCB 0.5.10, walked 2026-12-25). One premise was tested rather than inherited: as a **count**, (i) is still KMI's own and
 gates §7.1 alone, but as **work** it is half KCB's, because MA-12's carrier belongs on KCB §4's verb;
 MA-13 is the half that genuinely is KMI's. Recorded in that scenario's *Re-run — Steps 8–10
 re-attacked after the KCB walks (2026-09-03, second pass)* section, which also records **all three**
@@ -1105,10 +1108,10 @@ does clear Step 10 will still leave it there while MA-13 and count (ii) stand.
 **That walk has now been run — by hand, 2026-09-12 — and count (i) does NOT close, for a fifth
 shape.** Steps 8–10 were read against **KMI 0.3.7 / KCB 0.5.2**, never replayed (`kcs:multi-authority`
 now predates **three** folds — **DR-8**). **MA-12 does not reproduce**: KCB §4.5's outcomes are named
-in the table that types the verb, owed per request, never synthesized, absence reads *pending*, §4.2f
+in the table that types the verb, owed per request, never synthesized, absence reads *pending*, KCB §4.2f
 is reconciled, and **(f)'s conclusion rule is preserved word for word** — and the premise that rule
 rests on is better carried than the first pass could assume, since (b) already routes store discovery
-through the registry (KCB §2/§4, §3.1) and §3.1's `incomplete[]` tells a consumer when its own
+through the registry (KCB §2/§4, §3.1) and KCB §3.1's `incomplete[]` tells a consumer when its own
 discovery was incomplete. **Step 8 holds a third time** — the axis question was put to (a) once more
 and separates the same way: an operand outside a digest is a hazard for decisions taken over it, never
 for the identity the digest establishes. **Step 9 does not flip**: **MA-13 stands**, (d) and (e) are
@@ -1120,7 +1123,7 @@ flip either**, on two new deltas that are **KCB's** and not this spec's: **MA-17
 §4.5(a) forbids a consumer to *infer* an outcome and then fixes no field for it, on the one verb KCB
 types by no protocol, so the implementation-private status string this clause forbids returns as the
 **slot** rather than the value, and because absence reads *pending* the failure is silent — and
-**MA-18** (Med, mis-route). Both are one additive §4.5(a) edit, both **unowned**, and neither moves a
+**MA-18** (Med, mis-route). Both are one additive §4.5(a) edit, both **unowned** then (folded by KMI 0.3.9 and KCB 0.5.10, walked 2026-12-25), and neither moves a
 clause here: this clause states the **meanings**, and what MA-17 asks for is a **slot**. Count (i)
 therefore reads *fold **MA-13** (this spec), and **MA-17 + MA-18** (KCB §4.5(a)), then re-run Steps
 8–10 again* — the half-KMI reading of this count holding for a second time. Count (ii) is restated and
@@ -1129,9 +1132,8 @@ and **KMI stays Candidate** — as it would have on a clean walk, since one of i
 KMI's to discharge. Record: that scenario's *Re-run — Steps 8–10 walked by hand against KCB 0.5.2 /
 KMI 0.3.7 (2026-09-12)* section.
 
-**At 0.3.9 count (i) closes (hand-walked, 2026-12-25), and so does count (ii), which is KCB's.** MA-12 to MA-20 do not reproduce. The walks, two
-of them failed, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
-What remains is the encoding: DR-4, and no assertion for 0.3.8's and 0.3.9's rules. The paragraphs around this one are the history.
+**Count (i) closed at 0.3.9 (hand-walked, 2026-12-25), was reopened the same day by a sixth walk, and stays open: a seventh walk, at 0.4.1's first text, was not clean, and the correction has not been walked. Count (ii), which is KCB's, closed.** MA-12 to MA-20 do not reproduce. The walks, the failed ones included, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
+What remains is that walk, and the encoding: DR-4, and no assertion for 0.3.8's and 0.3.9's rules. The paragraphs around this one are the history.
 
 **MA-13 is folded at 0.3.8, and count (i) does not close on it.** The fold is the one the second
 pass named and no more: (d) names the **serving** participant's evaluated pair as the one that
@@ -1189,7 +1191,7 @@ contents** — carry the **set** of attributed pairs, let (e) compose over it to
 and let the composition be a derived governing value rather than the thing that travels. 0.3.8 reused
 that ADR's second half (monotone-restrictive, from ADR-0013) and not its first. Count (i) therefore
 reads *fold **MA-19 + MA-20** (this spec, §7.1(d), one edit) and **MA-17 + MA-18** (KCB §4.5(a), one
-edit), then re-run Steps 8–10 again*, and all four are **unowned** — so the 0.3.8 note's observation
+edit), then re-run Steps 8–10 again*, and all four are **unowned** then (folded by KMI 0.3.9 and KCB 0.5.10, walked 2026-12-25) — so the 0.3.8 note's observation
 that this spec had **no koine-side item of its own** outstanding is **withdrawn**: it had one for a
 few hours. Count (ii) is restated and does not move (**KCB's**, and not clean — **MT-1**), the
 conformance gate is unmoved (**DR-4**, **DR-8**/**DR-7**; *DR-7 and DR-8 closed 2026-09-12, DR-4
@@ -1232,6 +1234,9 @@ by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
    clip. The rule does not make `target_url`, a media-map path, or perceptual similarity identity.
 
 ## Pressure test
+
+**Both hand-walked counts were walked on 2026-12-25** (§7.1, *Re-ratification*, says how they stand), and the encoding is left. Where the text below calls either one open, it is the
+record of an earlier date.
 
 Exercised by [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
 All blocking deltas were folded in 0.2.0 and are **carried forward unchanged** by 0.3.0: **F**
@@ -1297,6 +1302,11 @@ Neither closes a count, and one carries a caveat an owner must read before citin
   §7.1.
 
 ## Changelog
+
+- **0.4.1** (2026-12-25, patch) — **A lost policy set is not made good by the next hop.** §7.1(d) barred a holder whose set was lost from serving across a boundary, and let it
+  serve inside its own domain with its own pair. The next holder then had what looked like a whole set, and could pass a `local-only` asset on. The first holder now sends only the `local-only` pairs it knows, or no `policy`, and an empty
+  list is no set. §7.1(f) says what KCB §4.5(e) says: a store that knows it holds no copy and expects none says so, and one that cannot tell answers *pending* and conforms.
+  §2 gives an ingested asset that shows no world `source_world: null`. Found by a fresh walk of Steps 8 to 10. No field, `asset` id, schema or claim moves.
 
 - **0.4.0** (2026-12-25) — **The bespoke EDL is gone.** `application/vnd.koine.edl+json` is removed (§4.4), under KCB §7.3: declared at
   0.3.0, dated at 0.3.1, with the whole 0.3.x line as its window. Its removal waited on the media-transform re-run, which closed the same day.

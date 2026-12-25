@@ -72,9 +72,9 @@
         },
         "kinds": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 },
+          "items": { "enum": ["ent", "claim", "asset", "world", "agent", "activity", "src"] },
           "uniqueItems": true,
-          "description": "The KINP kinds minted under the namespace — tokens from the closed <kind> enum of identity.md §3.1: ent | claim | asset | world | agent | src. A refinement such as a KFT model is an entity TYPE (registry/entity-types.tsv), minted under the ent kind, not a kind of its own."
+          "description": "The KINP kinds minted under the namespace — tokens from the closed <kind> enum of identity.md §3.1: ent | claim | asset | world | agent | activity | src. A refinement such as a KFT model is an entity TYPE (registry/entity-types.tsv), minted under the ent kind, not a kind of its own."
         },
         "external_anchors": {
           "type": "array",

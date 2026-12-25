@@ -28,7 +28,8 @@
  *      file's rows carry that file's own prefix and `domain`, a media type's
  *      `lineage_relation` names a relation that exists, and an entity type's
  *      `refinement_enum` names an enum file that exists whose token column is
- *      the `refinement` it claims.
+ *      the `refinement` it claims, and an `equivalents.tsv` row is about a
+ *      relation that exists.
  *
  * An `inverse` is NOT required to be a declared relation — the registry names
  * inverses it has not minted (`has_part`, `soc:child_of`), which is deliberate.
@@ -57,6 +58,16 @@ const TIERS = ['grounding-only', 'horn-safe', 'full-prolog'];
  * be made for a registered relation.
  */
 const ARG_TYPES = ['id', 'string', 'integer', 'decimal', 'boolean', 'datetime'];
+/** SKOS mapping properties: how near an outside property is (registry/equivalents.tsv). */
+// `exactMatch` is left out on purpose: registry/README.md says why no row has it.
+const MATCHES = ['closeMatch', 'broadMatch', 'narrowMatch', 'relatedMatch'];
+const EQUIVALENT_NAMESPACES = [
+  'http://www.w3.org/ns/prov#',
+  'http://purl.org/dc/terms/',
+  'http://www.w3.org/2004/02/skos/core#',
+  'http://www.w3.org/2002/07/owl#',
+  'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
+];
 const NAME = /^[a-z][a-z0-9_]*$/;
 const QUALIFIED = /^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$/;
 /** Columns that may be empty; every other column of a kind is required. */
@@ -74,6 +85,7 @@ function kindOf(path) {
   if (path === 'registry/media-types.tsv') {
     return { kind: 'media-types', columns: ['media_type', 'category', 'lineage_relation', 'description'] };
   }
+  if (path === 'registry/equivalents.tsv') return { kind: 'equivalents', columns: ['relation', 'property', 'match', 'note'] };
   const enumMatch = path.match(/^registry\/enums\/([^/]+)\.tsv$/);
   // An enum's token column is its filename, so a file cannot be renamed out of
   // step with the column the specs cite.
@@ -280,6 +292,14 @@ for (const row of parsed.get(join(DIR, 'entity-types.tsv'))?.rows ?? []) {
   if (column !== row.refinement) {
     errors.push(`${row.$at}: refinement "${row.refinement}" but ${target}'s token column is "${column}"`);
   }
+}
+
+for (const row of parsed.get(join(DIR, 'equivalents.tsv'))?.rows ?? []) {
+  if (!relations.has(row.relation)) errors.push(`${row.$at}: relation "${row.relation}" is in no relation file`);
+  if (!EQUIVALENT_NAMESPACES.some((ns) => row.property.startsWith(ns) && /^[A-Za-z]+$/.test(row.property.slice(ns.length)))) {
+    errors.push(`${row.$at}: property "${row.property}" is not a full IRI in a namespace registry/README.md names`);
+  }
+  if (!MATCHES.includes(row.match)) errors.push(`${row.$at}: match "${row.match}" is not one of ${MATCHES.join(' | ')}`);
 }
 
 // ---------------------------------------------------------------- report

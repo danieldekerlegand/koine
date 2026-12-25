@@ -18,7 +18,7 @@ Focused follow-up to [`e2e-media-transform.md`](e2e-media-transform.md) (which o
 cross-plane port model and delta L's dangling-reference tolerance) and
 [`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md) (which found, as **V-7**, that no §7
 signal reaches a live `subscribe` at all). Same method as every pass in this directory: each step is
-marked ✅ *held* or 🔴/🟡 *broke*, §Findings collects the deltas, and the bias is **adversarial** —
+marked ✅ *held* or 🔴/🟡 *broke*, the *Findings* section collects the deltas, and the bias is **adversarial** —
 the point is to find the break, not to walk the happy path. **Only the question this leg forces is
 carried into a fold.**
 
@@ -1143,8 +1143,7 @@ promoted, and this count alone was never going to promote it.**
 | Landed | `agora` **`378fd3c`**, 2026-08-26 12:30:18 — the same commit encoded all three then-unencoded legs **and regenerated the artifact**. Verified by running both gates at `agora` `main` = **`c971fc2`** on 2026-09-03 |
 
 **`green` is not a gate verdict here either.** The encoding asserts what koine has **folded**; its §4.2 count (iv)
-remains open on its own re-run against the folded text, and this result discharges the *artefact*
-condition alone.
+closed by hand walk on 2026-12-25, against text this encoding predates, so the encoding must be extended.
 
 | Why | This document landed with `chief/70` on **2026-08-26**, a week after the nine encodings were built (`agora chief/75`, merged 2026-08-19) and two days after they were run |
 
@@ -1172,8 +1171,7 @@ landed at `agora` `378fd3c`, forty-nine minutes after the koine document recordi
 written, and the gate was re-run at `agora` `main` = `c971fc2` on 2026-09-03
 ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md)
 §6.4). **KCB does not lose the artefact gate on this count** — and is no closer to `ratified` for it:
-all five of its counts remain open on their own re-runs, and count (ii) still fails the artefact
-condition on **DR-7**, its encoding predating the fold it would have to assert.
+its counts were open on that date. DR-7 closed on 2026-09-12 and the counts on 2026-12-25.
 
 
 | # | Severity | Gap | Consequence |

@@ -1,0 +1,13 @@
+relation	property	match	note
+same_as	http://www.w3.org/2002/07/owl#sameAs	closeMatch	owl:sameAs is global and transitive. same_as has a confidence, a world and an asserter, and its closure is computed under a threshold (KINP §4.1)
+exact_match	http://www.w3.org/2004/02/skos/core#exactMatch	closeMatch	skos:exactMatch holds between concepts. exact_match is from an entity to an outside authority's id for it
+based_on	http://www.w3.org/ns/prov#wasInfluencedBy	broadMatch	A figure modelled on another. PROV has nothing narrower that does not also say one was derived from the other
+part_of	http://purl.org/dc/terms/isPartOf	closeMatch	dcterms:isPartOf is about resources, such as a chapter of a book. part_of is about any entity
+instance_of	http://www.w3.org/1999/02/22-rdf-syntax-ns#type	closeMatch	rdf:type licenses the class's entailments. instance_of is a plain fact
+derived_from	http://www.w3.org/ns/prov#wasDerivedFrom	closeMatch	prov:wasDerivedFrom is between things PROV calls entities. derived_from is between any two
+supersedes	http://purl.org/dc/terms/replaces	closeMatch	supersedes is between claims, or between a re-trained model and its predecessor, and withdraws the older one for its asserter (KGP §6.1)
+retrains	http://www.w3.org/ns/prov#wasRevisionOf	relatedMatch	A new model over the same inputs, and not a revision of the old model's content
+continues	http://www.w3.org/ns/prov#wasInformedBy	broadMatch	Between two activities, as in PROV. continues adds that the second resumed the first
+media:derived_from	http://www.w3.org/ns/prov#wasDerivedFrom	broadMatch	Limited to a transcode, a re-encode or a render
+media:variant_of	http://www.w3.org/ns/prov#alternateOf	broadMatch	prov:alternateOf is symmetric. variant_of has a source
+media:excerpt_of	http://purl.org/dc/terms/isPartOf	closeMatch	An excerpt is a new asset cut from the source

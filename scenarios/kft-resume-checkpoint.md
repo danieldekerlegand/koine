@@ -23,7 +23,7 @@ Focused follow-up to [`e2e-finetune.md`](e2e-finetune.md) (which fixed the repro
 as the *run*, FT-C) and [`e2e-producer-exhaust-finetune.md`](e2e-producer-exhaust-finetune.md)
 (which fixed the rule that *the descriptor must answer the question before the bytes move*). Same
 method as every pass in this directory: each step is marked ✅ *held* or 🔴/🟡 *broke*, and
-§Findings collects the deltas. **Only the question this leg forces is carried into a fold.**
+The *Findings* section collects the deltas. **Only the question this leg forces is carried into a fold.**
 
 ## Setup
 
@@ -389,7 +389,7 @@ after** the koine document that recorded this gap was last written, and was veri
 gate at `agora` `main` = `c971fc2` on 2026-09-03
 ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md)
 §6.4). **KFT does not lose the artefact gate on this count.** It is also not promoted by that: both
-of its counts were walked on 2026-09-03 and neither closed.
+of its counts were walked on 2026-09-03 and neither closed. *Both closed by hand on 2026-12-25, at KFT 0.9.0. This encoding predates 0.9.0 and has to be extended.*
 
 | # | Severity | Gap | Consequence |
 |---|---|---|---|

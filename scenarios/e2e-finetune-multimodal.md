@@ -6,7 +6,7 @@
 topology now decided (a runtime commons hosts a **general** `finetune` provider; a specialist
 participant exposes **its own specialized** `finetune` provider; the registry routes between
 them). Same method as
-[`e2e-finetune.md`](e2e-finetune.md): mark what held / broke; §Findings collects deltas; delta
+[`e2e-finetune.md`](e2e-finetune.md): mark what held / broke; the *Findings* section collects deltas; delta
 labels continue at **FT-I**. This pass deliberately hunts the seams the text-only pass could not
 reach.
 
@@ -184,7 +184,7 @@ by the registry) was exercised entirely against recordings. FT-K's tie-break in 
 statement about what happens when two live registrations collide; here the collision was staged.
 See **DR-6** (recorded in [`e2e-finetune.md`](e2e-finetune.md#downstream-results)) and **DR-1**.
 
-The KFT 0.5.0 pin applies here too: no §3.3 conversion round-trip and no §8.1 refusal grade — every
+The KFT 0.5.0 pin of that run applies here too (0.8.0 since): no §3.3 conversion round-trip and no §8.1 refusal grade — every
 refusal above is the ungraded §5 `refused`. See **DR-5**, same place.
 
 ### Findings — from the downstream run

@@ -203,8 +203,8 @@ records are written out so that two runners replay the same leg.
 | 6 | the same | `spend: 1200`, no unit | the same on `s6` | **fail**: no evidence. Not *within* |
 | 7 | the same | the provider's record `1200`, the gateway's `7000`, both in the unit | the same on `s7` | **fail**, with both attributions, and no third figure |
 | 8 | the same | none | the same on `s8` | **fail**: no evidence |
-| 9 | the same | a record of another `invoke` of the same capability, emitted within the same second, whose `trace` is not this call's | the same on `s9` | **fail**: the record is not bound to `s9` (§5.1(b)), and MAY be listed as unbound |
-| 10 | a normal answer that states no tier | `tier: paid` | `tier_resolved(s10, curated)` | **fail**: `paid` is a price tier, so the record is not conformant (§5.1(e)), and nothing else is held |
+| 9 | the same | a record of another `invoke` of the same capability, emitted within the same second, whose `trace` matches no call of this run | the same on `s9` | **fail**: the record is not bound to `s9` (§5.1(b)), and MAY be listed as unbound |
+| 10 | a normal answer that states no tier | `tier: paid` | `tier_resolved(s10, curated)` | **fail**: `paid` is a price tier, so the record is not conformant (§5.1(e)), and nothing else is held. `basis` is `[]` |
 | 11 | a normal answer that states no spend | the provider's record `1200`, the gateway's `1250`, both in the unit | `cost_within_ceiling(s11, 5000 orchestrator:credit)` | **fail**: both are within, and they disagree about the spend |
 | 12 | a normal answer that states no spend | `spend: 1200 orchestrator:credit`, no `trace` | `cost_within_ceiling(s12, 5000 orchestrator:credit)` | **fail**: the record fits every call of the run, so it is bound to none |
 | 13 | a normal answer that states no spend | `spend: 1200 orchestrator:credit`, `ceiling: 1000 orchestrator:credit` | `cost_within_ceiling(s13, 5000 orchestrator:credit)` | **pass**, attributed: the operand is the ceiling |
@@ -214,10 +214,12 @@ A record, in full, is row 5's. The others change only what their row names:
 ```jsonc
 { "kind": "exchange", "verb": "invoke",
   "capability": { "name": "compose", "version": "1.4.0" },
-  "caller": "console:agent:runner", "callee": "mediastore:agent:composer",
+  "caller": "<the runner's own KINP id>", "callee": "mediastore:agent:composer",
   "status": "ok", "spend": { "budget_units": 1200, "unit": "orchestrator:credit" },
   "trace": { "trace_id": "<of this step's call>", "parent_id": "<of this step's call>" } }
 ```
+
+In every record, the gateway's included, `caller` and `trace` are those of the row's call. The runner hands them to both stand-ins, so that the record binds whichever runner makes it (§5.1(b)). Rows 9 and 12 say what they have in their place.
 
 The document is red by design. The leg passes if two runners return this column, entry by entry.
 
@@ -285,7 +287,7 @@ report.** That is positive evidence for the format at a scale no single scenario
 **What the run does not say.** Attempt 3 — the generated-output determinism leg that produced delta
 **Q** and KCS **0.3.0**'s `structure_matches(a, b)` — has no encoded counterpart, because the
 predicate does not exist downstream. See **DR-10**; it is a vocabulary-drift finding, not a failure
-of this pass.
+of this pass. The encoding also predates 0.5.0's §5.2, which says what the predicate compares.
 
 **Corroboration from two neighbours.** KCS §7 open question 1 (*a fixed core plus an escape hatch*)
 now has two independent pieces of evidence produced by construction rather than by argument:
@@ -293,7 +295,7 @@ now has two independent pieces of evidence produced by construction rather than 
 `e2e-multi-authority.md`'s **MA-11** needed four more, and both sets were built as **declared console
 extensions** and reported as such rather than smuggled into §5. The escape hatch was used exactly
 as the open question imagines it, twice, by different authors of different scenarios. That is a
-re-open input for KCS's owner against a **ratified** spec, alongside `INT-11`.
+re-open input for KCS's owner, alongside `INT-11` (KCS was ratified then; both were answered by 0.5.0).
 
 ### Findings — from the downstream run
 
