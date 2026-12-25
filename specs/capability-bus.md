@@ -18,8 +18,9 @@ carries.
 > §7.3b's axis: no verb, plane, port kind, grant or authority role is added, every member is optional on read, and
 > **no published `schema_id` or digest moves**. Two obligations are new for a provider that already took part: an
 > entry marked `deprecated` MUST carry `removal_version`, and a provider serving several majors MUST name the one it
-> ran. **0.6.0 stays spoken for** by §2.3. A fold does not close its own gate, so counts (i) to (vi) each await a
-> walk of this text.
+> ran. **0.6.0 stays spoken for** by §2.3. A fold does not close its own gate, so counts (i) to (vi) each
+> re-entered validation against this text, and (vii) had never been walked. **All seven close on hand walks of 2026-12-25**, (v) as text only, because
+> ADR-0013's **W3** stands. No runner has executed any of it: the encodings predate 0.5.10. See *Pressure test*.
 
 > **Status note (0.5.9):** stays **Candidate**, now on **seven** counts, and **none of the six it
 > had moves.** 0.5.9 adds **§4.6, invocation context** — not a fold: no walk found it. Participants
@@ -3630,6 +3631,23 @@ are the *same* defect on the *same* axis: an operand deliberately kept **outside
 digest, with a declared consequence and nothing carrying it. ADR-0014 named that axis in advance. All
 five counts remain open; **KCB is not promoted, and would not have been on four clean re-runs**, because
 count (iii) and ADR-0013's W3 stand regardless.
+
+**2026-12-25 — where the seven counts stand at 0.5.10.** Walked by hand up to nine times while the text was corrected. The scenarios
+record each walk, those that failed included.
+
+| Count | Gates | Closes | Record |
+|---|---|---|---|
+| (i) | the §2 card, §3's paths, §4.4c | yes | [`e2e-media-transform.md`](../scenarios/e2e-media-transform.md) |
+| (ii) | §7 | yes | [`e2e-live-schema-mutation.md`](../scenarios/e2e-live-schema-mutation.md) |
+| (iii) | §3.1 | yes | [`e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) |
+| (iv) | §4.2 | yes | [`kcb-subscription-firehose.md`](../scenarios/kcb-subscription-firehose.md) |
+| (v) | §4.3 | as text; **W3** stands | [`kcb-cross-owner-posture.md`](../scenarios/kcb-cross-owner-posture.md) |
+| (vi) | §4.5 | yes | [`e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) |
+| (vii) | §4.6 | yes | §4.6's own gate paragraph |
+
+(ii) and (iv) closed on one walk, the last, after a run of findings about subscriptions, so they are the least settled of the seven. What
+stands between KCB and promotion is the encodings, which assert nothing of §3.2 or §4.7, **W3**, and the owner's decision. The dated entries around this one are
+history.
 
 **2026-09-12 — count (ii) was walked a second time, against 0.5.3, and it does not close.** The
 first text to carry this document's own folds was read at Steps **5**, **6**, **9** and **11**, with

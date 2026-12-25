@@ -1633,3 +1633,24 @@ nothing about **V-12…V-16**, and count (ii) still reads *fold those, then re-r
 
 Suite-wide limits **DR-1** and **DR-2** are recorded in
 [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands).
+
+## Re-run — KCB 0.5.10 (2026-12-25): count (ii) closes
+
+Walked by hand by readers who had not written the text, against each version of KCB 0.5.10 as it was corrected in
+review. No runner was involved, and the encoding predates this text. The count closed on the second walk, failed on the third to the eighth, and closed on the ninth.
+
+| Delta | Now |
+|---|---|
+| V-12, V-13 | gone: a retrieved declaration is stated to prove integrity and not that it is current, and `refused` is named as neither branch (§7.1(d)) |
+| V-14 | gone: a consumer that meets a bare prefix on a port that needs a rule id has a reading for it (§7.1, §7.2) |
+| V-15 | gone: an entry marked `deprecated` carries `removal_version` (§2, §7.3a) |
+| V-16 | gone: `entry_changed` says where each operand sits and what its new value is (§7.3g) |
+
+**What failed the later walks was not versioning.** Once V-12 to V-16 were folded, every finding concerned the live `subscribe` this scenario
+starts from: which port it binds to when a release has moved a digest or a `volume`, how two majors are told apart, what a
+`subscribe:world/…` grant covers, and what a stream scoped to one world may send. The last was the serious one. An asset with
+`source_world` `null` was sent to any world, though it may be cut from another world's clips or read from its script. §4.7 now has a producer
+send only what it can show is of the subscribed world or of none, all the way back to what it was made from.
+
+*Declared, not closed.* The rule is strict: a score made from this world's knowledge and from consensus-reality facts is of two
+worlds, and is sent to a subscriber of neither.

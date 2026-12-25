@@ -1188,3 +1188,18 @@ and a different spec, and **DR-13** the same finding again against
 [`kcb-cross-owner-posture.md`](kcb-cross-owner-posture.md#findings-from-the-absence-of-a-downstream-run)
 and KCB's **§4.3** count; the three are recorded separately because each costs a different count its
 gate and any one could be discharged without the others.
+
+## Re-run — KCB 0.5.10 (2026-12-25): count (iv) closes
+
+Walked by hand by readers who had not written the text, against each version of KCB 0.5.10 as it was corrected in
+review. No runner was involved, and the encoding predates this text. The count failed on eight walks and closed on the ninth.
+
+| Delta | Now |
+|---|---|
+| BP-9 | gone: `adjust` and `adjust-answer` are named frames with named members, and `ack` gives `max_in_flight` something to count (§4.2b, §4.7) |
+| BP-10 | gone: an `adjust` is applied whole or not at all, and `in_force` lists every operand in force |
+
+The later walks were about Step 4, a gap that must show and must not be invented. A producer that coalesces, or withholds another world's
+packs, sends a chain that is not its own, and its `basis` values looked like losses; a producer that dropped a pack could hide it. §4.2c now
+orders the cases: a drop always shows, then the last pack sent on this stream, then `resume.after`, then a first pack. Three further findings, on what a
+world-scoped stream may send, are shared with count (ii) and recorded in [`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md).

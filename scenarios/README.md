@@ -78,7 +78,7 @@ also discharges §2.2's long-declared standalone-manifest removal — with V-8 c
 evidence for KCS §7 open question 1, two remainders deferred with triggers and the shape-registry
 alternative rejected on the record. **KCB nevertheless stays candidate**: a fold does not close its
 own gate, so that count became a re-run against the folded text. It was walked on 2026-09-03 and
-again on 2026-09-12, did not close either time, and now waits on **V-12…V-16** and a further re-run. That scenario's *Fold status* section re-reads each finding against
+again on 2026-09-12, did not close either time, and closed on 2026-12-25 against KCB 0.5.10, which folds **V-12…V-16**. That scenario's *Fold status* section re-reads each finding against
 the folded spec; its *Re-ratification — what this pass gates* section states what a clean re-run
 would license; and its *Conformance case* section is the assertion set (**F1–F13**) the KCS
 encoding needed before a re-run could assert the fold at all — grown downstream on 2026-09-12

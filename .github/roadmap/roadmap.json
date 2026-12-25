@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:46:25+00:00",
+  "updated": "2026-12-25T01:47:14+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -1326,7 +1326,7 @@
       "wave": 3,
       "id": "kcb-stream-world",
       "title": "What a world-scoped stream may send, and its basis chain (KCB §4.7, §4.2c)",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "found by koine-main",
       "note": "Done when: P1-P3 are folded in KCB 0.5.10 and counts (ii) and (iv) close on two walks in a row by a fresh reader.",
@@ -1358,6 +1358,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "perceptual_match read as lineage; corrected"
+        },
+        {
+          "at": "2026-12-25T01:47:14+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "(ii) and (iv) close; fifth round, one clean"
         }
       ]
     }

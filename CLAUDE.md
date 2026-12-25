@@ -271,7 +271,7 @@ vocabulary.
   the paragraphs below still call open: MA-14…MA-18, MT-2, MT-3, BP-9, BP-10, AP-10, V-12…V-16. New §3.2 is the
   `find` query and answer, new §4.7 the one place that says where every operand, answer, refusal and frame
   travels. Walked by hand the same day: none of the fifteen reproduces;
-  counts (i), (iii), (v) as text, (vi) and (vii) close; (ii) and (iv) stay open on what a world-scoped stream may send, §4.7/§4.2c. The
+  all seven counts close, (v) as text only (W3 stands), (ii) and (iv) on the last walk alone. The
   encodings predate it). Control plane over MCP/A2A; cross-plane
   ports (§2.1), `fetch` verb + grant, `world_pattern` on media ports, capability `cost` + grant
   spend ceilings, dangling-ref tolerance. §2 manifest redefined as a named A2A **AgentCard
