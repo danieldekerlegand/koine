@@ -1101,7 +1101,7 @@ deployment needs more than one, they **peer** (§3.1).
   §3's *Query* bullet types `find` by four operand kinds returning *"matching manifests, ranked"* and
   no clause of §3, §4 or §7 types a path **request** or a path **result** at all, while §4.4c then
   types `planned_leg` *"as §3 returned it"* against that absence. The fold is MA-8's shape applied to
-  the path result, additive and KCB-only, and **unowned**.
+  the path result, additive and KCB-only, and **unowned** then (folded by 0.5.10, walked 2026-12-25).
 - **Route-by-lookup, not proxy ([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)).**
   The registry returns *addresses*; peers then connect **directly** over MCP/A2A — no
   inter-service traffic flows through it. An optional **aggregator facade** MAY present a unified
@@ -1372,7 +1372,7 @@ decision:
 All three are **carrier or scope** breaks in a clause whose **model held** — (ii)'s restriction-wins
 rule and (iii)'s no-reconciliation rule were both attacked directly and did not yield — and all three
 are **one additive, KCB-only §3/§3.1(d) edit**. Count (iii) now reads *fold MA-14, MA-15 and MA-16,
-then re-run Steps 5–7 again*, and is **unowned**. **No version moves and no clause moves for the
+then re-run Steps 5–7 again*, and is **unowned** then (folded by 0.5.10, walked 2026-12-25). **No version moves and no clause moves for the
 walk.** The other four counts are restated and none moves, so **KCB is not promotable** and would not
 have been on a clean walk. Recorded in that scenario's *Re-run — Steps 5–7 walked by hand against
 KCB 0.5.1 (2026-09-12)* section.
@@ -1832,7 +1832,7 @@ MCP call, so §5's ceiling never sees it. Normative:
   to handle. Backpressure on the fan-out therefore composes onto machinery that already exists.
 - This holds unchanged under **KMI §7.1** replication-on-reference and **§3.1** peering, because the
   limit is applied by the participant that **holds the bytes**, in its own authority domain — the same
-  fail-closed placement §7.1 already fixes for license, egress, and trust tier.
+  fail-closed placement KMI §7.1 already fixes for license, egress, and trust tier.
 
 **g. This is not a quality-of-service contract.** KCB fixes the **shape** of the volume declaration,
 the subscription operands, and the control frames, so that the planes agree on what a subscriber may
@@ -1900,7 +1900,7 @@ effective set. **No model is in question**: §4.2's placement, its lossless-vs-l
 and BP-7's own extension of the registration rule were each attacked directly and none yielded. Both
 findings are **one additive, KCB-only §4.2b/§4.2d edit** — name the two frames, their fields and the
 id's slot where §7.3g's own argument says the channel's vocabulary belongs, and settle atomicity in the
-same bullet set — and both are **unowned**. Count (iv) now reads: **fold BP-9 and BP-10, then re-run
+same bullet set — and both are **unowned** then (folded by 0.5.10, walked 2026-12-25). Count (iv) now reads: **fold BP-9 and BP-10, then re-run
 Steps 1–8 again**; the five other counts are restated and none moves. **No version and no clause moved
 for the walk** — every normative clause of §1–§8 byte-unchanged, §4.2a–g included, and no published
 digest moves; the edit is this paragraph, a changelog entry and a scenario section. Record:
@@ -2150,7 +2150,7 @@ operand moved and carries **no new class**, while (f) evaluates a `subscribe` po
 registration** and points a live binding at that signal alone — so (c)'s intersection has nothing to
 intersect and (d)'s floor has **no evaluation point** on a live stream, §7.2's *refusal at the next
 dispatch* being right for `invoke` and being the thing a stream does not have. **§4.3 needs no
-change**: the fold is the one §7.3g edit shared with **V-16**, and it is **unowned**. **W3** is
+change**: the fold is the one §7.3g edit shared with **V-16**, and it is **unowned** then (folded by 0.5.10, walked 2026-12-25). **W3** is
 unmoved, unowned and external to this repo; a clean walk would not have promoted this section on its
 own. Record:
 [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cross-owner-posture.md) § *Re-run —
@@ -2337,7 +2337,7 @@ carrier — the path result `planned_leg` is typed against has no shape anywhere
 majors** and says nothing, and **no response names the resolved major**, so the disagreement is
 undetectable after the fact as well as before it; the contrast is §4.5, which named `fetch`'s
 outcomes for exactly this reason). Count (i) now reads *fold **MT-2** (§3) and **MT-3** (§4.4c),
-then re-run Steps 1, 3, 4 and 8 again*; both are additive and KCB-only, both are **unowned**, and
+then re-run Steps 1, 3, 4 and 8 again*; both are additive and KCB-only, both are **unowned** then (folded by 0.5.10, walked 2026-12-25), and
 the other five counts are restated and none moves.
 
 ### 4.5 The `fetch` response — an absence that answers (0.5.2)
@@ -2463,7 +2463,7 @@ and **MA-18** (Med) — (a)'s closing SHOULD routes a `fetch` refusal's *why* to
 two MUSTs name §4.3 as the refusing gate and a posture **class**, neither of which exists for a verb
 §4.3 excludes in terms (§4.3a, §4.3f). Both are **one additive §4.5(a) edit** — name the field the
 outcome is carried in, as MA-8 named §3's, carry `held` in it too, and state KCB's own minimum for a
-`fetch` refusal — and both are **unowned**. MA-17 reproduces with **one store and one authority**.
+`fetch` refusal — and both are **unowned** then (folded by 0.5.10, walked 2026-12-25). MA-17 reproduces with **one store and one authority**.
 Count (vi) now reads *fold MA-17 and MA-18, then re-run Steps 8–10 again*; the five other counts are
 restated and none moves. Record:
 [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) § *Re-run — Steps 8–10
@@ -3556,7 +3556,7 @@ DEFER-D and V-6's `deprecated_at` is DEFER-E — and the extent of each is reaso
 Steps 3, 5, 7, 8, 9 and 10 against the folded text**, with Steps 2, 4, 6 and 11 as the regression
 set. (Step 3 is in both lists on purpose: its digest-exclusion half *held* and its quote half broke —
 see that scenario's *Fold status*, which corrects the pass's own regression-set line.) The re-run is
-**unowned**, and per **DR-7** re-running today's KCS encoding proves nothing about the fold: that
+**unowned** then (folded by 0.5.10, walked 2026-12-25), and per **DR-7** re-running today's KCS encoding proves nothing about the fold: that
 encoding deliberately does not assert an unfolded delta, so it must be **extended** — through the
 declared-console-extension escape hatch KCS §7 open question 1 blesses and **V-8** measures the cost
 of — before a clean run can discharge this count. *(Extended downstream on 2026-09-12, `agora:910`;
@@ -3583,7 +3583,7 @@ deprecation* collides with §2's SHOULD and its *read it as a deprecation with n
 unfolded**, so the count would not have closed on a clean walk of the three steps either. It now
 reads: **fold V-10 (one edit with BP-8 and AP-9), V-12 + V-13 (one §7.1(d) edit), V-14 (one §7.1
 step 5 / §7.2 edit) and V-15 (one §2/§7.3a edit), then re-run Steps 5, 6, 9 and 10.** All four are
-additive and KCB-only, and all four are **unowned**. **DR-7** is untouched and independent. Records:
+additive and KCB-only, and all four are **unowned** then (folded by 0.5.10, walked 2026-12-25). **DR-7** is untouched and independent. Records:
 that scenario's *Re-run — Steps 3, 5, 6, 7, 8, 9 and 10 walked by hand against KCB 0.5.0
 (2026-09-03)* and *Re-run — Steps 5, 6, 9 and 11 walked by hand against KCB 0.5.3 (2026-09-12)*
 sections.

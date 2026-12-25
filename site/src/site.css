@@ -251,3 +251,4 @@ thead th{font-weight:600;color:var(--soft);border-bottom-color:var(--rule2);whit
 @media(max-width:48rem){:is(h2,h3,h4)>.nb{margin-left:0}.conv{grid-template-columns:1fr;gap:.7rem}.home .card dl div{display:grid;grid-template-columns:5.4rem 1fr;align-items:baseline}}
 .rail li a[class^=x-]{color:var(--h)}
 .nw{white-space:nowrap}
+td .ref{display:inline-block;min-width:24px;min-height:24px}

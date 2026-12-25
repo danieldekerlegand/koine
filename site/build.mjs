@@ -141,7 +141,7 @@ function crossref(text, env, state = { prior: '', last: null }) {
     if (!sec) continue;
     // a bare § with a letter its section does not have means another spec, so it gets no link
     const letter = m[4] ?? text.slice(re.lastIndex).match(/^\(([a-z])\)/)?.[1]; if (letter && !m[1] && !sec.clauses.has(letter) && named(before) !== code) { last = { code: null, end: p0 + re.lastIndex, foreign: true }; continue; }
-    const clause = m[4] && sec.clauses.has(m[4]) ? m[4] : null;
+    const clause = letter && sec.clauses.has(letter) ? letter : null;
     const url = byCode[code].url;
     out.push(text.slice(at, m.index), {
       href: `${url}#${clause ? `${sec.id}-${clause}` : sec.id}`, text: m[0], cls: code === env.code ? 'ref' : `ref x-${code.toLowerCase()}`, ref: `${code} §${m[3]}`,
@@ -338,7 +338,7 @@ const tocHtml = (toc, max = 3) => `<ol>${toc.filter((t) => t.level <= max).map((
 function releases(src) {
   const at = src.indexOf('\n## Changelog');
   const out = [];
-  for (const m of src.slice(at).matchAll(/^- \*\*(\d+\.\d+\.\d+)[^*]*\*\*\s*\((\d{4}-\d{2}-\d{2})/gm)) if (!out.some((r) => r.v === m[1])) out.push({ v: m[1], date: m[2] });
+  for (const m of src.slice(at).matchAll(/^- \*\*(\d+\.\d+\.\d+)[^*]*\*\*\s*\((\d{4}-\d{2}-\d{2})/gm)) { const r = out.find((x) => x.v === m[1]); if (!r) out.push({ v: m[1], date: m[2] }); else if (m[2] < r.date) r.date = m[2]; }
   return out;
 }
 
@@ -369,13 +369,14 @@ for (const s of SPECS) {
   const blocks = []; let depth = 0; let start = 0;
   pre.forEach((t, i) => { if (t.nesting === 1 && depth++ === 0) start = i; if (t.nesting === -1 && --depth === 0) blocks.push(pre.slice(start, i + 1)); else if (t.nesting === 0 && depth === 0) blocks.push([t]); });
   const textOf = (b) => b.filter((t) => t.type === 'inline').map((t) => t.content).join('\n');
-  const notes = []; let abstract = null; const facts = [];
+  const notes = []; const intro = []; let abstract = null; const facts = [];
   for (const b of blocks) {
     const txt = textOf(b);
     if (b[0].type === 'heading_open' || b[0].type === 'hr') continue;
     if (/^\*\*(Spec version|Status|Last updated|Applies to|Depends on):\*\*/.test(txt)) {
       for (const f of txt.split(/\n(?=\*\*[A-Z][\w ]+:\*\*)/)) { const m = f.match(/^\*\*([\w ]+):\*\*\s*([\s\S]+)$/); if (m) facts.push([m[1], m[2].replace(/\n/g, ' ')]); }
     } else if (b[0].type === 'blockquote_open' && !/^\*\*(Status|How to read|0\.)/.test(txt)) abstract ??= b;
+    else if (b[0].type !== 'blockquote_open' || /^\*\*How to read/.test(txt)) intro.push(b);
     else notes.push(b);
   }
   if (!abstract) fail(`${s.file} has no abstract`);
@@ -387,6 +388,7 @@ for (const s of SPECS) {
   }
   const toc = []; const env = { file: s.file, url: s.url, code: s.code, spec: s, toc, ids: new Set(), name: s.code };
   const absHtml = render(abstract, { ...env, toc: null, quiet: true });
+  const introHtml = intro.map((b) => render(b, { ...env, toc: null, quiet: true })).join(''); const FACTS = ['Applies to', 'Depends on', 'Adopts'];
   const html = render(body, env);
   const must = (html.match(/kw-must/g) ?? []).length;
   s.must = must; s.releases = releases(s.src); s.toc = toc;
@@ -411,7 +413,7 @@ for (const s of SPECS) {
 <header class="head"><p class="eyebrow">${s.code}</p><h1>${esc(s.title)}</h1>
 <dl class="facts"><div><dt>Version</dt><dd>${esc(s.version)}</dd></div><div><dt>Status</dt><dd>${pill(s.status)}</dd></div><div><dt>Updated</dt><dd><time>${esc(s.updated)}</time></dd></div></dl>
 <div class="abstract">${absHtml}</div>
-<details class="more"><summary>Applies to, depends on</summary><dl>${['Applies to', 'Depends on'].filter(fact).map((k) => `<dt>${k}</dt><dd>${mdInline(fact(k), { ...env, toc: null })}</dd>`).join('')}</dl></details>
+<details class="more"><summary>${FACTS.filter(fact).map((k, i) => (i ? k.toLowerCase() : k)).join(', ')}${intro.length ? ', background' : ''}</summary><dl>${facts.filter(([k]) => !['Spec version', 'Status', 'Last updated'].includes(k)).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${mdInline(v, { ...env, toc: null })}</dd>`).join('')}</dl>${introHtml}</details>
 <div class="tools"><button type="button" data-must aria-pressed="false">Highlight MUST and SHOULD</button><a href="${rel(s.url, histUrl)}">History and pressure tests</a><a class="out" href="${sourceLink(s.file)}">Source</a></div>
 </header>
 <div class="prose">${html}</div>
@@ -608,8 +610,8 @@ const ratified = SPECS.filter((s) => s.status === 'ratified').length;
 <div class="standhead" aria-hidden="true"><span>Spec</span><span>Read by hand</span><span>What is left</span><span>Waits on</span></div>
 <ol class="stand">${SPECS.map((s) => `<li class="t-${s.code.toLowerCase()}"><div><h2><a href="${rel(url, s.url)}">${s.code}</a> <small>${esc(s.version)} ${esc(s.status)}</small></h2><p>${esc(s.title)}</p><p class="when">Changed <time>${read(s.file).match(/^\*\*Last updated:\*\* (\d{4}-\d{2}-\d{2})/m)?.[1] ?? fail(`${s.file} has no Last updated line`)}</time></p></div><div><h3>Read by hand</h3><p class="${today[s.code].hand === 'clean' ? 'ok' : 'part'}">${esc(today[s.code].hand.replace(/^\w/, (c) => c.toUpperCase()))}</p></div><div><h3>What is left</h3><p>${mdInline(today[s.code].left.replace(/^\w/, (c) => c.toUpperCase()), { file: s.file, url, code: s.code })}</p></div><div><h3>Waits on</h3><p>${esc(today[s.code].who.replace(/\b(koine|agora)\b|^\w/g, (c) => c[0].toUpperCase() + c.slice(1)))}</p></div></li>`).join('')}</ol>
 <h2>Every release so far</h2>${timeline(url)}
-<h2>The work, wave by wave</h2><div class="waves">${waves.map((w) => `<section><h3>${esc(w.title)}</h3><p class="bar" role="img" aria-label="${w.done} of ${w.all} done"><i style="width:${(100 * w.done) / w.all}%"></i></p><p>${w.done} of ${w.all} done</p>${w.open.length ? `<ul>${w.open.map((i) => `<li><b class="st ${esc(i.status)}">${esc(i.status.replace('-', ' '))}</b> ${mdInline(i.title, { file: 'README.md', url })}</li>`).join('')}</ul>` : ''}</section>`).join('')}</div>
-<p class="note">The evidence for each line is in <a href="${rel(url, 'docs/promotability/')}">the promotability register</a>.</p>` });
+<p class="note">The evidence for the table is in <a href="${rel(url, 'docs/promotability/')}">the promotability register</a>.</p>
+<h2>The work, wave by wave</h2><p class="note">Counted from the project’s own plan. An item under review is written and published, and has not yet had two clean readings in a row.</p><div class="waves">${waves.map((w) => `<section><h3>${esc(w.title)}</h3><p class="bar" role="img" aria-label="${w.done} of ${w.all} done"><i style="width:${(100 * w.done) / w.all}%"></i></p><p>${w.done} of ${w.all} done</p>${w.open.length ? `<ul>${w.open.map((i) => `<li><b class="st ${esc(i.status)}">${esc(i.status.replace('-', ' '))}</b> ${mdInline(i.title, { file: 'README.md', url })}</li>`).join('')}</ul>` : ''}</section>`).join('')}</div>` });
 }
 
 // ------------------------------------------------------------------ front page
@@ -646,7 +648,7 @@ const ratified = SPECS.filter((s) => s.status === 'ratified').length;
 <section class="gloss"><h2>Read a real record, line by line</h2><p>These come from the fixtures and specs in the repository. Each line links to the clause that defines it.</p>
 <div class="tabs" role="tablist" aria-label="Records">${fig.records.map((t, i) => `<button role="tab" id="tab-${i}" aria-controls="pane-${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(t.name)}</button>`).join('')}</div>
 ${fig.records.map((t, i) => `<div role="tabpanel" id="pane-${i}" aria-labelledby="tab-${i}">${inter(t)}</div>`).join('')}<script>document.querySelectorAll('[role=tabpanel]').forEach(function(p,i){p.hidden=i>0})</script></section>
-<section class="now"><div><h2>Where it stands</h2><p>All six are published as candidates and can be implemented today. ${ratified ? `${ratified} of six are ratified.` : 'None is ratified yet.'} A spec has to survive being read against a story that tries to break it, and then a test a machine can replay.</p><p><a href="status/">What is left for each spec</a></p></div>${timeline(url)}</section>
+<section class="now"><div><h2>Where it stands</h2><p>All six are published and can be implemented today. ${ratified ? `${ratified} of six are ratified.` : 'None is ratified yet.'} A spec has to survive being read against a story that tries to break it, and then a test a machine can replay.</p><p><a href="status/">What is left for each spec</a></p></div>${timeline(url)}</section>
 <section class="use"><h2>Join in</h2><div><p>There is nothing to install. Implement the clauses for the roles you play, and check your data against the <a href="schemas/">schemas</a>.</p><dl>${tables('README.md', '## Core concepts')[0].map(([r, d]) => `<div><dt>${esc(plain(r))}</dt><dd>${mdInline(d, { file: 'README.md', url })}</dd></div>`).join('')}</dl><p><a href="docs/self-describing-participant/">What a participant publishes about itself</a></p></div></section>`,
   });
 }

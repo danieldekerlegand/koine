@@ -22,21 +22,23 @@
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   const START = ['KINP 3.5', 'KGP 3.1', 'KMI 7.1', 'KCB 4.7', 'KCS 5.1', 'KFT 3.1'];
   function find(q) {
-    const words = q.toLowerCase().replace(/§/g, ' ').split(/\s+/).filter(Boolean);
+    const words = q.toLowerCase().replace(/[§"“”]/g, ' ').replace(/\b(kinp|kgp|kmi|kcb|kcs|kft)(?=\d)/g, '$1 ').split(/\s+/).filter(Boolean);
     if (!words.length) return START.map((s) => { const [k, n] = s.split(' '); return index.find((x) => x.k === k && x.n === n); }).filter(Boolean).map((x) => ({ x, words }));
     const code = words.find((w) => /^(kinp|kgp|kmi|kcb|kcs|kft)$/.test(w)); const num = words.find((w) => /^\d+(\.\d+)*[a-z]?$/.test(w))?.replace(/[a-z]$/, '');
+    const letter = words.find((w) => /^\d+(\.\d+)+[a-z]$/.test(w))?.slice(-1);
     const rest = words.filter((w) => w !== code && !(num && w.replace(/[a-z]$/, '') === num));
     const out = [];
     for (const x of index) {
       if (code && x.k.toLowerCase() !== code) continue;
       let score = code ? 5 : 0;
-      if (num) { if (x.n === num) score += 100; else if (x.n.startsWith(`${num}.`)) score += 40; else if (!`${x.t} ${x.x}`.includes(num)) continue; }
-      const t = x.t.toLowerCase(); const b = x.x.toLowerCase(); let ok = true;
+      if (num) { if (x.n === num) score += 100 + (letter && new RegExp(`(^|\\s)(\\(${letter}\\)|${letter}\\. )`).test(x.x) ? 20 : 0); else if (x.n.startsWith(`${num}.`)) score += 40; else if (!`${x.t} ${x.x}`.includes(num)) continue; }
+      const dense = Math.min(1, 3000 / (x.x.length + 1)); const t = x.t.toLowerCase(); const b = x.x.toLowerCase(); let ok = true;
       for (const w of rest) {
         if (t === w) score += 60; else if (new RegExp(`(^|[^a-z0-9])${w.replace(/[^\w]/g, '\\$&')}`).test(t)) score += 30; else if (t.includes(w)) score += 14;
-        else { const c = b.split(w).length - 1; if (!c) { ok = false; break; } score += Math.min(c, 8); }
+        else { const s = w.length > 4 ? w.replace(/s$/, '') : w; const c = (b.match(new RegExp(`(^|[^a-z0-9])${s.replace(/[^\w]/g, '\\$&')}`, 'g')) ?? []).length || (w.length > 3 && b.includes(w) ? 0.5 : 0); if (!c) { ok = false; break; } score += Math.min(c, 8) * dense; }
       }
-      if (ok) { if (x.n) score += 4; out.push({ x, score, words: rest }); }
+      const phrase = rest.join(' '); if (ok && rest.length > 1) score += (t.replace(/[^a-z0-9]+/g, ' ').includes(phrase) ? 40 : 0) + Math.min(b.replace(/[^a-z0-9]+/g, ' ').split(phrase).length - 1, 10) * 3 * dense;
+      if (ok) { if (x.n) score += 14; out.push({ x, score, words: rest }); }
     }
     return out.sort((a, b) => b.score - a.score).slice(0, 30);
   }

@@ -132,12 +132,12 @@ rules a static check cannot see, and a runner that reports `holds` is reporting 
 
 | Clause | Tests |
 |---|---|
-| KGP§2 | the published schema, over the JSON twin where the pack is TSV; every relation in the list §2 puts it in |
-| KGP§2.1 | `pack_id` recomputes; `worlds`, the counts §2.1 names in `manifest.counts`, and `manifest.license_policy`, match the records |
+| KGP§2 | the published schema, over the JSON twin where the pack is TSV; every relation in the list KGP §2 puts it in |
+| KGP§2.1 | `pack_id` recomputes; `worlds`, the counts KGP §2.1 names in `manifest.counts`, and `manifest.license_policy`, match the records |
 | KGP§2.2 | a symmetric pair is in sorted order; `provenance.confidence`, where present, equals the record's |
-| KGP§3 | the world and every argument is one its type and KINP §3.5 admit, every claim id re-derives, and every link whose world §4.2's *Verification* can derive has that world. The world of a `retracts` or `supersedes` is **not** tested, because the claim it names is usually in another pack |
-| KGP§4.2 | nothing §4.2 calls malformed for the encoding at hand; for TSV, the bytes are the canonical ones |
-| KGP§5 | `dialect` is the tier §5 requires a producer to declare, whatever a consumer may tolerate |
+| KGP§3 | the world and every argument is one its type and KINP §3.5 admit, every claim id re-derives, and every link whose world KGP §4.2's *Verification* can derive has that world. The world of a `retracts` or `supersedes` is **not** tested, because the claim it names is usually in another pack |
+| KGP§4.2 | nothing KGP §4.2 calls malformed for the encoding at hand; for TSV, the bytes are the canonical ones |
+| KGP§5 | `dialect` is the tier KGP §5 requires a producer to declare, whatever a consumer may tolerate |
 | KGP§7.1 | every `license` is an identifier the policy file lists under a class, and a `US-GOV-PD` record has the `source_url` that file's rules require |
 | KGP§7.2 | no record is `local-only`, unless `boundary` says otherwise (below) |
 | KFT§3 | the published schema; every id KFT §3 lists as a KINP id is of the kind it gives that field and is spelled as KINP §3.5 requires, so an escape for a character that needs none is a violation. What a dataset header carries in its own `provenance` is the emitter's and is not tested |

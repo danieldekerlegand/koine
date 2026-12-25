@@ -1080,7 +1080,7 @@ inputs); and bullet 2's MUST is scoped to the pairs a holder holds or has receiv
 fail-closed default for **absence** unchanged. **No `asset` id moves, no envelope field is added, no
 KGP clause moves, no schema twin is touched, and DEFER-C is unmoved.** Count (i) therefore changed
 shape a third time — *fold **MA-12** and **MA-13**, then re-run Steps 8–10 again* — and both folds are
-**unowned**. One premise was tested rather than inherited: as a **count**, (i) is still KMI's own and
+**unowned** then (folded by KMI 0.3.9 and KCB 0.5.10, walked 2026-12-25). One premise was tested rather than inherited: as a **count**, (i) is still KMI's own and
 gates §7.1 alone, but as **work** it is half KCB's, because MA-12's carrier belongs on KCB §4's verb;
 MA-13 is the half that genuinely is KMI's. Recorded in that scenario's *Re-run — Steps 8–10
 re-attacked after the KCB walks (2026-09-03, second pass)* section, which also records **all three**
@@ -1123,7 +1123,7 @@ flip either**, on two new deltas that are **KCB's** and not this spec's: **MA-17
 §4.5(a) forbids a consumer to *infer* an outcome and then fixes no field for it, on the one verb KCB
 types by no protocol, so the implementation-private status string this clause forbids returns as the
 **slot** rather than the value, and because absence reads *pending* the failure is silent — and
-**MA-18** (Med, mis-route). Both are one additive §4.5(a) edit, both **unowned**, and neither moves a
+**MA-18** (Med, mis-route). Both are one additive §4.5(a) edit, both **unowned** then (folded by KMI 0.3.9 and KCB 0.5.10, walked 2026-12-25), and neither moves a
 clause here: this clause states the **meanings**, and what MA-17 asks for is a **slot**. Count (i)
 therefore reads *fold **MA-13** (this spec), and **MA-17 + MA-18** (KCB §4.5(a)), then re-run Steps
 8–10 again* — the half-KMI reading of this count holding for a second time. Count (ii) is restated and
@@ -1191,7 +1191,7 @@ contents** — carry the **set** of attributed pairs, let (e) compose over it to
 and let the composition be a derived governing value rather than the thing that travels. 0.3.8 reused
 that ADR's second half (monotone-restrictive, from ADR-0013) and not its first. Count (i) therefore
 reads *fold **MA-19 + MA-20** (this spec, §7.1(d), one edit) and **MA-17 + MA-18** (KCB §4.5(a), one
-edit), then re-run Steps 8–10 again*, and all four are **unowned** — so the 0.3.8 note's observation
+edit), then re-run Steps 8–10 again*, and all four are **unowned** then (folded by KMI 0.3.9 and KCB 0.5.10, walked 2026-12-25) — so the 0.3.8 note's observation
 that this spec had **no koine-side item of its own** outstanding is **withdrawn**: it had one for a
 few hours. Count (ii) is restated and does not move (**KCB's**, and not clean — **MT-1**), the
 conformance gate is unmoved (**DR-4**, **DR-8**/**DR-7**; *DR-7 and DR-8 closed 2026-09-12, DR-4
