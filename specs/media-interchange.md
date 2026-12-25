@@ -804,7 +804,7 @@ governed by `local-only` somewhere else was replicated under an `exportable` rea
 misbehaviour at any hop**.
 
 **What travels is the set of attributed pairs, not one combined pair (MA-19, MA-20).** NORMATIVE. A serving
-participant sends **every** pair it evaluated under (e) for that `asset` id, each with the KINP id of the
+participant sends **every** pair it evaluated under (e) for that `asset` id (one exception is below: *a lost set stays lost*), each with the KINP id of the
 participant that **asserted** it:
 
 ```jsonc
@@ -832,10 +832,11 @@ participant that **asserted** it:
   that cannot be read whole, MUST NOT be served across an authority-domain boundary, whatever other pairs the
   receiver holds**, its own included: a restriction may have been lost on the way, and a permissive pair at hand is
   not evidence that none was. The way out is to `fetch` again and get the set. A holder whose bytes did not
-  come by a `fetch` is not affected, and decides on the pairs it has. One that already held a whole set and fetches again without getting one keeps the set it had.
-- **A lost set stays lost for whoever fetches from the holder.** A holder barred by the rule above may still serve the copy inside its own domain. It then sends **no** `policy`,
-  whatever pairs it has, so that the receiver is barred as well. If it sent its own pair, the receiver would hold a set that looks whole and is not. For the same reason an empty list is no set, and a
-  holder with no pairs sends no `policy`.
+  come by a `fetch` is not affected, and decides on the pairs it has. One that already held a whole set and fetches again without getting one keeps the set it had. A
+  participant that asserts a pair for the asset itself, and has lost only the bytes, held such a set if it held one before the loss.
+- **A lost set stays lost for whoever fetches from the holder.** A holder barred by the rule above may still serve the copy inside its own domain. It then sends the pairs it has that say
+  `local-only`, and no other. With such a pair the copy cannot cross anyway, so nothing is lost by the set not being whole, and a restriction that is known is not kept quiet. Where it has none it sends
+  **no** `policy`, so that the receiver is barred as well: a permissive pair would look like a whole set and is not. An empty list is no set, and a holder with no pairs sends no `policy`.
 - An `asserter` here is a statement by the sender and is unsigned, as the envelope field is. A sender that
   misattributes a pair is in breach, and a receiver that doubts one can only refuse.
 
@@ -1131,8 +1132,7 @@ and **KMI stays Candidate** — as it would have on a clean walk, since one of i
 KMI's to discharge. Record: that scenario's *Re-run — Steps 8–10 walked by hand against KCB 0.5.2 /
 KMI 0.3.7 (2026-09-12)* section.
 
-**At 0.3.9 count (i) closes (hand-walked, 2026-12-25), and so does count (ii), which is KCB's.** MA-12 to MA-20 do not reproduce. The walks, two
-of them failed, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
+**Count (i) closed at 0.3.9 (hand-walked, 2026-12-25), was reopened the same day by a sixth walk, and its verdict at 0.4.1 is in the scenario's table. Count (ii), which is KCB's, closed.** MA-12 to MA-20 do not reproduce. The walks, the failed ones included, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
 What remains is the encoding: DR-4, and no assertion for 0.3.8's and 0.3.9's rules. The paragraphs around this one are the history.
 
 **MA-13 is folded at 0.3.8, and count (i) does not close on it.** The fold is the one the second
@@ -1235,7 +1235,7 @@ by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
 
 ## Pressure test
 
-**Both hand-walked counts closed on 2026-12-25** (§7.1, *Re-ratification*), and what is left is the encoding. Where the text below calls either one open, it is the
+**Both hand-walked counts were walked on 2026-12-25** (§7.1, *Re-ratification*, says how they stand), and the encoding is left. Where the text below calls either one open, it is the
 record of an earlier date.
 
 Exercised by [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
@@ -1304,7 +1304,7 @@ Neither closes a count, and one carries a caveat an owner must read before citin
 ## Changelog
 
 - **0.4.1** (2026-12-25, patch) — **A lost policy set is not made good by the next hop.** §7.1(d) barred a holder whose set was lost from serving across a boundary, and let it
-  serve inside its own domain with its own pair. The next holder then had what looked like a whole set, and could pass a `local-only` asset on. The first holder now sends no `policy` at all, and an empty
+  serve inside its own domain with its own pair. The next holder then had what looked like a whole set, and could pass a `local-only` asset on. The first holder now sends only the `local-only` pairs it knows, or no `policy`, and an empty
   list is no set. §7.1(f) says what KCB §4.5(e) says: a store that knows it holds no copy and expects none says so, and one that cannot tell answers *pending* and conforms.
   §2 gives an ingested asset that shows no world `source_world: null`. Found by a fresh walk of Steps 8 to 10. No field, `asset` id, schema or claim moves.
 

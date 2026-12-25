@@ -2249,5 +2249,9 @@ corrected in review. No runner was involved, and the encodings predate this text
 | MA-17, MA-18 | gone: a `fetch` outcome and the gate that refused have named carriers (§4.5, §4.7) |
 | MA-19, MA-20 | gone: what travels with a copy is the **set** of pairs, each with its asserter, and never the result of ranking them (KMI §7.1(d)) |
 
-On its last failed walk, KMI's count fell to one sentence about an asserter's own pairs when an envelope has several licences. It is
-corrected and was walked once since.
+On its fourth walk, KMI's count fell to one sentence about an asserter's own pairs when an envelope has several licences.
+
+| Later walks of KMI (i), Steps 8–10 | Text | Result |
+|---|---|---|
+| sixth | 0.4.0 | **not clean**: a holder whose set was lost served its own permissive pair inside its domain, and the next holder took it for a whole set and served the bytes across. 0.4.1 stops it |
+| seventh | 0.4.1, first text | **not clean**: the same holder was told to send nothing at all, so a `local-only` pair it knew was kept quiet. It now sends the pairs that say `local-only` |

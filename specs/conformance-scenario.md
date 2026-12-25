@@ -240,7 +240,7 @@ guard checks its examples and is not one.
    | `extensions` | an array of the names of the declared extension predicates the document used, sorted the same way; `[]` for none |
    | `data` | an object from the path in this repository of each policy and registry file the runner read (`policy/license-classes.json`, `registry/relations.tsv`) to `sha256-` and the hex SHA-256 of the bytes it read |
    | `participants` | one entry for each in the document: `identity` as written there, `standin` as a boolean, and `protocols`, an array of `{name, version}` with one entry for each protocol spoken with it, sorted by name, its version spelled as the protocol itself sends it: `mcp`, `a2a`, or `http` for a plain exchange such as a `fetch`. It is `[]` where nothing was spoken, as with a stand-in or one never reached |
-   | `resolved` | one entry for each `invoke` and `subscribe` step that ran: `step`, and `capability`, the `{name, version}` the call resolved to (KCB §4.4c), whether it then went ahead or was refused. `"none"` where no version was: the refusal was `no-satisfying-version`, `version-required` or `not-found`, or the step names no capability. After any other refusal that does not name a version, the version is `null` |
+   | `resolved` | one entry for each `invoke` and `subscribe` step that ran: `step`, and `capability`, the `{name, version}` the call resolved to (KCB §4.4c), whether it then went ahead or was refused. `capability` is the string `"none"`, in place of the object, where nothing was resolved: the refusal was `no-satisfying-version`, `version-required` or `not-found`, or the step names no capability. After any other refusal that does not name a version, the version is `null` |
    | `started_at`, `ended_at` | instants in KGP §3.2's fixed form |
 
    A value the runner could not learn is `null`, never left out and never guessed. A provider names the version it ran only in some cases (KCB §4.4c), so
@@ -283,12 +283,13 @@ service traffic still flows peer-to-peer (ADR-0001). Idempotent replay is free �
 addressed claim/asset ids make redelivery safe (KGP §6, KCB §4).
 
 **What the log keeps (NORMATIVE).** Every request, answer, refusal and frame, whole, with each claim, link and envelope in it. The
-JSON that RFC 8785 cannot take, such as a lone surrogate or an integer beyond 2^53, is logged as `{ "raw": … }` with the base64url of the bytes received. The
+JSON that RFC 8785 cannot take, such as a lone surrogate or an integer beyond 2^53, is logged as `{ "raw": … }` with the base64url (RFC 4648 §5, no padding) of the bytes received. The
 bytes of an asset are left out: the entry has the `asset` id, the length, and whether the bytes matched the id. So a report's evidence can be
 read by someone who was not there, and a log does not become a second store of media. Credentials MUST NOT be logged. The log keeps the `egress` of what it
 holds. A report that holds anything that must stay leaves its authority domain only as a **reduced report**: every `local-only` record in it is cut to its id, and so is every asset envelope that is `local-only` or
 says nothing about egress (KMI §2). So are the input and the answer, frames included, of a call that carried
-`egress: local-only` (KCB §4.8d) or whose payload says the same in a field of its own (KFT §3's `compute.egress`): they are cut whole, down to the ids in them. A gate-decision record that §9(j) keeps inside is taken out. The entry stays in its place in both cases, with
+`egress: local-only` (KCB §4.8d) or whose payload says the same in a field of its own (KFT §3's `compute.egress`): they are removed whole, with the ids in them and the ids in
+the entry's stamp. The verb, the capability, the step, the times and any refusal reason stay. A gate-decision record that §9(j) keeps inside is taken out. The entry stays in its place in both cases, with
 `"withheld": true`, so that the positions `evidence` gives still hold. A reduced report is another document, with another hash, and names the whole one in
 **`reduced_from`**, by its report id. Text of a withheld record that a `reason`, a `problems` entry, or the
 *where* of a `validate` result, quotes is cut with it. A report with nothing to withhold is not reduced.

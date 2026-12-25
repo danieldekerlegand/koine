@@ -37,9 +37,9 @@ registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `world
   file itself is a KMI asset (media type `application/vnd.koine.dataset+jsonl`,
   [`../registry/media-types.tsv`](../registry/media-types.tsv)) referenced from a job's
   `dataset.records[]`, and this header is copied inline into the manifest so the KFT §4.2 egress gate
-  and §7 spend estimate can run **before** any fetch (KFT 0.4.0, FT-M…FT-P). Every axis on it is a
-  *file-level aggregate* — most-restrictive egress, union license, row count — so a producer whose
-  rows differ in class splits the file instead of widening the header.
+  and §7 spend estimate can run **before** any fetch (since KFT 0.4.0, FT-M…FT-P). Every axis on it is a
+  *file-level aggregate* — the most restrictive egress, the one license identifier every row carries, the row count — so a producer whose
+  rows carry different identifiers, or differ in egress or tier, splits the file instead of widening the header.
 - [`media-timeline.schema.json`](media-timeline.schema.json) — KMI's canonical timeline
   ([`../specs/media-interchange.md`](../specs/media-interchange.md) §4, KMI 0.3.0). Not a timeline
   model: KMI **adopts** OpenTimelineIO
@@ -53,7 +53,7 @@ registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `world
   that live *outside* the timeline and are deliberately out of scope here. `$ref`s
   `provenance.schema.json#/$defs/contractVersion` (as `kmi_version`).
 - [`finetune-job.schema.json`](finetune-job.schema.json) — KFT fine-tuning job manifest
-  (the `invoke` payload; [`../specs/fine-tuning.md`](../specs/fine-tuning.md) §3, KFT 0.4.0). `$ref`s
+  (the `invoke` payload; [`../specs/fine-tuning.md`](../specs/fine-tuning.md) §3). `$ref`s
   `provenance.schema.json#/$defs/contractVersion` (as `kft_version`) and `dataset-jsonl-header.schema.json`
   (as `dataset.header`) — both resolve within this directory. Training data is referenced under three
   slots — `knowledge[]` (KGP packs), `media[]` (image/video/audio assets) and `records[]` (training-record

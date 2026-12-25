@@ -366,7 +366,7 @@ admits and prices the job for it (§7). A provider MUST NOT refuse a job for lea
 
 **The strength of a preference run (NORMATIVE).** A `dpo` job that sets β, the weight of staying close to the base model, writes it as **`hyperparams.dpo.beta`**, a number greater
 than zero. A provider that takes `dpo` jobs reads that key and no other for it, and refuses `invalid` a value it cannot read as one. It runs with the
-β the job states, or refuses the job `out-of-envelope`. Where the job states none the provider picks one, and records it: the run's record then has the member **`dpo_beta`** (§5.2), stated or picked. A larger β keeps the model nearer to
+β the job states, or refuses the job `out-of-envelope`. Where the job states none the provider picks one, and records it: the run's record then has the member **`dpo_beta`**, a number beside `method` (§5.2), stated or picked. A larger β keeps the model nearer to
 the base, as in the DPO paper and in TRL's `beta`. Other members of `hyperparams.dpo` belong to the engine, as the rest of `hyperparams` does.
 
 `modality` and `method` are **not** independent: a provider **MUST validate** the
@@ -836,7 +836,7 @@ set**." KFT operationalizes that sentence:
   its **policy** says: for a model a run produced, the `policy` in that run's record (§5.2), and for any other model what the
   participant that minted the entity states for the published weights. The job carries it in `asset_policy` under the
   model's id. For a model a run produced, which is one whose entity pins a run's activity id (§5.2), the provider **MUST** read that run's record and compare: it refuses `invalid`
-  where the job says less, and `unsatisfiable-here` where it cannot read the record. The job alone is a claim about somebody
+  where the job states a policy that says less, and `unsatisfiable-here` where it cannot read the record. Where the job has no entry for the model, the record's policy is used. The job alone is a claim about somebody
   else's model. The record of a run before KFT 0.9.0 has no `policy`: its provider MAY add it, closed or not, and until then
   the model reads as one nobody spoke for. The `egress` and `license` of a KGP record *about* the model (KGP §2.2) are that record's own, and are not
   read here. With no policy, or one that states no `egress`, the base is `local-only`: its weights hold what it
@@ -1038,8 +1038,8 @@ ends `failed` or `canceled`, or whose process simply dies, leaves the entries al
 are what §3.4 resumes from and what §7 checks. A telemetry stream is not a record: a subscriber may join late, and a
 producer may shed events (§6). The record **MUST** also be opened, with the
 job id, the `continues` link, the `method` and `adaptation` (§3.1) and the estimate the leg was admitted on (`est_units`), before the leg starts work, so that a leg
-which dies early is still on record. Where a leg ended without a final `spent_units`, it is **charged its `est_units`** for §7,
-unless its provider can establish the real figure and writes it. The last figure in `checkpoints` is only
+which dies early is still on record. Where a leg ended without a final `spent_units`, it is **charged its `est_units`** for §7, or the
+last `spent_units` in its `checkpoints` where that is more, unless its provider can establish the real figure and writes it. That last figure is only
 a floor: the work after it was spent too. A record from before 0.9.0 may hold neither figure. Its provider **MAY** add one, closed or not;
 until it does, a job that has this leg under its root is refused `unsatisfiable-here`, as for a record that cannot be read.
 
@@ -1097,7 +1097,7 @@ variant of them. A run whose job leaves the adaptation open (§3.1) is recorded 
 hash of one run of bytes. A run that writes shards merges them into such a file before it publishes.
 
 Some artifacts **are** several files: a Core ML package is a directory, a large ONNX model keeps its weights beside the graph, and an adapter or a resumable
-checkpoint may need a settings or optimizer file next to its weights. Such an artifact is published as **one uncompressed tar** (POSIX ustar or pax) of those files, with paths relative to its
+checkpoint may need a settings or optimizer file next to its weights. Such an artifact is published as **one uncompressed tar** (POSIX ustar or pax, pinned in [`upstream-standards.md`](../docs/reference/upstream-standards.md)) of those files, with paths relative to its
 root (a Core ML package's `Manifest.json` is at the top, and the package's own name is in no path), and its `media_type` is the registered type with the parameter `archive=tar`: `application/vnd.koine.model+coreml; archive=tar`. Without the parameter the bytes are the file itself. A port lists the
 type without the parameter, and a consumer that cannot open the archive refuses the artifact and does not guess. It refuses one that holds an absolute path, a `..` or a link. A ModelKit (§5.3.1) is a way to ship assets and is not itself an asset: its parts are.
 
@@ -1202,6 +1202,10 @@ published model would exfiltrate exactly what §4.2 protected).
     "ts": "2026-07-22T18:04:11.000Z" }
   ```
 
+  **How to subscribe to it.** The `subscribe` carries **`job`**, the run's activity id, among its operands (KCB §4.7), and needs no `capability`, `port` or
+  `world`: a training run has no world. It is authorized by a grant that names the job, **`subscribe:job/<activity id>`**, or by the `invoke:finetune` grant the job was submitted under, or another to the
+  same party by the same host. Anybody else is refused `no-grant`, since a curve and its checkpoint ids show what somebody trains. A `job` the provider did not run is refused `not-found`.
+
   Events are idempotent under redelivery (content-addressed job+step), so the stream needs no
   exactly-once guarantee (KCB §4). A `checkpoint` reference MAY arrive before its bytes propagate;
   consumers tolerate the dangling ref and `fetch` lazily (KCB delta L). The class that ref resolves
@@ -1297,7 +1301,7 @@ published model would exfiltrate exactly what §4.2 protected).
 - **The ceiling bounds the training, not the leg (NORMATIVE).** A continuation leg's estimate is
   checked against the ceiling **net of the cumulative `spent_units` of every leg under the same root** (§5.2): the
   chain it continues **and** every other leg that descends from it, among them those that died without a checkpoint. A leg that is
-  still running is charged its `est_units`. Links run from a leg to the
+  still running is charged the same way, its `est_units` or what it has already recorded if that is more. Links run from a leg to the
   one before it, so nobody can list a leg's descendants by following them. The **caller** knows them, since it asked for every one: the job
   **MUST** name each leg that is not on its own chain in **`resume.other_legs`**, and the provider reads the record
   of each, as it does along the chain. A caller **MUST NOT** ask for a leg while another under the same root is running, or
@@ -1350,7 +1354,7 @@ specialized, containment-bound provider refusing an out-of-envelope job is exact
 Everywhere else in the field that refusal is terminal — a stack trace, an HTTP 400, a quota rejection —
 and the caller re-discovers from scratch. Here it is a routing signal.
 
-KFT already specifies every point at which a job is refused: `modality × method` incompatibility
+KFT says at each place where a job is refused, and those places are not listed again here. Among them are `modality × method` incompatibility
 (§3.1, FT-F), the egress gate and an unsatisfiable egress pin (§4.2, FT-J), a header that disagrees
 with its file or a `recordCount` overrun (§4.1, §7), a projected cost over the grant ceiling (§7), and
 a conversion that would drop a gating field (§3.3). Each of those says *"refused with a report"*.
@@ -1806,7 +1810,10 @@ re-ratification:
 
 ## Changelog
 
-- **0.9.1** (2026-12-25, patch) — **Two things a DPO run could not say.** `hyperparams.dpo.beta` is the one key for β (§3.1), with what was used in the run's record, and **`objective`**
+- **0.9.1** (2026-12-25, patch) — *Also in this release, from two fresh walks of 0.9.0:* a header's `license` is the one identifier all rows carry, where the text said *union* and the field held one
+  (§4.1); the run's record names its `method` and the leg it `continues` (§5.2); a leg that died is charged its estimate or its last recorded spend, whichever is more (§5.2, §7); and §6 says how a run's
+  stream is subscribed to, and under which grant, which KCB §4.7 had left to this spec.
+  **Two things a DPO run could not say.** `hyperparams.dpo.beta` is the one key for β (§3.1), with what was used in the run's record, and **`objective`**
   in the terminal event and the record says where the optimized quantity began and ended (§6), so that a run which finished and learned nothing can be told from one that learned. Both answer findings a
   reference implementation filed after running one job through two providers (its K-5 and K-2). Its K-1, K-3, K-4 and K-6 were already answered by 0.9.0: a `dpo` job without rows is refused
   (§4.1), the adaptation that was run is named (§3.1), evaluation is no reward (§6), and a preference row has keys (§4.1). **Patch**: β was free-form and a provider could not have been relied on to read any key, `objective` is a

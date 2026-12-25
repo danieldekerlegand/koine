@@ -420,6 +420,8 @@ the *Re-validation — KGP 0.5.0* pass above — has no encoded counterpart: KCS
 a round-trip and the encoding declares none. A green run here is therefore **not** evidence for the
 one gate KGP still carries. See **DR-3**.
 
+*(Later: the round-trip fixture DR-3 speaks of was delivered and read on 2026-08-28. Since 2026-12-24 this encoding owes five legs of its own, see above.)*
+
 ### Findings — from the downstream run
 
 | # | Severity | Gap | Consequence |

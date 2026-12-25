@@ -171,8 +171,8 @@ content-addressed run record that koine has verified **exists and covers all nin
 ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md)).
 
 So **every scenario has an encoding** — corrected **2026-09-03**, from *"four of the six"* specs.
-Whether an encoding cites the clauses being ratified is separate, and today it does not for KGP (0.6.0
-to 0.8.1), KMI (DR-4, and 0.3.8's rule), KINP (0.5.0's `activity`, 0.6.0's grammar) or KCB's later folds. Beside that
+Whether an encoding cites the clauses being ratified is separate, and today it does not for any of the six in full:
+[*Where the ranking stands*](../docs/reference/promotability.md#where-the-ranking-stands-on-2026-12-25) lists what each still lacks. Beside that
 stands each spec's own outstanding pass — an unfolded delta set, an un-re-run scenario, a missing downstream fixture. For
 **KGP** that outstanding pass was the whole of what remained, and it closed on 2026-08-28: the §4.1
 round-trip fixture landed downstream, was read and perturbed at a named sha, and KGP 0.5.2 was

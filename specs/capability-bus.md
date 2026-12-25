@@ -5,7 +5,7 @@
 **Last updated:** 2026-12-25
 **Applies to:** every participant on the bus — the control-plane host, capability providers, and
 capability consumers (most participants are both provider and consumer).
-**Depends on:** [`identity.md`](identity.md) (KINP 0.2.x) for identifiers;
+**Depends on:** [`identity.md`](identity.md) (KINP 0.6.x) for identifiers;
 [`grounding-pack.md`](grounding-pack.md) (KGP) and `media-interchange.md` for the payloads it
 carries.
 
@@ -518,12 +518,12 @@ unimplementable: both standards have shipped breaking changes to surfaces this s
 
 | Upstream | Pinned | Where it bites |
 |---|---|---|
-| **A2A** | **v1.0** | The host document of the §2 manifest. v1.0 replaced the v0.x top-level `"url"` with **`supported_interfaces[]`** (`AgentInterface{ url, protocol_binding }`) — see §2. |
+| **A2A** | **v1.0** | The host document of the §2 manifest. v1.0 replaced the v0.x top-level `"url"` with **`supportedInterfaces[]`** (`AgentInterface{ url, protocolBinding }`) — see §2. |
 | **MCP** | **revision 2026-07-28** | The transport of the §4 verbs. That revision made the core **stateless** and is a **breaking change** against its predecessor — see §4.1 for the per-clause audit. |
 
 **The table of record is [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md)**, which
 holds every pin in the fabric and the drift-check cadence that keeps them honest; the two rows above
-are restated here so this spec reads standalone, and if they ever disagree with that file **the file
+are restated here so this spec reads standalone (the RFCs that §4.6 and §5 use are only there), and if they ever disagree with that file **the file
 wins and this section is the defect**. That direction is deliberate and is the reverse of how a
 spec's own version works: an upstream revision is a shared fact — the pinned MCP revision is the
 *same* fact for KCB and for KCS — so it is recorded once where one sweep can check it
@@ -615,11 +615,11 @@ not as a top-level file of its own: the KCB-specific payload rides as one entry 
 `capabilities.extensions[]` array.
 
 The host card is an **A2A v1.0** card (§1.1). In v1.0 a card does **not** carry a
-top-level `"url"`: an agent's addresses are the entries of **`supported_interfaces[]`**, each an
-**`AgentInterface{ url, protocol_binding }`**, so one card may advertise the same agent over
+top-level `"url"`: an agent's addresses are the entries of **`supportedInterfaces[]`**, each an
+**`AgentInterface{ url, protocolBinding }`**, so one card may advertise the same agent over
 several bindings (e.g. `JSONRPC` and `GRPC`). KCB reads the A2A endpoint off that array rather than
 off a single field — everywhere this spec says "the card's own service URL" it means *an
-`AgentInterface.url` from `supported_interfaces[]`*. Nothing in the KCB extension itself is affected
+`AgentInterface.url` from `supportedInterfaces[]`*. Nothing in the KCB extension itself is affected
 by this: the extension entry, its `uri`, and its `params` are the same under either card version
 (§2.3 governs the extension `uri`, not the card).
 
@@ -635,8 +635,8 @@ extension (§2.3):
 {
   // ── standard A2A AgentCard fields (abridged) ──
   "name":     "orchestrator:agent:composer",     // card identity — the KINP agent/entity id
-  "supported_interfaces": [                       // A2A v1.0 — replaces v0.x's top-level "url"
-    { "url": "https://…/a2a", "protocol_binding": "JSONRPC" }   // one AgentInterface; MAY be several
+  "supportedInterfaces": [                       // A2A v1.0 — replaces v0.x's top-level "url"
+    { "url": "https://…/a2a", "protocolBinding": "JSONRPC" }   // one AgentInterface; MAY be several
   ],
   "capabilities": {
     "extensions": [
@@ -685,13 +685,14 @@ extension (§2.3):
 }
 ```
 
+- A2A's JSON is camelCase. The members of `params` are KCB's own and stay as written here.
 - The KCB extension carries **only** the KCB-specific fields — `kcb_version`, `produces`,
   `consumes`, `capabilities` (with cross-plane ports, `cost`, and 0.4.0's `version`/`schema_id`,
   §7), `auth`, `operands` (§4.8a), and `signing`. It
   **drops** the old top-level `identity` and `endpoints` blocks: those duplicated fields the
   AgentCard already carries and are now **read off the card itself** — `identity` from the card's
   own agent id (`name`), and the A2A endpoint from the card's own
-  `supported_interfaces[]` (an `AgentInterface.url`; where the card advertises several bindings, the
+  `supportedInterfaces[]` (an `AgentInterface.url`; where the card advertises several bindings, the
   consumer selects one it speaks). Any non-A2A
   endpoint the extension still needs (e.g. the MCP tools URL) is a plain field in `params`.
 - **A capability is `(name, version)`; a port carries a `schema_id`** (§7,
@@ -835,7 +836,7 @@ existing A2A AgentCard as the `https://w3id.org/koine/kcb/manifest/0.3` extensio
 | 0.2.0 standalone manifest field | 0.3.0 destination |
 |---|---|
 | `identity` (top-level) | **dropped** — read off the AgentCard's own agent id (`name`) |
-| `endpoints.a2a` (self-reference to the card) | **dropped** — the A2A endpoint is the card's own `supported_interfaces[]` (A2A v1.0 `AgentInterface.url`) |
+| `endpoints.a2a` (self-reference to the card) | **dropped** — the A2A endpoint is the card's own `supportedInterfaces[]` (A2A v1.0 `AgentInterface.url`) |
 | `endpoints.mcp` (and any other non-A2A endpoint) | extension `params.mcp` (a plain `params` field) |
 | `produces` | extension `params.produces` |
 | `consumes` | extension `params.consumes` |
@@ -1395,7 +1396,7 @@ What the document holds is fixed here.
 | Member | Type | Matches |
 |---|---|---|
 | `capability` | string | the `name` of a capability, exactly |
-| `version` | a semver range (§7.1), read only beside `capability` | an entry whose `version` satisfies it. An entry without one matches no range |
+| `version` | an exact version, `1.4.0`, or a range, read only beside `capability`. A range is `^` and the start of a version: `^1` is every 1.x.y, `^1.4` every 1.x.y from 1.4.0 on. Below 1.0.0 a minor may break (§7.2), so `^0.5` is every 0.5.x. A prerelease matches only when it is named exactly. SemVer defines no ranges, and this is the only form | an entry whose `version` satisfies it. An entry without one matches no range |
 | `plane` | string | any entry with a port on that plane |
 | `port` | an object of §2.1 port members, `plane` always among them | a port that satisfies **every** member given, by the comparison below. A port that lacks a member asked for does not satisfy it |
 | `world` | one KINP world id, not a pattern | an entry with a port whose `worlds` or `world_pattern` covers it (§2.1). A port that states no scope is not matched |
@@ -1804,7 +1805,7 @@ close it, and the second matters more than the first:
 - A port's `volume` (a) MAY carry a `cost`, in the §2.1 shape, denominated **per `unit`**. Where it
   does, a grant's `budget_units` ceiling (§5) decrements **on delivery** rather than at invoke, and a
   subscription is metered for the first time. Where it does not, the subscription is unmetered exactly
-  as it is today, except under a `budget` (§4.8b), which needs a figure and is refused `over-ceiling` for want of one.
+  as it is today, except under a `budget` (§4.8b), which needs a figure and is refused `over-ceiling` for want of one. The figure of a `free` capability is zero.
 - **An exhausted ceiling MUST NOT be the first signal a subscriber receives.** A producer approaching
   the ceiling MUST signal on the control channel (d) *before* it stops. §5's enforcement rule is that
   an overrun *"fails at the gate"*, which on a stream can only mean **stopping** it — and **a ceiling
@@ -1849,6 +1850,8 @@ disconnect, Step 4 must resume without a snapshot and must not silently miss a r
 limit must survive the hop, and Step 6 must name a party that is actually on the path. That is a
 **fourth** count on this spec's status, gating §4.2 alone; the three existing counts in the status
 note are restated and none of them moves.
+
+*History. What the next paragraphs leave open was folded at 0.5.10 and walked on 2026-12-25; see the counts table under *Pressure test*.*
 
 **Walked three times, and it does not close.** The first walk (2026-09-03) met five of those six
 conditions and returned **BP-7** (Med-High — §4.2b's honour-or-refuse is stated at **registration**
@@ -2133,6 +2136,8 @@ console anywhere. That is a **fifth** count on this spec's status, gating §4.3 
 counts in the status note are restated and none of them moves. ADR-0013 additionally carries a
 **second-independent-implementation** condition on ratification (its **W3**), which is a condition of
 that record rather than a finding of this leg.
+
+*History. What the next paragraphs leave open was folded at 0.5.10 and walked on 2026-12-25 (W3 stands); see the counts table under *Pressure test*.*
 
 **Walked twice, and neither condition is met.** The first walk (2026-09-03) met all five conditions
 and flipped **eight of eight** deltas, including blocking **AP-5**, returning one new delta —
@@ -2677,7 +2682,7 @@ KCB-Fetch-Policy: "worldsim:agent:studio";license="CC-BY-4.0";egress=local-only,
 `KCB-Fetch-Outcome` is an Item whose value is a Token, the outcome of §4.5(a), with an optional Token parameter
 `gate`, as in `refused;gate=rate-limit`. `KCB-Fetch-Policy` is a List: each item is a String, the asserter, with
 the optional parameters `license` (a String) and `egress` (a Token, `local-only` or `exportable`). KMI §7.1(d)
-defines its content. `policy` and this field are sent with `held` and with no other outcome.
+defines its content. `policy` and this field are sent only with `held`, and only where KMI §7.1(d) has pairs to send.
 
 - A field that does not parse, or in which any member or parameter has another type or an `egress` of another
   value, is **absent as a whole**. §4.5(c) and KMI §7.1(e) say what absence means.
@@ -2701,13 +2706,13 @@ String parameter `key`, as in `KCB-Refused: context-refused;key="worldsim:produc
 | `ambiguous` | above | `ports`: the ports that fit, each in §7.3g's form, with the `name` and `version` of the capability where it belongs to one |
 | `malformed-operand` | above | `operand`: its name |
 | `policy` | KGP §7 and §4.8d, in an `invoke` or `subscribe` | `gate`: `license`, `egress` or `tier` |
-| `no-grant` | §5 | — . No grant, one that is invalid, or one for another capability, world or verb |
+| `no-grant` | §5 | — . No grant, one that is invalid, one for another capability, world or verb, or one that names no holder on a call with a `budget` |
 | `grant-ended` | §5 | `how`: `expired` or `withdrawn` |
 | `outside-grant` | §4.4c, §5 | `granted`, `resolved_major`: integers |
 | `plan-mismatch` | §4.4c | `planned`, `resolved`: `{name, version}` each |
 | `quote-mismatch` | §4.4d | `published_cost` |
 | `issuer-not-accepted`, `unit-required` | §5, §4.8b | — |
-| `over-ceiling` | §5, §4.8b | where a `budget` was the limit: `budget`, its `id`; and `remaining` and `unit`, what is left of it |
+| `over-ceiling` | §5, §4.8b | where a `budget` was the limit: `budget`, its `id`; and `remaining` and `unit`, what is left of it, or `remaining: null` where the capability has no figure to count |
 | `posture-not-admitted` | §4.3d, §4.3h | `class`: the class not admitted, an `effect` object without its `note`, or `"unknown"` |
 | `context-refused` | §4.6(b) | `key` |
 | `cannot-honour` | §4.2b, at registration | `limits`: an object from operand name to the value it can meet, `null` where it can meet none |
@@ -2725,14 +2730,14 @@ not know as a refusal and nothing more. A profile's richer grades (KFT §8.1) tr
 | `adjust-answer` | producer → subscriber | `id` echoed; `answer`: `applied`, `cannot-honour` or `unsupported`; `in_force`: every (b) operand in force; `limits` as in the table above, or `unsupported`: an array of operand names |
 | `ack` | subscriber → producer | `processed`: how many deliveries of this stream the subscriber has finished with, counted from its start. A delivery is one message or update that carries payload; frames are not counted. The highest number received holds |
 | `state` | producer → subscriber | `state`: `coalescing`, `deferring`, `shedding` or `normal` |
-| `ceiling` | producer → subscriber | `remaining`, `unit` (§4.2e) |
+| `ceiling` | producer → subscriber | `remaining`, `unit` (§4.2e), and `budget`, its `id`, where a budget is the nearer limit |
 | `ending` | producer → subscriber | `reason`: a `reason` above, with the members that reason also carries, `removal`, or `other` |
 | `successor_published` | producer → subscriber | `name`, `version`, and `binding` where the successor has one |
 | `deprecated` | producer → subscriber | `name`, `version`, `removal_version` |
 | `removal` | producer → subscriber | `name`, `version`. The stream ends after it, with no further `ending` |
 | `entry_changed` | producer → subscriber | `changed[]`, and `name` and `version` (the new one) unless the port is a top-level one (§7.3g) |
 
-An operand in an `adjust` whose value is malformed is answered `cannot-honour`, with `null` for it in `limits`.
+An operand in an `adjust` whose value is malformed is answered `cannot-honour`, with `null` for it in `limits`. An `adjust` without an `id` or without `operands` is ignored, and so is not in force.
 A producer handles `adjust` frames in the order it receives them, so each `in_force` is the state after that frame.
 An `id` is used once per subscription. A producer that receives one again, whatever is in the frame, changes nothing
 and sends the same `answer` with the `in_force` of **now**, not of the first time.
@@ -2774,10 +2779,12 @@ more, and `unit` is a unit as §5 has it.
   cannot both have the last units. The estimate is what §5 evaluates against a grant: the published cost, or a
   figure for this one job where a profile requires one (KFT §7). A capability with `cost.tier` `free` costs zero. Where the provider has no
   figure at all, it refuses `over-ceiling` rather than guess.
-- **During the work.** A provider MUST NOT charge a budget past the limit of the call that is running. Where the work turns out larger than its estimate it
+- **During the work.** A call that was admitted may spend its estimate. Cost beyond that is checked as it arises, in the same way as above: the count with the
+  extra, against the `budget_units` of the call that is running. A provider MUST NOT charge a budget past that. Where the extra does not fit it
   stops, and says what it spent, or bears the rest itself. A call stopped that way has failed and was not refused, so its answer has `spent`.
 - **On a stream** the count rises with each delivery, as `volume.cost` says (§4.2e), and a limit reached is handled as a grant's ceiling is there:
-  `ceiling` before it, `ending` with `over-ceiling` at it. Where both limits apply, the nearer one is reported.
+  `ceiling` before it, `ending` with `over-ceiling` at it. Where both limits apply, the nearer one is reported. A stream is admitted on the cost of
+  one delivery.
 - **Units.** One budget has one unit. A provider that cannot interpret it refuses `unit-required`, whether or not a boundary is
   crossed, and one that has a count for that `id` in another unit refuses `malformed-operand`. Nothing is converted.
 - **It only restricts.** The grant's ceiling is evaluated as well, and either can refuse. A `budget` never adds to what a grant allows.
@@ -2805,7 +2812,7 @@ to the caller.
 - A provider that cannot do so refuses `policy` with the gate `egress`, before the work. It MUST NOT answer from somewhere else, or with a
   stand-in, in place of refusing.
 - A provider that calls another participant for part of the work MUST send `egress: local-only` with it, and only to one inside the domain that the last rule below allows.
-- **What comes back.** Where caller and provider are in one domain, the material may be `local-only`, so records and asset envelopes in the answer
+- **What comes back.** The caller's domain is that of the host that issued its grant, and a provider that cannot tell takes it for its own. Where caller and provider are in one domain, the material may be `local-only`, so records and asset envelopes in the answer
   say so (KGP §2.2, KMI §2). Where they are in two, it was not, by the next rule. The operand then says where the work is done, and the records in the answer have
   the class they would have had without it.
 - **It is no permission.** Material that is `local-only` in the caller's domain does not leave that domain (KGP §7.2, KMI §7.1(e)), and this operand does not
@@ -2932,7 +2939,7 @@ Steps 10 to 12 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-c
   JSON Web Signature over the canonical form of the whole card without that array, so it covers the KCB manifest inside it. KCB
   defines no card signature of its own.
   - A participant whose card is read from another authority domain **SHOULD** sign it. Where the manifest also has
-    `signing`, its `key_id` is the `kid` in the signature's protected header. `alg` there is spelled as JOSE spells it, `EdDSA` (RFC 7515 and RFC 8037, §1.1's pins), or
+    `signing`, its `key_id` is the `kid` in the signature's protected header. `alg` there is spelled as JOSE spells it, `EdDSA` (RFC 7515 and RFC 8037, pinned in [`upstream-standards.md`](../docs/reference/upstream-standards.md)), or
     `Ed25519`, the name RFC 9864 gives the same algorithm, and a reader accepts both. `signing.alg` is spelled as this spec does (`ed25519`).
   - A reader takes the key from what it already holds about that participant, or from the host it trusts for it. A `jku`
     in the header comes from the card itself, and on its own **MUST NOT** be a reason to trust the key it leads to.
@@ -3412,7 +3419,7 @@ media type, a manifest location (§2.2), an extension URI.
     channel and none of them named a frame: §2.4 and §7.2's `binding` row (0.5.0), §4.3a for an
     `effect` class (0.4.8), and §7.2's `volume` row (0.5.4). This frame is their carrier and adds
     **no obligation that was not already published** — what it adds is a name to read it by.
-    Normative: it MUST carry the capability's **new `version`**, which is the fact a pinned
+    Normative: it MUST carry the capability's **new `version`** (where the operand is a capability's; a top-level port has none), which is the fact a pinned
     subscriber acts on and the fact every one of those three rows rests on (*the version moves, so a
     pinned subscriber can see it*); it MUST name **each** operand that moved, **where** it sits and its
     **new value** (**V-16**, **AP-10**), so a subscriber can act without a `describe` nothing obliges it
@@ -3572,7 +3579,7 @@ operand moved, and it carries **no new value**, so §7.3g's *puts the new addres
 §2.4's *dials the new address* are both wider than the mechanism, following only from a re-`describe`
 no clause requires and §7.2's pull-side invariant says is not owed; `successor_published` carries a
 `binding` and this frame does not. The fold is one §7.3g edit shared with **AP-10** (count (v)) and
-it is **unowned**. The count now reads: **fold V-12 + V-13 (one §7.1(d) edit), V-14 (one §7.1 step 5
+it was then **unowned** (folded at 0.5.10, walked 2026-12-25). The count then read: **fold V-12 + V-13 (one §7.1(d) edit), V-14 (one §7.1 step 5
 / §7.2 edit), V-15 (one §2/§7.3a edit) and V-16 (one §7.3g edit, with AP-10), then re-run Steps 5, 6,
 9 and 10.** **DR-7** is untouched. Record: that scenario's *Re-run — Steps 2, 3, 7 and 10 walked by
 hand against KCB 0.5.5 (2026-09-12)* section.
@@ -4974,7 +4981,7 @@ most important thing an owner citing this run must understand:
 
 - **0.4.2** (2026-08-13) — **Candidate.** Corrected two references that had drifted behind the
   standards KCB rides on, and pinned both in a new **§1.1**. *(i) A2A.* The §2 example AgentCard
-  showed the **v0.x** top-level `"url"`; **A2A v1.0** replaced it with **`supported_interfaces[]`**,
+  showed the **v0.x** top-level `"url"`; **A2A v1.0** replaced it with **`supported_interfaces[]`** (corrected at 0.5.11: the JSON name is `supportedInterfaces`),
   each entry an **`AgentInterface{ url, protocol_binding }`**. The example, the §2 prose that reads
   the A2A endpoint "off the card's own service URL", and §2.2's migration row now all describe the
   v1.0 shape — so koine's canonical illustration of the document its manifest rides inside is no

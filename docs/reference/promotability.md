@@ -92,10 +92,10 @@ written them. **The koine-side column is nearly empty, and what is left is downs
 |---|---|---|
 | KINP | none | two assertions (0.5.0's `activity`, 0.6.0's grammar), then an owner's decision |
 | KCS | none | the encoding for §3.1, §5.1 and §5.2; DR-10 |
-| KMI | none | DR-4; assertions for 0.3.8's and 0.3.9's rules |
+| KMI | none | DR-4; assertions for the rules of 0.3.8, 0.3.9 and 0.4.1 (§7.1(d) and (e)) and for the matcher name of 0.4.0 (§3) |
 | KGP | none | the five-leg extension of `kcs:worlds-to-fabric`; the round-trip fixture |
 | KFT | none | three encodings to extend |
-| KCB | none | the encodings for §3.2, §4.2 to §4.8, §5's card signature and §7.3g; ADR-0013's **W3** |
+| KCB | the eighth count (§4.8 and §5's card signature, new at 0.5.11) | the encodings for §3.2, §4.2 to §4.8, §5's card signature and §7.3g; ADR-0013's **W3** |
 
 Everything below is the reading of 2026-09-03 with its later corrections, and is kept as history. Where it says *open*, *unowned* or *unfolded*, it says so of its date.
 
@@ -478,10 +478,7 @@ Three things this table says that the prose above says only in pieces:
 
 - **Every scenario has an encoding — corrected 2026-09-03 — which is not the same as the
   conformance gate being met.** Whether an encoding cites the clauses being ratified is a separate
-  question, and as of 2026-12-24 the answer is no for **KGP** (0.6.0 to 0.8.1), **KMI** (DR-4, and
-  0.3.8's rule), **KINP** (0.5.0's `activity`, 0.6.0's grammar), **KFT** (§3.3 and §8.1, **DR-5**, and 0.8.0's
-  `audio-text-to-text`) and **KCB**'s later folds, and for **KCS** itself (§5.1, §9 and
-  §3.1's `validate`, which no document replays). That is all six. The history: this bullet read *"met for four of the six — KFT and KCB are the exceptions"* until today,
+  question, and the answer is no for all six: the table under [*Where the ranking stands*](#where-the-ranking-stands-on-2026-12-25) says for what. The history: this bullet read *"met for four of the six — KFT and KCB are the exceptions"* until today,
   on **DR-11**, **DR-12** and **DR-13**: three scenarios written after the downstream encoding set was
   frozen at nine. All three were encoded at `agora` **`378fd3c`** on **2026-08-26 12:30:18**, in a
   commit that also **regenerated the evidence artifact** (twelve scenarios,

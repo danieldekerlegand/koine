@@ -2,7 +2,7 @@
 
 **Spec version:** 0.8.2
 **Status:** candidate
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 **Applies to:** knowledge authorities (producer/authority), knowledge producers and consumers,
 and control-plane hosts that broker packs on behalf of agents.
 **Depends on:** [`identity.md`](identity.md) (KINP 0.6.x) — uses its identifiers, envelopes,
@@ -108,7 +108,7 @@ code point with duplicates removed.
 `worlds` is **exactly the set of `world` values its assertion and link records carry**, an equivalence link's
 included (§3.1), so it is not a second thing two producers can disagree about. A pack holding neither kind of
 record names the one world its producer declares (KINP §5). A consumer MUST check it against the records and
-reject the pack, with a report, on a mismatch. A JSON pack that lists `worlds` in another order is converted. A pack received in another encoding is converted to the TSV and
+reject the pack, with a report, on a mismatch. A JSON pack that lists `worlds` in another order, or repeats one, is converted. A pack received in another encoding is converted to the TSV and
 hashed there; no other encoding has a `pack_id` of its own.
 
 **What is inside.** Every record, and the four envelope members that change what a consumer does with
@@ -285,7 +285,7 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
    - *string*: NFC, over code points assigned in the Unicode version KINP §3.5 pins, wrapped in `"`, inner `"` and `\` backslash-escaped; no other escapes, so a
      line break or tab inside the string stands as itself. This is **not** a JSON string.
    - *integer*: base-10, no leading zeros, no leading `+`, `-0` → `0`.
-   - *decimal*: the value as an IEEE 754 binary64 number, serialized as RFC 8785 §3.2.2.3 does, which
+   - *decimal*: the value as an IEEE 754 binary64 number, as RFC 8785 takes it, serialized as its §3.2.2.3 does, which
      is ECMAScript's Number-to-String: shortest round-tripping digits, positional from 1e-6 up to but
      not including 1e21, otherwise an exponent with a lowercase `e` and an explicit sign (`1e+21`,
      `1e-7`). `-0` → `0`. A NaN or an infinity is not canonicalizable.
@@ -850,8 +850,8 @@ received; that of a JSON pack over its conversion, whose rows the converter sort
 
 **Verification.** A reader of either encoding MUST re-derive each record's `claim` id from `world`,
 `relation`, `subject` and `object` per §3 and reject the record, with a report, where the hash part of
-`id` disagrees. In a pack declaring 0.8.0 or later it does the same to an equivalence link with a world-scoped
-argument whose `world` is not the one §3.1 derives. Where no argument is scoped, the reader cannot know which
+`id` disagrees. In a pack declaring 0.8.0 or later it does the same to an equivalence link with a world-scoped or a claim
+argument whose `world` is not the one §3.1 derives, where it can derive one (it may not hold the claim). Where no argument is scoped, the reader cannot know which
 authority the asserter uses, so any world is accepted there, and the rule binds the producer alone.
 
 **Golden pack.** [`../schemas/fixtures/grounding-pack/`](../schemas/fixtures/grounding-pack/) holds the

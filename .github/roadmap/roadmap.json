@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T02:35:00+00:00",
+  "updated": "2026-12-25T02:40:01+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -103,6 +103,13 @@
           "blockers": 2,
           "majors": 2,
           "note": "fresh critic on cd52680, 2026-12-25: an answer could not be returned; a budget's count could be reset"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: §4.8 walked clean once"
         }
       ]
     },
@@ -121,6 +128,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "fresh critic on cd52680, 2026-12-25: A2A's canonical form misstated"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Second round, at e375df6; found and corrected: the example card used protobuf names where A2A's JSON must be camelCase"
         }
       ]
     },
@@ -226,6 +240,13 @@
           "blockers": 0,
           "majors": 6,
           "note": "fresh critic on cd52680, 2026-12-25: stale sentences that called folded findings open"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 5,
+          "note": "Second round, at e375df6; found and corrected: lists of what encodings lack were stale in five places; they now point to one table"
         }
       ]
     },
@@ -286,6 +307,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "fresh critic on cd52680, 2026-12-25: three Downstream results sections were stale"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Second round, at e375df6; found and corrected: two results sections spoke of open counts, two rows lacked the predates mark"
         }
       ]
     },
@@ -365,6 +393,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "fresh critic on cd52680, 2026-12-25: world of a link between two claims"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6, own encoder: clean"
         }
       ]
     },
@@ -372,7 +407,7 @@
       "wave": 2,
       "id": "imp-blocking-schema",
       "title": "csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15)",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "implementability-audit §3.4, §3.6",
       "note": "Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.",
@@ -418,14 +453,22 @@
           "blockers": 0,
           "majors": 0,
           "note": "fresh critic on cd52680, 2026-12-25"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:40:01+00:00"
     },
     {
       "wave": 2,
       "id": "int-pack-shape",
       "title": "Entity record shape, pack_id clock in the hash, undefined ⊕ (INT-5/6/7)",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "interop-trial §4",
       "note": "Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.",
@@ -471,8 +514,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "fresh critic on cd52680, 2026-12-25"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:40:01+00:00"
     },
     {
       "wave": 2,
@@ -604,6 +655,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "fresh critic on cd52680, 2026-12-25: JOSE had no pin"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Second round, at e375df6; found and corrected: the tar format of KFT §5.3 had no pin"
         }
       ]
     },
@@ -757,7 +815,7 @@
       "wave": 3,
       "id": "kcb-v16-ap10",
       "title": "entry_changed carries the new values (§7.3g)",
-      "status": "review",
+      "status": "done",
       "category": "unblock",
       "source": "Phase F2",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -803,14 +861,22 @@
           "blockers": 0,
           "majors": 0,
           "note": "fresh critic on cd52680, 2026-12-25"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:40:01+00:00"
     },
     {
       "wave": 3,
       "id": "kcb-bp-9-10",
       "title": "Name the §4.2 adjustment and answer frames; settle atomicity",
-      "status": "review",
+      "status": "done",
       "category": "unblock",
       "source": "Phase F2",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -856,8 +922,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "fresh critic on cd52680, 2026-12-25"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second round, at e375df6: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:40:01+00:00"
     },
     {
       "wave": 3,
@@ -989,6 +1063,13 @@
           "blockers": 1,
           "majors": 3,
           "note": "fresh critic on cd52680, 2026-12-25: a lost policy set was laundered by the next hop"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Second round, at e375df6; found and corrected: a barred holder kept quiet about a local-only pair it knew; the walk of 0.4.1 was not recorded"
         }
       ]
     },
@@ -1082,6 +1163,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "fresh critic on cd52680, 2026-12-25: the sample record named a caller no runner has"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Second round, at e375df6; found and corrected: the gateway stand-in receives no call to copy caller and trace from"
         }
       ]
     },
@@ -1142,6 +1230,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "fresh critic on cd52680, 2026-12-25: run record had no member for continues; a header holds one licence"
+        },
+        {
+          "at": "2026-12-25T02:40:01+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 2,
+          "note": "Second round, at e375df6; found and corrected: a crashed leg that overran had two charges; no way to subscribe to a run was stated"
         }
       ]
     },

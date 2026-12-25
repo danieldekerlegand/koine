@@ -648,8 +648,8 @@ the **provider** half against a recording. Promotion of that role from stand-in 
 change only, not a document change, so re-running it needs an adopter and not an edit. See **DR-1**.
 
 **What this leaves for KCB and KMI.** Both remain candidate. This run is evidence that the encoded
-discovery legs hold **against a recorded card**, and the outstanding re-run named in
-[`README.md`](README.md) — this scenario against KCB's §2 AgentCard-extension manifest shape — asks
+discovery legs hold **against a recorded card**, and the re-run named in
+[`README.md`](README.md), then outstanding and closed on 2026-12-25 — this scenario against KCB's §2 AgentCard-extension manifest shape — asks
 whether they hold against a *live* one. That is exactly the half the stand-in did not answer.
 
 ### Findings — from the downstream run

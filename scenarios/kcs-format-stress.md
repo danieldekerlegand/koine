@@ -219,7 +219,7 @@ A record, in full, is row 5's. The others change only what their row names:
   "trace": { "trace_id": "<of this step's call>", "parent_id": "<of this step's call>" } }
 ```
 
-The stand-in fills in `caller` and `trace` from the call it received, so that the record binds whichever runner makes it (§5.1(b)).
+In every record, the gateway's included, `caller` and `trace` are those of the row's call. The runner hands them to both stand-ins, so that the record binds whichever runner makes it (§5.1(b)). Rows 9 and 12 say what they have in their place.
 
 The document is red by design. The leg passes if two runners return this column, entry by entry.
 
@@ -287,7 +287,7 @@ report.** That is positive evidence for the format at a scale no single scenario
 **What the run does not say.** Attempt 3 — the generated-output determinism leg that produced delta
 **Q** and KCS **0.3.0**'s `structure_matches(a, b)` — has no encoded counterpart, because the
 predicate does not exist downstream. See **DR-10**; it is a vocabulary-drift finding, not a failure
-of this pass.
+of this pass. The encoding also predates 0.5.0's §5.2, which says what the predicate compares.
 
 **Corroboration from two neighbours.** KCS §7 open question 1 (*a fixed core plus an escape hatch*)
 now has two independent pieces of evidence produced by construction rather than by argument:
@@ -295,7 +295,7 @@ now has two independent pieces of evidence produced by construction rather than 
 `e2e-multi-authority.md`'s **MA-11** needed four more, and both sets were built as **declared console
 extensions** and reported as such rather than smuggled into §5. The escape hatch was used exactly
 as the open question imagines it, twice, by different authors of different scenarios. That is a
-re-open input for KCS's owner against a **ratified** spec, alongside `INT-11`.
+re-open input for KCS's owner, alongside `INT-11` (KCS was ratified then; both were answered by 0.5.0).
 
 ### Findings — from the downstream run
 

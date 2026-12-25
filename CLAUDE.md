@@ -1731,7 +1731,7 @@ vocabulary.
   `docs/reference/promotability.md` restate it and are the bug on disagreement.
 - `schemas/` — the machine-readable twin of the prose specs (JSON Schema draft-2020-12):
   `provenance.schema.json` shared `$defs` + grounding-pack / entity-grounding-snapshot /
-  canonical-world-export / canonical-graph-export / dataset-jsonl-header, updated to KGP 0.8.1
+  canonical-world-export / canonical-graph-export / dataset-jsonl-header, updated to KGP 0.8.2
   (a pack's declared `kgp_version` selects which record shape it is held to)
   (grounding-pack = the §4 **JSON** encoding, not a JSON-LD document; no schema models a §4
   projection — a projection's conformance is the round-trip, not a document shape);
