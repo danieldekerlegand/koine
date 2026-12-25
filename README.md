@@ -7,9 +7,9 @@
 <!-- Rendered from .github/roadmap/roadmap.json by scripts/roadmap-tracker.mjs; do not edit by hand. -->
 ## koine — roadmap and loop tracker
 
-The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
+The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**19 of 53 items done** — 10 todo · 1 in-progress · 15 review · 6 decision owed · 1 blocked · 1 parked · 19 done. *Updated 2026-12-25 01:47.*
+**19 of 53 items done** — 8 todo · 2 in-progress · 15 review · 6 decision owed · 2 blocked · 1 parked · 19 done. *Updated 2026-12-25 01:48.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="19 of 53 items done">
 
@@ -85,8 +85,8 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 4 | `lifecycle-relations` | A scenario exercising retracts / supersedes / retrains | todo | feature | ROADMAP wishlist |
 | 4 | `perceptual-match` | Choose a pHash backend and record provenance (KMI §9.4) | todo | feature | ROADMAP wishlist |
 | 4 | `open-questions` | KCS §7.1/§7.3, KFT §11 and the remaining KMI §9 questions | todo | feature | Phase F6 |
-| 4 | `kcb-0-6-0` | KCB 0.6.0: remove the legacy extension-URI root | todo | replace | KCB §2.3 |
-| 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json | todo | replace | KMI §4.4 |
+| 4 | `kcb-0-6-0` | KCB 0.6.0: remove the legacy extension-URI root<br>*§2.3's window is the 0.5.0 cycle, and the one known implementation still pins KCB 0.4.9 and accepts the legacy root. Unblock when it has moved to 0.5.x.* | blocked | replace | KCB §2.3 |
+| 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json<br>*Done when: the type is removed as §4.4 declared, every mention agrees, and a fresh critic finds nothing on two rounds.* | in-progress | replace | KMI §4.4 |
 | 4 | `registry-growth` | Grow cine:/media:/soc: by PR as producers ask | in-progress | feature | ROADMAP Ongoing |
 | 4 | `prune-proposal-branches` | Delete the five spent proposal/koine-* branches | todo | fix | git branch -r |
 | 5 | `spec-browser` | Generated static spec site: specs, promotability dashboard, registry and scenario explorer<br>*Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.* | todo | feature | owner request 2026-12-23 |
@@ -155,7 +155,7 @@ ratified only after passing a concrete pressure test.
 |---|---|---|---|
 | [Identity & Namespace](specs/identity.md) (KINP) | How every entity gets a stable, shared name — the keystone the rest build on | 0.6.0 | 🟡 candidate |
 | [Grounding-Pack](specs/grounding-pack.md) (KGP) | How knowledge (facts, relationships, graphs) is exchanged | 0.8.1 | 🚧 candidate |
-| [Media-Interchange](specs/media-interchange.md) (KMI) | How media (assets, edit lists, metadata) is exchanged | 0.3.9 | 🚧 candidate |
+| [Media-Interchange](specs/media-interchange.md) (KMI) | How media (assets, edit lists, metadata) is exchanged | 0.4.0 | 🚧 candidate |
 | [Capability-Bus](specs/capability-bus.md) (KCB) | How a system advertises a capability and another discovers and calls it | 0.5.10 | 🚧 candidate |
 | [Conformance-Scenario](specs/conformance-scenario.md) (KCS) | A declarative scenario — data, not code — that drives several **real** participants over their actual connections at once, and checks properties spanning all four planes, each tied to the clause it tests — with §5.1 fixing which evidence decides one — plus the optional exchange record an observer may rely on | 0.5.0 | 🚧 candidate |
 | [Fine-Tuning](specs/fine-tuning.md) (KFT) | How model fine-tuning is described across the above | 0.9.0 | 🚧 candidate |

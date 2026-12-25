@@ -1,6 +1,6 @@
 # Koine Media-Interchange Protocol (KMI)
 
-**Spec version:** 0.3.9
+**Spec version:** 0.4.0
 **Status:** Candidate
 **Last updated:** 2026-12-25
 **Applies to:** media authorities (producer/authority for assets + timelines), media producers of
@@ -10,6 +10,9 @@ any modality, and media consumers.
 bridge; [`capability-bus.md`](capability-bus.md) (KCB) for transforms-as-capabilities.
 **Adopts:** [OpenTimelineIO](https://opentimeline.io) (OTIO) as the canonical timeline /
 composition model (§4, [ADR-0005](../decisions/ADR-0005-otio-canonical-timeline.md)).
+
+> **Status note (0.4.0):** stays **Candidate**. The bespoke timeline format `application/vnd.koine.edl+json`, deprecated since
+> 0.3.0, is **removed** (§4.4), as declared at 0.3.1. The re-run its removal waited for closed on 2026-12-25. Nothing else moves.
 
 > **Status note (0.3.9):** stays **Candidate**. §7.1(d) sends the set of attributed policy pairs in place of
 > one evaluated pair (**MA-19**, **MA-20**), carried by KCB §4.7. The conditions below are unchanged in kind.
@@ -178,9 +181,8 @@ those bytes and is **excluded from the id** (a re-encode is a different asset �
 - `probe` is the normalized output of a technical probe (an `ffprobe`-style asset probe).
   Its shape is descriptive, not identity-bearing.
 - An asset MAY be a *structured document* (a timeline, §4) rather than raw media; then
-  `media_type` is `application/vnd.opentimelineio+json` and `probe` is omitted. The deprecated
-  `application/vnd.koine.edl+json` (§4.4) is likewise probe-less and remains a valid asset type
-  to *read*.
+  `media_type` is `application/vnd.opentimelineio+json` and `probe` is omitted. An archived
+  `application/vnd.koine.edl+json` asset (§4.4) is likewise probe-less.
 - **`source_world` (delta H).** Required only for **ingested** assets that *depict* a world —
   it scopes any knowledge *extracted from* them (§5) and is what engages the firewall (KINP
   §4.3). **Generated/synthesized** assets (a TTS narration, a composed score, a render) depict
@@ -598,31 +600,20 @@ ship an **asset-id ↔ resolved-path media map** — or an equivalent self-conta
 per referenced asset (`{ <asset id>: <resolved path or URL> }`); it MAY ride the canonical timeline
 at `metadata.koine.media_map` (§4.2d), or travel beside the adapter output.
 
-### 4.4 Legacy `application/vnd.koine.edl+json` (deprecated)
+### 4.4 Legacy `application/vnd.koine.edl+json` (removed at 0.4.0)
 
-KMI ≤ 0.2.0 defined a bespoke canonical JSON EDL. As of 0.3.0 it is **deprecated**: readable, not
-normative, and no longer the source of truth (ADR-0005).
+KMI ≤ 0.2.0 defined a bespoke canonical JSON EDL. It was deprecated at 0.3.0
+([ADR-0005](../decisions/ADR-0005-otio-canonical-timeline.md)) and is **removed at this version**, the one 0.3.1 declared under the
+fabric-wide deprecation policy ([`capability-bus.md`](capability-bus.md) §7.3,
+[ADR-0009](../decisions/ADR-0009-capability-versioning-deprecation.md)).
 
-- Existing EDL assets **remain valid**, fetchable, content-addressed assets. Nothing is invalidated.
-- A producer MUST NOT emit `application/vnd.koine.edl+json` for a **new** timeline. It MAY continue
-  to serve the legacy form alongside the OTIO form for already-published edits.
-- A consumer SHOULD accept both while the transition window is open, and MUST treat the **OTIO
-  form as authoritative** when both are offered for the same edit.
-- **The type is removed at KMI 0.4.0.** From that version a producer MUST NOT emit
-  `application/vnd.koine.edl+json` and a consumer is no longer obliged to accept it. Removal ends
-  the *obligation* to emit or accept — never the ability to read archived assets, which stay valid,
-  fetchable, and resolvable at their original content-addressed ids.
-- That window is declared under the fabric-wide deprecation policy, stated once for every retiring
-  surface in [`capability-bus.md`](capability-bus.md) §7.3
-  ([ADR-0009](../decisions/ADR-0009-capability-versioning-deprecation.md)): a deprecation names its
-  own end (§7.3a); the end is a **version of this spec**, not a calendar date, because a version is
-  a deadline a consumer can read off the contract while a date is a deployment fact (§7.3b); it is
-  at least one full minor after the 0.3.0 that declared the deprecation, so declaring and removing
-  are never the same publication (§7.3c); both forms stay served and functional for the whole window
-  (§7.3d); and **0.4.0 may move later, never earlier** — pulling it in would break every consumer
-  that planned against it (§7.3e).
+- A producer MUST NOT emit `application/vnd.koine.edl+json`, for a new timeline or beside the OTIO form of an old one.
+- A consumer is no longer obliged to accept it. One that does not MAY treat such an asset as any media type it does not read.
+- An asset already published stays what it was: valid, content-addressed, and fetchable at its original id (KCB §7.3f). Serving its
+  bytes on a `fetch` is not emitting it.
+- Where both forms of one edit exist, the OTIO form is the authoritative one.
 
-Every legacy construct maps totally onto OTIO, so no existing edit is orphaned:
+An archived edit is still convertible. Every legacy construct maps totally onto OTIO, so no existing edit is orphaned:
 
 | Legacy EDL (KMI ≤ 0.2.0 §4) | OTIO |
 |---|---|
@@ -1283,6 +1274,12 @@ Neither closes a count, and one carries a caveat an owner must read before citin
   §7.1.
 
 ## Changelog
+
+- **0.4.0** (2026-12-25) — **The bespoke EDL is gone.** `application/vnd.koine.edl+json` is removed (§4.4), under KCB §7.3: declared at
+  0.3.0, dated at 0.3.1, with the whole 0.3.x line as its window. Its removal waited on the media-transform re-run, which closed the same day.
+  The conversion table stays, so an archived edit can still be read. **Minor**, because a producer that still emitted the type no
+  longer conforms. No `asset` id, field, relation, schema key or KGP clause moves, no registry row named the type, and no
+  implementation is known to emit it. No count opens or closes: no scenario step reads §4.4.
 
 - **0.3.9** (2026-12-25) — **What travels with a replicated copy (MA-19, MA-20).** §7.1(d) let the
   `license`/`egress` pair accompany the bytes and named no form for it, and it sent the *evaluated* pair, which

@@ -2,8 +2,8 @@
   "schemaVersion": "chief.readme-tracker/v0",
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
-  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:47:14+00:00",
+  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
+  "updated": "2026-12-25T01:48:14+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -1134,17 +1134,19 @@
       "wave": 4,
       "id": "kcb-0-6-0",
       "title": "KCB 0.6.0: remove the legacy extension-URI root",
-      "status": "todo",
+      "status": "blocked",
       "category": "replace",
-      "source": "KCB §2.3"
+      "source": "KCB §2.3",
+      "note": "§2.3's window is the 0.5.0 cycle, and the one known implementation still pins KCB 0.4.9 and accepts the legacy root. Unblock when it has moved to 0.5.x."
     },
     {
       "wave": 4,
       "id": "kmi-0-4-0",
       "title": "KMI 0.4.0: remove the deprecated edl+json",
-      "status": "todo",
+      "status": "in-progress",
       "category": "replace",
-      "source": "KMI §4.4"
+      "source": "KMI §4.4",
+      "note": "Done when: the type is removed as §4.4 declared, every mention agrees, and a fresh critic finds nothing on two rounds."
     },
     {
       "wave": 4,

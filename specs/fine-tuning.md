@@ -9,7 +9,7 @@
 relations, and provenance; [`capability-bus.md`](capability-bus.md) (KCB 0.5.x) for the
 capability shape, verbs, cost, and grants; [`grounding-pack.md`](grounding-pack.md) (KGP 0.8.x)
 for knowledge training data and the egress/license/trust axes; [`media-interchange.md`](media-interchange.md)
-(KMI 0.3.x) for media training data and weight/export assets;
+(KMI 0.4.x) for media training data and weight/export assets;
 [`conformance-scenario.md`](conformance-scenario.md) (KCS 0.5.x) for eval/reward.
 
 > **How to read these pins — track-current, `MAJOR.MINOR.x`.** Every pin above is spelled
@@ -1073,11 +1073,11 @@ Quantizations are `variant_of` (same model, different byte encoding) exactly as 
 resolution variants of a video — so a host's GGUF/ONNX/CoreML/TFLite export surface
 falls out of the ratified media plane for free, with lineage, rather than as a new subsystem.
 
-**What the KMI 0.3.x pin changes here.** KFT uses the asset envelope (KMI §2), the lineage graph (KMI §3)
+**What the KMI 0.4.x pin changes here.** KFT uses the asset envelope (KMI §2), the lineage graph (KMI §3)
 and byte transport (KMI §7). The envelope's optional `license` and `egress` fields are read by §4.2 and §4.3, which
 say what a silent one means for a job (**FT-W**, **FT-X**). KFT cites
-no clause of KMI §4, so neither the OTIO adoption nor the deprecation of
-`application/vnd.koine.edl+json` (KMI §4.4, removed at **KMI 0.4.0** under KCB §7.3) reaches a
+no clause of KMI §4, so neither the OTIO adoption nor the removal of
+`application/vnd.koine.edl+json` (KMI §4.4, at **KMI 0.4.0** under KCB §7.3), the only thing 0.4.0 changes, reaches a
 model artifact: weights and exports are plain assets, never timeline items.
 
 #### 5.3.1 Weights packaging — KitOps / ModelPack, adopted by reference
@@ -1588,6 +1588,9 @@ KMI 0.3.x and KCS 0.5.x, and the cited sections were re-read against those texts
 | KCS §2, §3.1, §5.1 | nothing KFT relied on; §3.1's `validate` step is new and can check a job manifest; the `eval[]` spelling never matched §2 | §3 |
 
 None of it closes a count. The trigger stands and fires again at the next minor bump of any of the five.
+
+**It fired on 2026-12-25**, for KMI 0.4.0. That version removes KMI §4.4's bespoke timeline format and changes nothing else. KFT cites
+no clause of KMI §4, so the pin moves to 0.4.x and no text here does.
 
 **0.6.0 adds a second gate, and it is narrow.** A re-run of
 [`../scenarios/kft-resume-checkpoint.md`](../scenarios/kft-resume-checkpoint.md) against the folded

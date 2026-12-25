@@ -3338,14 +3338,12 @@ media type, a manifest location (§2.2), an extension URI.
     [`../docs/reference/capability-versioning-fold-dispositions.md`](../docs/reference/capability-versioning-fold-dispositions.md)
     (DEFER-D).
 
-Two surfaces are mid-window under this policy today, and one has just left it. **Removed at this
-version:** KCB's own standalone `/.well-known/kcb-manifest.json`, whose declared removal was **KCB
-0.5.0** and this is it (§2.2) — under (f) the obligation ends and the readability does not. **Still
+One surface is mid-window under this policy, and two have left it. **Removed:** KCB's own standalone
+`/.well-known/kcb-manifest.json`, at **KCB 0.5.0** (§2.2), and KMI's `application/vnd.koine.edl+json`, at **KMI 0.4.0**
+([`media-interchange.md`](media-interchange.md) §4.4). Under (f) the obligation ends and the readability does not. **Still
 mid-window:** the **legacy namespace root** of the §2 manifest extension URI, removed at **KCB 0.6.0**
-(§2.3), and KMI's deprecated `application/vnd.koine.edl+json`, removed at **KMI 0.4.0**
-([`media-interchange.md`](media-interchange.md) §4.4). Both of those axes are **koine spec versions**,
-so (c)'s one-full-minor floor is the one that applies to them and **neither declared removal version
-moves** for (c)'s split.
+(§2.3). These axes are **koine spec versions**, so (c)'s one-full-minor floor is the one that applies to them, and **no declared removal version
+moved** for (c)'s split.
 
 ### 7.4 An archival pin is not a live binding
 
