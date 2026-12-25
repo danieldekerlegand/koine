@@ -83,7 +83,7 @@
         "records": {
           "type": "array",
           "items": { "$ref": "#/$defs/assetRef" },
-          "description": "KMI asset ids of the training-record JSONL file(s) — a producing application's training exhaust, and the per-sample join surface: a row of a paired corpus is {asset, text} or, for audio-to-audio, {source, target} (KFT §4.1, FT-I, AU-1). In a paired job the rows are the samples and media[] is not counted (KFT §7, AU-4). Each carries media type application/vnd.koine.dataset+jsonl (registry/media-types.tsv) and opens with a dataset-jsonl-header (KFT §4.1, FT-M)."
+          "description": "KMI asset ids of the training-record JSONL file(s) — a producing application's training exhaust, and the per-sample join surface: a row of a paired corpus is {asset, text}, with an optional prompt where the text is the output, or, for audio-to-audio, {source, target} (KFT §4.1, FT-I, AU-1). In a paired job the rows are the samples and media[] is not counted (KFT §7, AU-4). Each carries media type application/vnd.koine.dataset+jsonl (registry/media-types.tsv) and opens with a dataset-jsonl-header (KFT §4.1, FT-M)."
         },
         "descriptor": {
           "type": "array",
@@ -104,6 +104,32 @@
         { "required": ["records"] }
       ],
       "additionalProperties": false
+    },
+    "asset_policy": {
+      "type": "array",
+      "description": "OPTIONAL. What the KMI envelope of each media, records and resume.checkpoint asset says, sent with the job so that the KFT §4.2 egress gate and the §4.3 license union can run before any fetch. A claim: the provider compares it with the policy set that arrives with the bytes. An asset with no entry, or an entry with no egress, reads as local-only unless the provider already holds its envelope.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": { "$ref": "#/$defs/assetRef" },
+          "policy": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The set of attributed pairs of KMI §7.1(d).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "asserter": { "type": "string", "minLength": 1, "description": "KINP agent id of the participant whose envelope the pair was read from." },
+                "license": { "type": "string", "minLength": 1 },
+                "egress": { "enum": ["exportable", "local-only"] }
+              },
+              "required": ["asserter"]
+            }
+          }
+        },
+        "required": ["asset", "policy"],
+        "additionalProperties": false
+      }
     },
     "resume": {
       "type": "object",
@@ -179,7 +205,7 @@
       "additionalProperties": false
     }
   },
-  "if": { "properties": { "modality": { "const": "audio-to-audio" } }, "required": ["modality"] },
+  "if": { "properties": { "modality": { "enum": ["image-text-to-text", "video-text-to-text", "audio-text-to-text", "audio-to-audio"] } }, "required": ["modality"] },
   "then": {
     "properties": {
       "dataset": {

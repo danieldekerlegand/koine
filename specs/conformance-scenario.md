@@ -195,9 +195,12 @@ guard checks its examples and is not one.
    stream frame into an **observation log** (each entry stamped with participant, plane, KINP ids
    touched, transaction time); a step exceeding its `timeout_ms` fails liveness rather than
    hanging the run.
+   **Before step 1** a runner checks the document itself: every step type, predicate and operand it can check without
+   running, and the hash of every artefact. If one is wrong the result is **`broken`**, a third overall result beside green
+   and red. The report names what is wrong, holds no assertion results, and no participant is contacted.
 3. **Evaluate** `assert` steps against the log.
 4. **Report** a conformance result: per-assertion pass/fail + the supporting log slice, plus
-   overall green/red. The report is itself content-addressable and archivable.
+   overall green/red, or `broken`. The report is itself content-addressable and archivable.
 
 The console is a *participant/observer*: it may inject requests and read streams, but inter-
 service traffic still flows peer-to-peer (ADR-0001). Idempotent replay is free — content-
@@ -287,7 +290,16 @@ in the log. A record the runner cannot so bind is **not evidence for that step**
 for it, and MAY be reported as unbound. This clause comes first because two runners that bound
 different records to one step would diverge *before* the ordering rule was ever reached.
 
-**c. The four cases (NORMATIVE).** A runner evaluating one of the three predicates for a step
+**A record binds to a step only if that step is the one step of the run it fits.** It fits a step when every fact it
+states equals that step's. Where it carries a `trace`, both `trace_id` and `parent_id` must be the ones the runner sent
+with that step's call. Where facts it states fit two steps, it is unbound, however many fit it better in time. A runner
+that wants records it can use on a repeated call therefore sends each call a `traceparent` of its own.
+
+**The runner is a party too.** It is the caller of the calls it makes. A record it writes about its own call is its
+observation, not a second attribution. Where a scenario declares a `standin` (§2), the runner calls it as it would a
+live endpoint, and what comes back is observed in the same way. The report says that it came from a stand-in.
+
+**c. The cases (NORMATIVE).** A runner evaluating one of the three predicates for a step
 **MUST** decide it exactly as follows, and **MUST NOT** apply any other rule:
 
 | The runner's own observation | Bound record(s) (b) | Verdict |
@@ -337,14 +349,16 @@ It is also why this publication is a **minor** and not a patch.
   - `refused(step)` reads whether a **gate refused**. §9(d)'s `refused` against an observed refusal
     agrees; `failed` is *not* `refused` in §9(d)'s closed enum, so a record reading `failed` against
     an observed refusal (or the reverse) **is** a disagreement, and so is `ok` against one.
-  - `cost_within_ceiling(invoke, budget)` reads the spend measured against the ceiling **in the
-    ceiling's stated unit** (§9c). Nothing is converted, by the emitter or by the runner.
+  - `cost_within_ceiling(invoke, budget)`: the fact is the **spend**, an amount and its unit. `budget`, the operand, is
+    the ceiling, and states its unit (§9c). A record's own `ceiling` is not read, so its absence changes nothing. Two
+    accounts of the spend that differ are a disagreement even where both are within the ceiling. Nothing is
+    converted, by the emitter or by the runner: a spend in another unit than the ceiling's is no evidence.
   - `tier_resolved(invoke, tier)` reads the **provenance trust tier** §9(e) fixes that field on. A
     record carrying one of the fabric's other two *tier* axes in it is not a disagreement about the
     tier — it is a **non-conformant record**, and the runner reports it as one rather than comparing
     it.
 - **An absence is not a disagreement.** A field that reads *unstated* under §9 — an absent `tier`,
-  an absent `ceiling` or `spend`, an amount carrying no unit (§9c), an absent `world` which §9(b)
+  an absent `spend`, a `status` of `unknown`, an amount carrying no unit (§9c), an absent `world` which §9(b)
   forbids reading as `null` — supplies nothing to compare, so it can neither agree nor disagree with
   an observation. A runner **MUST NOT** substitute a default in order to obtain a comparison, and in
   particular **MUST NOT** read an un-denominated amount as *within* or as zero. Such a record is
@@ -409,15 +423,18 @@ a fact therefore has a step that brings it into the log.
 
 - Each named invariant is decided by itself, and the predicate passes only if **every** one is the same.
 - An invariant that is not in the log for one of the two assets has nothing to compare, and the assertion **fails**.
-  An absent `source_world` is not `null`. For `lineage`, a log with no link for the asset is a fact only if a step of the
-  run asked for the asset's links; otherwise it is an absence, and fails.
-- Where the log holds two envelopes for one asset that differ **in a named invariant**, the assertion **fails**. The
-  runner does not choose between them (§5.1(d) is the same rule).
+  An absent `source_world` is not `null`. For `lineage`, no link in the log for one of the two is an absence too,
+  whatever was asked, because no step returns *there are none*.
+- Where the log holds several envelopes for one asset, those that state a named invariant are compared, and one that
+  is silent on it is passed over. An explicit `null` states it. If two that state it differ, the assertion **fails**: the
+  runner does not choose between them (§5.1(d) and (e) are the same rules). For `lineage` the links of the whole log are
+  one set.
 - The report gives, for each named invariant, the two values read and the log entries they were read from. A
   difference that hides behind one verdict is what this section exists to prevent.
 - An empty list, a missing list or a name outside the table makes the **document** broken, in one that declares
   `kcs_version` 0.5.0 or later. In an earlier one the two-operand form was allowed and had no meaning two
-  runners could share, so the assertion fails with the reason *no basis*.
+  runners could share, so the assertion fails with the reason *no basis*. A document of an earlier version that
+  gives a third operand is broken: its version does not have one.
 
 A scenario that needs an invariant not listed asserts it with the predicate that names it, or declares an
 extension (§7 question 1). Equality of `license`, `egress` or any other policy field is left out on purpose: those
@@ -486,7 +503,7 @@ Encoding them is a downstream conformance-console tasklist (see `../tasks/chief/
    The clause added at 0.3.0 stands as written and is **not** withdrawn; what is missing is its
    positive content, and supplying it — by delegating the basis to named clauses one plane over, or
    by giving §2/§3 a declaration slot — is a normal minor revision gated by a pressure test. It is
-   **unowned**, and it is what the single re-validation count now reads as.
+   **unowned** as of that date.
    *Supplied 2026-12-25, in 0.5.0.* §5.2 gives the predicate a list of invariants, each defined by the clause that
    owns it. Both routes the finding offered are taken at once: the scenario declares, and the plane defines.
 3. **Recording fidelity** — how much stream payload the observation log retains vs. references by
@@ -906,7 +923,7 @@ disagreement on purpose, and compare two generated outputs under named invariant
   `participants` may be empty, §3 gains the step, §4 opens no link for such a document, and §5 gains
   `conforms_to`, `violates` and `normalizes_to`. The first runnable document in this repository is
   `schemas/fixtures/conformance-scenario/grounding-pack-static.json`. **Minor**: a runner of 0.4.0 does not know the
-  step and must refuse the document. A 0.4.0 document runs unchanged. **Not** folded: §7
+  step and must refuse the document. A 0.4.0 document runs unchanged, except where it used `structure_matches` (below). **Not** folded: §7
   question 1, §7 question 3 (though a `validate` result is reported per clause, which that question asks of
   every assertion). The status does not move and no count closes.
   *Corrected in review the same day, before publication:* how clause results combine, a fourth result
@@ -915,6 +932,9 @@ disagreement on purpose, and compare two generated outputs under named invariant
   *Added 2026-12-25, still before publication:* **§5.2**, which folds delta **R**. `structure_matches` takes a third
   operand, the list of invariants to compare, and each is read from the run's log under the clause that defines it. A
   0.4.0 document that used the two-operand form fails on it with *no basis*, where before its verdict was the runner's guess.
+  *Corrected in review, the same day:* §5.1(b) binds a record only where exactly one step fits it; (e) fixes the spend as
+  the fact `cost_within_ceiling` compares, against the operand; a stand-in's answers are observed; §4 has a third result,
+  `broken`, found before anything runs.
 
 - **0.4.0** (2026-09-12) — **Candidate.** Added **§9, the exchange record**, and **§5.1, the
   evidence-precedence rule** — two halves of one fold, published together because the first is

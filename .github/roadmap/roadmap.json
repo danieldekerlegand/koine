@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:33:33+00:00",
+  "updated": "2026-12-25T01:34:59+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -777,7 +777,16 @@
       "status": "in-progress",
       "category": "unblock",
       "source": "Phase 1 KCS",
-      "note": "Done when: written, and walked by a fresh reader as two independent runners with the same report from both."
+      "note": "Done when: written, and walked by a fresh reader as two independent runners with the same report from both.",
+      "rounds": [
+        {
+          "at": "2026-12-25T01:34:59+00:00",
+          "score": 7,
+          "blockers": 1,
+          "majors": 2,
+          "note": "R fixed as filed; silent envelope, broken result, links; corrected"
+        }
+      ]
     },
     {
       "wave": 3,
@@ -786,7 +795,16 @@
       "status": "in-progress",
       "category": "feature",
       "source": "KCS 0.4.0 pressure test",
-      "note": "Done when: written, and walked by a fresh reader as two independent runners with the same report from both."
+      "note": "Done when: written, and walked by a fresh reader as two independent runners with the same report from both.",
+      "rounds": [
+        {
+          "at": "2026-12-25T01:34:59+00:00",
+          "score": 6,
+          "blockers": 3,
+          "majors": 1,
+          "note": "binding, ceiling and agreement each open to two readings; corrected"
+        }
+      ]
     },
     {
       "wave": 3,
@@ -795,7 +813,16 @@
       "status": "in-progress",
       "category": "unblock",
       "source": "Phase 1 KFT",
-      "note": "Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded."
+      "note": "Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.",
+      "rounds": [
+        {
+          "at": "2026-12-25T01:34:59+00:00",
+          "score": 6,
+          "blockers": 3,
+          "majors": 2,
+          "note": "FT-W/X/Y gone as filed; fetch check, silent base model, lost legs in the budget; corrected"
+        }
+      ]
     },
     {
       "wave": 3,
@@ -804,7 +831,16 @@
       "status": "in-progress",
       "category": "unblock",
       "source": "Phase 1 KFT (iii)",
-      "note": "Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded."
+      "note": "Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.",
+      "rounds": [
+        {
+          "at": "2026-12-25T01:34:59+00:00",
+          "score": 7,
+          "blockers": 1,
+          "majors": 2,
+          "note": "AU-1..6 gone as filed; no prompt key, rows not required, descriptor decided pairing; corrected"
+        }
+      ]
     },
     {
       "wave": 3,
@@ -1002,7 +1038,7 @@
       "wave": 2,
       "id": "kft-kind-segments",
       "title": "KFT, and one agent field, use id kinds KINP 3.1 does not have: refkb:model:…, provider:org:…, kgp:pack:…",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found by koine-main, KINP 0.6.0 fold",
       "note": "Done when: every id KFT, its schema and its fixture show is admitted by the plane that defines it, with the old spellings readable for a stated window",
@@ -1034,8 +1070,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Fresh critic at cad529e"
+        },
+        {
+          "at": "2026-12-25T01:34:59+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "second clean round"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:34:59+00:00"
     },
     {
       "wave": 3,

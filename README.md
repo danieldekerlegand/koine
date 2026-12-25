@@ -9,9 +9,9 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**11 of 52 items done** — 12 todo · 14 in-progress · 7 review · 6 decision owed · 1 blocked · 1 parked · 11 done. *Updated 2026-12-25 01:33.*
+**12 of 52 items done** — 12 todo · 13 in-progress · 7 review · 6 decision owed · 1 blocked · 1 parked · 12 done. *Updated 2026-12-25 01:34.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="11 of 52 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="12 of 52 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -23,13 +23,13 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 
 **Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs
 
-**Recently done:** `readme-two-company` (2026-12-25) · `kgp-projection-records` (2026-12-24) · `kft-dep-repin` (2026-12-24) · `kgp-predicate-iri` (2026-12-24) · `kinp-external-ids` (2026-12-24)
+**Recently done:** `kft-kind-segments` (2026-12-25) · `readme-two-company` (2026-12-25) · `kgp-projection-records` (2026-12-24) · `kft-dep-repin` (2026-12-24) · `kgp-predicate-iri` (2026-12-24)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The last folds and version bumps | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Ratification, agora's proposals, profile reframings | <img src=".github/roadmap/wave-1.svg" width="220" alt="0 of 7"> 0 / 7 |
-| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="6 of 14"> 6 / 14 |
+| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="7 of 14"> 7 / 14 |
 | 3 | Folds to promotability | The spec edits each Candidate needs before a gate re-run | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 15"> 0 / 15 |
 | 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 9"> 0 / 9 |
 | 5 | Spec browser | A generated static site, judged until wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 2"> 0 / 2 |
@@ -63,7 +63,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 2 | `kgp-predicate-iri` | KGP 4.1: no rule gives a registry relation its IRI in the RDF projection<br>*Done when: KGP 4.1 gives every registry relation one reversible IRI* · rounds 9 → 9 | done | fix | found by koine-main |
 | 2 | `kinp-external-ids` | KINP 4.4: an external authority's id has three spellings (wikidata:Q517, wikidata:ent:Q517, lowercased), so three claim ids<br>*Done when: KINP fixes one spelling for an external authority's id and every use in the tree follows it* · rounds 9 → 9 | done | fix | found by koine-main |
 | 2 | `kgp-projection-records` | KGP 4.1 annotates one triple per claim, so two records of one claim lose their pairing; give each record a node and a term for its id<br>*Done when: 4.1 keeps two records of one claim apart and names a term for a record's id* · rounds 8 → 9 → 9 | done | fix | KGP 0.8.0 critic round 1 |
-| 2 | `kft-kind-segments` | KFT, and one agent field, use id kinds KINP 3.1 does not have: refkb:model:…, provider:org:…, kgp:pack:…<br>*Done when: every id KFT, its schema and its fixture show is admitted by the plane that defines it, with the old spellings readable for a stated window* · rounds 7 → 7 → 7 → 9 | in-progress | fix | found by koine-main, KINP 0.6.0 fold |
+| 2 | `kft-kind-segments` | KFT, and one agent field, use id kinds KINP 3.1 does not have: refkb:model:…, provider:org:…, kgp:pack:…<br>*Done when: every id KFT, its schema and its fixture show is admitted by the plane that defines it, with the old spellings readable for a stated window* · rounds 7 → 7 → 7 → 9 → 9 | done | fix | found by koine-main, KINP 0.6.0 fold |
 | 3 | `kcb-ma-14-16` | One §3/§3.1(d) edit for MA-14/15/16, then re-run steps 5–7<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 6 → 9 | in-progress | unblock | Phase F1 |
 | 3 | `kcb-mt-2-3` | Path request/result shape and named resolved major (MT-2/MT-3)<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 6 → 7 | in-progress | unblock | Phase F2 |
 | 3 | `kcb-v-12-15` | §7.1(d), §7.2 and §2/§7.3a edits (V-12…V-15)<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 6 → 9 | in-progress | unblock | Phase F2 |
@@ -72,10 +72,10 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 3 | `kcb-ma-17-18` | Name the fetch outcome field; KCB's own refusal minimum<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 7 → 9 | in-progress | unblock | promotability item 8 |
 | 3 | `kcb-count-vii` | Hostile walk of the §4.6 invocation context<br>*Done when: §4.6 has been walked by a reader who did not write it, what it finds is folded, and the walk is recorded where the operator decides (count-vii-home). Until then the result is summarized in §4.6's own gate paragraph only.* · rounds 7 → 9 | in-progress | unblock | Phase F2 |
 | 3 | `kmi-ma-19-20` | Carry attributed pairs as a set under §7.1(d); re-run steps 8–10<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 7 → 7 | in-progress | unblock | Phase F1 |
-| 3 | `kcs-fold-r` | Fix the structure_matches comparison basis (delta R); re-validate<br>*Done when: written, and walked by a fresh reader as two independent runners with the same report from both.* | in-progress | unblock | Phase 1 KCS |
-| 3 | `kcs-disagreement-leg` | A scenario leg where the record and the observation disagree (§5.1/§9)<br>*Done when: written, and walked by a fresh reader as two independent runners with the same report from both.* | in-progress | feature | KCS 0.4.0 pressure test |
-| 3 | `kft-ft-w-x-y` | Fold FT-W, FT-X and FT-Y; re-run gates (i)/(ii)<br>*Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.* | in-progress | unblock | Phase 1 KFT |
-| 3 | `kft-au-1-6` | Fold AU-1…AU-6 (audio pairing, ports, pricing, export row)<br>*Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.* | in-progress | unblock | Phase 1 KFT (iii) |
+| 3 | `kcs-fold-r` | Fix the structure_matches comparison basis (delta R); re-validate<br>*Done when: written, and walked by a fresh reader as two independent runners with the same report from both.* · rounds 7 | in-progress | unblock | Phase 1 KCS |
+| 3 | `kcs-disagreement-leg` | A scenario leg where the record and the observation disagree (§5.1/§9)<br>*Done when: written, and walked by a fresh reader as two independent runners with the same report from both.* · rounds 6 | in-progress | feature | KCS 0.4.0 pressure test |
+| 3 | `kft-ft-w-x-y` | Fold FT-W, FT-X and FT-Y; re-run gates (i)/(ii)<br>*Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.* · rounds 6 | in-progress | unblock | Phase 1 KFT |
+| 3 | `kft-au-1-6` | Fold AU-1…AU-6 (audio pairing, ports, pricing, export row)<br>*Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.* · rounds 7 | in-progress | unblock | Phase 1 KFT (iii) |
 | 3 | `kgp-extend-worlds` | worlds-to-fabric: literal-typed claim, untyped refusal, reproduction, multi-class legs | todo | unblock | Phase 1 KGP 0.7.0 |
 | 3 | `aud-4-lugh` | lugh adopts the audio rows | parked | unblock | Phase F3 |
 | 3 | `upstream-sweep` | Quarterly upstream-standards sweep was due 2026-11-13; RFC 8785 and 3986 errata unread (errata.rfc-editor.org not allowed) | todo | fix | found by koine-main |

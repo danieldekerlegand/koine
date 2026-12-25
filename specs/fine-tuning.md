@@ -248,6 +248,9 @@ that the job picks up from.
     "header":    [ { /* dataset-jsonl-header — one per records[] entry (§4.1, FT-O) */ } ],
     "descriptor":["refkb:asset:blake3-cr0a…"]              // Croissant v1.1 description(s), by reference (§4.1.1)
   },
+  "asset_policy": [                                        // OPTIONAL — what each asset's envelope says, for admission (§4.2)
+    { "asset": "analyzer:asset:blake3-a1b2…",
+      "policy": [ { "asserter": "analyzer:agent:pipeline", "license": "CC-BY-4.0", "egress": "exportable" } ] } ],
   "hyperparams": { "epochs": 3, "lr": 2e-4, "max_seq_len": 2048,
                    "lora": { "r": 16, "alpha": 32, "dropout": 0.05,
                              "target_modules": ["q_proj","k_proj","v_proj","o_proj"] } },
@@ -496,6 +499,7 @@ a registered `dataset_info.json`), **TRL** (Python config objects — `SFTConfig
 | `compute.class` | accelerate / DeepSpeed config | accelerate / DeepSpeed config | accelerate config | — (managed placement) | out of band |
 | `compute.egress` + the **effective egress class** (§4.2) | — | — | — | — **and structurally cross-boundary** | **REFUSE** — see below |
 | `resume.checkpoint` (§3.4) | a local checkpoint path, after the ref is `fetch`ed to bytes | a local checkpoint path, after the ref is `fetch`ed to bytes | a local checkpoint path on the constructed config object | **—** — its `model` accepts an already-finetuned model, which is §3.4's *warm start*, not resumption | **REFUSE** — gating |
+| `asset_policy` (§4.2) | — | — | — | — | out of band. It fed the gate and is not training input |
 | `resume.{of_job,at_step}` (§3.4) | — | — | — | — | out of band — the leg identity (§5.2) and §7's netting operand |
 | license class · trust tier (§4.3) | — | — | — | — | out of band + §5.4 re-asserted on return |
 | budget ceiling / `spent_units` (§7) | — | — | — | — (account billing, not a per-job ceiling) | out of band |
@@ -697,16 +701,22 @@ first line of the file, describing the training-record layout and carrying the l
 
   | Corpus | Modalities (§3.1) | Row |
   |---|---|---|
-  | asset + text | `image-text-to-text`, `video-text-to-text`, `audio-text-to-text`, and the captioned `text-to-image`, `text-to-video`, `text-to-audio` | `{ "asset": "<KMI asset id>", "text": "…" }` |
+  | asset → text | `image-text-to-text`, `video-text-to-text`, `audio-text-to-text` | `{ "asset": "<KMI asset id>", "text": "…", "prompt": "…" }`, `prompt` optional |
+  | text → asset | the captioned `text-to-image`, `text-to-video`, `text-to-audio` | `{ "text": "…", "asset": "<KMI asset id>" }` |
   | asset → asset | `audio-to-audio` | `{ "source": "<KMI asset id>", "target": "<KMI asset id>" }` |
 
-  A row MAY have other members. In an asset → asset row `source` is what the model is given and `target` what it is
-  to produce, and the two keys are REQUIRED: nothing else in a job says which side is which, and swapping them
-  trains the inverse model. An asset + text corpus with other key names is conformant if a descriptor (§4.1.1) says
-  which field is which, and a provider that finds neither MUST refuse instead of guessing. The job for an
-  asset → asset corpus MUST carry `dataset.records[]`, and a provider refuses one without it `invalid` at admission
-  (§8.1). Every asset a row names MUST be in `dataset.media[]`, because that is what the gate read. A provider that
-  meets one that is not fails the run with a report.
+  The keys are REQUIRED except `prompt`. In an asset → text row `text` is what the model is to **produce**, and
+  `prompt` is what it is given beside the asset: the question of a question-answering corpus, or the instruction. In
+  a text → asset row `text` is what it is given and `asset` what it is to produce. In an asset → asset row it is `source`
+  and `target`: nothing else in a job says which side is which, and swapping them trains the inverse model. A
+  row without its required keys fails the run with a report; a producer with other key names rewrites them, and a
+  descriptor (§4.1.1) cannot stand in for that, because no clause may depend on one. A row MAY have other members, and a
+  provider that does not use one **MUST** say so in the run's report, by name.
+
+  A job of an asset → text or asset → asset modality **MUST** carry `dataset.media[]` and `dataset.records[]`, and one
+  that does not is refused `invalid` at admission (§8.1): without rows there are no pairs. A text → asset job without
+  `records[]` trains on its assets alone. Every asset a row names MUST be in `dataset.media[]`, because that is what the gate read. A
+  provider that meets one that is not fails the run with a report.
 
 #### 4.1.1 Dataset description — MLCommons Croissant, adopted by reference
 
@@ -783,14 +793,24 @@ set**." KFT operationalizes that sentence:
   `exportable`*) taken at admission, where it can still be reported, and not after placement, when KMI §7.1(e)
   would stop the bytes. For a checkpoint it also closes §3.4's gap: §5.4 has every publisher state the
   class, so silence means that the class was lost on the way or was never bound. A producer that wants its corpus
-  to go to external compute therefore states `egress` on each envelope and makes the envelopes available to
-  the provider with the job. Where a holder has several pairs for one asset, KMI §7.1(e) says which governs.
+  to go to external compute therefore states `egress` on each envelope and sends what they say with the job, in
+  **`asset_policy`**: one entry per asset of `media[]`, `records[]` and `resume.checkpoint`, whose `policy` is the set of
+  attributed pairs KMI §7.1(d) defines. Without an entry a provider has only what it already holds. Where there are several
+  pairs for one asset, KMI §7.1(e) says which governs.
+- **What arrives is compared with what was admitted.** `asset_policy` and an inline header are claims made so that the gate
+  can run before any transfer. For **every** asset the provider fetches, `resume.checkpoint` included, it **MUST** evaluate the
+  set that comes with the bytes, and for a record file its own first record too. Bytes that arrive with no
+  set, or with one that cannot be read whole, count as `local-only`. If the result does not permit where
+  the job was placed, or names a license that is not in the union it was admitted on, the provider **MUST** stop before it
+  uses the data or moves it on, and report.
+- **A base model that states no `egress` is `local-only` here (FT-B, FT-X).** `base_model` is an entity, and the class
+  and license are read from its entity record. KGP §7.2's default for a silent record does not apply to a model:
+  its weights hold what it was trained on, and silence is how that restriction gets lost. Whoever mints
+  the entity for a published base therefore states both.
 - **A record file has two carriers, and the more restrictive governs (FT-W).** Its header speaks for the **rows** and
   its envelope for the **bytes**. The file's class is `exportable` only where the envelope says so and the header
   does not say otherwise. A producer **MUST NOT** emit a record file whose envelope is more permissive than its
-  header, in `egress` or in `license`. The provider compares again what arrives with the `fetch` (KMI §7.1(d)) and the
-  file's own first record: if either is more restrictive than what the job was admitted on, it **MUST** stop before
-  it uses the data, and report.
+  header in `egress`, nor one whose envelope omits a license its header names.
 - **The gate never reads the trust tier (FT-N).** The `dataset-jsonl-header` is the only descriptor of a record
   file's **rows** available at admission, so that header SHOULD carry the class
   explicitly. A provider **MUST NOT** infer egress from the `tier` — KGP §7.2 makes the trust tier
@@ -848,11 +868,13 @@ the same axis that keeps private knowledge out of cross-project packs keeps it o
   earlier leg's corpus is *in the weights* whether or not this leg re-lists those records in its own
   `dataset` — so a continuation leg that lists only a permissively-licensed new corpus does not
   launder the restriction the leg it continues acquired.
-- **A license nobody stated cannot be unioned (FT-X).** Where the provider finds no `license` for an asset the job
-  names (on its envelope, or for a record file on its envelope or header), it **MUST** refuse the job
-  `refused-policy` (§8.1), naming the asset. It **MUST NOT** leave the asset out of the union, or read
+- **A license nobody stated cannot be unioned (FT-X).** Where the provider finds no `license` for an input of the job
+  (a `media[]` asset or `resume.checkpoint` on its envelope, a record file on its envelope or header, the base model on its
+  entity record), it **MUST** refuse the job
+  `refused-policy` (§8.1), naming the input. It **MUST NOT** leave it out of the union, or read
   silence as permissive: the model would then claim a class its corpus never had. Where a record file's
-  header and envelope name different licenses, both are in the union.
+  header and envelope name different licenses, both are in the union. A document named only by a descriptor slot is not
+  an input.
 
 ---
 
@@ -950,6 +972,7 @@ derives from this base?"):
   "checkpoints": [                                  // every checkpoint published, in order (FT-Y)
     { "asset": "orchestrator:asset:blake3-ck12…", "step": 4000, "spent_units": 812000 } ],
   "seed": 42, "config_hash": "sha256-cfg…",         // reproducibility anchor lives on the RUN (FT-C)
+  "est_units": 1740000,                             // what the leg was admitted on (§7)
   "budget_units": 1800000, "spent_units": 1732004 } // §7
 }
 ```
@@ -964,14 +987,19 @@ linked to its predecessor with a `retrains` / `supersedes` lifecycle relation (K
 `supersedes` / `retracts`), never a silent id collision.
 
 **The record holds the run's checkpoints, and is written as they are published (NORMATIVE, FT-Y).** For every
-checkpoint a run publishes (§6), its record **MUST** carry the asset id, the `step` and the `spent_units` so far,
+checkpoint a run publishes (§6), its record **MUST** carry the asset id, the `step` and the `spent_units` **this leg** has spent so far (`step` counts from the root leg, §6),
 and the provider **MUST** store that entry durably **before** it emits the telemetry event that names the
 checkpoint. The record of a run is therefore open while the run is, and closes at its terminal state. A run that
 ends `failed` or `canceled`, or whose process simply dies, leaves the entries already written, and those
 are what §3.4 resumes from and what §7 checks. A telemetry stream is not a record: a subscriber may join late, and a
-producer may shed events (§6). Where a leg ended without a final `spent_units`, the last figure in
-`checkpoints` stands for it. That is a floor, because the work after the last checkpoint was spent too, and the
-provider SHOULD say so in the report of the leg that resumes.
+producer may shed events (§6). The record **MUST** also be opened, with the
+job id, the `continues` link and the estimate the leg was admitted on (`est_units`), before the leg starts work, so that a leg
+which dies early is still on record. Where a leg ended without a final `spent_units`, it is **charged its `est_units`** for §7,
+unless its provider can establish the real figure and writes it. The last figure in `checkpoints` is only
+a floor: the work after it was spent too.
+
+The record is the activity's, held by the provider that ran the leg, and read by resolving the job id (KINP §8) with
+that provider or a registry it publishes to. A provider that cannot reach it treats it as unreadable (§7).
 
 **A resumed run is a NEW activity, linked by `continues` (NORMATIVE).** A run that resumes from a
 checkpoint (§3.4) **MUST** mint a new `job` activity and **MUST NOT** reuse or amend the record of the
@@ -984,7 +1012,9 @@ same pinned inputs, `supersedes` **replaces** a prior record. A continuation leg
 replaces nothing — it picks up work in progress.
 
 - The edge runs from the new leg to `resume.of_job`. Legs form a chain; the training's **root** is the
-  leg with no outgoing `continues`.
+  leg with no outgoing `continues`. Where a leg died before it published a checkpoint, the next one continues the same
+  leg it did, so the legs of one training form a **tree** under that root. The model comes from one chain of it, and the
+  money was spent on all of it (§7).
 - **"What trained this model?" is answered over the chain, not over one leg.** The finetuned model
   entity is minted by the leg that reaches `succeeded` and pins **that** leg's activity id (§5.1); the
   corpus, spend, and placement history of the whole training is recovered by walking `continues` to
@@ -1086,7 +1116,9 @@ published model would exfiltrate exactly what §4.2 protected).
   `local-only`-inheriting checkpoint **MUST NOT** be fetched across the tier boundary, pushed to a
   cloud store, or replicated into a store outside the authority domain (KMI §7.1) — and a provider
   offered such a ref by a resuming leg outside that boundary refuses it under §4.2.
-- Inheritance is carried on the model's provenance (§5.2) and on each weight asset's envelope, so it
+- The model's **entity record MUST state** the inherited `egress` and `license`, as each weight asset's envelope does:
+  the entity is what the next job names as its `base_model`, and §4.2 reads it there.
+- Inheritance is carried on the model's entity record and on each weight asset's envelope, so it
   travels with the bytes and is answerable without re-deriving the corpus.
 
 ---
@@ -1176,12 +1208,12 @@ published model would exfiltrate exactly what §4.2 protected).
   A single `dataset.records[]` asset (§4.1) may hold ten rows or ten million, so cardinality is *not*
   recoverable from the reference, and transferring the file to count it would defeat the
   before-you-fetch estimate this clause exists for. The header's **`recordCount`** carries it, and the
-  provider **MUST** re-check the count when it fetches (§4.1) and **fail the run with a report** if
+  provider **MUST** refuse `invalid` a job whose header lacks it, **MUST** re-check the count when it fetches (§4.1) and **fail the run with a report** if
   the file exceeds the estimate the ceiling was granted against.
 - **A paired corpus is counted by its rows (AU-4).** Where a job of a paired modality (§4.1) carries `dataset.records[]`, the
   number of samples is the **sum of the `recordCount`s**, and `dataset.media[]` is **not** counted: its members are the
   parts of the samples, two to a sample in an asset → asset corpus. Counting both prices the job two or
-  three times and refuses `over-budget` one that fits. `dataset.media[]` is counted only in a job that has no
+  three times and refuses `over-budget` one that fits. `dataset.media[]` is counted only in a text → asset job that has no
   `records[]`, where each member is a sample by itself.
 - **A continuation leg is estimated on the remainder (NORMATIVE, §3.4).** Where the job carries
   `resume`, resolving cardinality is not enough: the corpus and `epochs` are unchanged, so an
@@ -1190,13 +1222,14 @@ published model would exfiltrate exactly what §4.2 protected).
   verify that `resume.checkpoint` and `at_step` are one entry of the `checkpoints` in the prior leg's record (§5.2)
   rather than trusting the manifest, refusing with code `invalid` (§8.1) on disagreement **or where that record
   cannot be read**. Telemetry (§6) is not a substitute for it. A leg run before KFT 0.9.0 has no `checkpoints`:
-  its provider MAY add them to its own record, and until then the checkpoint can be used only as a warm start
-  (§3.4). That is the same discipline §4.1
+  its provider MAY add them to that record, closed or not, and until then the checkpoint cannot be resumed from. That is the same discipline §4.1
   applies to an inline `dataset-jsonl-header`: the manifest states it up front so the gate can run
   before any transfer, and the provider re-checks it against the artifact.
 - **The ceiling bounds the training, not the leg (NORMATIVE).** A continuation leg's estimate is
-  checked against the ceiling **net of the cumulative `spent_units` of every leg in its §5.2
-  `continues` chain**. Both failures this closes are real. Against a fresh full ceiling, one training
+  checked against the ceiling **net of the cumulative `spent_units` of every leg under the same root** (§5.2): the
+  chain it continues **and** every other leg that descends from it, among them those that died without a checkpoint. A leg that is
+  still running is charged its `est_units`. The provider finds them by their `continues` links, and where it cannot establish the set
+  it refuses `invalid`, as for an unreadable record. Both failures this closes are real. Against a fresh full ceiling, one training
   is authorized twice and §7's hard gate stops bounding a run at all — every preemption
   re-authorizes it. Against the *remaining* ceiling with a *whole-run* estimate, the leg is refused
   `over-budget` (§8.1) for work it will not do, with a truthfully empty `route_to[]` because no
@@ -1278,8 +1311,7 @@ a conversion that would drop a gating field (§3.3). Each of those says *"refuse
   can repair rather than re-guess; it **MUST NOT** disclose the *contents* of a `local-only` corpus in
   doing so (naming the class is enough).
 - **The gate does not move here (NORMATIVE).** This section adds no admission input and no admission
-  outcome. Every job admitted at KFT 0.4.0 is still admitted, every job refused is still refused for
-  the same reason and from the same inputs, and FT-A…FT-Q are untouched. What changes is the shape of
+  outcome; what §4 and §7 admit is theirs to say. What changes is the shape of
   a refusal that was already going to happen.
 
 ---
@@ -1710,8 +1742,15 @@ re-ratification:
   modalities with equal ports are told apart by `shape`. §3.3.2: a modality the target does not train is refused.
   §5.3: full weights have a row. **Minor**, because a job admitted before can now be refused: one bound for external
   compute whose assets state no `egress`. Such a job already stopped at KMI §7.1(e), later and less clearly. The
-  vocabulary of §3.1 and the job's fields do not move. The schema now asks an `audio-to-audio` job for `media` and `records`. **No count closes**: each re-enters
+  vocabulary of §3.1 does not move. Local jobs can be refused too: one with an input whose license nobody stated, and a
+  paired one without rows. The schema asks a paired job for `media` and `records`. **No count closes**: each re-enters
   against this text. The id spellings 0.8.1 retired are still read until KFT 0.10.0.
+  *Corrected in review the same day, before publication,* after a first walk that closed no count: every fetched asset is
+  compared on arrival and one with no policy is `local-only`; a base model's silence is read the same way, and its
+  license must be stated; the ceiling is net of **every** leg under the root, with a leg that left no figure charged its
+  estimate; a row has `prompt`, and says which side is the output; the job gains the optional **`asset_policy`**, without which a
+  provider could not have known what the envelopes say; `records[]` is REQUIRED for the three modalities whose
+  corpus is asset → text; and no descriptor can supply key names.
 
 - **0.8.1** (2026-12-24) — **Id kinds and dependency pins.** §3 fixes how a job names a model (`…:ent:…`), a
   provider (`…:agent:…`), a pack (the bare `pack_id`) and an evaluation scenario (`kcs:<name>`), because the

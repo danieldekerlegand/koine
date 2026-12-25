@@ -184,8 +184,11 @@ envelope and a served manifest) have no row. A row is added when someone needs o
 
 KCS §5.1 says what a runner does when a participant's own record and the runner's observation disagree. Nothing had ever
 put the two in disagreement. A conformant participant does not do it on request, so this leg uses a
-`standin` (§2) whose fixture emits the records below. A grant with a ceiling of 5000 `orchestrator:credit` covers every
-call. Each row is one step and one assertion about it.
+`standin` (§2) that emits the records below. A grant with a ceiling of 5000 `orchestrator:credit` covers every
+call. Each row is one step and one assertion about it. The calls are all of `compose` 1.4.0, each with a `traceparent` of its
+own, and every record carries the `trace` of its row's call unless the row says otherwise. Steps `s1` to `s4` have
+`expect: "reject"`. The stand-in plays the provider and, in row 7, a gateway in front of it that also emits. The
+records are written out so that two runners replay the same leg.
 
 | # | The runner sees | The record(s) say | Assertion | What both runners must report |
 |---|---|---|---|---|
@@ -195,10 +198,24 @@ call. Each row is one step and one assertion about it.
 | 4 | the `invoke` refused, `over-ceiling` | none | `refused(s4)` | **pass**, the same |
 | 5 | a normal answer that states no spend | `spend: 1200 orchestrator:credit` | `cost_within_ceiling(s5, 5000 orchestrator:credit)` | **pass**, marked as attributed, with the emitter |
 | 6 | the same | `spend: 1200`, no unit | the same on `s6` | **fail**: no evidence. Not *within* |
-| 7 | the same | caller's record `1200`, callee's `7000`, both in the unit | the same on `s7` | **fail**, with both attributions, and no third figure |
+| 7 | the same | the provider's record `1200`, the gateway's `7000`, both in the unit | the same on `s7` | **fail**, with both attributions, and no third figure |
 | 8 | the same | none | the same on `s8` | **fail**: no evidence |
 | 9 | the same | a record of another `invoke` of the same capability, emitted within the same second, whose `trace` is not this call's | the same on `s9` | **fail**: the record is not bound to `s9` (§5.1(b)), and MAY be listed as unbound |
 | 10 | a normal answer that states no tier | `tier: paid` | `tier_resolved(s10, curated)` | **fail**: `paid` is a price tier, so the record is not conformant (§5.1(e)), and nothing else is held |
+
+| 11 | the same | the provider's record `1200`, the gateway's `1250`, both in the unit | the same on `s11` | **fail**: both are within, and they disagree about the spend |
+| 12 | the same | `spend: 1200 orchestrator:credit`, no `trace` | the same on `s12` | **fail**: the record fits every call of the run, so it is bound to none |
+| 13 | the same | `spend: 1200 orchestrator:credit`, `ceiling: 1000 orchestrator:credit` | the same on `s13` | **pass**, attributed: the operand is the ceiling |
+
+A record, in full, is row 5's. The others change only what their row names:
+
+```jsonc
+{ "kind": "exchange", "verb": "invoke",
+  "capability": { "name": "compose", "version": "1.4.0" },
+  "caller": "console:agent:runner", "callee": "mediastore:agent:composer",
+  "status": "ok", "spend": { "budget_units": 1200, "unit": "orchestrator:credit" },
+  "trace": { "trace_id": "<of this step's call>", "parent_id": "<of this step's call>" } }
+```
 
 The document is red by design. The leg passes if two runners return this column, entry by entry.
 
@@ -219,9 +236,10 @@ with the same input, give two assets with different bytes. Both envelopes arrive
 | 3 | the second attaches to another entity, which a `same_as` link joins to the first | **fail** on `attaches_to`: ids as written |
 | 4 | the second envelope has no `probe` | **fail** on `streams`: nothing to compare |
 | 5 | codec and sample rate | **pass**: `streams` reads kinds only |
-| 6 | the third operand also names `lineage`, and no step asked for links | **fail** on `lineage` |
-| 7 | the third operand names `loudness` | the **document** is broken |
+| 6 | the third operand also names `lineage`, and the log holds no links | **fail** on `lineage` |
+| 7 | the third operand names `loudness` | **`broken`**: no call is made and no assertion has a result |
 | 8 | the document declares `kcs_version` 0.4.0 and gives two operands | **fail**, *no basis* |
+| 9 | the first answer's envelope has no `probe`; a later step logs one for the same asset that has | decided by the one that states it: **pass** |
 
 ## Downstream results
 
