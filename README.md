@@ -9,7 +9,7 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**22 of 53 items done** — 2 todo · 1 in-progress · 17 review · 8 decision owed · 2 blocked · 1 parked · 22 done. *Updated 2026-12-25 02:01.*
+**22 of 53 items done** — 2 todo · 1 in-progress · 17 review · 7 decision owed · 3 blocked · 1 parked · 22 done. *Updated 2026-12-25 02:02.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="22 of 53 items done">
 
@@ -21,7 +21,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 |---|---|---|---|---|---|---|
 | Wave 2: roadmap truth, agora 910, claim-identity findings | ⛔ blocked |  |  | claude-code · cloud container | 2026-12-25 02:01 | Waves 2 to 4 have no ready item left: what is open is in review, blocked, parked or an operator decision. Wave 5 waits on spec-browser-allowed. |
 
-**Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs · `governance-contract` Voting and escalation behaviour gets a contract (cuneiform has none to implement) · `prune-proposal-branches` Delete the five spent proposal/koine-* branches
+**Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs · `governance-contract` Voting and escalation behaviour gets a contract (cuneiform has none to implement)
 
 **Recently done:** `lifecycle-relations` (2026-12-25) · `perceptual-match` (2026-12-25) · `kmi-0-4-0` (2026-12-25) · `kcb-count-vii` (2026-12-25) · `kcb-mt-2-3` (2026-12-25)
 
@@ -88,7 +88,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 4 | `kcb-0-6-0` | KCB 0.6.0: remove the legacy extension-URI root<br>*§2.3's window is the 0.5.0 cycle, and the one known implementation still pins KCB 0.4.9 and accepts the legacy root. Unblock when it has moved to 0.5.x.* | blocked | replace | KCB §2.3 |
 | 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json<br>*Done when: the type is removed as §4.4 declared, every mention agrees, and a fresh critic finds nothing on two rounds.* · rounds 8 → 9 → 9 | done | replace | KMI §4.4 |
 | 4 | `registry-growth` | Grow cine:/media:/soc: by PR as producers ask | in-progress | feature | ROADMAP Ongoing |
-| 4 | `prune-proposal-branches` | Delete the five spent proposal/koine-* branches<br>*Deleting shared remote branches needs the operator's word.* | decision | fix | git branch -r |
+| 4 | `prune-proposal-branches` | Delete the five spent proposal/koine-* branches<br>*Operator said yes 2026-12-25. This session's GitHub access refuses the delete (403), so the operator deletes them. All five are fully merged into main, with no open PR. Tips: 01 bf1f054, 02 ab47e51, 03 26dc7cd, 07 0ca84fb, 08 5909ce9.* | blocked | fix | git branch -r |
 | 5 | `spec-browser` | Generated static spec site: specs, promotability dashboard, registry and scenario explorer<br>*Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.* | todo | feature | owner request 2026-12-23 |
 | 5 | `spec-browser-wow` | Spec site UI gauntlet until the judge is wowed | todo | feature | owner request 2026-12-23 |
 
