@@ -242,7 +242,8 @@ whether `perceptual_match` has been computed.
 `analyzer:ent:phash-video-3`.
 
 - The CURIE stands for one algorithm in one version, with its parameters and its way of turning a raw distance into a
-  `confidence`. The `fields` of the matcher's entity record describe these for a reader (KGP §2.2), and only the CURIE is compared. If any of these changes, the matcher is a **new entity**, as a model is for `embedding_model` (KINP §7.1).
+  `confidence`. The `fields` of the matcher's entity record describe these for a reader (KGP §2.2), and only the CURIE is compared. If the algorithm, its version, a parameter or that
+  conversion changes, the matcher is a **new entity**, as a model is for `embedding_model` (KINP §7.1).
 - Two confidences may be compared only where the CURIE is the same. A consumer MUST NOT rank, average or combine across matchers, and
   a threshold for review is set per matcher, where a `same_as` proposal's is set per world.
 - A `method` that is not a CURIE names no matcher. A match without one, such as one made before 0.4.0, stays a match whose confidence is comparable to nothing.

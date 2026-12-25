@@ -291,6 +291,6 @@ Step 7 asked for a relation between a model and its re-train, and `retrains` was
 | Step | What happens | What must follow |
 |---|---|---|
 | R1 | Job 1 is run again with the same inputs, seed and config | a new `job` activity and a new model entity, linked `retrains(new, old)` between the two models. Two ids, never one (KFT §5.2) |
-| R2 | the authority prefers the new model and says `supersedes(new, old)` | the old model is not withdrawn: it stays resolvable, with its lineage and policy (KGP §6.1, last sentence) |
+| R2 | the authority prefers the new model and says `supersedes(new, old)` | the old model is not withdrawn: it stays resolvable, with its lineage and policy (KGP §6.1, last paragraph) |
 | R3 | in another re-train the first leg fails at step 400, and a second takes it up | the second leg's activity is linked `continues` to the first, not `retrains`. The first minted no model. The model the second mints is the one linked `retrains` to the old model |
 | R4 | the provider, which asserted `retrains(new, old)`, finds that the two runs had different corpora | it retracts the **link**, a claim of its own. Both models stand |

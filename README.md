@@ -9,7 +9,7 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**20 of 53 items done** — 2 todo · 5 in-progress · 15 review · 8 decision owed · 2 blocked · 1 parked · 20 done. *Updated 2026-12-25 01:53.*
+**20 of 53 items done** — 2 todo · 5 in-progress · 15 review · 8 decision owed · 2 blocked · 1 parked · 20 done. *Updated 2026-12-25 01:54.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="20 of 53 items done">
 
@@ -82,8 +82,8 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 3 | `kcb-stream-world` | What a world-scoped stream may send, and its basis chain (KCB §4.7, §4.2c)<br>*Done when: P1-P3 are folded in KCB 0.5.10 and counts (ii) and (iv) close on two walks in a row by a fresh reader.* · rounds 6 → 6 → 6 → 8 → 9 | review | fix | found by koine-main |
 | 4 | `gov-1-3` | Grant withdrawal/expiry, gate audit records, a replay guarantee (GOV-1…3)<br>*Done when: KCB §5 says how a grant ends, KCS §4 names a run's pins, KCS §9 has a gate-decision record, the taxonomy map records each closure, and a fresh walk of the three finds nothing on two rounds.* · rounds 6 → 8 → 9 | in-progress | feature | governance-taxonomy-map |
 | 4 | `governance-contract` | Voting and escalation behaviour gets a contract (cuneiform has none to implement)<br>*ADR-0011 decided voting and deliberation are non-goals. Giving them a contract re-opens that ADR, which is the operator's call; its own re-open trigger has not fired.* | decision | feature | rosetta COMPETITORS (koine) |
-| 4 | `lifecycle-relations` | A scenario exercising retracts / supersedes / retrains<br>*Done when: a written leg uses retracts, supersedes and retrains, the clauses it needs exist, and a fresh reader walks it clean on two rounds.* · rounds 6 | in-progress | feature | ROADMAP wishlist |
-| 4 | `perceptual-match` | Choose a pHash backend and record provenance (KMI §9.4)<br>*Done when: a match records what made its score (KMI §3), §9.4 is closed, and a fresh reader finds nothing on two rounds. koine names no algorithm.* · rounds 7 | in-progress | feature | ROADMAP wishlist |
+| 4 | `lifecycle-relations` | A scenario exercising retracts / supersedes / retrains<br>*Done when: a written leg uses retracts, supersedes and retrains, the clauses it needs exist, and a fresh reader walks it clean on two rounds.* · rounds 6 → 8 | in-progress | feature | ROADMAP wishlist |
+| 4 | `perceptual-match` | Choose a pHash backend and record provenance (KMI §9.4)<br>*Done when: a match records what made its score (KMI §3), §9.4 is closed, and a fresh reader finds nothing on two rounds. koine names no algorithm.* · rounds 7 → 9 | in-progress | feature | ROADMAP wishlist |
 | 4 | `open-questions` | KCS §7.1/§7.3, KFT §11 and the remaining KMI §9 questions<br>*Done when: KCS §7.1/§7.3, KMI §9.1/§9.2 and KFT §11.1/.2/.4/.6 are each answered in a clause or closed with a stated reason, and a fresh reader finds nothing on two rounds.* | in-progress | feature | Phase F6 |
 | 4 | `kcb-0-6-0` | KCB 0.6.0: remove the legacy extension-URI root<br>*§2.3's window is the 0.5.0 cycle, and the one known implementation still pins KCB 0.4.9 and accepts the legacy root. Unblock when it has moved to 0.5.x.* | blocked | replace | KCB §2.3 |
 | 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json<br>*Done when: the type is removed as §4.4 declared, every mention agrees, and a fresh critic finds nothing on two rounds.* · rounds 8 → 9 → 9 | done | replace | KMI §4.4 |
