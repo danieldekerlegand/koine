@@ -214,12 +214,12 @@ HASH_INPUT :=  world_curie · "|" · relation · "(" · arg1 · "," · arg2 · �
 claim_id   :=  "sha256-" · lowerhex( SHA-256( UTF8( HASH_INPUT ) ) )
 ```
 
-`·` is concatenation and adds nothing. The four separators are the single ASCII characters `|`, `(`,
-`,` and `)`. `HASH_INPUT` has no space or line break around any of them, no byte-order mark and no
+`·` is concatenation and adds nothing. The four separators are the single ASCII characters bar `|`, open parenthesis `(`,
+comma `,` and close parenthesis `)`. `HASH_INPUT` has no space or line break around any of them, no byte-order mark and no
 trailing newline. §3.3's test vectors print it exactly.
 
 **The `claim` id is the bare hash; an envelope's `id` attributes it (NORMATIVE).** `claim_id` has no
-namespace in it. The KINP form `<namespace>:claim:sha256-<hex>` (KINP §3.2, §7.1) is what a record
+namespace in it. The KINP form `<namespace>:claim:sha256-<hex>` (KINP §3.2, KINP §7.1) is what a record
 carries: the same hash, with the namespace of the participant that asserted it in front.
 
 - Two records state the **same claim** if and only if the `sha256-<hex>` parts of their ids are equal.

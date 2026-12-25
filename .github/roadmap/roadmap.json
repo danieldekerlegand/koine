@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T06:13:21+00:00",
+  "updated": "2026-12-25T06:17:31+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -124,6 +124,13 @@
           "blockers": 1,
           "majors": 1,
           "note": "Fourth round, at 15dec94: an answer from private material could come back unlabelled; the rule no longer depends on who the caller is"
+        },
+        {
+          "at": "2026-12-25T06:17:31+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 2,
+          "note": "Fifth round, at 55838b3, two readers: an asset answer could not be fetched, private material could come back unlabelled in plain text, a grant's ceiling was not counted; all three corrected and not yet re-read"
         }
       ]
     },
@@ -131,7 +138,7 @@
       "wave": 1,
       "id": "adopt-profiles",
       "title": "Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS",
-      "status": "in-progress",
+      "status": "done",
       "category": "replace",
       "source": "rosetta DECISIONS (koine)",
       "note": "Ruled 2026-12-25: SKOS/PROV as an informative registry file, A2A card signatures in KCB §5, no Hurl/Karate. Done when both are in and two fresh critics in a row pass them.",
@@ -163,8 +170,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Fourth round, at 15dec94: first clean one; three small points corrected"
+        },
+        {
+          "at": "2026-12-25T06:17:30+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fifth round, at 55838b3: clean a second time"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T06:17:30+00:00"
     },
     {
       "wave": 1,
@@ -1629,6 +1644,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "First blind judge at 15dec94: lowest page 7.5 of 10, 19 visible defects; corrected"
+        },
+        {
+          "at": "2026-12-25T06:17:31+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second and third blind judges, at 55838b3: both 8.0 for the lowest page; corrected"
         }
       ]
     },

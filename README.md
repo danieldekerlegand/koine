@@ -9,9 +9,9 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**35 of 55 items done** — 2 todo · 5 in-progress · 6 review · 6 blocked · 1 parked · 35 done. *Updated 2026-12-25 06:13.*
+**36 of 55 items done** — 2 todo · 4 in-progress · 6 review · 6 blocked · 1 parked · 36 done. *Updated 2026-12-25 06:17.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="35 of 55 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="36 of 55 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -21,12 +21,12 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI
 |---|---|---|---|---|---|---|
 | Wave 2: roadmap truth, agora 910, claim-identity findings | ▶ active |  |  | claude-code · cloud container | 2026-12-25 02:26 | Owner rulings of 2026-12-25 recorded; accepted proposals folded; confirming reads next, then wave 5. |
 
-**Recently done:** `imp-blocking-encoding` (2026-12-25) · `imp-blocking-schema` (2026-12-25) · `int-pack-shape` (2026-12-25) · `kcb-v16-ap10` (2026-12-25) · `kcb-bp-9-10` (2026-12-25)
+**Recently done:** `adopt-profiles` (2026-12-25) · `imp-blocking-encoding` (2026-12-25) · `imp-blocking-schema` (2026-12-25) · `int-pack-shape` (2026-12-25) · `kcb-v16-ap10` (2026-12-25)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The last folds and version bumps | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
-| 1 | Decisions owed | Ratification, agora's proposals, profile reframings | <img src=".github/roadmap/wave-1.svg" width="220" alt="3 of 7"> 3 / 7 |
+| 1 | Decisions owed | Ratification, agora's proposals, profile reframings | <img src=".github/roadmap/wave-1.svg" width="220" alt="4 of 7"> 4 / 7 |
 | 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="11 of 14"> 11 / 14 |
 | 3 | Folds to promotability | The spec edits each Candidate needs before a gate re-run | <img src=".github/roadmap/wave-3.svg" width="220" alt="10 of 16"> 10 / 16 |
 | 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="6 of 11"> 6 / 11 |
@@ -42,8 +42,8 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI
 | 0 | `kft-audio` | KFT 0.8.0 audio modalities scenario | done | feature | completed/980 |
 | 0 | `kcb-folds-910-970` | The KCB 0.5.1–0.5.8 folds, each followed by a hand re-run | done | unblock | completed/910–970 |
 | 1 | `kinp-first-promotion` | Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification?<br>*Ruled 2026-12-25: not yet. agora's kcs:multi-authority needs assertions for KINP 0.5.0's activity kind and 0.6.0's identifier grammar; then KINP is the first to put forward.* | blocked | unblock | docs/reference/promotability.md |
-| 1 | `receive-agora-proposals` | Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6<br>*Ruled 2026-12-25, proposal by proposal (docs/reference/owner-rulings.md). Done when: the accepted ones are folded in KCB 0.5.11, KCS 0.6.0 and KFT 0.9.1, and KCB's eighth count is walked clean twice by fresh readers.* · rounds 5 → 9 → 6 → 6 | in-progress | unblock | agora uncontracted-surfaces.md |
-| 1 | `adopt-profiles` | Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS<br>*Ruled 2026-12-25: SKOS/PROV as an informative registry file, A2A card signatures in KCB §5, no Hurl/Karate. Done when both are in and two fresh critics in a row pass them.* · rounds 7 → 7 → 7 → 9 | in-progress | replace | rosetta DECISIONS (koine) |
+| 1 | `receive-agora-proposals` | Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6<br>*Ruled 2026-12-25, proposal by proposal (docs/reference/owner-rulings.md). Done when: the accepted ones are folded in KCB 0.5.11, KCS 0.6.0 and KFT 0.9.1, and KCB's eighth count is walked clean twice by fresh readers.* · rounds 5 → 9 → 6 → 6 → 5 | in-progress | unblock | agora uncontracted-surfaces.md |
+| 1 | `adopt-profiles` | Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS<br>*Ruled 2026-12-25: SKOS/PROV as an informative registry file, A2A card signatures in KCB §5, no Hurl/Karate. Done when both are in and two fresh critics in a row pass them.* · rounds 7 → 7 → 7 → 9 → 9 | done | replace | rosetta DECISIONS (koine) |
 | 1 | `count-vii-home` | Where the KCB §4.6 hostile walk lives: new scenario or new steps<br>*Ruled 2026-12-25: an existing scenario. It is Step 9 of scenarios/kcb-cross-owner-posture.md.* | done | unblock | promotability item 9 |
 | 1 | `spec-browser-allowed` | Is a generated static spec site acceptable in a spec-only repo (ADR-0001)?<br>*Ruled 2026-12-25: yes, if generated from the specs, static, and nothing depends on it (ADR-0001 amendment log). Wave 5 is open.* | done | feature | backlog scan 2026-12-23 |
 | 1 | `w3-second-impl` | Find a second independent implementation of KCB §4.3 | blocked | unblock | ADR-0013 W3 |
@@ -90,7 +90,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI
 | 4 | `pack-signature-value` | A pack, job or invocation 'signed' with {key_id, alg} has no place for the signature itself | todo | fix | found by koine-main (KCB §5) |
 | 4 | `w3id-term-targets` | w3id sends ns/, relation/ and schemas/ IRIs to the repository root, not to the term; a second PR there could | todo | feature | found by koine-main |
 | 5 | `spec-browser` | Generated static spec site: specs, promotability dashboard, registry and scenario explorer<br>*Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.* | in-progress | feature | owner request 2026-12-23 |
-| 5 | `spec-browser-wow` | Spec site UI gauntlet until the judge is wowed · rounds 7 (target 9) | in-progress | feature | owner request 2026-12-23 |
+| 5 | `spec-browser-wow` | Spec site UI gauntlet until the judge is wowed · rounds 7 → 8 (target 9) | in-progress | feature | owner request 2026-12-23 |
 
 </details>
 

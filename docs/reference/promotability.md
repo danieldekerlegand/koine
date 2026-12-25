@@ -51,12 +51,12 @@ Where each spec stands, in one line. The long table below has the evidence and t
 
 | Spec | Read by hand | What is left | Waits on |
 |---|---|---|---|
-| KINP | clean | two downstream test assertions: the `activity` kind (0.5.0) and the identifier grammar (0.6.0) | agora, then the owner |
-| KGP | clean | the downstream test has to be extended to five new legs, written here and not encoded | agora |
-| KMI | clean | a downstream test of its own for the timeline round trip, and one of the licence and egress pairs that travel with a copy | agora |
-| KCB | seven of eight counts | the eighth count (§4.8, new at 0.5.11); downstream tests for what changed since 0.5.1; a second independent implementation of autonomy postures (W3) | koine, agora, and an outside implementer |
-| KCS | clean | the downstream test has to cover static checks, evidence precedence and `structure_matches` | agora |
-| KFT | clean | three downstream tests have to be extended to 0.9, and nothing tests the conversions (§3.3), graded refusals (§8.1) or the third audio kind | agora |
+| KINP | clean | tests for two rules: the `activity` kind and the identifier grammar | agora, then the owner |
+| KGP | clean | tests for five parts of its scenario that are written here and that no machine runs yet | agora |
+| KMI | clean | a test of its own for the timeline round trip, and one for the license and egress terms that travel with a copy | agora |
+| KCB | seven of eight checks | a clean reading of §4.8, new at 0.5.11; tests for what changed since 0.5.1; a second, independent implementation of autonomy postures | koine, agora, and an outside implementer |
+| KCS | clean | tests for static checks, for which evidence counts, and for `structure_matches` | agora |
+| KFT | clean | three tests brought up to 0.9, and first tests for the conversions (§3.3), graded refusals (§8.1) and the third audio kind | agora |
 
 **Ratified, and until when.** All six have been ratified once, and KGP twice. Each fell back when a later change touched its model.
 

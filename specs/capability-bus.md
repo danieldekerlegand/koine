@@ -687,7 +687,7 @@ extension (§2.3):
 - A2A's JSON is camelCase. The members of `params` are KCB's own and stay as written here.
 - The KCB extension carries **only** the KCB-specific fields — `kcb_version`, `produces`,
   `consumes`, `capabilities` (with cross-plane ports, `cost`, and 0.4.0's `version`/`schema_id`,
-  §7), `auth`, `operands` (§4.8a), and `signing`. It
+  §7), `auth`, `posture` (§4.3b), `operands` (§4.8a), and `signing`. It
   **drops** the old top-level `identity` and `endpoints` blocks: those duplicated fields the
   AgentCard already carries and are now **read off the card itself** — `identity` from the card's
   own agent id (`name`), and the A2A endpoint from the card's own
@@ -2618,7 +2618,7 @@ Before it, two participants could implement every rule and still not hear each o
 |---|---|---|
 | `org.w3id.koine/kcb-operands` | the operands of an `invoke` or a `subscribe`, from the next table | caller |
 | `org.w3id.koine/kcb-context` | §4.6's `context`, and nothing else | caller |
-| `org.w3id.koine/kcb-result` | what the provider states about the call: `applied` (below), `resolved` (§4.4c), `in_force` (§4.2b), `spent` (§4.8c), `refused` (below), and for a `fetch` `outcome`, `gate` (§4.5) and `policy` (KMI §7.1(d)) | provider |
+| `org.w3id.koine/kcb-result` | what the provider states about the call: `applied` (below), `resolved` (§4.4c), `in_force` (§4.2b), `spent` (§4.8c), `refused` (below), and, for a `fetch`, `outcome`, `gate` (§4.5) and `policy` (KMI §7.1(d)) | provider |
 | `org.w3id.koine/kcb-frame` | one control frame (§4.2d, §7.3g) | either |
 
 **The operands.** Each has the name and the meaning its section gives.
@@ -2628,7 +2628,7 @@ Before it, two participants could implement every rule and still not hear each o
 | `capability` | `invoke` | the name invoked. REQUIRED on A2A, where nothing else carries it, and optional on MCP, where the tool id does |
 | `capability`, `world` | `subscribe` | what is subscribed to: at least one of the two. `world` is a KINP world id |
 | `port` | `subscribe` | which port, in §7.3g's form, where the two above leave more than one possible |
-| `version` | `invoke` | the version wanted (§4.4a) |
+| `version` | both | the version wanted (§4.4a). On a `subscribe`, only beside `capability` |
 | `planned_leg` | `invoke` | the version the plan was made over (§4.4c) |
 | `quoted_cost` | `invoke` | the price the caller was shown (§4.4d) |
 | `posture` | both | the effects admitted unattended (§4.3b) |
@@ -2806,7 +2806,7 @@ more, and `unit` is a unit as §5 has it.
   crossed, and one that has a count for that `id` in another unit refuses `malformed-operand`. Nothing is converted, so a provider whose costs are in another unit refuses `unit-required` too.
 - **It only restricts.** The grant's ceiling is evaluated as well, and either can refuse. A `budget` never adds to what a grant allows.
 - **A provider counts what it sees.** A limit over several providers is the caller's to keep: it subtracts each answer's `spent` (c) and gives the
-  next provider the rest. A provider that calls others to do the work, and passes their cost on, does the same with what is left of the call it is serving,
+  next provider the rest, and splits the limit between calls that run at the same time. A provider that calls others to do the work, and passes their cost on, does the same with what is left of the call it is serving,
   under an `id` of its own.
 - **Before sending.** A caller that relies on the limit sends the call only to a provider whose card lists `budget`, or that it knows reads it by
   other means.
@@ -2821,7 +2821,7 @@ shape KCS §9(b) gives the same fact.
 - A stream is not answered once, so it has no `spent`. A profile that reports a run's cost in its own payload still does (KFT §6).
 
 **d. `egress`: where the material may be processed.** An `invoke` or a `subscribe` MAY carry `egress`, with a value KGP §7.2 defines: `local-only` or
-`exportable`. `local-only` means that the input of this call, and all that is made from it, stays inside the **provider's own authority domain**, except the answer, which goes
+`exportable`. `local-only` means that the input of this call, its `context` (§4.6) included, and all that is made from it, stays inside the **provider's own authority domain**, except the answer, which goes
 to the caller.
 
 - The provider MUST do the work on compute inside that domain, and MUST NOT hand the material, whole, in part or in summary, to a model, a
@@ -2829,13 +2829,15 @@ to the caller.
 - A provider that cannot do so refuses `policy` with the gate `egress`, before the work. It MUST NOT answer from somewhere else, or with a
   stand-in, in place of refusing.
 - A provider that calls another participant for part of the work MUST send `egress: local-only` with it, and only to one inside its own domain whose card lists `egress`, or that it knows keeps to it.
-- **What comes back.** The operand changes no label in the answer. Each record and envelope has the class it would have had without it, and one that says
-  `local-only` says so because of the provider's own material, so nobody on the way removes that label. The provider does not have to know who is calling, or guess what the input was. The caller knows, so the rule is
+- **What comes back.** The operand changes no label in the answer. The provider does not have to know who is calling, or guess what the input was. The caller knows, so the rule is
   the caller's: one that sent `local-only` material **MUST** treat everything in the answer as `local-only`, whatever its records and envelopes say or leave out.
-- **What the provider keeps.** The answer goes to the caller, and the first rule still binds every copy the provider keeps. If it stores any of it as records or
-  assets, or passes any of it to somebody else in its domain, it marks those `local-only`.
-- **An answer built on another's.** A provider that called others for part of the work and got a `local-only` record or asset back may use it only as KGP §7.2 and KMI §7.1(e) allow. If the
-  answer would have to cross a boundary with it, or with something made from it, and cannot be given without it, the call is refused `policy` with the gate `egress`.
+- **It is the caller's answer.** An asset the answer names is part of the answer, and a `fetch` of it by the same caller is the answer arriving: the pair in the answer's envelope is the one that
+  KMI §7.1 evaluates. The same caller is the party the first call's grant names as its holder (§5). What the provider keeps of the input and the answer is for that caller alone. It **MUST NOT** publish it, or serve it
+  to anybody else, inside its domain or outside. Those who do part of the work under the next rules get what they need for it.
+- **The provider's own private material.** A part of an answer that is made from `local-only` material, other than what this call brought, is `local-only` itself, whether or not the call carries `egress`. That holds for the provider's own
+  material and for what another participant sent back to it. The provider **MUST** return such a part only in a record or an envelope that says `local-only`, and only to a caller that it knows to be in its own domain. If it cannot, because the payload has
+  no place for a label, the caller is in another domain, or it does not know, it answers without that material or refuses `policy` with the gate `egress`. So an unlabelled part is never made from
+  somebody else's private material.
 - **It is no permission.** Material that is `local-only` in the caller's domain does not leave that domain (KGP §7.2, KMI §7.1(e)), and this operand does not
   make it lawful to send it to a provider in another one. It is for a provider in the **caller's own domain**, which may use compute that is not. For
   other material a caller MAY use it across a boundary, as a condition.
@@ -2861,8 +2863,9 @@ Steps 10 to 12 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-c
   issues it again. Grants are
   issued by the hosting org's governance (the control-plane host's workforce governance) and are
   **per-capability, per-world, and carry a spend ceiling** (`budget_units`, delta K), so a
-  cross-participant chain (knowledge producer → media producer → paid model) cannot exceed the caller's authorized
-  spend. Path-finding (§3) prefers zero-cost routes and surfaces the projected cost before an
+  cross-participant chain (knowledge producer → media producer → paid model) is bounded at every step. Each provider counts a
+  ceiling as §4.8b counts a budget: in one step with the check, by what calls cost, and charging nothing past it. It sees only its own
+  calls, so a grant that several providers honour limits each of them and not their sum. Path-finding (§3) prefers zero-cost routes and surfaces the projected cost before an
   `invoke`.
 - **A grant names its issuer, and a provider states whose grants it honours (MA-6).** Discovery
   federates (§3.1) and authorization did not: the bullet above issues grants from *the hosting org's
@@ -2964,7 +2967,7 @@ Steps 10 to 12 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-c
     `Ed25519`, the name RFC 9864 gives the same algorithm, and a reader accepts both. `signing.alg` is spelled as this spec does (`ed25519`).
   - A reader takes the key from what it already holds about that participant, or from the host it trusts for it. A `jku`
     in the header comes from the card itself, and on its own **MUST NOT** be a reason to trust the key it leads to.
-  - One signature that verifies under a trusted key makes the card **signed**. Where the reader holds the key a signature names and
+  - One signature that verifies under a key the reader trusts **for this participant** makes the card **signed**. Where the reader holds the key a signature names and
     the signature does not verify, and no other one does, the reader **MUST NOT** use the card. In every other case
     the card is **unsigned**, and is read as every card was before 0.5.11. A deployment may refuse unsigned cards. This spec does not.
   - A2A §8.4.1 keeps a required member that is empty, and does not say what becomes of an empty member inside `params`. At least one library leaves every empty member

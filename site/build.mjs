@@ -104,7 +104,9 @@ for (const s of SPECS) {
 
 // ------------------------------------------------------------------ markdown
 
-const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
+const md = new MarkdownIt({ html: false, linkify: false, typographer: true, quotes: '“”‘’' });
+md.core.ruler.disable('replacements');
+const curl = (s) => s.replace(/(\w)'(\w|(?=\s|$))/g, '$1’$2');
 const Token = md.parse('x', {})[0].constructor;
 const cited = new Map(); // `${code}#${num}` -> Map(url#id -> label)
 
@@ -150,6 +152,8 @@ function crossref(text, env) {
   return out;
 }
 
+/** Marks names in plain text descriptions (registry, schemas) as code. */
+const codeify = (s) => s.split(/(`[^`]*`)/).map((x) => (x[0] === '`' ? x : x.replace(/(?<![\w/.:-])(?:[a-z][a-z0-9-]*(?::[A-Za-z0-9.…_-]+)+|[a-z]\w*_\w+(?:\.\w+)*(?:\[\])?|(?!e\.g|i\.e)[a-z]\w+(?:\.[A-Za-z_]\w+)+(?:\[\])?)(?![\w:/])/g, '`$&`'))).join('');
 const KW = /\b(MUST NOT|SHALL NOT|SHOULD NOT|MUST|SHALL|SHOULD|MAY|REQUIRED|OPTIONAL|RECOMMENDED)\b/g;
 const keyword = (s) => esc(s).replace(KW, (k) => `<b class="kw${/MUST|SHALL|REQ/.test(k) ? ' kw-must' : ''}">${k}</b>`);
 
@@ -190,9 +194,12 @@ for (const s of SPECS) {
   }
 }
 
+const codeInline = md.renderer.rules.code_inline;
+md.renderer.rules.code_inline = (tk, i, o, e, s) => { const h = codeInline(tk, i, o, e, s); return tk[i].content.length === 1 ? h.replace('<code', '<code class="ch"') : h; };
 md.renderer.rules.fence = (tokens, i) => {
   const lang = tokens[i].info.trim().split(/\s+/)[0];
-  return `<div class="code"><pre tabindex="0"><code>${highlight(tokens[i].content.replace(/\n$/, ''), lang)}</code></pre></div>`;
+  const code = highlight(tokens[i].content.replace(/\n$/, ''), lang); const few = !lang && code.split('\n').length < 7 && !/[│┌└─]/.test(code);
+  return `<div class="code${few ? ' few' : ''}"><pre tabindex="0"><code>${few ? code.split('\n').map((l) => `<span>${l || ' '}</span>`).join('\n') : code}</code></pre></div>`;
 };
 md.renderer.rules.table_open = (tk, i, o, env) => `<div class="table" tabindex="0" role="region" aria-label="Table ${env.tableNo = (env.tableNo ?? 0) + 1}"><table class="stack" role="table">`;
 // A link whose whole text is the path of a spec reads as the spec's name.
@@ -217,7 +224,7 @@ function render(tokens, env) {
       const n = text.match(/^(\d+(?:\.\d+)*)\.?\s+/);
       const label = plain(text);
       env.here = { id, num: n?.[1], label: untag(env.name ? `${env.name}: ${label}` : label) };
-      if (env.toc && t.tag !== 'h1') env.toc.push({ id, level: Number(t.tag[1]), num: n?.[1], title: label.replace(/^(\d+(?:\.\d+)*)\.?\s+/, '') });
+      if (env.toc && t.tag !== 'h1') { const step = label.match(/^(?:Step|Job|Leg) (\w+)\s*[—:-]\s*(.+)/); env.toc.push({ id, level: Number(t.tag[1]), num: n?.[1] ?? step?.[1], title: step ? step[2].replace(/^\w/, (c) => c.toUpperCase()) : label.replace(/^(\d+(?:\.\d+)*)\.?\s+/, '') }); }
       if (n) env.sec = `${id}`;
       tokens[i + 1].isHeading = n?.[0];
     }
@@ -239,7 +246,7 @@ function render(tokens, env) {
       }
     }
   }
-  return md.renderer.render(tokens, md.options, env).replace(/\s*\((NORMATIVE|INFORMATIVE)\b((?:(?!<\/?h\d)[\s\S])*?)\)(?=<\/h\d>)/g, (_, w) => ` <span class="nb">${w.toLowerCase()}</span>`);
+  return md.renderer.render(tokens, md.options, env).replace(/\s*\((NORMATIVE|INFORMATIVE)\b((?:(?!<\/?h\d)[\s\S])*?)\)(?=<\/h\d>)/g, (_, w) => ` <span class="nb">${w.toLowerCase()}</span>`).replace(/\s*\((NORMATIVE|INFORMATIVE)\)([.:]?)<\/strong>/g, (_, w, p) => `${p}</strong> <span class="nb">${w.toLowerCase()}</span>`);
 }
 const untag = (s) => s.replace(/\s*\((?:NORMATIVE|INFORMATIVE)\b[^)]*\)/, '').replace(/\s*\(\d+\.\d+\.\d+[^)]*\)$/, '');
 const raw = (html) => { const t = new Token('html_inline', '', 0); t.content = html; return t; };
@@ -389,11 +396,11 @@ for (const s of SPECS) {
     const lines = Object.fromEntries([...sections[s.code].values()].map((x) => [x.id, x.line]));
     const backlinks = {};
     for (const [num, x] of sections[s.code]) { const c = cited.get(`${s.code} §${num}`); if (c) backlinks[x.id] = [...c].map(([u, label]) => [u, label]); }
-    const rail = `<aside class="rail" aria-label="About this section"><h2 data-rail-title></h2><div data-rail></div></aside><script type="application/json" id="rail-data">${JSON.stringify({ file: sourceLink(s.file), lines, backlinks }).replace(/</g, '\\u003c')}</script>`;
+    const rail = `<aside class="rail" aria-label="About this section"><h2 data-rail-title></h2><p class="ver">Version ${esc(s.version)}, ${esc(s.status)}</p><div data-rail></div></aside><script type="application/json" id="rail-data">${JSON.stringify({ file: sourceLink(s.file), lines, backlinks }).replace(/</g, '\\u003c')}</script>`;
     shell({
       url: s.url, title: `${s.code} ${s.version}, ${s.title}`, section: 'Specs', cls: `doc spec s-${s.code.toLowerCase()}`, description: s.plain,
       body: `<div class="cols"><div class="side">${sw(s.url)}<details class="toc" open><summary>On this page</summary>${tocHtml(toc)}</details></div>
-<button type="button" class="here" data-here hidden><b>${s.code}</b> <span></span><i>Contents</i></button>
+<button type="button" class="here" data-here hidden><b>${s.code}</b> <span></span><small>${esc(s.version)} ${esc(s.status)}</small><i>Contents</i></button>
 <article>
 <header class="head"><p class="eyebrow">${s.code}</p><h1>${esc(s.title)}</h1>
 <dl class="facts"><div><dt>Version</dt><dd>${esc(s.version)}</dd></div><div><dt>Status</dt><dd>${pill(s.status)}</dd></div><div><dt>Updated</dt><dd><time>${esc(s.updated)}</time></dd></div><div><dt>Requirements</dt><dd>${must}</dd></div></dl>
@@ -413,7 +420,7 @@ for (const s of SPECS) {
     });
   });
   // search: each section of the body
-  for (const [num, x] of sections[s.code]) search.push({ k: s.code, n: num, t: untag(plain(x.title)), u: `${s.url}#${x.id}`, x: plain(x.body.map((l) => l.replace(/^\s*(?:[-*>]|\d+\.)\s+/, '')).join(' ')).replace(/\s+/g, ' ').replace(/[|]+|-{3,}/g, ' ').slice(0, 6000) });
+  for (const [num, x] of sections[s.code]) search.push({ k: s.code, n: num, t: untag(plain(x.title)), u: `${s.url}#${x.id}`, x: plain(x.body.filter(((f) => (l) => { if (/^\s*```/.test(l)) { f = !f; return false; } return !f && !/^\s*\|/.test(l); })(false)).map((l) => l.replace(/^\s*(?:[-*>]|\d+\.)\s+/, '')).join(' ')).replace(/\s+/g, ' ').replace(/[|]+|-{3,}/g, ' ').slice(0, 6000) });
 }
 
 // ------------------------------------------------------------------ plain documents
@@ -429,13 +436,13 @@ function docPage({ file, url, section, crumb, crumbUrl, extra = '', title: force
   const show = title.replace(/^Scenario:\s*/, '').replace(/\s*\([^)]*\)\s*$/, '').replace(/^(ADR-\d{4})\s*[—:-]\s*/, '').replace(/^\w/, (c) => c.toUpperCase());
   deferred.push(() => shell({
     url, title: show, section: section === 'Decisions' ? 'Docs' : section, cls: 'doc plain', description: show,
-    body: `<div class="cols"><div class="side"><p class="crumb"><a href="${rel(url, crumbUrl)}">← ${crumb}</a></p>${toc.length > 1 ? `<details class="toc" open><summary>On this page</summary>${tocHtml(toc, toc.length > 40 ? 2 : 3)}</details>` : ''}</div>
-<article><header class="head"><p class="eyebrow">${section === 'Decisions' ? title.slice(0, 8) : esc(section === 'Scenarios' ? 'Scenario' : 'Document')}</p><h1>${esc(show)}</h1>${extra || `<div class="tools"><a class="out" href="${sourceLink(file)}">Source</a></div>`}</header>
+    body: `<div class="cols"><div class="side"><p class="crumb"><a href="${rel(url, crumbUrl)}">← ${crumb}</a></p>${toc.length > 1 ? `<details class="toc" open><summary>On this page</summary>${tocHtml(toc, toc.length > 40 || section === 'Scenarios' ? 2 : 3)}</details>` : ''}</div>
+<article><header class="head"><p class="eyebrow">${section === 'Decisions' ? title.slice(0, 8) : esc(section === 'Scenarios' ? 'Scenario' : 'Document')}</p><h1>${esc(curl(show))}</h1>${extra || `<div class="tools"><a class="out" href="${sourceLink(file)}">Source</a></div>`}</header>
 <div class="prose">${html}</div></article></div>`,
   }));
   search.push({ k: section === 'Decisions' ? title.slice(0, 8) : section === 'Scenarios' ? 'Scenario' : 'Doc', n: '', t: show, u: url, x: plain(src).replace(/\s+/g, ' ').slice(0, 900) });
   for (const t of toc.filter((t) => t.level === 2)) search.push({ k: section === 'Decisions' ? title.slice(0, 8) : section === 'Scenarios' ? 'Scenario' : 'Doc', n: '', t: `${t.title}`, u: `${url}#${t.id}`, x: show });
-  return { title: show, url, file };
+  return { title: show, url, file, toc, date: src.match(/^\*\*Status:\*\*.*?(\d{4}-\d{2}-\d{2})/m)?.[1] };
 }
 
 // scenarios
@@ -443,13 +450,14 @@ const scenarioRows = tables('scenarios/README.md', '## The scenarios')[0].map(([
   const f = `scenarios/${file.match(/\(([^)]+)\)/)[1]}`;
   const specs = SPECS.filter((s) => tests.includes(s.code)).map((s) => s.code);
   const [, lead, tail] = hunts.match(/\*\*(.+?)\*\*\s*(?:[—–-]\s*)?([\s\S]*)/) ?? [null, '', hunts];
-  return { file: f, url: urls.get(f), specs, lead: plain(lead), tail, deltas: plain(deltas).replace(/\s*✅/g, '').replace(/(\d|[A-Z])…(?:[A-Z]+-)?(\w)/g, '$1 to $2'), run: enc.match(/kcs:[a-z0-9-]+/)?.[0] };
+  return { file: f, url: urls.get(f), specs, lead: plain(lead), tail, deltas: plain(deltas).replace(/\s*✅/g, '').replace(/(\d|[A-Z])[…–/](?:[A-Z]+-)?(\w)/g, '$1 to $2'), run: enc.match(/kcs:[a-z0-9-]+/)?.[0] };
 });
 for (const r of scenarioRows) { r.story = json('site/src/figures.json').scenarios[r.url.split('/').at(-2)] ?? fail(`site/src/figures.json has no line for ${r.url}`); }
 if (scenarioRows.length !== scenarioFiles.length) fail('scenarios/README.md and scenarios/*.md disagree');
 for (const row of scenarioRows) {
   const p = docPage({ file: row.file, url: row.url, section: 'Scenarios', crumb: 'All scenarios', crumbUrl: 'scenarios/',
     extra: `<p class="lede">${esc(row.story)}</p><p class="tags">Tests ${row.specs.map((c) => specLink(row.url, byCode[c])).join(' ')}<a class="out" href="${sourceLink(row.file)}">Source</a></p><p class="when">Version numbers in the text are those of the day each part was written.</p>` });
+  row.findings = p.toc.find((x) => /^Findings/.test(x.title))?.id;
   row.title = p.title.replace(/\s*\([^)]*\)\s*$/, '');
 }
 {
@@ -459,9 +467,9 @@ for (const row of scenarioRows) {
     body: `<header class="head"><h1>Thirteen stories, told to break things</h1>
 <p class="lede">Each scenario pushes concrete data through several participants and marks, step by step, what held and what broke. A spec is promoted only after it survives the scenarios that test it.</p></header>
 <div class="table" tabindex="0" role="region" aria-label="Scenarios and the specs they test"><table class="matrix"><thead><tr><th scope="col">Scenario</th>${SPECS.map((s) => `<th scope="col"><a class="tag t-${s.code.toLowerCase()}" href="${rel(url, s.url)}">${s.code}</a></th>`).join('')}<th scope="col">Findings raised</th></tr></thead><tbody>
-${scenarioRows.map((r) => `<tr><th scope="row"><a href="${rel(url, r.url)}">${esc(r.title)}</a><span>${esc(r.story)}</span></th>${SPECS.map((s) => `<td>${r.specs.includes(s.code) ? `<i class="dot t-${s.code.toLowerCase()}"><span class="vh">${s.code}</span></i>` : ''}</td>`).join('')}<td class="d">${esc(r.deltas)}</td></tr>`).join('\n')}
+${scenarioRows.map((r) => `<tr><th scope="row"><a href="${rel(url, r.url)}">${esc(r.title)}</a><span>${esc(r.story)}</span></th>${SPECS.map((s) => `<td>${r.specs.includes(s.code) ? `<i class="dot t-${s.code.toLowerCase()}"><span class="vh">${s.code}</span></i>` : ''}</td>`).join('')}<td class="d"><a href="${rel(url, r.url)}${r.findings ? `#${r.findings}` : ''}">${esc(r.deltas)}</a></td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">Every scenario also exists as a machine-readable document that the runtime replays. <a href="${rel(url, 'docs/about-the-scenarios/')}">How they are run, and what each run found</a>.</p>`.replace('Thirteen', scenarioRows.length === 13 ? 'Thirteen' : String(scenarioRows.length)),
+<p class="note">Every scenario also exists as a machine-readable document that the runtime replays. <a href="${rel(url, 'docs/about-the-scenarios/')}">How they are run, and what each run found</a>. A finding is a place where a spec broke. Its letters say where it was found, and the scenario says what was done about it.</p>`.replace('Thirteen', scenarioRows.length === 13 ? 'Thirteen' : String(scenarioRows.length)),
   });
 }
 
@@ -480,12 +488,14 @@ const REFERENCE = [
 ];
 for (const d of docs) if (d.group === 'reference' && !REFERENCE.some(([, n]) => n.includes(basename(d.file, '.md')))) fail(`${d.file} has no group on the documents page: add it to REFERENCE in site/build.mjs`);
 {
-  const url = 'docs/'; const list = (g) => `<ul class="list">${docs.filter((d) => d.group === g).map((d) => `<li><a href="${rel(url, d.url)}">${esc(d.title)}</a></li>`).join('')}</ul>`;
+  const url = 'docs/'; const about = json('site/src/figures.json').docs;
+  const entry = (d) => `<li><a href="${rel(url, d.url)}">${esc(curl(d.title.replace(/^Guide: p/, 'P').split(' — ')[0].replace(/koine$/, 'Koine')))}<small>${esc(about[basename(d.file, '.md')] ?? fail(`site/src/figures.json has no line for ${d.file}`))}</small></a></li>`;
+  const list = (g) => `<ul class="list">${docs.filter((d) => d.group === g).map((d) => `<li><a href="${rel(url, d.url)}">${esc(d.title)}</a></li>`).join('')}</ul>`;
   shell({ url, title: 'Docs', section: 'Docs', cls: 'wide', description: 'Guides, reference and decisions.',
     body: `<header class="head"><h1>Documents</h1><p class="lede">None of these binds an implementer. They explain the specs, record why they are as they are, and keep the evidence.</p></header>
-<div class="split"><section><h2>Start here</h2>${`<ul class="list big">${docs.filter((d) => ['guides', 'explanation'].includes(d.group)).map((d) => `<li><a href="${rel(url, d.url)}">${esc(d.title)}</a></li>`).join('')}</ul>`}<h2>Overviews</h2>${list('overview')}</section>
-<section><h2 id="decisions">Decisions</h2><ul class="list">${adrs.map((d) => `<li><a href="${rel(url, d.url)}"><span class="n">${basename(d.file).slice(4, 8)}</span>${esc(d.title)}</a></li>`).join('')}</ul></section>
-<section>${REFERENCE.map(([h, names]) => `<h2>${h}</h2><ul class="list">${docs.filter((d) => d.group === 'reference' && names.includes(basename(d.file, '.md'))).map((d) => `<li><a href="${rel(url, d.url)}">${esc(d.title)}</a></li>`).join('')}</ul>`).join('')}</section></div>` });
+<div class="split"><section><h2>Start here</h2>${`<ul class="list big">${docs.filter((d) => ['guides', 'explanation'].includes(d.group)).map(entry).join('')}</ul>`}<h2>Overviews</h2>${list('overview')}</section>
+<section><h2 id="decisions">Decisions</h2><ul class="list">${adrs.map((d) => `<li><a href="${rel(url, d.url)}"><span class="n">${basename(d.file).slice(4, 8)}</span><span>${esc(curl(d.title))}<small><time>${d.date ?? ''}</time></small></span></a></li>`).join('')}</ul><p class="note">0002 to 0004 were about one deployment and are kept with it.</p></section>
+<section>${REFERENCE.map(([h, names]) => `<h2>${h}</h2><ul class="list">${docs.filter((d) => d.group === 'reference' && names.includes(basename(d.file, '.md'))).map(entry).join('')}</ul>`).join('')}</section></div>` });
   shell({ url: 'decisions/', title: 'Decisions', section: 'Docs', cls: 'wide', description: 'Architecture decision records.',
     body: `<header class="head"><h1>Decisions</h1><p class="lede">Why the fabric is shaped the way it is: one record for each decision, with what was rejected.</p></header><ul class="list big">${adrs.map((d) => `<li><a href="${rel('decisions/', d.url)}"><span class="n">${basename(d.file).slice(4, 8)}</span>${esc(d.title)}</a></li>`).join('')}</ul>` });
 }
@@ -504,12 +514,13 @@ function tsv(path) {
   const short = (iri) => { const p = Object.keys(PREFIX).find((x) => iri.startsWith(x)); return p ? `${PREFIX[p]}:${iri.slice(p.length)}` : iri; };
   const NEAR = { exactMatch: 'same as', closeMatch: 'close to', broadMatch: 'narrower than', narrowMatch: 'wider than', relatedMatch: 'related to' };
   const env = { file: 'registry/README.md', url };
+  const stop = (s) => codeify(s.replace('e.g. →', 'e.g. ').replace(/(\w)→(\w)/g, '$1 to $2').replace(/([^.?!])$/, '$1.'));
   const domains = [...new Set(rels.map((r) => r.domain))];
   const NAMES = { core: 'Core', cine: 'Cinematography', eval: 'Evaluation', media: 'Media', soc: 'Social' };
   const relHtml = domains.map((d) => `<section class="rels" data-domain="${d}"><h3 id="d-${d}">${NAMES[d] ?? d}</h3>${rels.filter((r) => r.domain === d).map((r) => {
     const roles = r.arg_roles.split('|'); const types = r.arg_types.split('|'); const q = equiv[r.relation];
     search.push({ k: 'Relation', n: '', t: r.relation, u: `${url}#r-${slugify(r.relation.replace(':', '-'))}`, x: r.description });
-    return `<div class="relrow" id="r-${slugify(r.relation.replace(':', '-'))}" data-text="${esc(`${r.relation} ${r.description} ${r.arg_roles} ${q ? short(q.property) : ''}`.toLowerCase())}"><p class="sig"><b>${esc(r.relation)}</b><span>(</span>${roles.map((x, i) => `<span class="arg">${esc(x)}<i>${esc(types[i])}</i></span>`).join('<span>, </span>')}<span>)</span></p><p>${mdInline(r.description, env)}</p>${q || r.inverse || r.symmetric === 'true' ? `<p class="near">${[r.symmetric === 'true' ? 'Symmetric' : '', r.inverse ? `Inverse: ${esc(r.inverse)}` : '', q ? `${NEAR[q.match].replace(/^\w/, (c) => c.toUpperCase())} <a class="out" href="${esc(q.property)}">${esc(short(q.property))}</a>. ${mdInline(q.note, env)}` : ''].filter(Boolean).join(' · ')}</p>` : ''}</div>`;
+    return `<div class="relrow" id="r-${slugify(r.relation.replace(':', '-'))}" data-text="${esc(`${r.relation} ${r.description} ${r.arg_roles} ${q ? short(q.property) : ''}`.toLowerCase())}"><p class="sig"><b>${esc(r.relation)}</b><span>(</span>${roles.map((x, i) => `<span class="arg">${esc(x)}<i>${esc(types[i])}</i></span>`).join('<span>, </span>')}<span>)</span></p><p>${mdInline(stop(r.description), env)}</p>${q || r.inverse || r.symmetric === 'true' ? `<p class="near">${[r.symmetric === 'true' ? 'Symmetric' : '', r.inverse ? `Inverse: ${esc(r.inverse)}` : '', q ? `${NEAR[q.match].replace(/^\w/, (c) => c.toUpperCase())} <a class="out" href="${esc(q.property)}">${esc(short(q.property))}</a>` : ''].filter(Boolean).join(' · ')}</p>${q?.note ? `<p class="near">${mdInline(stop(q.note), env)}</p>` : ''}` : ''}</div>`;
   }).join('')}</section>`).join('');
   const lic = json('policy/license-classes.json'); const tiers = json('policy/trust-tiers.json');
   const cols = (title, rows, spec) => `<div class="table" tabindex="0" role="region" aria-label="${title}"><table class="stack" role="table"><thead><tr role="row">${spec.map(([h]) => `<th scope="col" role="columnheader">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr role="row">${spec.map(([h, f]) => `<td role="cell" data-label="${h}">${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -541,15 +552,16 @@ for (const f of schemaFiles) {
     if (p.type === 'array') return `array${p.items ? ` of ${ty(p.items)}` : ''}`; const alt = p.oneOf ?? p.anyOf; if (alt) return alt.map(ty).join(' or '); return esc([p.type].flat().filter(Boolean).join(' or ') || 'any'); };
   d.description &&= SPECS.reduce((x, s) => x.replaceAll(`${s.file} §`, `${s.code} §`), d.description).replace(/(K\w+ §[\d.]+), K\w+ (\d)/g, '$1, version $2');
   const first = (x) => x.split(/(?<=[a-z0-9)]\.)\s+(?=[A-Z])/)[0];
-  const props = (o, level = 0) => (o.properties ? `<ul class="props">${Object.entries(o.properties).map(([k, p]) => { const kid = p.properties ? p : p.items?.properties ? p.items : null; return `<li><p><b>${esc(k)}</b> <span class="ty">${ty(p)}</span>${(o.required ?? []).includes(k) ? ' <span class="req">required</span>' : ''}</p>${p.description ? `<p>${mdInline(p.description, env)}</p>` : ''}${kid && level < 4 ? props(kid, level + 1) : ''}</li>`; }).join('')}</ul>` : '');
+  const props = (o, level = 0) => (o.properties ? `<ul class="props">${Object.entries(o.properties).map(([k, p]) => { const kid = p.properties ? p : p.items?.properties ? p.items : null; return `<li${level ? '' : ` id="m-${esc(k)}"`}><p><b>${esc(k)}</b> <span class="ty">${ty(p)}${base(p)}</span>${(o.required ?? []).includes(k) ? ' <span class="req">required</span>' : ''}</p>${p.description ? `<p>${mdInline(codeify(p.description), env)}</p>` : ''}${kid && level < 4 ? props(kid, level + 1) : ''}</li>`; }).join('')}</ul>` : '');
+  const base = (p) => { const [a, b] = (p.$ref ?? '').split('#'); if (!b) return ''; const v = b.split('/').slice(1).reduce((o, k) => o?.[k], a ? json(`schemas/${a.split('/').pop()}`) : d); const t = v?.enum ? 'one of a list' : [v?.type].flat().filter(Boolean).join(' or '); return t ? `, ${esc(t)}` : ''; };
   const defs = Object.entries(d.$defs ?? {});
   const fx = ['json'].map((x) => `schemas/fixtures/${name}.${x}`).find((p) => existsSync(join(ROOT, p)));
-  const toc = [...(d.properties ? [{ id: 'members', title: 'Members', level: 2 }] : []), ...(defs.length ? [{ id: 'defs', title: 'Definitions', level: 2 }, ...defs.map(([k]) => ({ id: `def-${k}`, title: k, level: 3 }))] : []), ...(fx ? [{ id: 'example', title: 'Example', level: 2 }] : [])];
+  const toc = [...(d.properties ? [{ id: 'members', title: 'Members', level: 2 }, ...Object.keys(d.properties).map((k) => ({ id: `m-${k}`, title: k, level: 3 }))] : []), ...(defs.length ? [{ id: 'defs', title: 'Definitions', level: 2 }, ...defs.map(([k]) => ({ id: `def-${k}`, title: k, level: 3 }))] : []), ];
   schemaList.push({ name, url, title: d.title, description: d.description ?? '', count: Object.keys(d.properties ?? {}).length, fx });
   search.push({ k: 'Schema', n: '', t: d.title, u: url, x: plain(d.description ?? '').slice(0, 300) });
-  shell({ url, title: d.title, section: 'Schemas', cls: 'doc plain', description: d.title,
+  shell({ url, title: d.title, section: 'Schemas', cls: `doc plain${fx ? ' with-eg' : ''}`, description: d.title,
     body: `<div class="cols"><div class="side"><p class="crumb"><a href="${rel(url, 'schemas/')}">← All schemas</a></p><details class="toc" open><summary>On this page</summary>${tocHtml(toc)}</details></div><article><header class="head"><p class="eyebrow">Schema</p><h1>${esc(d.title)}</h1><p class="lede">${mdInline(first(d.description ?? ''), env)}</p><div class="row"><details class="more"><summary>About this schema</summary><p>${mdInline((d.description ?? '').slice(first(d.description ?? '').length), env)}</p></details><a class="out" href="${sourceLink(f)}">Source</a></div></header><div class="prose">
-${d.properties ? `<h2 id="members">Members</h2>${props(d)}` : ''}${defs.length ? `<h2 id="defs">Definitions</h2>${defs.map(([k, v]) => `<h3 id="def-${esc(k)}">${esc(k)} <span class="ty">${ty(v)}</span></h3>${v.description ? `<p>${mdInline(v.description, env)}</p>` : ''}${props(v)}`).join('')}` : ''}${fx ? `<h2 id="example">Example</h2><p>The fixture this repository checks against the schema.</p><div class="code"><pre tabindex="0"><code>${highlight(read(fx).trim(), 'json')}</code></pre></div>` : ''}</div></article></div>` });
+${d.properties ? `<h2 id="members">Members</h2>${props(d)}` : ''}${defs.length ? `<h2 id="defs">Definitions</h2>${defs.map(([k, v]) => `<h3 id="def-${esc(k)}">${esc(k)} <span class="ty">${ty(v)}</span></h3>${v.description ? `<p>${mdInline(codeify(v.description), env)}</p>` : ''}${props(v, 1)}`).join('')}` : ''}</div></article>${fx ? `<aside class="eg" aria-label="Example"><h2 id="example">Example</h2><div class="code"><pre tabindex="0"><code>${highlight(read(fx).trim(), 'json')}</code></pre></div></aside>` : ''}</div>` });
 }
 shell({ url: 'schemas/', title: 'Schemas', section: 'Schemas', cls: 'wide', description: 'JSON Schema twins of the specs.',
   body: `<header class="head"><h1>Schemas</h1><p class="lede">The machine-readable twin of the prose, in JSON Schema 2020-12. Check your data against it in your own repository.</p></header><ul class="cards">${schemaList.map((s) => `<li><a href="${rel('schemas/', s.url)}"><b>${esc(s.title)}</b><span>${esc(plain(s.description).split(/(?<=[.:])\s/)[0].slice(0, 190))}</span></a></li>`).join('')}</ul>` });
@@ -574,9 +586,9 @@ const ratified = SPECS.filter((s) => s.status === 'ratified').length;
   const items = road.items ?? road.waves?.flatMap((w) => w.items) ?? [];
   const waves = [...new Set(items.map((i) => i.wave))].sort((a, b) => a - b).map((w) => { const its = items.filter((i) => i.wave === w); return { w, title: (road.waves ?? []).find((x) => (x.n ?? x.id ?? x.wave) === w)?.theme ?? `Wave ${w}`, done: its.filter((i) => i.status === 'done').length, all: its.length, open: its.filter((i) => i.status !== 'done') }; });
   shell({ url, title: 'Status', section: 'Status', cls: 'wide', description: 'What stands between each spec and ratification.',
-    body: `<header class="head"><h1>${ratified} of ${SPECS.length} specs are ratified</h1><p class="lede">All six are published and can be implemented today. A spec is ratified when a scenario has been read against it by hand without a finding, a machine-readable test of that scenario covers what it now says, and the owner promotes it. Those tests live in <a class="out" href="${AGORA}">agora</a>, the runtime that implements koine.</p></header>
+    body: `<header class="head"><h1>${ratified} of ${SPECS.length} specs are ratified</h1><p class="lede">All six are published and can be implemented today. A spec is ratified when a scenario has been read against it by hand without a finding, a machine-readable test of that scenario covers what it now says, and the owner promotes it. Those tests live in <a class="out" href="${AGORA}">agora</a>, the runtime that implements Koine.</p></header>
 <div class="standhead" aria-hidden="true"><span>Spec</span><span>Read by hand</span><span>What is left</span><span>Waits on</span></div>
-<ol class="stand">${SPECS.map((s) => `<li class="t-${s.code.toLowerCase()}"><div><h2><a href="${rel(url, s.url)}">${s.code} <small>${esc(s.version)}</small></a></h2><p>${esc(s.title)}</p></div><div><h3>Read by hand</h3><p class="${today[s.code].hand === 'clean' ? 'ok' : 'part'}">${esc(today[s.code].hand.replace(/^\w/, (c) => c.toUpperCase()))}</p></div><div><h3>What is left</h3><p>${mdInline(today[s.code].left.replace(/^\w/, (c) => c.toUpperCase()), { file: s.file, url, code: s.code })}</p></div><div><h3>Waits on</h3><p>${esc(today[s.code].who.replace(/^(?!agora)\w/, (c) => c.toUpperCase()))}</p></div></li>`).join('')}</ol>
+<ol class="stand">${SPECS.map((s) => `<li class="t-${s.code.toLowerCase()}"><div><h2><a href="${rel(url, s.url)}">${s.code} <small>${esc(s.version)}</small></a></h2><p>${esc(s.title)}, ${esc(s.status)}</p></div><div><h3>Read by hand</h3><p class="${today[s.code].hand === 'clean' ? 'ok' : 'part'}">${esc(today[s.code].hand.replace(/^\w/, (c) => c.toUpperCase()))}</p></div><div><h3>What is left</h3><p>${mdInline(today[s.code].left.replace(/^\w/, (c) => c.toUpperCase()), { file: s.file, url, code: s.code })}</p></div><div><h3>Waits on</h3><p>${esc(today[s.code].who.replace(/\b(koine|agora)\b|^\w/g, (c) => c[0].toUpperCase() + c.slice(1)))}</p></div></li>`).join('')}</ol>
 <h2>Every release so far</h2>${timeline(url)}
 <h2>The work, wave by wave</h2><div class="waves">${waves.map((w) => `<section><h3>${esc(w.title)}</h3><p class="bar" role="img" aria-label="${w.done} of ${w.all} done"><i style="width:${(100 * w.done) / w.all}%"></i></p><p>${w.done} of ${w.all} done</p>${w.open.length ? `<ul>${w.open.map((i) => `<li><b class="st ${esc(i.status)}">${esc(i.status.replace('-', ' '))}</b> ${mdInline(i.title, { file: 'README.md', url })}</li>`).join('')}</ul>` : ''}</section>`).join('')}</div>
 <p class="note">The evidence for each line is in <a href="${rel(url, 'docs/promotability/')}">the promotability register</a>.</p>` });
@@ -608,7 +620,7 @@ const ratified = SPECS.filter((s) => s.status === 'ratified').length;
     url, title: 'Koine, a common tongue for AI systems', cls: 'home', description: 'A shared language that lets independent AI systems understand each other\'s identity, knowledge, and media without custom glue.',
     body: `<section class="hero"><h1>A common tongue for AI systems</h1>
 <p class="lede">Koine is six open specifications. With them, systems built by people who have never met can name the same things, trade facts and media, and call each other’s capabilities, without custom glue.</p>
-<figure class="inter-id"><p class="id" aria-label="${esc(pair[0].subject)}">${id.map((s, i) => `<span><b>${esc(s)}</b><i>${esc(fig.identifier[i])}</i></span>`).join('<em aria-hidden="true">:</em>')}</p><p class="whole" aria-hidden="true">${esc(pair[0].subject).replace(/:/g, ':<wbr>')}</p><figcaption>One identifier, read word for word. The full grammar is in ${ref('KINP §3.5')}.</figcaption></figure>
+<figure class="inter-id"><p class="id" aria-label="${esc(pair[0].subject)}">${id.map((s, i) => `<span><b>${esc(s)}</b><i>${esc(fig.identifier[i])}</i></span>`).join('<em aria-hidden="true">:</em>')}</p><p class="whole" aria-hidden="true">${esc(pair[0].subject).replace(/:/g, ':<wbr>')}</p><figcaption>One identifier, part by part. The full grammar is in ${ref('KINP §3.5')}.</figcaption></figure>
 <p class="go"><a class="btn" href="docs/walkthrough-capability-bus/">See two systems connect</a><a href="kinp/">Read the specs</a></p></section>
 <section class="six"><h2>Six specs, one question each</h2><ul>${SPECS.map((s) => `<li class="t-${s.code.toLowerCase()}"><a href="${s.url}"><b>${s.code}</b><strong>${esc(fig.questions[s.code])}</strong><span>${esc(s.title)} ${esc(s.version)}, ${esc(s.status)}</span></a></li>`).join('')}</ul></section>
 <section class="meet"><div><h2>Two systems saw the same thing</h2><p>A game’s simulator knows that Renaud commands the army. A video analyzer watched a recording and thinks so too. They never spoke. Koine hashes <em>what</em> is claimed and leaves out who claimed it, so both records carry one id and can be joined.</p><p>${ref('KGP §3.1')} fixes the bytes. This page recomputed the id when it was built.</p></div>

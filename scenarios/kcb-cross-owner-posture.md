@@ -932,14 +932,16 @@ The author asks `worldsim:agent:gateway` to summarize notes whose records are `l
 | The call says `budget_units: 0` and hopes for the local model | it states a price and no place. A free hosted model fits it. This is the workaround the reference implementation had | ✅, by §4.8d's rule on boundaries |
 | The call says `egress: local-only`, and the local model is up | it runs there. The author sent `local-only` notes, so it treats the whole answer as `local-only`, whatever the summary's record says | ✅ |
 | The gateway cannot tell whether the author is in its domain | it does not need to. The operand changes no label, and the rule is the author's | ✅, found by the fourth walk: a gateway that did not know left the label out, and the summary read as exportable |
-| The gateway keeps the summary, and later serves it to a colleague | its own copy is marked `local-only` | ✅, the same walk |
+| The gateway keeps the summary, and a colleague asks for it | not served. What it keeps is for the author alone, who may share the summary | ✅, the same walk |
 | The local model is down | refused `policy`, gate `egress`, before the work. No other model and no stand-in answers | ✅ |
 | The gateway keeps its traces with a hosted service | not for this call: traces are included | ✅ |
 | The gateway's card does not list `egress` | the author does not send the notes | ✅ |
 | The author forgets the operand | not allowed: with `local-only` material it MUST be sent, because plain text says nothing about itself | ✅, found by the first walk |
 | The author sends **exportable** notes to the pipeline in the other organization, with `egress: local-only` | the work is done there and the answer comes back. Its records have the class they would have had anyway, so the author can accept them | ✅, found by the first walk: the answer had to say `local-only`, and then could not be returned |
-| That pipeline has a helper in its own domain do part of the work | the helper gets `egress: local-only` and changes no label either. A `local-only` record from the helper is about the helper's own material. The pipeline does without it, or refuses `policy`, gate `egress` | ✅, found by the fourth walk: the pipeline could not tell why the record said so |
-| The author sends the same notes to `analyzer:agent:pipeline`, with `egress: local-only` | the operand is no permission. The notes do not leave the author's organization at all | ✅ |
+| The pipeline's answer is a melody, so an asset the author has to `fetch` | the asset is part of the answer. The fetch is evaluated on the pair in the answer's envelope, and succeeds | ✅, found by the fifth and sixth walks: the provider's own copy had to be `local-only`, and then could not be served |
+| The pipeline has a helper in its own domain do part of the work | the helper gets `egress: local-only` and changes no label either. If it uses private notes of its own, that part must say `local-only`, and the pipeline does without it or refuses `policy`, gate `egress` | ✅, found by the fourth walk |
+| The helper answers in plain text, from its private notes | not allowed: plain text has no place for the label. It leaves the notes out, or refuses | ✅, found by the sixth walk |
+| The author sends the `local-only` notes to `analyzer:agent:pipeline`, with `egress: local-only` | the operand is no permission. The notes do not leave the author's organization at all | ✅ |
 
 ### Step 12: whose card is it (KCB §5)
 
