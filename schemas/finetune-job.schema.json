@@ -221,7 +221,7 @@
   },
   "allOf": [
     {
-      "if": { "properties": { "method": { "const": "full" } }, "required": ["method"] },
+      "if": { "properties": { "method": { "const": "full" }, "kft_version": { "not": { "pattern": "^0\\.[0-8]\\." } } }, "required": ["method"] },
       "then": { "properties": { "hyperparams": { "not": { "required": ["lora"] } } } }
     },
     {

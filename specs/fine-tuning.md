@@ -999,7 +999,8 @@ derives from this base?"):
   "generated":["orchestrator:ent:qwen2.5-3b-worldsim-slm",
                "orchestrator:asset:blake3-w0…"],    // the weight asset(s), §5.3
   "checkpoints": [                                  // every checkpoint published, in order (FT-Y)
-    { "asset": "orchestrator:asset:blake3-ck12…", "step": 4000, "spent_units": 812000 } ],
+    { "asset": "orchestrator:asset:blake3-ck12…", "step": 4000, "spent_units": 812000,
+      "media_type": "application/vnd.koine.model+safetensors; archive=tar" } ],   // §5.3
   "adaptation": "qlora",                            // what was run, pinned or picked (§3.1)
   "seed": 42, "config_hash": "sha256-cfg…",         // reproducibility anchor lives on the RUN (FT-C)
   "policy": [ { "asserter": "provider:agent:trainer", "license": "CC-BY-4.0",  "egress": "exportable" },
@@ -1019,7 +1020,7 @@ linked to its predecessor with a `retrains` / `supersedes` lifecycle relation (K
 `supersedes` / `retracts`), never a silent id collision.
 
 **The record holds the run's checkpoints, and is written as they are published (NORMATIVE, FT-Y).** For every
-checkpoint a run publishes (§6), its record **MUST** carry the asset id, the `step` and the `spent_units` **this leg** has spent so far (`step` counts from the root leg, §6),
+checkpoint a run publishes (§6), its record **MUST** carry the asset id, its `media_type`, the `step` and the `spent_units` **this leg** has spent so far (`step` counts from the root leg, §6),
 and the provider **MUST** store that entry durably **before** it emits the telemetry event that names the
 checkpoint. The record of a run is therefore open while the run is, and closes at its terminal state. A run that
 ends `failed` or `canceled`, or whose process simply dies, leaves the entries already written, and those
@@ -1085,8 +1086,8 @@ hash of one run of bytes. A run that writes shards merges them into such a file 
 
 Some artifacts **are** several files: a Core ML package is a directory, a large ONNX model keeps its weights beside the graph, and an adapter or a resumable
 checkpoint may need a settings or optimizer file next to its weights. Such an artifact is published as **one uncompressed tar** (POSIX ustar or pax) of those files, with paths relative to its
-root, and its `media_type` is the registered type with the parameter `archive=tar`: `application/vnd.koine.model+coreml; archive=tar`. Without the parameter the bytes are the file itself. A port lists the
-type without the parameter, and a consumer that cannot open the archive refuses the artifact and does not guess. A ModelKit (§5.3.1) is a way to ship assets and is not itself an asset: its parts are.
+root (a Core ML package's `Manifest.json` is at the top, and the package's own name is in no path), and its `media_type` is the registered type with the parameter `archive=tar`: `application/vnd.koine.model+coreml; archive=tar`. Without the parameter the bytes are the file itself. A port lists the
+type without the parameter, and a consumer that cannot open the archive refuses the artifact and does not guess. It refuses one that holds an absolute path, a `..` or a link. A ModelKit (§5.3.1) is a way to ship assets and is not itself an asset: its parts are.
 
 Quantizations are `variant_of` (same model, different byte encoding) exactly as KMI models
 resolution variants of a video — so a host's GGUF/ONNX/CoreML/TFLite export surface
@@ -1344,7 +1345,7 @@ a conversion that would drop a gating field (§3.3). Each of those says *"refuse
   | `invalid` | The manifest is malformed, self-contradictory, or names an unresolvable id | No |
   | `incompatible` | The requested `modality × method` (or base architecture) is not a coherent job (FT-F) | No |
   | `out-of-envelope` | Coherent, but outside *this* provider's advertised ports, modality, or scale | **Yes** |
-  | `unsatisfiable-here` | Coherent and in-envelope, but this provider's in-tier compute cannot run it under the job's egress pin (FT-J), or it cannot read a run record §4.2 or §7 has it check | **Yes**, in-tier |
+  | `unsatisfiable-here` | Coherent and in-envelope, but this provider's in-tier compute cannot run it under the job's egress pin (FT-J), or it cannot read a run record §4.2 or §7 has it check | **Yes**, in-tier. With an empty `route_to[]` where a pinned adaptation can be checked against nothing (§3.1), as no other provider can check it either |
   | `refused-policy` | A normative gate refused it here — egress (§4.2), license (§4.3), or ceiling (§7) | **Only** where the same gate would pass |
   | `over-budget` | The admission-time estimate exceeds the grant ceiling (§7, FT-E) | Yes, under a different grant or a cheaper provider |
 

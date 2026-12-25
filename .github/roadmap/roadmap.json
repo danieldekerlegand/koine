@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:59:19+00:00",
+  "updated": "2026-12-25T02:00:24+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -1240,6 +1240,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "KCS 8, KMI 9, KFT 7: an artifact of several files had no one form"
+        },
+        {
+          "at": "2026-12-25T02:00:24+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "KCS 7, KMI 9, KFT 8: nothing said what follows a failed step"
         }
       ]
     },

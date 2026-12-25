@@ -141,7 +141,7 @@ rules a static check cannot see, and a runner that reports `holds` is reporting 
 | KGP§7.1 | every `license` is an identifier the policy file lists under a class, and a `US-GOV-PD` record has the `source_url` that file's rules require |
 | KGP§7.2 | no record is `local-only`, unless `boundary` says otherwise (below) |
 | KFT§3 | the published schema; every id KFT §3 lists as a KINP id is of the kind it gives that field and is spelled as KINP §3.5 requires, so an escape for a character that needs none is a violation. What a dataset header carries in its own `provenance` is the emitter's and is not tested |
-| KFT§3.1 | `modality` and `method` are published tokens. A combination is violated only where KFT §3.1 names it as incompatible (`dpo` with `text-to-image`, or `full` with a `hyperparams.lora` block); the table's `method` column is what is typical, and the rest is each provider's admission check |
+| KFT§3.1 | `modality` and `method` are published tokens. A combination is violated only where KFT §3.1 names it as incompatible (`dpo` with `text-to-image`, or, from 0.9.0, `full` with a `hyperparams.lora` block); the table's `method` column is what is typical, and the rest is each provider's admission check |
 
 For the other kinds a document shape is the published schema in [`../schemas/`](../schemas/) and nothing more.
 The schemas are JSON Schema draft 2020-12, pinned in
@@ -205,6 +205,10 @@ guard checks its examples and is not one.
    stream frame, and the result of every `validate` step, into an **observation log** (each entry stamped with participant, plane, KINP ids
    touched, transaction time); a step exceeding its `timeout_ms` fails liveness rather than
    hanging the run.
+   **A step that fails does not stop the run (NORMATIVE).** The steps after it run as they would have, in `setup`, `steps` and `teardown` alike.
+   A step, an `assert` included, that uses a `${…}` with no value is not run and has failed, and that is its end. `after` waits for a step to **end**, whether or not it
+   succeeded. When the scenario's `timeout_ms` is spent, the steps still running have timed out and those not started are not run and have failed. `teardown`
+   always runs, outside that bound, each of its steps under its own `timeout_ms`. An `assert` that needs no such value is still evaluated.
 3. **Evaluate** every `assert` **once, after the last step of the document, `teardown` included, has ended, against the whole log**,
    wherever among the steps it is written. The log closes when the last step ends, or after the scenario's
    `settle_ms`, an OPTIONAL top-level integer, if it has one. That time is outside `timeout_ms`. What arrives later is not in the run, and an
