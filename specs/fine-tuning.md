@@ -249,8 +249,9 @@ that the job picks up from.
 }
 ```
 
-**Which ids are KINP CURIEs, and which are not (NORMATIVE).** `job`, `base_model`, `resume.*`, and every
-asset reference are KINP ids and follow KINP §3.5. Three spellings earlier versions showed do not:
+**Which ids are KINP CURIEs, and which are not (NORMATIVE).** `job`, `base_model`, `resume.checkpoint`, `resume.of_job`, and every
+asset reference are KINP ids and follow KINP §3.5. `job` and `resume.of_job` are of kind `activity`,
+`base_model` of kind `ent`, and the rest of kind `asset`. Three spellings earlier versions showed do not:
 
 | Thing | Written | Earlier spelling | Why |
 |---|---|---|---|
@@ -831,7 +832,7 @@ derived_from(orchestrator:ent:qwen2.5-3b-worldsim-slm, refkb:ent:qwen2.5-3b-inst
 The anchor is an external id under KINP §4.4: prefix `hf`, and the Hub's `<owner>/<name>` as the local id,
 case kept, so `/` and every uppercase letter are percent-encoded. Decoding it returns the exact coordinate
 §5.1.1 publishes, `Qwen/Qwen2.5-3B-Instruct`. The `ext:hf:<owner>/<name>` form shown before is not a KINP
-id, and is read until KFT 0.10.0 like the spellings in §3.
+id. It is read until KFT 0.10.0 as `hf:ent:` followed by the coordinate encoded that way.
 
 #### 5.1.1 Published lineage — the Hugging Face `base_model` convention, adopted by reference
 
@@ -1622,6 +1623,8 @@ re-ratification:
   test* says what had moved, and §2, §4.2, §4.3, §5.3 and §7 state the consequences, each of which is the cited
   plane's rule and not a new one of KFT's. The schema twin and its fixture move with it.
   A `key_id` is a key's name and not a KINP id, so the fixture's no longer looks like one.
+  In review, before publication, §3 gained the kind of each field, and the schema twin holds `job`, `resume.of_job`
+  and `base_model` to it.
   **Patch**, on the ground 0.7.1 gave: no spelling corrected here was ever admitted by the plane that defines it.
   §3.1's vocabulary, §4's admission rules, §6 and §8.1 do not move. **No count closes and none is added**, and
   the status stays candidate. The scenarios keep the spelling they were walked with and say so.

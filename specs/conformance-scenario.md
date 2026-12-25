@@ -119,7 +119,7 @@ file of the pack, all five, `{"manifest.json": "sha256-…", "entities.tsv": "sh
 | `kind` | Clauses |
 |---|---|
 | `grounding-pack` | the eight listed below |
-| `finetune-job` | KFT§3 (the document shape and id spellings), KFT§3.1 (`modality` and `method` are published tokens; their combination is violated only where KFT §3.1 names it as incompatible, `dpo` with `text-to-image`, because the table's `method` column is what is typical and the rest is each provider's admission check) |
+| `finetune-job` | KFT§3, KFT§3.1 |
 | `timeline` | KMI§4 |
 | `self-description` | ADR-0007 (the document shape) |
 | `claim` | none on its own; it is an operand of `normalizes_to` (§5) |
@@ -130,25 +130,31 @@ rules a static check cannot see, and a runner that reports `holds` is reporting 
 | Clause | Tests |
 |---|---|
 | KGP§2 | the published schema, over the JSON twin where the pack is TSV; every relation in the list §2 puts it in |
-| KGP§2.1 | `pack_id` recomputes; `worlds`, `manifest.counts` and `manifest.license_policy` match the records |
+| KGP§2.1 | `pack_id` recomputes; `worlds`, the counts §2.1 names in `manifest.counts`, and `manifest.license_policy`, match the records |
 | KGP§2.2 | a symmetric pair is in sorted order; `provenance.confidence`, where present, equals the record's |
 | KGP§3 | every argument is one its type and KINP §3.5 admit, every claim id re-derives, and every link whose world §4.2's *Verification* can derive has that world. The world of a `retracts` or `supersedes` is **not** tested, because the claim it names is usually in another pack |
 | KGP§4.2 | nothing §4.2 calls malformed for the encoding at hand; for TSV, the bytes are the canonical ones |
 | KGP§5 | `dialect` is the tier §5 requires a producer to declare, whatever a consumer may tolerate |
 | KGP§7.1 | every `license` is an identifier the policy file lists under a class, and a `US-GOV-PD` record has the `source_url` that file's rules require |
 | KGP§7.2 | no record is `local-only`, unless `boundary` says otherwise (below) |
+| KFT§3 | the published schema; every KINP id in the manifest is of the kind KFT §3 gives its field and is spelled as KINP §3.5 requires, so an escape for a character that needs none is a violation |
+| KFT§3.1 | `modality` and `method` are published tokens. A combination is violated only where KFT §3.1 names it as incompatible (`dpo` with `text-to-image`); the table's `method` column is what is typical, and the rest is each provider's admission check |
 
 For the other kinds a document shape is the published schema in [`../schemas/`](../schemas/) and nothing more.
 
 **Which version governs.** The one the artefact declares (`kgp_version`, `kft_version`), so an older pack is
-held to the rules it was built under, reading windows included. An artefact that declares none is checked at
+held to the rules it was built under. **A reading window is the consumer's, not the producer's**: where the
+declared version forbids a producer to emit a spelling or shape, an artefact that uses it violates the clause,
+even though readers still accept it and the published schema does too. A job declaring `kft_version` 0.8.1 with
+`refkb:model:q` violates KFT§3; one declaring 0.8.0 does not. An artefact that declares none is checked at
 the version the step names in `against` (`"KMI 0.3.8"`). A step that omits `against` for such an artefact, or
 whose `against` contradicts the artefact's own declaration, makes the document broken. For a pack declaring
 `kgp_version` 0.7.x or earlier, KGP§2.1, §2.2, §4.2 and §5 are `not-applicable`, because 0.8.x introduced what
 they test. KGP§2 is the schema alone. KGP§3 is one test: the hash in `id` is SHA-256 over `HASH_INPUT` built
-from the record's cells **as they stand**, with no judgement on their spelling, their world or the relation's
-name, and a pack whose records do not carry the four claim cells is `not-evaluated`. KGP§7.1 and §7.2 are tested
-as above.
+from the record's cells, after sorting a symmetric pair and writing a literal argument the way §3.2 rule 5
+says, unless it is already written so. Identifiers, the world and the relation's name go in as they stand, and their spelling is not judged. A
+pack using a relation the runner's registry lacks is treated as below, and a pack whose records do not carry the four claim cells is `not-evaluated`. KGP§7.1 and §7.2 are tested
+as above, against the runner's current policy file.
 
 **The result.** For each clause, one of four, with a reason and, for a violation, where:
 

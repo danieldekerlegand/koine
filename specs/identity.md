@@ -587,6 +587,9 @@ Assertions without an explicit world default to the producer's declared world.
 | **Asset** | `asset` id = hash of the bytes (algorithm-prefixed: `blake3-…`, `sha256-…`). | **Never.** |
 | **Entity** | Mint a **provisional local** id immediately: `<ns>:ent:<uuid-or-hash>` (or `<ns>:local:ent:<id>`). | **Never at creation.** |
 
+Both algorithms are pinned in [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md).
+A BLAKE3 id carries the default 32-byte output, so either kind of hash is 64 hex characters.
+
 **An assertion's namespace attributes; its hash identifies (NORMATIVE).** An assertion's identity is
 the `sha256-<hex>` of the normalized claim (KGP §3.1), and it has no namespace in it. The CURIE
 `<ns>:claim:sha256-<hex>` puts in front of that hash the namespace of the participant that asserted

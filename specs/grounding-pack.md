@@ -304,7 +304,7 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
      claim identity.)
 6. **No insignificant whitespace** anywhere in `HASH_INPUT`; the separators above are the
    only permitted spacing.
-7. **Hash** — SHA-256, lowercase hex, `sha256-` prefix. (Assets may use `blake3-` for large
+7. **Hash** — SHA-256 (pinned in the same table), lowercase hex, `sha256-` prefix. (Assets may use `blake3-` for large
    bytes per KINP §6; claims are small — SHA-256 is mandated for interoperability.)
 
 **Where this section and RFC 8785 meet, and where they part (NORMATIVE).** RFC 8785 (JCS) is pinned in
@@ -626,7 +626,7 @@ normative, so the documents that define them are too. Their versions live there 
 
 Illustrative (KINP §3.4 placeholder namespaces; one claim, two producers):
 
-```turtle
+```trig
 GRAPH <https://id.koine.example/world/worldsim/alderforest> {
   ex:npc-renaud cine:commands ex:army-of-ash .          # cine: <https://w3id.org/koine/relation/cine/>
 

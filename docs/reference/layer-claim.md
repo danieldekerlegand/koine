@@ -182,12 +182,14 @@ design. A console downstream replays the live scenarios, and it does not impleme
 The evidence koine lacks is one implementation it did not write. Everything else — including this
 document — is a claim about the specs rather than a measurement of them.
 
-The shortest path to the first of those, taken from the audit's own list, is small and mechanical
-except for its last item: a column specification for the canonical tabular encoding; two or three
+The shortest path to the first of those was, by the audit's own list, small and mechanical except for its last
+item, and every step of it was done by 2026-12-24: a column specification for the canonical tabular encoding; two or three
 claim-id **test vectors** with expected hex; the hash input shown unwrapped once; a named collation
 and a defined sort order; one decision on whether a claim id is namespaced; one golden pack
 fixture; and — the one real break — reconciling the shared schema's entity-id and provenance
 definitions with the identity spec, in a file downstream repos vendor by drift-gated copy.
+
+What is left is the implementation itself.
 
 If you have implemented any part of this, the interesting output is not "it worked". It is **every
 place you had to guess**, which is a defect in the text and is what this project wants.

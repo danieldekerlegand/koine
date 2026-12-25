@@ -5,16 +5,22 @@
   "description": "The invoke payload for the KFT `finetune` capability (specs/fine-tuning.md §3, KFT 0.8.1). The machine-readable twin of the job manifest. Two intakes — a base model and a dataset — each a reference plus, optionally, the document that describes it in its own standard's terms, plus the optional `resume` ref that names an interrupted leg of this same training (§3.4) rather than a third intake; the shape follows Kubeflow TrainJob's initializer.{model,dataset}.storageUri precedent (§3.2). Data is referenced by KINP/KGP/KMI id, never inlined, and no descriptor is ever an admission input. The cross-schema $refs below resolve against schemas/provenance.schema.json (shared $defs) and schemas/dataset-jsonl-header.schema.json (the training-record header) in this directory. A golden positive example lives at schemas/fixtures/finetune-job.json; the validators + conformance suite that exercise this schema live downstream in a runtime commons per ADR-0001 (koine = contracts), NOT in koine.",
   "type": "object",
   "$defs": {
-    "kinpId": {
+    "activityId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?activity:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*$",
+      "description": "A run: a KINP CURIE of kind activity (identity.md §3.1, §3.5), e.g. orchestrator:activity:ft-run.9f2a."
+    },
+    "modelId": {
       "anyOf": [
-        { "$ref": "provenance.schema.json#/$defs/entityId" },
+        { "type": "string", "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?ent:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*$" },
         {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?(?:model|org):[^\\s:]+$",
-          "description": "DEPRECATED, read until KFT 0.10.0: a model or provider under a kind KINP §3.1 does not have. Read <ns>:model:x as <ns>:ent:x and <ns>:org:x as <ns>:agent:x."
+          "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?model:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*$",
+          "deprecated": true,
+          "description": "Read until KFT 0.10.0: a model under a kind KINP §3.1 does not have. Read <ns>:model:x as <ns>:ent:x."
         }
       ],
-      "description": "A KINP CURIE (identity.md §3.5): orchestrator:activity:ft-run.9f2a, or refkb:ent:qwen2.5-3b-instruct for a model, whose entity record carries type model."
+      "description": "A model: a KINP CURIE of kind ent whose entity record carries type model, e.g. refkb:ent:qwen2.5-3b-instruct."
     },
     "assetRef": {
       "type": "string",
@@ -38,11 +44,11 @@
       "description": "The KFT spec version this job was authored against (semver). A finetuned model pins the kft_version it was trained under (KFT §11)."
     },
     "job": {
-      "$ref": "#/$defs/kinpId",
+      "$ref": "#/$defs/activityId",
       "description": "The KINP PROV activity id for this run — the reproducibility anchor (KFT §5.2, FT-C)."
     },
     "base_model": {
-      "$ref": "#/$defs/kinpId",
+      "$ref": "#/$defs/modelId",
       "description": "Intake 1 — the base-model KINP `model` entity, the counterpart of Kubeflow TrainJob's initializer.model.storageUri (KFT §3.2). External (Hub) bases are minted entities carrying an external anchor to their Hub coordinate — never a raw hf:… string (KFT §5.1, FT-G)."
     },
     "base_model_descriptor": {
@@ -108,7 +114,7 @@
           "description": "KMI asset id of the checkpoint to resume from — the id KFT §6's telemetry event published. Typed by §5.3 (application/vnd.koine.model+… bytes, byte-hash id, fetched via KCB fetch:asset); no new artifact kind is introduced. MUST appear in the run activity's used[] (KFT §5.2), so it is part of the reproducibility anchor (FT-C)."
         },
         "of_job": {
-          "$ref": "#/$defs/kinpId",
+          "$ref": "#/$defs/activityId",
           "description": "KINP activity id of the leg that published the checkpoint. The target of this leg's `continues` edge (KFT §5.2, registry/relations.tsv) — distinct from `retrains` (a re-train from scratch) and `supersedes` (a replacement). A continuation leg MUST mint its own `job` activity and MUST NOT reuse this one."
         },
         "at_step": {
