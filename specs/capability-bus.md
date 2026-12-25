@@ -1430,7 +1430,7 @@ a member of a query, because an ignored condition returns more than was asked fo
   card, and a registry that passes on a peer's entry passes these three on **unchanged**.
 - `incomplete` names every registry whose index this answer may be missing: those this registry asked and could
   not reach, **and** every id in the `incomplete` of an answer it received. A registry that has stopped forwarding
-  because the hop count ran out names the peers it did not ask, and one whose peer answered `unsupported` names it.
+  because the hop count ran out names the peers it did not ask, leaving out the registry that asked it, and one whose peer answered `unsupported` names it.
 
 **One entry, several attributions (MA-14).** Entries that name the same provider, `(name, version)` and
 `schema_id` on every port are one entry (§3.1(d)). For an entry with `port`, the key is the provider, `list`
@@ -1708,7 +1708,8 @@ Normative:
 - A subscriber that receives a delivery whose `basis` (KGP §6) it has not seen MUST NOT merge it
   silently. It MUST resume (per this clause), or record the gap. So that a lossless adaptation never looks like a gap,
   a producer that coalesces gives each pack it sends the `basis` of the last pack it sent **on that stream**, and
-  accepts in `resume.after` any id it sent there within its `resume_horizon`. Recording it is enough — the
+  accepts in `resume.after`, where it can resume at all, any id it sent there within its `resume_horizon`. After a **drop** the chain must show it: the
+  next pack's `basis` is the id of the last pack that was dropped, which the subscriber has not seen. Recording it is enough — the
   requirement is that a gap be **detectable**, which before this clause it was not.
 - A producer SHOULD declare its `resume_horizon` on the port (a), so a subscriber can tell before it
   binds whether resumption after a plausible outage is available to it at all.
@@ -2048,7 +2049,7 @@ at registration — a stream is registered once, so a posture is evaluated once,
 was until §4.2e gave it a delivery-time evaluation point — **and again each time the class of what the
 stream delivers changes (AP-10).** Before such a change takes effect the producer MUST send §7.3g's
 `entry_changed` frame with the new class, and MUST evaluate that class against the posture the subscription
-was registered with. If the posture does not admit it, which includes `unknown` where nothing declares a class any
+was registered with. If the posture does not admit it, which includes `unknown` where either the port or its capability declares no class any
 longer (a), the producer MUST
 end the subscription (`ending`, §4.7) instead of delivering under the new class. A subscriber evaluates the frame
 too and MAY end the subscription itself. A subscription that declared no posture is not evaluated. A `fetch` is not evaluated against
@@ -2602,13 +2603,19 @@ Before it, two participants could implement every rule and still not hear each o
   still defines no HTTP binding of `invoke`.
 - **What a `subscribe` binds to.** Only ports a provider **emits** can fit: a capability's `outputs`, and a card's
   top-level `produces`. Where the `subscribe` names a `capability`, its version is resolved first, by §4.4a to c as for an `invoke`,
-  and `resolved` is sent on the same terms. The caller's `port` is compared as §3.2 compares a query with a port, save that
-  `schema_id` decides only between ports that fit otherwise: it moves with a compatible release. A `subscribe` that fits no port
+  and `resolved` is sent on the same terms. The caller's `port` is compared as §3.2 compares a query with a port, but only
+  on the shape keys §7.1 step 1 keeps; `cost`, `volume`, `effect` and a transport binding may have moved since the caller read its card, and play no part. The two
+  digests, `schema_id` and `payload_schema_id`, move with a compatible release, so they decide only between ports that fit otherwise. A `subscribe` that fits no port
   is refused `not-found`, and one that fits several `ambiguous`. The provider does not choose. The port it is
   bound to is the one whose `volume` and `effect` are read.
 - **The world of a stream is stated.** Where `world` is absent and the bound port states exactly one world id, that is the
   world. Where the port covers more than one or states no scope, a `subscribe` without `world` is refused `malformed-operand` with `operand`
-  `world`. The grant is checked against that one world, and nothing from another is sent on the stream. A profile
+  `world`. Here, unlike in a query, a port that states no scope **fits** a stated `world`: the caller has named what it wants and the
+  producer answers by what it sends. The grant is checked against that one world. A `subscribe:world/…` grant names no
+  capability, so it carries no major and §4.4b does not apply to it: a `subscribe` without `version` goes from §4.4c(1) to (3).
+  Only material of that world is sent: a KGP record whose `world` it is, and an asset whose `source_world` it is or is stated as
+  `null` (KMI §2: generated, and so of no world). An asset whose `source_world` is missing is not sent, because
+  it may be of another. A profile
   whose stream has no world, and which names its own operand, says what is granted instead.
 - An operand the provider **knows** and whose value is missing where it is required, or malformed, is refused
   `malformed-operand`. It is never ignored.
@@ -2700,7 +2707,8 @@ and each of their counts walks it.
 - **Capability grants.** Invocation requires a capability token naming the granted verb + scope
   — `invoke:compose`, `subscribe:world/refkb:world:consensus-reality`, `fetch:asset` (delta G). What follows
   `subscribe:world/` is a whole KINP world id, compared as written with the world subscribed to; a bare world name names no
-  world and authorizes nothing. Grants are
+  world and authorizes nothing. Text before 0.5.10 wrote it bare in its examples, so a host that issued one
+  issues it again. Grants are
   issued by the hosting org's governance (the control-plane host's workforce governance) and are
   **per-capability, per-world, and carry a spend ceiling** (`budget_units`, delta K), so a
   cross-participant chain (knowledge producer → media producer → paid model) cannot exceed the caller's authorized

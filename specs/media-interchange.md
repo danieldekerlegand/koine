@@ -200,7 +200,7 @@ those bytes and is **excluded from the id** (a re-encode is a different asset �
     §7.2 filters `local-only` **records** out at pack construction. These fields govern **bytes**,
     and they are evaluated by the participant that *serves* them, in its own authority domain, at
     the moment of a `fetch` — §7.1(e). No KGP clause changes and no KGP enforcement point moves.
-  - **`license` is one identifier, or an array of them** where the bytes carry several and all of them hold, as weights
+  - **`license` is one identifier, or a non-empty array of them** where the bytes carry several and all of them hold, as weights
     trained on two corpora do. In a set of pairs (§7.1(d)) such an envelope is one pair per identifier, each
     with the same `asserter` and `egress`, and (e) has every one of them checked.
   - **Both are optional, and absent is not `exportable`.** An envelope carrying neither is

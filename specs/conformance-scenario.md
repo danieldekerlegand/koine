@@ -304,7 +304,7 @@ for it, and MAY be reported as unbound. This clause comes first because two runn
 different records to one step would diverge *before* the ordering rule was ever reached.
 
 **A record binds to a step only if that step is the one step of the run it fits.** Five things are compared, and nothing
-else a record states takes part: `verb`; the capability's `name`; its `version`, only where the step's call or its answer
+else a record states takes part: `verb`; the capability's `name`, as it was sent in the call; its `version`, only where the step's call or its answer
 stated one; `caller` and `callee`; and `trace`, where the record carries one, in which both `trace_id` and `parent_id`
 must be the ones the runner sent with that step's call. `status`, `spend`, `ceiling`, `tier`, `world` and `refs` are never
 compared here: they are what the record is evidence of. Where a record fits two steps it is unbound, however well

@@ -9,7 +9,7 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**18 of 52 items done** — 10 todo · 7 in-progress · 9 review · 6 decision owed · 1 blocked · 1 parked · 18 done. *Updated 2026-12-25 01:41.*
+**18 of 52 items done** — 10 todo · 5 in-progress · 11 review · 6 decision owed · 1 blocked · 1 parked · 18 done. *Updated 2026-12-25 01:42.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="18 of 52 items done">
 
@@ -73,8 +73,8 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 3 | `kcb-count-vii` | Hostile walk of the §4.6 invocation context<br>*Done when: §4.6 has been walked by a reader who did not write it, what it finds is folded, and the walk is recorded where the operator decides (count-vii-home). Until then the result is summarized in §4.6's own gate paragraph only.* · rounds 7 → 9 → 8 → 9 | in-progress | unblock | Phase F2 |
 | 3 | `kmi-ma-19-20` | Carry attributed pairs as a set under §7.1(d); re-run steps 8–10<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 7 → 7 → 9 → 8 | in-progress | unblock | Phase F1 |
 | 3 | `kcs-fold-r` | Fix the structure_matches comparison basis (delta R); re-validate<br>*Done when: written, and walked by a fresh reader as two independent runners with the same report from both.* · rounds 7 → 7 → 9 → 9 | done | unblock | Phase 1 KCS |
-| 3 | `kcs-disagreement-leg` | A scenario leg where the record and the observation disagree (§5.1/§9)<br>*Done when: written, and walked by a fresh reader as two independent runners with the same report from both.* · rounds 6 → 7 → 7 → 8 | in-progress | feature | KCS 0.4.0 pressure test |
-| 3 | `kft-ft-w-x-y` | Fold FT-W, FT-X and FT-Y; re-run gates (i)/(ii)<br>*Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.* · rounds 6 → 6 → 8 → 9 | in-progress | unblock | Phase 1 KFT |
+| 3 | `kcs-disagreement-leg` | A scenario leg where the record and the observation disagree (§5.1/§9)<br>*Done when: written, and walked by a fresh reader as two independent runners with the same report from both.* · rounds 6 → 7 → 7 → 8 → 9 | review | feature | KCS 0.4.0 pressure test |
+| 3 | `kft-ft-w-x-y` | Fold FT-W, FT-X and FT-Y; re-run gates (i)/(ii)<br>*Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.* · rounds 6 → 6 → 8 → 9 → 8 | review | unblock | Phase 1 KFT |
 | 3 | `kft-au-1-6` | Fold AU-1…AU-6 (audio pairing, ports, pricing, export row)<br>*Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.* · rounds 7 → 7 → 9 → 9 | done | unblock | Phase 1 KFT (iii) |
 | 3 | `kgp-extend-worlds` | worlds-to-fabric: literal-typed claim, untyped refusal, reproduction, multi-class legs<br>*Scenario half written and walked (five legs, e2e-worlds-to-fabric, KGP 0.8.0 section). What remains is the downstream encoding, agora's, and nobody has taken it* | review | unblock | Phase 1 KGP 0.7.0 |
 | 3 | `aud-4-lugh` | lugh adopts the audio rows | parked | unblock | Phase F3 |

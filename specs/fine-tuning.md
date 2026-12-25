@@ -1017,7 +1017,11 @@ producer may shed events (§6). The record **MUST** also be opened, with the
 job id, the `continues` link and the estimate the leg was admitted on (`est_units`), before the leg starts work, so that a leg
 which dies early is still on record. Where a leg ended without a final `spent_units`, it is **charged its `est_units`** for §7,
 unless its provider can establish the real figure and writes it. The last figure in `checkpoints` is only
-a floor: the work after it was spent too.
+a floor: the work after it was spent too. A record from before 0.9.0 may hold neither figure. Its provider **MAY** add one, closed or not;
+until it does, a job that has this leg under its root is refused `unsatisfiable-here`, as for a record that cannot be read.
+
+A root leg that dies before its first checkpoint leaves nothing to continue. The retry is a cold job, with a root and a
+ceiling of its own, and only whoever issues the grants can bound the two together.
 
 The record is the activity's, held by the provider that ran the leg, and read by resolving the job id (KINP §8) with
 that provider or a registry it publishes to. A provider that cannot reach it treats it as unreadable (§7).
