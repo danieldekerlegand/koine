@@ -819,9 +819,10 @@ set**." KFT operationalizes that sentence:
 - **A base model nobody spoke for is `local-only` here (FT-B, FT-X).** The class and the licenses of `base_model` are what
   its **policy** says: for a model a run produced, the `policy` in that run's record (§5.2), and for any other model what the
   participant that minted the entity states for the published weights. The job carries it in `asset_policy` under the
-  model's id. For a model a run produced, the provider **MUST** read that run's record and compare: it refuses `invalid`
+  model's id. For a model a run produced, which is one whose entity pins a run's activity id (§5.2), the provider **MUST** read that run's record and compare: it refuses `invalid`
   where the job says less, and `unsatisfiable-here` where it cannot read the record. The job alone is a claim about somebody
-  else's model. The `egress` and `license` of a KGP record *about* the model (KGP §2.2) are that record's own, and are not
+  else's model. The record of a run before KFT 0.9.0 has no `policy`: its provider MAY add it, closed or not, and until then
+  the model reads as one nobody spoke for. The `egress` and `license` of a KGP record *about* the model (KGP §2.2) are that record's own, and are not
   read here. With no policy, or one that states no `egress`, the base is `local-only`: its weights hold what it
   was trained on, and silence is how that restriction gets lost. Weights that come from outside the fabric, as from a
   model hub, bring no policy with them, and are not refused for that.
