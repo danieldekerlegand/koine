@@ -48,7 +48,7 @@ registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `world
   unmodified (§4.1), and the schema checks only koine's additive layer (§4.2): the KINP asset id at
   every clip's `media_reference.metadata.koine.asset`, `RationalTime`/`TimeRange` timing with no
   separate frame-rate field, and the OPTIONAL `metadata.koine` timeline carriers `kmi_version` +
-  the delta-I `media_map` (§4.2d/§4.3). It also rejects the deprecated EDL's clip shape (§4.4), so
+  the delta-I `media_map` (§4.2d/§4.3). It also rejects the removed EDL's clip shape (§4.4), so
   a legacy document cannot pass as canonical. Lineage (§3) and analysis (§5) are KGP assertions
   that live *outside* the timeline and are deliberately out of scope here. `$ref`s
   `provenance.schema.json#/$defs/contractVersion` (as `kmi_version`).

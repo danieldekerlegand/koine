@@ -212,27 +212,34 @@ guard checks its examples and is not one.
    records exported after the answer gives them that time. A predicate about a claim or a link asks whether the log shows it
    **asserted**: a retraction later in the log, in a step or in `teardown`, does not undo that, and is itself a link the log shows.
 4. **Report** a conformance result: per-assertion pass/fail + the supporting log slice, plus
-   overall green/red, or `broken`. The report is itself content-addressable and archivable.
+   overall green/red, or `broken`. The report is itself content-addressable and archivable. It carries the run's **pins**:
+
+   | Pin | Value |
+   |---|---|
+   | `document` | `sha256-` and the hex SHA-256 of the scenario document's bytes as the runner read them |
+   | `kcs_version` | the version of this spec whose rules the runner applied |
+   | `specs` | an object from each spec a predicate or clause of the document cites (`KINP`, `KGP`, `KMI`, `KCB`, `KFT`) to the version the runner judged by |
+   | `participants` | one entry each: `name` as in the document, the KINP `id` resolved, `standin` as a boolean, and `protocol`, `{name, version}`, as negotiated or seen on the link |
+   | `resolved` | one entry for each `invoke` and `subscribe` step that names a capability: `step`, and the `{name, version}` that ran or was bound |
+   | `started_at`, `ended_at` | instants in KGP §3.2's fixed form |
+
+   A pin the runner could not learn is `null`, never left out and never guessed. A provider names the version it ran only in some cases (KCB §4.4c).
+   A `broken` report has the first three. Pins let a reader **compare** two runs, and say why they differ. They do not let anyone
+   **reproduce** one: participants are live and model output varies (§7 question 2). "Replayable" is said of the document, not of the run.
 
 The console is a *participant/observer*: it may inject requests and read streams, but inter-
 service traffic still flows peer-to-peer (ADR-0001). Idempotent replay is free — content-
 addressed claim/asset ids make redelivery safe (KGP §6, KCB §4).
 
-> **Record which MCP revision each participant speaks (INFORMATIVE).** Step 1 above opens the *same
+> **Why the revision each participant speaks is a pin (INFORMATIVE).** Step 1 above opens the *same
 > direct MCP/A2A links production uses*, and MCP's wire is not one wire: the revision KCB pins made the core
 > stateless, and a client speaking it is not a client speaking its predecessor — see
 > [`capability-bus.md`](capability-bus.md) §1.1 and §4.1 for the pin and the per-verb consequences,
 > and [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md) for the version of record.
 > The consequence for a scenario is evidentiary: a green run proves the protocols **as spoken on the
 > run**, so a report that does not say which revision each participant spoke cannot be read as
-> evidence for the other. A console is therefore the right place to stamp each participant's observed
-> MCP revision into the step 2 observation log alongside the other per-entry facts, and to surface it
-> in the step 4 report. Being informative, that is a recommendation to an executor, not an RFC-2119 obligation on
-> anything; this note **adds no requirement to the scenario document**: no `participants[]` field, no
-> step, and no assertion in §5 is introduced or changed by it — the revision is a property of the
-> connection the console already opens, and recording it is reporting fidelity (§7 open question 3),
-> not conformance. It is called out here because the alternative is a report that silently averages
-> two incompatible wires.
+> evidence for the other. That is what the `protocol` pin of step 4 is for. It adds nothing to the scenario document: the revision is a
+> property of the connection the console already opens.
 
 ## 5. Cross-plane assertion vocabulary
 
@@ -803,7 +810,7 @@ onto the evidence axis. Two consequences land back on this section rather than s
 not default them into a comparison; and where both parties to one exchange emit, a runner holds
 **two attributions** and may not merge them into one.
 
-**i. What this section does not do.**
+**i. What this section does not do.** (Said of the exchange record; (j) keeps to the same limits.)
 
 - It adds **no obligation to instrument**, no sampling rule, no retention or redaction policy (how
   much the log retains is §7 question 3), no collector, no exporter and no transport.
@@ -815,6 +822,31 @@ not default them into a comparison; and where both parties to one exchange emit,
   *observed*, not declared: nothing in a scenario document changes because a participant emits one,
   and a scenario runs identically against participants that emit nothing.
 - It does not close delta **R**, does not discharge **DR-10**, and does not promote KCS.
+
+**j. The gate-decision record (NORMATIVE — GOV-2).** The specs define gates that refuse, and a gate that fires leaves nothing another
+organization can read later. A participant that runs a gate MAY record the decision in this shape:
+
+| Field | Presence | Value | Absent reads |
+|---|---|---|---|
+| `kind` | REQUIRED | exactly `"gate-decision"` | not a record of this shape |
+| `gate` | REQUIRED | the clause that defines the gate, a token in §3.1's form: `KGP§7.1`, `KCB§5`, `KFT§4.2` | not usable as evidence |
+| `decided_by` | REQUIRED | the KINP id of the participant that ran it | not usable as evidence |
+| `outcome` | REQUIRED | `admitted` or `refused` | `unknown`, as is any other token |
+| `at` | REQUIRED | an instant in KGP §3.2's fixed form | unstated |
+| `inputs` | REQUIRED | an array of `{ id, read }`: the KINP id or `pack_id` of each thing the gate read, and an object from field name to the value it read there, `null` where the field was absent | unstated; never *read nothing* |
+| `policy` | REQUIRED where the gate reads a policy file | `{ name, version }`: the file's name in [`../policy/`](../policy/), and its `policyVersion` | unstated |
+| `reason` | OPTIONAL | on `refused`, the refusal exactly as the caller got it (KCB §4.7, KFT §8.1) | unstated |
+| `activity` | OPTIONAL | the KINP `activity` id of the run the decision was for (KFT §5.2) | not tied to a run |
+| `trace` | OPTIONAL | as in (b) | uncorrelated |
+
+- **Emission is optional**, on (a)'s ground, and an absent record asserts nothing: not that the gate ran, and not that it did not.
+- **It is its author's account** ((g)). It shows what a participant says it read and decided, and can be checked against the inputs, which
+  are named by id. It does not prove that nothing else went through.
+- **It carries ids and policy fields, never content.** An input that may not leave the domain is not disclosed by a record that does. Where
+  even the id may not leave, the record stays too.
+- **No predicate of §5 reads it.** `refused(step)` is decided as §5.1 says. In a run's log a record of this kind is supporting evidence only.
+- Who receives it, how long it is kept and how it travels are the deployment's
+  ([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)). A carrier in band would be KCB's to name ((f)).
 
 
 ## Pressure test
@@ -961,6 +993,8 @@ disagreement on purpose, and compare two generated outputs under named invariant
   the fact `cost_within_ceiling` compares, against the operand; a stand-in's answers are observed; §4 has a third result,
   `broken`, found before anything runs; asserts are evaluated once, at the end, against the whole log; and §2 gains
   the optional `settle_ms`.
+  *Added 2026-12-25, still before publication:* a report carries the run's **pins** (§4, **GOV-3**), and §9(j) gives a gate decision an
+  optional record (**GOV-2**). The first is a new duty on a runner; the second binds only who emits one.
 
 - **0.4.0** (2026-09-12) — **Candidate.** Added **§9, the exchange record**, and **§5.1, the
   evidence-precedence rule** — two halves of one fold, published together because the first is

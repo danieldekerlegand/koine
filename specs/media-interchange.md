@@ -611,6 +611,7 @@ fabric-wide deprecation policy ([`capability-bus.md`](capability-bus.md) §7.3,
 - A consumer is no longer obliged to accept it. One that does not MAY treat such an asset as any media type it does not read.
 - An asset already published stays what it was: valid, content-addressed, and fetchable at its original id (KCB §7.3f). Serving its
   bytes on a `fetch` is not emitting it.
+- A port MUST NOT list the type among its outputs. A converter that reads archived edits MAY list it as an input.
 - Where both forms of one edit exist, the OTIO form is the authoritative one.
 
 An archived edit is still convertible. Every legacy construct maps totally onto OTIO, so no existing edit is orphaned:

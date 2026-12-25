@@ -2111,7 +2111,7 @@ What this section deliberately does not do: it is **not a decision record**. Whe
 leave a trace is **GOV-2** ([`../docs/reference/governance-taxonomy-map.md`](../docs/reference/governance-taxonomy-map.md)),
 open, on koine's own axis, and this clause's companion rather than part of it — a stop that leaves no
 trace is one the other organization cannot verify afterwards, which is the audit question and not the
-escalation one.
+escalation one. KCS §9(j) has since given such a trace a shape, and leaves emitting it optional.
 
 **Re-ratification.** This section is new normative text, and it is candidate on a **re-run of the leg
 that forced it** —
@@ -2691,6 +2691,7 @@ String parameter `key`, as in `KCB-Refused: context-refused;key="worldsim:produc
 | `malformed-operand` | above | `operand`: its name |
 | `policy` | KGP §7, in an `invoke` or `subscribe` | `gate`: `license`, `egress` or `tier` |
 | `no-grant` | §5 | — . No grant, one that is invalid, or one for another capability, world or verb |
+| `grant-ended` | §5 | `how`: `expired` or `withdrawn` |
 | `outside-grant` | §4.4c, §5 | `granted`, `resolved_major`: integers |
 | `plan-mismatch` | §4.4c | `planned`, `resolved`: `{name, version}` each |
 | `quote-mismatch` | §4.4d | `published_cost` |
@@ -2759,9 +2760,20 @@ and each of their counts walks it.
   `invoke` **for want of one** rather than assume its own. Fail closed; never convert silently. The
   §4.2e delivery-time evaluation of a subscription's ceiling is unchanged and inherits this
   unchanged.
+- **A grant has an end (GOV-1).** A grant MAY carry **`expires_at`**, an instant in KGP §3.2's fixed form, readable by the provider that
+  enforces it, as the issuer and the major are. A grant whose `expires_at` has come, by the provider's own clock, is **not authorization**, and
+  the call is refused `grant-ended`. The issuing host MAY also **withdraw** a grant earlier, by its own means. A provider that
+  knows of the withdrawal treats the grant as ended.
+  - **When it is checked.** At each `invoke` and each `fetch`, before the work. On a `subscribe`, at registration and again before each
+    delivery: when the grant ends the producer sends nothing more but `ending` with the reason `grant-ended`, and a subscriber with a new
+    grant subscribes again, with `resume` where the port has it (§4.2c). An `invoke` or a `fetch` already admitted runs to its end.
+  - **What nobody can assume.** A grant with no `expires_at` states no end, and a provider does not supply one. No clause here carries a
+    withdrawal from a host to a provider, so a provider that has not heard of one is not in breach, and an issuer cannot
+    read silence as effect. `expires_at` is the only end that reaches every provider. A grant for use across an authority-domain
+    boundary SHOULD carry it, no further off than the time the issuer would accept a withdrawal going unheard.
 - **KMI's byte replication inherits this and needs no clause of its own.** Cross-domain CAS
   replication is a `fetch:asset` grant (KMI §7.1(b)(e), which cites this section) — the issuer
-  naming, the accepted-issuer set, the unit rule and the fail-closed rule all apply to it as
+  naming, the accepted-issuer set, the unit rule, the grant's end and the fail-closed rule all apply to it as
   written.
 - **What this deliberately does not specify.** Token format, issuance, rotation, and any
   trust-federation or issuer-discovery protocol stay exactly where the closing note of this section
@@ -3223,8 +3235,8 @@ media type, a manifest location (§2.2), an extension URI.
     **arriving** at it sooner — a provider may declare it and ship `2.1.0` the next day, which is
     exactly what the break-test did. One full breaking-change cycle of dual service is a floor that
     costs the declaring party something to reach, which is what makes it one.
-  - The three surfaces mid-window under this policy are all of the **first** kind, so no declared
-    removal version moves for this change (see below).
+  - Every koine-spec surface retired under this policy so far is of the
+  **first** kind, so no declared removal version moves (see below).
 - **d. Both forms are served, and the predecessor stays functional, for the whole window.**
   Deprecated means *superseded*, not *degraded*. Where both are offered for the same thing the
   **successor is authoritative**. Discovery (§3) MUST keep returning a deprecated entry — marked,
@@ -3806,6 +3818,8 @@ most important thing an owner citing this run must understand:
   `kcs:live-schema-mutation` was extended downstream on 2026-09-12 against 0.5.8 and verified here by
   running it ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5). Count (ii) is discharge*able* again and **still open**, on V-12…V-16 and
   the re-run after them; the other six counts are not touched. **No version, status or clause moves.**
+  *Added the same day, before publication:* a grant MAY carry `expires_at`, an ended grant is refused `grant-ended`, and a live stream ends
+  with it (§5, §4.7). KMI's `edl+json` left §7.3's list of surfaces mid-window (KMI 0.4.0). The first change folds **GOV-1**. The member is optional, and a grant without it behaves as before.
 
 - **0.5.9** (2026-10-31, patch) — **§4.6 added: invocation context, a carrier that authorizes
   nothing.** Not a fold — no walk found it; it closes a gap participants hit in practice, where a

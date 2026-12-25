@@ -1793,6 +1793,8 @@ re-ratification:
   inherits from the checkpoint too; packs are counted by their assertions; text-only and preference rows have keys; `records[]` is REQUIRED for the three modalities whose
   corpus is asset → text; and no descriptor can supply key names.
 
+  *Editorial, 2026-12-25:* the KMI pin reads 0.4.x. KMI 0.4.0 removes a timeline format KFT never cited, so nothing here moves with it.
+
 - **0.8.1** (2026-12-24) — **Id kinds and dependency pins.** §3 fixes how a job names a model (`…:ent:…`), a
   provider (`…:agent:…`), a pack (the bare `pack_id`) and an evaluation scenario (`kcs:<name>`), because the
   `model`, `org` and `pack` kinds shown before are not in KINP §3.1's closed list and `kcs:scenario:…` named no

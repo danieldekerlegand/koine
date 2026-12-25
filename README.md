@@ -9,7 +9,7 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**19 of 53 items done** — 8 todo · 2 in-progress · 15 review · 6 decision owed · 2 blocked · 1 parked · 19 done. *Updated 2026-12-25 01:48.*
+**19 of 53 items done** — 5 todo · 3 in-progress · 15 review · 8 decision owed · 2 blocked · 1 parked · 19 done. *Updated 2026-12-25 01:49.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="19 of 53 items done">
 
@@ -21,7 +21,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 |---|---|---|---|---|---|---|
 | Wave 2: roadmap truth, agora 910, claim-identity findings | ▶ active |  |  | claude-code · cloud container | 2026-12-24 23:15 | Wave 2: last critic round on imp-gaps, uri-w3id, kft-kind-segments, readme-two-company; then wave 3 |
 
-**Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs
+**Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs · `governance-contract` Voting and escalation behaviour gets a contract (cuneiform has none to implement) · `prune-proposal-branches` Delete the five spent proposal/koine-* branches
 
 **Recently done:** `kcb-count-vii` (2026-12-25) · `kcb-mt-2-3` (2026-12-25) · `kcs-fold-r` (2026-12-25) · `kft-au-1-6` (2026-12-25) · `kcb-ma-14-16` (2026-12-25)
 
@@ -80,15 +80,15 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 3 | `aud-4-lugh` | lugh adopts the audio rows | parked | unblock | Phase F3 |
 | 3 | `upstream-sweep` | Quarterly upstream-standards sweep was due 2026-11-13; RFC 8785 and 3986 errata unread (errata.rfc-editor.org not allowed)<br>*Swept from published packages and search. F-2 closed; F-3 (C2PA 2.3) and F-4 (SPDX 3.29.0) open. Unread: hosts not allowed here* | review | fix | found by koine-main |
 | 3 | `kcb-stream-world` | What a world-scoped stream may send, and its basis chain (KCB §4.7, §4.2c)<br>*Done when: P1-P3 are folded in KCB 0.5.10 and counts (ii) and (iv) close on two walks in a row by a fresh reader.* · rounds 6 → 6 → 6 → 8 → 9 | review | fix | found by koine-main |
-| 4 | `gov-1-3` | Grant withdrawal/expiry, gate audit records, a replay guarantee (GOV-1…3) | todo | feature | governance-taxonomy-map |
-| 4 | `governance-contract` | Voting and escalation behaviour gets a contract (cuneiform has none to implement) | todo | feature | rosetta COMPETITORS (koine) |
+| 4 | `gov-1-3` | Grant withdrawal/expiry, gate audit records, a replay guarantee (GOV-1…3)<br>*Done when: KCB §5 says how a grant ends, KCS §4 names a run's pins, KCS §9 has a gate-decision record, the taxonomy map records each closure, and a fresh walk of the three finds nothing on two rounds.* | in-progress | feature | governance-taxonomy-map |
+| 4 | `governance-contract` | Voting and escalation behaviour gets a contract (cuneiform has none to implement)<br>*ADR-0011 decided voting and deliberation are non-goals. Giving them a contract re-opens that ADR, which is the operator's call; its own re-open trigger has not fired.* | decision | feature | rosetta COMPETITORS (koine) |
 | 4 | `lifecycle-relations` | A scenario exercising retracts / supersedes / retrains | todo | feature | ROADMAP wishlist |
 | 4 | `perceptual-match` | Choose a pHash backend and record provenance (KMI §9.4) | todo | feature | ROADMAP wishlist |
 | 4 | `open-questions` | KCS §7.1/§7.3, KFT §11 and the remaining KMI §9 questions | todo | feature | Phase F6 |
 | 4 | `kcb-0-6-0` | KCB 0.6.0: remove the legacy extension-URI root<br>*§2.3's window is the 0.5.0 cycle, and the one known implementation still pins KCB 0.4.9 and accepts the legacy root. Unblock when it has moved to 0.5.x.* | blocked | replace | KCB §2.3 |
-| 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json<br>*Done when: the type is removed as §4.4 declared, every mention agrees, and a fresh critic finds nothing on two rounds.* | in-progress | replace | KMI §4.4 |
+| 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json<br>*Done when: the type is removed as §4.4 declared, every mention agrees, and a fresh critic finds nothing on two rounds.* · rounds 8 | in-progress | replace | KMI §4.4 |
 | 4 | `registry-growth` | Grow cine:/media:/soc: by PR as producers ask | in-progress | feature | ROADMAP Ongoing |
-| 4 | `prune-proposal-branches` | Delete the five spent proposal/koine-* branches | todo | fix | git branch -r |
+| 4 | `prune-proposal-branches` | Delete the five spent proposal/koine-* branches<br>*Deleting shared remote branches needs the operator's word.* | decision | fix | git branch -r |
 | 5 | `spec-browser` | Generated static spec site: specs, promotability dashboard, registry and scenario explorer<br>*Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.* | todo | feature | owner request 2026-12-23 |
 | 5 | `spec-browser-wow` | Spec site UI gauntlet until the judge is wowed | todo | feature | owner request 2026-12-23 |
 
