@@ -49,7 +49,7 @@ const text = (h) => h.replace(/<(script|style|aside)\b[\s\S]*?<\/\1>/g, '').repl
 const bare = (s) => s.replace(/normative|informative/gi, '').replace(/[^\p{L}\p{N}+=<>|/%#§→≥≤-]/gu, '');
 const SPECS = { KINP: 'identity', KGP: 'grounding-pack', KMI: 'media-interchange', KCB: 'capability-bus', KCS: 'conformance-scenario', KFT: 'fine-tuning' };
 const names = Object.fromEntries(Object.entries(SPECS).map(([c, f]) => [`${f}.md`, c]));
-const md = new MarkdownIt(); let blocks = 0; let refs = 0;
+const md = new MarkdownIt(); let blocks = 0; let refs = 0; let after = 0; 
 for (const [code, f] of Object.entries(SPECS)) {
   const dir = join(root, code.toLowerCase());
   const page = bare(text(pages.get(join(dir, 'index.html')))) + bare(text(pages.get(join(dir, 'history/index.html'))));
@@ -63,9 +63,15 @@ for (const [code, f] of Object.entries(SPECS)) {
 }
 for (const [file, html] of pages) for (const m of html.matchAll(/data-ref="(K\w+) §/g)) {
   const before = text(html.slice(Math.max(0, m.index - 900), html.lastIndexOf('<a', m.index)).replace(/^[^<]*>/, '').replace(/<\/?(?:td|th|tr|li|p|h\d)\b[^>]*>/g, ' ¶ ')).replace(/\s+$/, '');
+  // the text, the note and the address of the link agree
+  const a = html.slice(html.lastIndexOf('<a', m.index), html.indexOf('</a>', m.index)); const [, to0, num] = a.match(/data-ref="(K\w+) §([\d.]+)"/); const shown = text(a).match(/^(?:(K[A-Z]+)\s*)?§([\d.]*\d)/); const [path, id] = a.match(/href="([^"]*)"/)[1].split('#');
+  const target = path ? join(resolve(dirname(file), path), 'index.html') : file; const dir = relative(root, dirname(target)).split('/')[0].toUpperCase();
+  const head = (pages.get(target) ?? '').match(new RegExp(`<h\\d id="${id.replace(/-[a-z]$/, (x) => (ids.get(target)?.has(id.slice(0, -2)) ? '' : x))}"[^>]*><span class="n">([\\d.]+)</span>`));
+  if (!shown || shown[2] !== num || (shown[1] && shown[1] !== to0) || dir !== to0 || head?.[1] !== num) errors.push(`${relative(root, file)}: the link "${text(a)}" opens ${dir} ${head?.[1] ?? id}`);
   const by = before.match(/\b(KINP|KGP|KMI|KCB|KCS|KFT)$|\b([a-z-]+\.md)$/); refs++;
   const to = by && (by[1] ?? names[by[2]] ?? 'another document');
+  if (by) after++;
   if (to && to !== m[1]) errors.push(`${relative(root, file)}: a § after ${by[0]} opens ${m[1]}: …${before.slice(-60)}`);
 }
 if (errors.length) { const seen = [...new Set(errors)]; console.error(seen.slice(0, 40).join('\n')); if (seen.length > 40) console.error(`and ${seen.length - 40} more`); console.error(`site: ${errors.length} problems`); process.exit(1); }
-console.log(`site: OK, ${pages.size} pages and ${links} internal links; ${blocks} blocks of spec text match the source, ${refs} § links open the spec they name, nothing is loaded from another host`);
+console.log(`site: OK, ${pages.size} pages and ${links} internal links; ${blocks} blocks of spec text match the source, ${refs} § links open the section they show, and the ${after} with a spec or file named before them open that one, nothing is loaded from another host`);

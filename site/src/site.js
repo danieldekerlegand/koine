@@ -95,7 +95,7 @@
     const ul = el('ul', {}, el('li', {}, copy)); if (data.lines[h.id]) ul.append(el('li', {}, el('a', { href: `${data.file}#L${data.lines[h.id]}`, className: 'out' }, 'Read the source')));
     box.replaceChildren(ul);
     if (cites.length) {
-      const few = (list) => list.map(([u, l]) => el('li', {}, el('a', { href: root + u }, l.length > 70 ? `${l.slice(0, 68).replace(/\s\S*$/, '')}…` : l)));
+      const few = (list) => list.map(([u, l]) => el('li', {}, el('a', { href: root + u, className: /^K[A-Z]+: \d/.test(l) ? `x-${l.slice(0, 4).trim().replace(':', '').toLowerCase()}` : '' }, (l = l.replace(/^(K[A-Z]+): (\d[\d.]*?)\.? /, '$1 §$2 ')).length > 70 ? `${l.slice(0, 68).replace(/\s\S*$/, '')}…` : l)));
       const list = el('ul', {}, ...few(cites.slice(0, 7))); box.append(el('h3', {}, `Cited from ${cites.length} ${cites.length === 1 ? 'place' : 'places'}`), list);
       if (cites.length > 7) { const all = el('button', { type: 'button' }, `Show all ${cites.length}`); all.addEventListener('click', () => { list.append(...few(cites.slice(7))); all.remove(); }); box.append(el('p', {}, all)); }
     } else box.append(el('p', {}, 'No other clause or document here cites this section.'));

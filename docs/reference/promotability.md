@@ -51,7 +51,7 @@ Where each spec stands, in one line. The long table below has the evidence and t
 
 | Spec | Read by hand | What is left | Waits on |
 |---|---|---|---|
-| KINP | clean | tests for two rules: the `activity` kind and the identifier grammar | agora, then the owner |
+| KINP | clean | tests for two rules: the `activity` kind and the identifier grammar | agora |
 | KGP | clean | tests for five parts of its scenario that are written here and that no machine runs yet | agora |
 | KMI | clean | a test of its own for the timeline round trip, and one for the license and egress terms that travel with a copy | agora |
 | KCB | seven of eight checks | a clean reading of §4.8, new at 0.5.11; tests for what changed since 0.5.1; a second, independent implementation of autonomy postures | koine, agora, and an outside implementer |

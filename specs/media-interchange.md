@@ -1108,10 +1108,10 @@ does clear Step 10 will still leave it there while MA-13 and count (ii) stand.
 **That walk has now been run — by hand, 2026-09-12 — and count (i) does NOT close, for a fifth
 shape.** Steps 8–10 were read against **KMI 0.3.7 / KCB 0.5.2**, never replayed (`kcs:multi-authority`
 now predates **three** folds — **DR-8**). **MA-12 does not reproduce**: KCB §4.5's outcomes are named
-in the table that types the verb, owed per request, never synthesized, absence reads *pending*, §4.2f
+in the table that types the verb, owed per request, never synthesized, absence reads *pending*, KCB §4.2f
 is reconciled, and **(f)'s conclusion rule is preserved word for word** — and the premise that rule
 rests on is better carried than the first pass could assume, since (b) already routes store discovery
-through the registry (KCB §2/§4, §3.1) and §3.1's `incomplete[]` tells a consumer when its own
+through the registry (KCB §2/§4, §3.1) and KCB §3.1's `incomplete[]` tells a consumer when its own
 discovery was incomplete. **Step 8 holds a third time** — the axis question was put to (a) once more
 and separates the same way: an operand outside a digest is a hazard for decisions taken over it, never
 for the identity the digest establishes. **Step 9 does not flip**: **MA-13 stands**, (d) and (e) are

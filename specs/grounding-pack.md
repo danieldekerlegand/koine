@@ -1143,7 +1143,7 @@ Ratified 2026-07-17.
    published**, because changing any of them would silently change every dependent `claim` id
    (§3), so a change means a new name. See [`../registry/`](../registry/).
 2. **Embedding portability → record the model; re-embed on mismatch.** The assertion envelope
-   carries `embedding_model` (added in KINP 0.2.1, §7.1). A consumer whose model differs MUST
+   carries `embedding_model` (KINP §7.1, added in 0.2.1). A consumer whose model differs MUST
    re-embed rather than compare vectors across models. Both `embedding` and `embedding_model`
    are excluded from the `claim` hash (§3.1), so this never affects claim identity.
 3. **Signing/trust → shared signing shape; inter-project packs SHOULD be signed.**

@@ -9,7 +9,7 @@ npm ci && npm run build && npm run check
 
 The result is in `dist/`, which is not committed. It works from any folder, loads nothing from another host, and can be read without scripts.
 
-- **`build.mjs`** reads the sources. It fails when something it relies on is gone: a clause a caption names, a member of a fixture, a table it reads. A new scenario or document needs nothing here.
+- **`build.mjs`** reads the sources. It fails when something it relies on is gone: a clause a caption names, a member of a fixture, a table it reads. A new document needs nothing here, and a new scenario only its row in `scenarios/README.md`.
 - **`check.mjs`** follows every internal link and anchor in `dist/`.
 - **`src/figures.json`** holds one-line descriptions written for the site. The front page, the headings and the short introductions are in `build.mjs`. Everything else is the repository's text. In a spec, `check.mjs` compares it with the source and tests that each § link opens the spec named before it.
 

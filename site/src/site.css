@@ -237,3 +237,17 @@ thead th{font-weight:600;color:var(--soft);border-bottom-color:var(--rule2);whit
 @media(min-width:80.01rem){.eg .code pre{font-size:.92rem}}.gap{padding:.55rem 0}.eg button{background:none;border:1px solid var(--rule);border-radius:5px;padding:.05rem .55rem;color:var(--link);cursor:pointer;margin-right:.4rem}
 #hits .end{padding:.7rem .75rem .3rem;font-size:.9rem;color:var(--soft);margin:0}
 @media(max-width:48rem){table.stack td+td{margin-top:.45rem}}
+
+#hits a>span{font-weight:620}#hits a>b{font-weight:560}#hits .end{position:sticky;bottom:-.5rem;margin:0 -.5rem -.5rem;padding:.55rem 1.2rem .6rem;background:var(--paper);border-top:1px solid var(--rule)}
+.doc .head .tags+.when{padding-bottom:1.3rem;border-bottom:1px solid var(--rule)}
+.card dd{font-family:var(--mono);font-variation-settings:normal;font-size:.88rem;font-weight:500}.home .card dl div{column-gap:.9rem}
+.split .list a,.split .list .n+span{text-decoration-line:none}.split .list a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+.split .list a:has(.n){text-decoration:none}.split .list .n+span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+.matrix .no{font-style:normal;color:var(--rule2)}.matrix th span{max-width:40rem}
+.req{font-family:Commissioner,system-ui,sans-serif}
+.eghead{display:flex;align-items:baseline;gap:.9rem}.eghead h2{margin:0 auto 0 0!important}.toeg{margin-top:.8rem}
+@media(min-width:80.01rem){.toeg{display:none}}
+.rail li a{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:48rem){:is(h2,h3,h4)>.nb{margin-left:0}.conv{grid-template-columns:1fr;gap:.7rem}.home .card dl div{display:grid;grid-template-columns:5.4rem 1fr;align-items:baseline}}
+.rail li a[class^=x-]{color:var(--h)}
+.nw{white-space:nowrap}

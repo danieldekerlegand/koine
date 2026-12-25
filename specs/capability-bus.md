@@ -335,12 +335,12 @@ carries.
 > [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) — the blocker that
 > scenario's Steps 8–10 left on **KMI count (i)**, and the half of it whose carrier belongs here.
 > KMI §7.1(f) requires a store to answer *not held, and not expected* distinctly from *not reachable*
-> and *not held, pending*; §4 typed `fetch` with **no response vocabulary at all**, cited §7.1(f)
+> and *not held, pending*; §4 typed `fetch` with **no response vocabulary at all**, cited KMI §7.1(f)
 > nowhere, and §4.2f had already spent *pending fetch* on a rate-limited refusal. New **§4.5** gives
 > the three answers a **named** outcome set on the verb that delivers them — `held` /
 > `not-held-pending` / `not-held-not-expected` / `refused` — owed **per request**, **never
 > synthesized** (ADR-0014's second decision, read on this plane), with **absence reading *pending***
-> and *not reachable* deliberately **not a value**; §7.1(f) keeps the meanings and KCB fixes only the
+> and *not reachable* deliberately **not a value**; KMI §7.1(f) keeps the meanings and KCB fixes only the
 > wire. **Patch, not minor**: no verb is added (§4 still types five), no `asset` id moves, no envelope
 > field is added, §7.2's table is undisturbed and **no published `schema_id` or digest moves** — and
 > **0.6.0 stays spoken for** by §2.3's legacy-extension-URI-root removal, which this fold has no
@@ -2349,12 +2349,12 @@ answer, for an id it is asked for, **not held, and not expected** *distinctly fr
 and from **not held, pending**, and lets a consumer conclude from those answers for the set it
 reached — an obligation stated on the payload plane, where KMI §7 defines *the payloads, not the
 pipe*. Through 0.5.1 **nothing carried it**: §4 typed `fetch` as *"a CAS GET by `asset` id"* with a
-grant and **no response vocabulary at all**, this spec cited §7.1(f) nowhere, and §4.2f independently
+grant and **no response vocabulary at all**, this spec cited KMI §7.1(f) nowhere, and §4.2f independently
 called a rate-limited refusal a *pending fetch* — so a fourth state shared (f)'s default word on the
 same verb. The clause was asserted and unmechanized: **MA-8's class of break, one plane over**.
 
 This section gives the three answers **a carrier on the verb that must deliver them**. The **meaning**
-of each answer is KMI §7.1(f)'s and is not restated here; on disagreement §7.1(f) governs and this
+of each answer is KMI §7.1(f)'s and is not restated here; on disagreement KMI §7.1(f) governs and this
 section is the bug. What is fixed here is only what is on the wire.
 
 This section is **additive at every surface**. **No verb is added** — §4's table still types exactly
@@ -2394,7 +2394,7 @@ which that matters answers `refused` with no gate, which is always conformant.
 records).** A store's outcome describes **that id, at the moment it was asked**. It is NOT a
 registration-time property of the store, NOT a capability-level declaration in §2, and NOT a standing
 fact a third party may cache and re-serve. A store that answers `not-held-not-expected` for an id,
-and later receives a copy of it, answers `held` for the next request and breaches nothing: §7.1(f)'s
+and later receives a copy of it, answers `held` for the next request and breaches nothing: KMI §7.1(f)'s
 answers describe a moment, and a consumer that needs a later one asks again. Nothing in this section
 creates an obligation to **retain** what was answered `held`, or to **acquire** what was answered
 `not-held-not-expected`.
@@ -2427,7 +2427,7 @@ tolerance — retry later, treat no reference as broken. What this section adds 
 longer the same **assertion**. A rate-limited refusal MUST be answered **`refused`** and MUST NOT be
 answered `not-held-pending`: the refusing store may well hold the bytes, and a consumer polling for
 absence would otherwise count a busy holder as evidence toward *no holder remains*. The fourth state
-§4.2f spent is the consumer's **handling**, not a fourth answer competing with §7.1(f)'s three.
+§4.2f spent is the consumer's **handling**, not a fourth answer competing with KMI §7.1(f)'s three.
 
 **e. Bounded on purpose.** This section defines **no** minimum replica count, retention obligation,
 durability guarantee or designated durable holder — **DEFER-C is unmoved** and keeps its stated
@@ -2456,7 +2456,7 @@ breaks on its **perimeter**, twice, in the class its own opening paragraph names
 carrier) — (a) forbids a consumer to *infer* an outcome and then fixes **no field, key, header or
 response envelope** for it, while `fetch` is the one verb this spec types by no protocol (§4), audits
 as *not an MCP call at all* (§4.1) and states is not typed by a port (above), so two conformant stores
-put the same normative token in different places and the implementation-private status string §7.1(f)
+put the same normative token in different places and the implementation-private status string KMI §7.1(f)
 forbids returns **as the slot** rather than the value — and, because (c) reads absence as
 `not-held-pending`, a store saying *not expected* into an unread slot is **heard to say *pending***;
 and **MA-18** (Med) — (a)'s closing SHOULD routes a `fetch` refusal's *why* to §4.3h's shape, whose
@@ -2509,7 +2509,7 @@ Normative:
 - **A value is a string of printable US-ASCII (`%x20`–`%x7E`)** — the character set of an RFC 9651
   String (§3.3.3) — so every value renders on every carrier in (c) without transcoding. A participant
   defining a key whose values need other characters encodes them into that set; a KINP identifier
-  (§3) already lies in it.
+  (KINP §3) already lies in it.
 - **An empty object is the operand absent.** Keys are unique by construction (a JSON object).
 
 **b. It is unsigned, and it is never authority.** The following are NORMATIVE:
@@ -4471,7 +4471,7 @@ most important thing an owner citing this run must understand:
   [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) re-run against **KCB
   0.5.2 / KMI 0.3.7**, deliberately **not** a replay (`kcs:multi-authority` returned `green` over that
   pass's six blocking deltas and now predates **three** folds — **DR-8**). **MA-12 does not
-  reproduce**: §4.5(a)–(e) were attacked clause by clause and none yielded, and §7.1(f)'s conclusion
+  reproduce**: §4.5(a)–(e) were attacked clause by clause and none yielded, and KMI §7.1(f)'s conclusion
   rule is preserved word for word. Step 10 nonetheless does not flip, on two **perimeter** findings in
   §4.5's own paragraph (a): **MA-17** (High, carrier) — the outcomes are named and the field they are
   read from is not, on the one verb §4 types by no protocol, §4.1 audits as *not an MCP call at all*
@@ -4498,7 +4498,7 @@ most important thing an owner citing this run must understand:
   expected** *distinctly from* **not reachable** and **not held, pending** — and **nothing carried
   it**: KMI §7 defines *the payloads, not the pipe* and mints no field for any of the three, §4 here
   typed `fetch` as *"a CAS GET by `asset` id"* with a grant and no response vocabulary, this spec
-  cited §7.1(f) nowhere, and §4.2f independently called a rate-limited refusal a *pending fetch*, so
+  cited KMI §7.1(f) nowhere, and §4.2f independently called a rate-limited refusal a *pending fetch*, so
   a fourth state shared (f)'s default word on the same verb. **MA-8's class of break, one plane
   over.** New **§4.5** carries the answers on the verb that delivers them, in the shape the
   2026-09-03 Step 10 re-attack constrained it to and which was **not optional**: the outcomes are
@@ -4510,8 +4510,8 @@ most important thing an owner citing this run must understand:
   [ADR-0014](../decisions/ADR-0014-federated-merge-merges-attributions.md)'s second decision read on
   this plane. **Absence reads *pending***: a response with no outcome, an unknown outcome, or no
   response at all is `not-held-pending`, and *not reachable* is deliberately **not a value** — it is
-  the absence of an answer, asserted by no one. §7.1(f)'s **conclusion rule is unchanged** and is
-  cited rather than restated; on disagreement §7.1(f) governs. §4.2f is **reconciled, not
+  the absence of an answer, asserted by no one. KMI §7.1(f)'s **conclusion rule is unchanged** and is
+  cited rather than restated; on disagreement KMI §7.1(f) governs. §4.2f is **reconciled, not
   contradicted**: its *pending fetch* is the consumer's **handling**, which `refused`,
   `not-held-pending` and silence all still compose onto under delta L, while a rate-limited refusal
   MUST now be answered `refused` and MUST NOT be answered `not-held-pending` — a busy holder is not

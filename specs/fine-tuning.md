@@ -814,7 +814,7 @@ set**." KFT operationalizes that sentence:
   protecting.
 - **An asset's class is on its envelope, and a silent envelope is `local-only` (FT-W, FT-X).** Every
   `dataset.media[]` entry, every `dataset.records[]` file and `resume.checkpoint` is a KMI asset, and its
-  §2 envelope is where its `egress` is stated. Where the provider has no envelope for one, or the envelope states no
+  envelope (KMI §2) is where its `egress` is stated. Where the provider has no envelope for one, or the envelope states no
   `egress`, the gate reads that asset as **`local-only`**. This is KMI §2's own reading (*absent is not
   `exportable`*) taken at admission, where it can still be reported, and not after placement, when KMI §7.1(e)
   would stop the bytes. For a checkpoint it also closes §3.4's gap: §5.4 has every publisher state the

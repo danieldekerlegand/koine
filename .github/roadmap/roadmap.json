@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T06:28:10+00:00",
+  "updated": "2026-12-25T06:36:27+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -1635,13 +1635,20 @@
           "blockers": 2,
           "majors": 4,
           "note": "First functional review, at 1af52be: some § links opened the wrong spec, a filter hid text that binds, a schema and the policy rules were shown in part, search missed tables; all corrected, and the checker now tests the first against the source"
+        },
+        {
+          "at": "2026-12-25T06:36:26+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Second functional review, at 708abfe: ten places in the specs wrote a bare § that meant another spec, and the checker did not test where § links go; both corrected"
         }
       ]
     },
     {
       "id": "spec-browser-wow",
       "title": "Spec site UI gauntlet until the judge is wowed",
-      "status": "in-progress",
+      "status": "review",
       "category": "feature",
       "source": "owner request 2026-12-23",
       "target": 9,
@@ -1674,6 +1681,45 @@
           "blockers": 0,
           "majors": 0,
           "note": "Fourth round at 1af52be, two blind judges: spec pages at 9 for both, lowest 8.0 for both; corrected"
+        },
+        {
+          "at": "2026-12-25T06:36:26+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fifth round at 708abfe, two blind judges: front and spec pages at 9 for both, lowest 8.0 for both; corrected, not judged again. The cap is reached"
+        }
+      ],
+      "shots": [
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/home-d-light.jpg",
+          "caption": "home-d-light",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/spec-d-light.jpg",
+          "caption": "spec-d-light",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/kcb-m-dark.jpg",
+          "caption": "kcb-m-dark",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/schema-d-dark.jpg",
+          "caption": "schema-d-dark",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/status-d-light.jpg",
+          "caption": "status-d-light",
+          "at": "2026-12-25T06:36:27+00:00"
+        },
+        {
+          "after": ".github/roadmap/shots/spec-browser-wow/docs-m-light.jpg",
+          "caption": "docs-m-light",
+          "at": "2026-12-25T06:36:27+00:00"
         }
       ]
     },

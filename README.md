@@ -9,7 +9,7 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**36 of 55 items done** — 2 todo · 3 in-progress · 7 review · 6 blocked · 1 parked · 36 done. *Updated 2026-12-25 06:28.*
+**36 of 55 items done** — 2 todo · 2 in-progress · 8 review · 6 blocked · 1 parked · 36 done. *Updated 2026-12-25 06:36.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="36 of 55 items done">
 
@@ -31,6 +31,26 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI
 | 3 | Folds to promotability | The spec edits each Candidate needs before a gate re-run | <img src=".github/roadmap/wave-3.svg" width="220" alt="10 of 16"> 10 / 16 |
 | 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="6 of 11"> 6 / 11 |
 | 5 | Spec browser | A generated static site, judged until wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 2"> 0 / 2 |
+
+### Before / after
+
+**`spec-browser-wow`** — docs-m-light
+
+| Before | After |
+|---|---|
+| — | <img src=".github/roadmap/shots/spec-browser-wow/docs-m-light.jpg" width="400" alt="after"> |
+
+**`spec-browser-wow`** — status-d-light
+
+| Before | After |
+|---|---|
+| — | <img src=".github/roadmap/shots/spec-browser-wow/status-d-light.jpg" width="400" alt="after"> |
+
+**`spec-browser-wow`** — schema-d-dark
+
+| Before | After |
+|---|---|
+| — | <img src=".github/roadmap/shots/spec-browser-wow/schema-d-dark.jpg" width="400" alt="after"> |
 
 <details><summary><b>Every item, by wave</b></summary>
 
@@ -89,8 +109,8 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI
 | 4 | `prune-proposal-branches` | Delete the five spent proposal/koine-* branches<br>*Operator said yes 2026-12-25. This session's GitHub access refuses the delete (403), so the operator deletes them. All five are fully merged into main, with no open PR. Tips: 01 bf1f054, 02 ab47e51, 03 26dc7cd, 07 0ca84fb, 08 5909ce9.* | blocked | fix | git branch -r |
 | 4 | `pack-signature-value` | A pack, job or invocation 'signed' with {key_id, alg} has no place for the signature itself | todo | fix | found by koine-main (KCB §5) |
 | 4 | `w3id-term-targets` | w3id sends ns/, relation/ and schemas/ IRIs to the repository root, not to the term; a second PR there could | todo | feature | found by koine-main |
-| 5 | `spec-browser` | Generated static spec site: specs, promotability dashboard, registry and scenario explorer<br>*Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.* · rounds 6 (target 9) | in-progress | feature | owner request 2026-12-23 |
-| 5 | `spec-browser-wow` | Spec site UI gauntlet until the judge is wowed · rounds 7 → 8 → 8 → 8 (target 9) | in-progress | feature | owner request 2026-12-23 |
+| 5 | `spec-browser` | Generated static spec site: specs, promotability dashboard, registry and scenario explorer<br>*Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.* · rounds 6 → 7 (target 9) | in-progress | feature | owner request 2026-12-23 |
+| 5 | `spec-browser-wow` | Spec site UI gauntlet until the judge is wowed · rounds 7 → 8 → 8 → 8 → 8 (target 9) | review | feature | owner request 2026-12-23 |
 
 </details>
 
