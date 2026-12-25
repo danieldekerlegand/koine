@@ -800,7 +800,7 @@ downstream on 2026-08-26. The sentence below was written expecting the opposite 
 and the reason is two open counts — not, on this walk's evidence or on the artefact gate's, a missing
 document.
 
-## Re-run — KFT 0.9.0 (2026-12-25): FT-X and FT-Y are gone, and count (ii) is one walk short
+## Re-run — KFT 0.9.0 (2026-12-25): FT-X and FT-Y are gone, and count (ii) closes
 
 Walked by hand, by a reader who had not written the text, against each version of KFT 0.9.0 as it was corrected in
 review. No runner was involved. The encoding of this scenario predates 0.9.0 and asserts none of it.
@@ -818,7 +818,9 @@ leg's record lists its checkpoints and is written before the event that announce
 checks `at_step` against that record.
 
 The fifth walk's finding is answered in §5.2: such a leg is refused `unsatisfiable-here` until its provider writes a figure.
-**Nobody has walked that sentence**, so the count is recorded as open on one confirming walk of Step 6 and nothing else.
+**The sixth walk closes.** It was a short one, by the same reader, over Steps 1 to 7 with new inputs: resuming from an older checkpoint than the last,
+a chain of three legs with a crash in the middle, a canceled sibling, a resumed warm start, and a grant sized for the remainder only,
+which is refused `over-budget`. The count closed on the fourth and sixth walks and never on two in a row.
 
 *Declared, not closed.* A caller that hides a leg is not found out by the provider, and a root leg that died before its first
 checkpoint is retried as a cold job with a ceiling of its own. In both cases only whoever issues the grants sees the total (§5.2, §7).

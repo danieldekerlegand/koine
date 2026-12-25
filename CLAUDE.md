@@ -1414,7 +1414,7 @@ vocabulary.
   `scenarios/` does.
 - `specs/fine-tuning.md` — KFT 0.9.0, **candidate** (**0.9.0**, 2026-12-25, minor, folds FT-W, FT-X, FT-Y and AU-1…AU-6:
   a silent envelope is `local-only`, a run's record lists its checkpoints, paired rows name their members; walked the
-  same day, counts (i) and (iii) close and (ii) owes one confirming walk. ratified 2026-07-23 on two pressure passes:
+  same day, all three counts close; the encodings predate it. ratified 2026-07-23 on two pressure passes:
   `scenarios/e2e-finetune.md` → FT-A…H, `scenarios/e2e-finetune-multimodal.md` → FT-I…L; a **third**
   pass, `scenarios/e2e-producer-exhaust-finetune.md`, then pressure-tested a *producing application's*
   training exhaust arriving via ADR-0008 and found the §4 **intake** incomplete — FT-M `dataset.records[]`

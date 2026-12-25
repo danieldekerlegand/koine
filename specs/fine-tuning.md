@@ -1521,10 +1521,9 @@ withdrawn or changed in meaning. The stressors exercised across the three passes
   §4.3's union reach both sides of a pair, and that a corpus with **no caption side** can say which
   source goes with which target. The first three hold; the last does not (**AU-1**).
 
-**Where the three counts stand at 0.9.0 (walked by hand, 2026-12-25).** Counts **(i)** and **(iii)** close: the
-producer-exhaust section, and the audio leg with a question-answering job beside its two. Count **(ii)**, the resumption
-leg, closed on its fourth walk and not on its fifth, over what to charge a crashed leg from before 0.9.0. §5.2
-now says, and one more walk of that leg's Step 6 is owed. FT-W, FT-X, FT-Y and AU-1 to AU-6 do not reproduce. Each scenario has a
+**Where the three counts stand at 0.9.0 (walked by hand, 2026-12-25).** All three close: **(i)** the
+producer-exhaust section, **(iii)** the audio leg with a question-answering job beside its two, and **(ii)** the resumption
+leg, on its fourth and sixth walks and not on its fifth, which asked what to charge a crashed leg from before 0.9.0 (§5.2). FT-W, FT-X, FT-Y and AU-1 to AU-6 do not reproduce. Each scenario has a
 section with its walks, those that failed included. No runner has executed any of this: the
 encodings predate 0.9.0 and must be extended downstream, which is its own condition ([`README.md`](README.md#the-ratification-gate)).
 The paragraphs below are the history of each count and are left as written.
@@ -1781,7 +1780,7 @@ re-ratification:
   §5.3: full weights have a row. **Minor**, because a job admitted before can now be refused: one bound for external
   compute whose assets state no `egress`. Such a job already stopped at KMI §7.1(e), later and less clearly. The
   vocabulary of §3.1 does not move. Local jobs can be refused too: one with an input whose license nobody stated, and a
-  paired one without rows. The schema asks a paired job for `media` and `records`. Walked against this text, counts (i) and (iii) close and (ii) does not yet (*Pressure test*). The id spellings 0.8.1 retired are still read until KFT 0.10.0.
+  paired one without rows. The schema asks a paired job for `media` and `records`. Walked against this text, all three counts close (*Pressure test*). The id spellings 0.8.1 retired are still read until KFT 0.10.0.
   *Corrected in review the same day, before publication,* after a first walk that closed no count: every fetched asset is
   compared on arrival and one with no policy is `local-only`; a base model's silence is read the same way, and its
   license must be stated; the ceiling is net of **every** leg under the root, with a leg that left no figure charged its
