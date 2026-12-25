@@ -545,7 +545,7 @@ id of the media it plays, in `metadata.koine.asset`:
 ```
 
 `Clip.2` holds its references in `media_references`, under names, with `active_media_reference_key` saying which one is played. `Clip.1` holds one, in
-`media_reference`. The two forms are not interchangeable: the pinned release refuses a `Clip.2` in the older form.
+`media_reference`. The key MUST be one that `media_references` has. The two forms are not interchangeable: the pinned release refuses a `Clip.2` in the older form.
 
 
 - The **id is authoritative; the `target_url` is advisory.** A consumer that can `fetch` by asset

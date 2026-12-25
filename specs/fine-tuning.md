@@ -359,9 +359,10 @@ admits and prices the job for it (§7). A provider MUST NOT refuse a job for lea
 `hyperparams.lora` block contradicts itself and is refused `invalid`.
 
 - The run's record MUST name what was run, pinned or picked, as **`adaptation`**: `full`, `lora` or `qlora`. It is written when the record is opened (§5.2),
-  before the work starts. It is `null` only where a conversion target chose and does not say (§3.3.2).
+  before the work starts. It is `null` only where a conversion target chose and has not said (§3.3.2), and is filled in if the target says so while the record is open.
 - A **continuation leg** has the adaptation of the leg it continues, whose checkpoint has that form. A `resume` job that pins another is refused `invalid`. Where the
-  earlier record names none, the provider reads it off the checkpoint.
+  earlier record names none, the earlier job's `method` says it where that pins one, and otherwise the checkpoint does. A pin that can be checked against neither
+  is refused `unsatisfiable-here`: an adapter's weights do not show whether its base was quantized.
 
 `modality` and `method` are **not** independent: a provider **MUST validate** the
 `modality × method` combination (and the base model's architecture) **at admission** and reject an
@@ -1079,9 +1080,13 @@ are the KMI relations in [`../registry/relations/media.tsv`](../registry/relatio
 A `full` run has no adapter and no merge step: its weights are complete as they leave the run, and every export is a
 variant of them. A run whose job leaves the adaptation open (§3.1) is recorded by what it produced.
 
-**One asset is one file (NORMATIVE).** A checkpoint, and each row above, is one run of bytes in one file of a registered type, because an `asset` id is the
-hash of one. A run that writes shards merges them into such a file before it publishes. A package of several blobs, such as an OCI artifact (§5.3.1), is a way
-to ship assets and is not itself an asset: its parts are.
+**One asset is one run of bytes (NORMATIVE).** A checkpoint, and each row above, is one file of a registered type, because an `asset` id is the
+hash of one run of bytes. A run that writes shards merges them into such a file before it publishes.
+
+Some artifacts **are** several files: a Core ML package is a directory, a large ONNX model keeps its weights beside the graph, and an adapter or a resumable
+checkpoint may need a settings or optimizer file next to its weights. Such an artifact is published as **one uncompressed tar** (POSIX ustar or pax) of those files, with paths relative to its
+root, and its `media_type` is the registered type with the parameter `archive=tar`: `application/vnd.koine.model+coreml; archive=tar`. Without the parameter the bytes are the file itself. A port lists the
+type without the parameter, and a consumer that cannot open the archive refuses the artifact and does not guess. A ModelKit (§5.3.1) is a way to ship assets and is not itself an asset: its parts are.
 
 Quantizations are `variant_of` (same model, different byte encoding) exactly as KMI models
 resolution variants of a video — so a host's GGUF/ONNX/CoreML/TFLite export surface
@@ -1443,7 +1448,7 @@ configuration, not a dedicated wiring program.
    ran is not portable across providers, which is what §1.1 claims of it. A caller that must have one engine picks a provider
    that runs it. Reopened by a job whose result is wrong, and not only different, on an engine that §3.1 admits.
 2. **Multi-node / distributed runs** — **closed 2026-12-25: nothing here depends on the number of machines.** A run is one `job` with one
-   `spent_units`, however many devices spent it. A checkpoint is one `asset` and one file, whatever shards it was written in (§5.3).
+   `spent_units`, however many devices spent it. A checkpoint is one `asset` and one run of bytes, whatever shards it was written in (§5.3).
 3. **Resumption & warm-start** — **resolved** (2026-08-26) by
    [`../scenarios/kft-resume-checkpoint.md`](../scenarios/kft-resume-checkpoint.md), the focused
    pressure leg this note's own *unless a pressure test forces it into the contract* clause was

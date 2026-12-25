@@ -221,6 +221,10 @@
   },
   "allOf": [
     {
+      "if": { "properties": { "method": { "const": "full" } }, "required": ["method"] },
+      "then": { "properties": { "hyperparams": { "not": { "required": ["lora"] } } } }
+    },
+    {
       "if": { "properties": { "method": { "const": "dpo" } }, "required": ["method"] },
       "then": { "properties": { "dataset": { "required": ["records"], "properties": { "records": { "minItems": 1 } } } } }
     },

@@ -107,7 +107,7 @@
       "type": "object",
       "description": "OTIO Clip. koine's one obligation on it (§4.2a): the media it plays is addressed by KINP asset id, so a media reference MUST be present and MUST carry that id. The legacy per-clip in_ms / out_ms / timeline_ms fields (§4.4) are rejected — their canonical form is source_range plus position in the track's ordered children.",
       "properties": {
-        "OTIO_SCHEMA": { "type": "string", "pattern": "^Clip\\.\\d+$" },
+        "OTIO_SCHEMA": { "type": "string", "pattern": "^Clip\\.[12]$" },
         "name": { "type": "string" },
         "source_range": { "anyOf": [{ "$ref": "#/$defs/timeRange" }, { "type": "null" }] },
         "media_reference": { "$ref": "#/$defs/mediaReference", "description": "Clip.1 only. Clip.2 replaced it with media_references." },

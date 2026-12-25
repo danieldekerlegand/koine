@@ -141,7 +141,7 @@ rules a static check cannot see, and a runner that reports `holds` is reporting 
 | KGP§7.1 | every `license` is an identifier the policy file lists under a class, and a `US-GOV-PD` record has the `source_url` that file's rules require |
 | KGP§7.2 | no record is `local-only`, unless `boundary` says otherwise (below) |
 | KFT§3 | the published schema; every id KFT §3 lists as a KINP id is of the kind it gives that field and is spelled as KINP §3.5 requires, so an escape for a character that needs none is a violation. What a dataset header carries in its own `provenance` is the emitter's and is not tested |
-| KFT§3.1 | `modality` and `method` are published tokens. A combination is violated only where KFT §3.1 names it as incompatible (`dpo` with `text-to-image`); the table's `method` column is what is typical, and the rest is each provider's admission check |
+| KFT§3.1 | `modality` and `method` are published tokens. A combination is violated only where KFT §3.1 names it as incompatible (`dpo` with `text-to-image`, or `full` with a `hyperparams.lora` block); the table's `method` column is what is typical, and the rest is each provider's admission check |
 
 For the other kinds a document shape is the published schema in [`../schemas/`](../schemas/) and nothing more.
 The schemas are JSON Schema draft 2020-12, pinned in
@@ -256,7 +256,8 @@ read by someone who was not there, and a log does not become a second store of m
 holds. A report leaves an authority domain only as a **reduced report**: every `local-only` record in it is cut to its id, and so is every asset envelope that is `local-only` or
 says nothing about egress (KMI §2). A gate-decision record that §9(j) keeps inside is taken out. The entry stays in its place in both cases, with
 `"withheld": true`, so that the positions `evidence` gives still hold. A reduced report is another document, with another hash, and names the whole one in
-**`reduced_from`**, as `sha256-` and the hex SHA-256 of its bytes. A report with nothing to withhold is not reduced.
+**`reduced_from`**, as `sha256-` and the hex SHA-256 of its bytes. Text of a withheld record that a `reason`, or the
+*where* of a `validate` result, quotes is cut with it. A report with nothing to withhold is not reduced.
 
 **What a runner owes (NORMATIVE).** It names in its own documentation the `kcs_version`s it implements, and implements each of them whole: every step,
 every §5 predicate and §5.1's evidence rule. It finds a document that declares another version `broken`. It adds a predicate only as a
@@ -305,7 +306,8 @@ content. Exact-content assertions remain valid only where exact content is itsel
 
 | Predicate | Clause |
 |---|---|
-| `no_sameas_across_worlds`, `based_on_exists`, `firewall_holds` | `KINP§4.3` |
+| `no_sameas_across_worlds` | `KINP§4.5` |
+| `based_on_exists`, `firewall_holds` | `KINP§4.3` |
 | `resolves_to` | `KINP§8` |
 | `claim_in_world` | `KINP§5` |
 | `claims_converge` | `KGP§3.3` |
@@ -316,7 +318,7 @@ content. Exact-content assertions remain valid only where exact content is itsel
 | `cost_within_ceiling` | `KCB§5` |
 | `tier_resolved` | `KCS§9` |
 | `dangling_ref_tolerated` | `KCB§4` |
-| `refused` | `KCB§4.7` |
+| `refused` | `KCB§4.5` for a `fetch` step, `KCB§4.7` for any other |
 | `conforms_to`, `violates` | the second operand |
 | `normalizes_to` | `KGP§3` |
 | `completes`, `always_completes` | `KCS§4` |

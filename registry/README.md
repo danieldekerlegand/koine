@@ -180,7 +180,7 @@ in-place edit — the same discipline as an immutable relation signature; KGP §
 to the core file here alongside `supersedes` / `retracts`. Model *weights/exports* are KMI **assets**
 and link with the `media:` relations above. No relation is coined only in prose or only in the media
 registry: the lineage predicates live in the relation TSVs, the media-type tokens in
-[`media-types.tsv`](media-types.tsv).
+[`media-types.tsv`](media-types.tsv). An artifact of several files is one tar, marked by the parameter `archive=tar` on its registered type (KFT §5.3).
 
 ## Deployment instance data lives elsewhere
 
