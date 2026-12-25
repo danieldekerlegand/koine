@@ -105,18 +105,17 @@ Read against the two axes, §3's `method` vocabulary decomposes like this:
 
 | `method` | objective axis | adaptation axis |
 |---|---|---|
-| `sft` | supervised | unpinned — full-weight unless a `hyperparams.lora` block narrows it |
+| `sft` | supervised | unpinned — the provider's choice unless a `hyperparams.lora` block narrows it (§3.1) |
 | `full` | supervised | full-weight, pinned |
 | `lora` | supervised | low-rank adapter |
 | `qlora` | supervised | low-rank adapter over a quantized base |
-| `dpo` | preference | unpinned |
+| `dpo` | preference | unpinned, as for `sft` |
 
 That decomposition is **informative and reading-only** — it renames no field and moves no
 admission outcome — and it exposes an honest gap the claim would otherwise paper over: one enum is
 carrying both axes, so `sft`/`full` overlap on the objective axis and the common real combination
 *preference objective + low-rank adaptation* (`dpo` + LoRA) is expressible only by the presence of
-a `hyperparams.lora` block rather than by the method token. §11.6 records that as an open question;
-closing it is an **additive optional field**, never a change to `method`'s value space or to FT-F.
+a `hyperparams.lora` block rather than by the method token. §3.1 says what a job that leaves the axis open gets.
 
 **2. Egress-gated placement (§4.2).** The class of the *data* decides where the *compute* may run:
 a corpus (or base) that is `local-only` under KGP §7.2 pins the run to local / in-tier compute, and a
@@ -353,6 +352,11 @@ with a published trigger** and ratified when that trigger fired; the reading, th
 and the rejected grains are in
 [`../docs/reference/generative-audio-modalities.md`](../docs/reference/generative-audio-modalities.md)
 §7 (informative).
+
+**What an unpinned axis means (NORMATIVE).** `method: sft` or `dpo` with a `hyperparams.lora` block is a low-rank run. Without the block the
+job leaves the adaptation to the provider, and that is a choice given away, not a mistake: the provider picks one its card
+admits, prices the job for it (§7), and MUST write what it picked in the run's record as **`adaptation`**, one of `full`, `lora` or `qlora`. A caller that
+cares pins it. A provider MUST NOT refuse a job for leaving it open.
 
 `modality` and `method` are **not** independent: a provider **MUST validate** the
 `modality × method` combination (and the base model's architecture) **at admission** and reject an
@@ -990,6 +994,7 @@ derives from this base?"):
                "orchestrator:asset:blake3-w0…"],    // the weight asset(s), §5.3
   "checkpoints": [                                  // every checkpoint published, in order (FT-Y)
     { "asset": "orchestrator:asset:blake3-ck12…", "step": 4000, "spent_units": 812000 } ],
+  "adaptation": "qlora",                            // what was run, pinned or picked (§3.1)
   "seed": 42, "config_hash": "sha256-cfg…",         // reproducibility anchor lives on the RUN (FT-C)
   "policy": [ { "asserter": "provider:agent:trainer", "license": "CC-BY-4.0",  "egress": "exportable" },
               { "asserter": "provider:agent:trainer", "license": "Apache-2.0", "egress": "exportable" } ], // §5.4
@@ -1425,11 +1430,12 @@ configuration, not a dedicated wiring program.
 
 ## 11. Open questions
 
-1. **Adapter selection policy** — does the provider pick the engine (LLaMA-Factory vs Unsloth vs
-   diffusers) purely from `modality`+`method`, or does the job manifest allow a hint? Keep it
-   producer-internal (§9) unless a pressure test forces it into the contract.
-2. **Multi-node / distributed runs** — cost metering and checkpoint lineage (§5.3/§6) across GPUs;
-   likely a producer concern, but the `cost` unit and checkpoint-asset shape must not preclude it.
+1. **Adapter selection policy** — **closed 2026-12-25: there is no hint.** The provider picks the engine, and a job that depends on which one
+   ran is not portable across providers, which is what §1.1 claims of it. A caller that must have one engine picks a provider
+   that runs it. Reopened by a job whose result is wrong, and not only different, on an engine that §3.1 admits.
+2. **Multi-node / distributed runs** — **closed 2026-12-25: nothing here depends on the number of machines.** A run is one `job` with one
+   `spent_units`, however many devices spent it. A checkpoint is one `asset`: a provider that writes shards publishes them as one
+   file or package (§5.3.1), because `resume` names one id.
 3. **Resumption & warm-start** — **resolved** (2026-08-26) by
    [`../scenarios/kft-resume-checkpoint.md`](../scenarios/kft-resume-checkpoint.md), the focused
    pressure leg this note's own *unless a pressure test forces it into the contract* clause was
@@ -1442,8 +1448,9 @@ configuration, not a dedicated wiring program.
    **§5.2** makes a continuation leg a new activity linked by `continues`, **§5.4** binds a mid-run
    checkpoint's class at publication, **§6** fixes the leg's stream and the curve-join rule, and **§7**
    estimates the remainder against a chain-cumulative ceiling. FT-R…FT-V.
-4. **Eval-as-reward coupling** — how tightly `method: dpo` binds to a KCS scenario as its reward
-   (§6.1); whether reward scenarios need a distinct KCS profile.
+4. **Eval-as-reward coupling** — **closed 2026-12-25: they are not coupled.** `method: dpo` learns from the preference rows in
+   `dataset` (§4.1). `eval[]` judges the model that comes out (§6.1). A KCS result is pass or fail over a whole run and is no reward for a row.
+   Rows made from scenario results are data like any other, with a source, a license and an egress.
 5. **Capability versioning** — **resolved** (2026-08-13), and resolved once for the whole fabric
    rather than twice: KCB's open question 2 is now normative
    [`capability-bus.md`](capability-bus.md) §7 per
@@ -1460,16 +1467,9 @@ configuration, not a dedicated wiring program.
    versions (`kft_version`, `kcb_version`), the **manifest-shape** version (the KCB §2 extension
    URI), and the **capability** version. Informative here — this section states no clause of its
    own, and §§2–8 are unchanged by the resolution.
-6. **One enum, two axes** — §1.1's taxonomy claim is KFT's, and §1.1's own decomposition table shows
-   `method` carrying **both** axes in a single token: `sft` and `full` overlap on the objective axis,
-   and *preference objective + low-rank adaptation* (`dpo` + LoRA — a common real configuration) is
-   expressible only by the presence of a `hyperparams.lora` block rather than by the method token.
-   Every target in §3.3's matrix separates the two (Axolotl `rl:` + `adapter:`, LLaMA-Factory `stage:`
-   + `finetuning_type:`, TRL trainer-class + `LoraConfig`), so the conversion is where the conflation
-   bites first. The fix is an **additive optional** `objective` field with `method` retained and
-   unchanged in value space — never a redefinition of `method`, which would move FT-F's admission
-   check and break every 0.4.0 manifest. Deferred to a pressure pass rather than guessed at: the
-   question is whether an unpinned axis should be a provider default or an admission refusal.
+6. **One enum, two axes** — **closed 2026-12-25 by §3.1's *What an unpinned axis means*.** `method` carries both the objective and the
+   adaptation, and `sft` and `dpo` leave the second open. A second field was not needed: the manifest says low-rank by a
+   `hyperparams.lora` block, and says nothing otherwise, and the run's record says what was done.
 
 ---
 
@@ -1794,7 +1794,11 @@ re-ratification:
   inherits from the checkpoint too; packs are counted by their assertions; text-only and preference rows have keys; `records[]` is REQUIRED for the three modalities whose
   corpus is asset → text; and no descriptor can supply key names.
 
-  *Editorial, 2026-12-25:* the KMI pin reads 0.4.x. KMI 0.4.0 removes a timeline format KFT never cited, so nothing here moves with it.
+  *Added 2026-12-25, still before publication:* §3.1 says what a job that leaves its adaptation open gets, and the run's record names what was
+  run (`adaptation`). With that, §11 has no open question: there is no engine hint, a run is one job on any number of machines, and
+  a KCS result is not a reward.
+
+  *Editorial, the same day:* the KMI pin reads 0.4.x. KMI 0.4.0 removes a timeline format KFT never cited, so nothing here moves with it.
 
 - **0.8.1** (2026-12-24) — **Id kinds and dependency pins.** §3 fixes how a job names a model (`…:ent:…`), a
   provider (`…:agent:…`), a pack (the bare `pack_id`) and an evaluation scenario (`kcs:<name>`), because the

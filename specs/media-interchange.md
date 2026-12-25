@@ -495,6 +495,9 @@ the media-map obligation in §4.3.
   MUST emit versions from the OTIO **core** schema family. A consumer that meets a schema version
   it does not know SHOULD apply OTIO's own schema upgrade/downgrade path rather than rejecting the
   document; version negotiation is OTIO's mechanism, not KMI's.
+- **Which versions (NORMATIVE).** A producer MUST emit versions that the pinned OTIO release (below) can read. A consumer MUST accept every
+  version that release can read. A consumer that meets a newer one it cannot bring down MUST refuse the document and name the
+  schema and version. It MUST NOT skip the item: a timeline with a clip missing is a different edit.
 - **KMI adds no classes to OTIO's schema.** Everything koine contributes rides OTIO's own
   extension point — namespaced `metadata` dicts, under the `koine` key (§4.2). A stock OTIO reader
   opens a koine timeline unchanged; a koine consumer additionally resolves ids, lineage, and
@@ -509,9 +512,8 @@ due 2026-04-10 and is ~4 months overdue, with about a third of its issues open),
 against each other** (OTIO issue **#1985**). Neither reverses the adoption — see the 2026-08-13
 amendment log in [ADR-0005](../decisions/ADR-0005-otio-canonical-timeline.md) — and the second is
 the concrete, cited case for §4.2's **asset-id envelope** and §4.3's **media map**: a KINP asset id
-is an identity where `target_url` is only a location. Which OTIO **core schema versions** a
-conformant timeline may declare remains open (§9.1); this note pins the revision KMI was written
-against, not a conformance range.
+is an identity where `target_url` is only a location. The pin also fixes which core schema versions a conformant
+timeline may declare: those that release reads. Moving the pin moves them, and is a change to this spec.
 
 ### 4.2 koine's additive layer over OTIO
 
@@ -687,6 +689,11 @@ and entity-plane port types are owned by KGP / KINP.
   "outputs": [ { "plane": "media", "media_types": ["audio/wav"], "constraints": { "tts": true } } ] }
 ```
 
+- **`constraints` is a description, not a matching key (NORMATIVE).** It is an object. A key with the name of a `probe` stream field (§2:
+  `codec`, `width`, `sample_rate`) has that field's meaning and gives the value the port takes or produces, and the same name after `max_` gives
+  its upper limit. Any other key is the provider's own. Constraints never decide whether one port feeds another (KCB §3.2). A
+  caller reads them on the entries a query returns and chooses, and a caller that does not know a key cannot assume it is met. A query whose `port` names
+  `constraints` asks for exactly that object.
 - Because ports span planes (KCB §2.1), a transform may consume **knowledge** and produce
   **media** — e.g. `mood(knowledge) → score(audio)`, or `analysis: media → knowledge` (§5).
   Media-profile-only typing (this spec's 0.1.0 draft) could not express those; **delta F** fixed
@@ -1199,13 +1206,10 @@ by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
 
 ## 9. Open questions
 
-1. **OTIO schema-version pinning** — which OTIO core schema versions a conformant timeline may
-   declare, and how strictly §4.1's "apply OTIO's upgrade/downgrade path" binds a consumer that
-   meets an unknown version. (The *expressiveness ceiling* this question used to ask about the
-   bespoke EDL — nested sequences, keyframed effects, color grades — is closed by adoption:
-   they are in the adopted model. ADR-0005.)
-2. **Profile vocabulary granularity** — how fine constraints get (e.g. "H.264 High@L4.1")
-   before path-finding becomes brittle; likely a coarse core + optional constraints.
+1. **OTIO schema-version pinning** — **closed in 0.4.0** by §4.1: the versions the pinned release reads, and a document with a newer
+   one is refused by name.
+2. **Profile vocabulary granularity** — **closed in 0.4.0** by §6: `constraints` describes a port and never decides a path, so a
+   fine one cannot make path-finding brittle.
 3. **CAS operational model** — **resolved in 0.3.4** by §7.1. It mirrored KINP §11 decision 1 and
    KCB's registry-federation question, and all three are decided together by
    [ADR-0012](../decisions/ADR-0012-federated-authority-roles.md): a single shared store stays
@@ -1295,6 +1299,9 @@ Neither closes a count, and one carries a caveat an owner must read before citin
 
   **A perceptual match names its matcher** (§3, closing §9 question 4): `prov.method` is REQUIRED on `media:perceptual_match` and holds the
   matcher's CURIE. It is outside the claim hash, so no claim id moves.
+
+  **§9 has no open question left.** §4.1 says which OTIO schema versions a timeline may declare (question 1), and §6 what a port's
+  `constraints` mean (question 2).
 
 - **0.3.9** (2026-12-25) — **What travels with a replicated copy (MA-19, MA-20).** §7.1(d) let the
   `license`/`egress` pair accompany the bytes and named no form for it, and it sent the *evaluated* pair, which

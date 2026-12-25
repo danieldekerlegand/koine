@@ -219,14 +219,36 @@ guard checks its examples and is not one.
    | `document` | `sha256-` and the hex SHA-256 of the scenario document's bytes as the runner read them |
    | `kcs_version` | the version of this spec whose rules the runner applied |
    | `specs` | an object from each other spec whose clauses the runner judged by (`KINP`, `KGP`, `KMI`, `KCB`, `KFT`) to a sorted array of the versions it used. Two packs of two versions give `KGP` two entries |
+   | `extensions` | an array of the names of the declared extension predicates the document used, sorted; `[]` for none |
    | `data` | an object from the path in this repository of each policy and registry file the runner read (`policy/license-classes.json`, `registry/relations.tsv`) to `sha256-` and the hex SHA-256 of the bytes it read |
-   | `participants` | one entry for each in the document: `identity` as written there, `standin` as a boolean, and `protocols`, an array of `{name, version}` with one entry for each protocol spoken with it, sorted by name. For a stand-in it is `[]` |
+   | `participants` | one entry for each in the document: `identity` as written there, `standin` as a boolean, and `protocols`, an array of `{name, version}` with one entry for each protocol spoken with it, sorted by name: `mcp`, `a2a`, or `http` for a plain exchange such as a `fetch`. It is `[]` where nothing was spoken, as with a stand-in or one never reached |
    | `resolved` | one entry for each `invoke` and `subscribe` step that ran: `step`, and `capability`, the `{name, version}` the call resolved to (KCB §4.4c), whether it then went ahead or was refused. `"none"` where the call was refused before a version was resolved, or names no capability |
    | `started_at`, `ended_at` | instants in KGP §3.2's fixed form |
 
    A value the runner could not learn is `null`, never left out and never guessed. A provider names the version it ran only in some cases (KCB §4.4c), so
-   `null` is common in `resolved`. A `broken` report has `document` and `kcs_version` and no other pin. Pins let a reader **compare** two runs, and say why they differ. They do not let anyone
+   `{"name": "compose", "version": null}` is common in `resolved`: a part that is known is written. A `broken` report has `document` and `kcs_version` and no other pin.
+
+   Each `assert` step has **one entry**: `step`, its id; `that`, as written; `result`, `pass` or `fail`; `reason`, where it failed; `clause`, the
+   clause the predicate tests; and `evidence`, the positions in the log of the entries that decided it. `clause` is the predicate's own second operand for
+   `conforms_to` and `violates`, `KGP§3` for `normalizes_to`, and for any other predicate the spec its group in §5 names, such as `KCB`, or `KCS` for
+   the last two groups. For an extension it is what its author declared, or `null`. A total such as *15 of 16 passed* may stand
+   beside the entries and never in their place.
+
+   Pins let a reader **compare** two runs, and say why they differ. They do not let anyone
    **reproduce** one: participants are live and model output varies (§7 question 2). "Replayable" is said of the document, not of the run.
+
+The console is a *participant/observer*: it may inject requests and read streams, but inter-
+service traffic still flows peer-to-peer (ADR-0001). Idempotent replay is free — content-
+addressed claim/asset ids make redelivery safe (KGP §6, KCB §4).
+
+**What the log keeps (NORMATIVE).** Every request, answer, refusal and frame, whole, with each claim, link and envelope in it. The
+bytes of an asset are left out: the entry has the `asset` id, the length, and whether the bytes matched the id. So a report's evidence can be
+read by someone who was not there, and a log does not become a second store of media. Credentials MUST NOT be logged. The log keeps the `egress` of what it
+holds: a report leaves an authority domain only with the `local-only` records in it reduced to their ids, and says that it did so.
+
+**What a runner owes (NORMATIVE).** It names in its own documentation the `kcs_version`s it implements, and implements each of them whole: every step,
+every §5 predicate and §5.1's evidence rule. It finds a document that declares another version `broken`. It adds a predicate only as a
+declared extension, under a name §5 does not have.
 
 > **Why the revision each participant speaks is a pin (INFORMATIVE).** Step 1 above opens the *same
 > direct MCP/A2A links production uses*, and MCP's wire is not one wire: the revision KCB pins made the core
@@ -235,7 +257,7 @@ guard checks its examples and is not one.
 > and [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md) for the version of record.
 > The consequence for a scenario is evidentiary: a green run proves the protocols **as spoken on the
 > run**, so a report that does not say which revision each participant spoke cannot be read as
-> evidence for the other. That is what the `protocol` pin of step 4 is for. It adds nothing to the scenario document: the revision is a
+> evidence for the other. That is what the `protocols` pin of step 4 is for. It adds nothing to the scenario document: the revision is a
 > property of the connection the console already opens.
 
 ## 5. Cross-plane assertion vocabulary
@@ -476,7 +498,9 @@ Encoding them is a downstream conformance-console tasklist (see `../tasks/chief/
 
 ## 7. Open questions
 
-1. **Assertion extensibility** — a fixed vocabulary (§5) vs. a small predicate DSL over the
+1. **Assertion extensibility** — **closed 2026-12-25** by §4's *What a runner owes*: a fixed core, declared extensions, and a duty on the
+   runner to implement a version whole or refuse it. There is no predicate language; one is reopened by a predicate that a declared
+   extension cannot express. *What follows is the question's history.* A fixed vocabulary (§5) vs. a small predicate DSL over the
    observation log. Leaning: fixed core + an escape hatch.
    *Evidence from downstream use, 2026-08-24.* The escape hatch was used exactly as this question
    imagines it, twice, by different authors of different scenarios:
@@ -528,7 +552,7 @@ Encoding them is a downstream conformance-console tasklist (see `../tasks/chief/
    **unowned** as of that date.
    *Supplied 2026-12-25, in 0.5.0.* §5.2 gives the predicate a list of invariants, each defined by the clause that
    owns it. Both routes the finding offered are taken at once: the scenario declares, and the plane defines.
-3. **Recording fidelity** — how much stream payload the observation log retains vs. references by
+3. **Recording fidelity** — **closed 2026-12-25** by §4's *What the log keeps* and its one entry for each assertion. *The question, and its history:* how much stream payload the observation log retains vs. references by
    id (ties to KMI byte transport).
    *Evidence from downstream use, 2026-08-24.* Finding **DR-2** records that the committed run
    artifact carries a **per-scenario aggregate** — id, verdict, live/stand-in slot counts — and not
@@ -830,7 +854,7 @@ organization can read later. A participant that runs a gate MAY record the decis
 | `decided_by` | REQUIRED | the KINP id of the participant that ran it | not usable as evidence |
 | `outcome` | REQUIRED | `admitted` or `refused` | `unknown`, as is any other token |
 | `at` | REQUIRED | an instant in KGP §3.2's fixed form | unstated |
-| `inputs` | REQUIRED | an array with one entry for each thing the gate read: `what`, one of `record`, `asset`, `pack`, `model`, `grant`, `capability` or `other`; `id`, its KINP id or `pack_id`, or `null` for a thing that has none, as a grant has not; and `read`, an object from field name to **an array of the distinct values** read in that field, `[]` where the field was absent. Several records of one claim are one entry, and so is an asset with several attributed policy pairs, whose field is `policy` and whose values are the pairs (KMI §7.1(d)) | unstated; never *read nothing* |
+| `inputs` | REQUIRED | an array with one entry for each thing the gate read: `what`, one of `record`, `asset`, `pack`, `model`, `grant`, `capability` or `other`; `id`, its KINP id or `pack_id`, or `null` for a thing that has none, as a grant has not; and `read`, an object from field name to **an array of the distinct values** read in that field, with `null` among them where a source lacked it. Several records of one claim are one entry, and so is an asset with several attributed policy pairs, whose field is `policy` and whose values are the pairs (KMI §7.1(d)) | unstated; never *read nothing* |
 | `policy` | REQUIRED where the gate reads a policy file | an array of `{ name, version, allowed }`, one for each file read: its name in [`../policy/`](../policy/), its `policyVersion`, and the classes or tiers the gate would admit | unstated |
 | `reason` | OPTIONAL | on `refused`, the refusal exactly as the caller got it: KCB §4.7's object, KCB §4.5(a)'s outcome and gate for a `fetch`, or KFT §8.1's grade | unstated |
 | `activity` | OPTIONAL | the KINP `activity` id of the run the decision was for (KFT §5.2) | not tied to a run |
@@ -838,7 +862,7 @@ organization can read later. A participant that runs a gate MAY record the decis
 
 - **Emission is optional**, on (a)'s ground, and an absent record asserts nothing: not that the gate ran, and not that it did not.
 - **It is its author's account** ((g)). It shows what a participant says it read and decided, and can be checked against the inputs, which
-  are named by id. It does not prove that nothing else went through.
+  are named by id where they have one. It does not prove that nothing else went through.
 - **It carries ids and policy fields, never content.** An input that may not leave the domain is not disclosed by a record that does. Where
   even the id may not leave, the record stays too.
 - **No predicate of §5 reads it.** `refused(step)` is decided as §5.1 says. In a run's log a record of this kind is supporting evidence only.
@@ -854,7 +878,7 @@ stable-invariant rule, §5/§7.2) in response to Attempt 3's generated-output br
 remain in force: **M** (step `id` + `${id.path}` bindings, §2.1/§3), **O** (`expect: ok|reject` +
 `refused`, §3/§5), **N** (`standin` participants, §2), **P** (`timeout_ms`, §2/§3/§4). **Candidate**:
 the re-validation is walked and **clean at 0.5.0** (2026-12-25, fifth walk), and what is left is the encoding, downstream. §7.1
-assertion extensibility and §7.3 recording fidelity remain open.
+assertion extensibility and §7.3 recording fidelity were closed later that day (§4), and that text is walked separately.
 
 **The re-validation at 0.5.0.** Delta **R** does not reproduce, and §5.1 is exercised by a leg written for it (Attempt 5), which puts a record
 and an observation in disagreement on purpose. Four walks before the clean one each found something two runners
@@ -991,7 +1015,8 @@ disagreement on purpose, and compare two generated outputs under named invariant
   `broken`, found before anything runs; asserts are evaluated once, at the end, against the whole log; and §2 gains
   the optional `settle_ms`.
   *Added 2026-12-25, still before publication:* a report carries the run's **pins** (§4, **GOV-3**), and §9(j) gives a gate decision an
-  optional record (**GOV-2**). The first is a new duty on a runner; the second binds only who emits one.
+  optional record (**GOV-2**). The first is a new duty on a runner; the second binds only who emits one. §4 also says what a log keeps, what
+  an assertion's entry in the report holds and what a runner owes, which closes §7 questions 1 and 3.
 
 - **0.4.0** (2026-09-12) — **Candidate.** Added **§9, the exchange record**, and **§5.1, the
   evidence-precedence rule** — two halves of one fold, published together because the first is

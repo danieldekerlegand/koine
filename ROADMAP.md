@@ -371,7 +371,7 @@ Each spec's own §"Open questions" — folded **on the next pressure break**, no
 note says "unless a pressure test forces it into the contract"). Grouped by spec; each is a koine
 §-edit gated by a new scenario leg. *(2026-09-11: each row's leg ran and folded exactly what it
 forced — KMI §9.5, KCS §7.2, KFT §11.3, KCB §8.1 — so KMI §9's other questions, KCS §7.1/§7.3 and
-KFT §11.1/§11.2/§11.4/§11.6 remain open in the specs, reactive, which is this phase's rule working.)*
+KFT §11.1/§11.2/§11.4/§11.6 remained open then. All of them were answered on 2026-12-25, in the sections themselves.)*
 
 | Status | Milestone | Tasklist |
 |---|---|---|
