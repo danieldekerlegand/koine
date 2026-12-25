@@ -59,7 +59,15 @@ const TIERS = ['grounding-only', 'horn-safe', 'full-prolog'];
  */
 const ARG_TYPES = ['id', 'string', 'integer', 'decimal', 'boolean', 'datetime'];
 /** SKOS mapping properties: how near an outside property is (registry/equivalents.tsv). */
-const MATCHES = ['exactMatch', 'closeMatch', 'broadMatch', 'narrowMatch', 'relatedMatch'];
+// `exactMatch` is left out on purpose: registry/README.md says why no row has it.
+const MATCHES = ['closeMatch', 'broadMatch', 'narrowMatch', 'relatedMatch'];
+const EQUIVALENT_NAMESPACES = [
+  'http://www.w3.org/ns/prov#',
+  'http://purl.org/dc/terms/',
+  'http://www.w3.org/2004/02/skos/core#',
+  'http://www.w3.org/2002/07/owl#',
+  'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
+];
 const NAME = /^[a-z][a-z0-9_]*$/;
 const QUALIFIED = /^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$/;
 /** Columns that may be empty; every other column of a kind is required. */
@@ -288,7 +296,9 @@ for (const row of parsed.get(join(DIR, 'entity-types.tsv'))?.rows ?? []) {
 
 for (const row of parsed.get(join(DIR, 'equivalents.tsv'))?.rows ?? []) {
   if (!relations.has(row.relation)) errors.push(`${row.$at}: relation "${row.relation}" is in no relation file`);
-  if (!/^https?:\/\/[^\s]+[#/][A-Za-z]+$/.test(row.property)) errors.push(`${row.$at}: property "${row.property}" is not a full property IRI`);
+  if (!EQUIVALENT_NAMESPACES.some((ns) => row.property.startsWith(ns) && /^[A-Za-z]+$/.test(row.property.slice(ns.length)))) {
+    errors.push(`${row.$at}: property "${row.property}" is not a full IRI in a namespace registry/README.md names`);
+  }
   if (!MATCHES.includes(row.match)) errors.push(`${row.$at}: match "${row.match}" is not one of ${MATCHES.join(' | ')}`);
 }
 

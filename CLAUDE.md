@@ -162,7 +162,7 @@ vocabulary.
   schema twin and golden fixture moved with KFT and `finetune-job.schema.json`'s `kinpId` **pattern
   deliberately not tightened** to §3.1's charset (a KINP id may be world-scoped, so the third group
   must stay permissive; enforcing the full grammar is a KINP-side artifact, not opened here).
-- `specs/grounding-pack.md` — KGP 0.8.1, **candidate** (ratified 2026-08-28 at 0.5.2; demoted again 2026-09-12 by the `arg_types` fold near the end of this bullet; 0.6.1, 0.7.0 — the licence-class fold — and 0.8.0 — the claim-identity fold, with 0.8.1 — close this bullet). Knowledge data plane; normative §3
+- `specs/grounding-pack.md` — KGP 0.8.2, **candidate** (0.8.2, 2026-12-25: a link between two claims takes the world of argument 2; ratified 2026-08-28 at 0.5.2; demoted again 2026-09-12 by the `arg_types` fold near the end of this bullet; 0.6.1, 0.7.0 — the licence-class fold — and 0.8.0 — the claim-identity fold, with 0.8.1 — close this bullet). Knowledge data plane; normative §3
   normalization (KINP delta B); §9 decisions closed. Per ADR-0006 the bespoke canonical is
   **retained** (TSV canonical, §3 the identity mechanism, §3.3 convergence untouched); §3.4 states
   the requirements RDF-star / PROV / JSON-LD do not meet natively plus the re-open test, and §4.1
@@ -1058,7 +1058,7 @@ vocabulary.
   added (RFC 9651). **A seventh count opens** — (vii), a hostile walk of §4.6, **unowned**, residual
   declared in advance (no echo, so a caller cannot tell a key read from a key ignored); no scenario file
   added (set-equality downstream), so where the walk lives is the owner's call.
-- `specs/media-interchange.md` — KMI 0.4.0, **candidate** (**0.4.0**, 2026-12-25: the bespoke
+- `specs/media-interchange.md` — KMI 0.4.1, **candidate** (0.4.1, 2026-12-25: a holder whose policy set was lost sends none on, §7.1(d); **0.4.0**, 2026-12-25: the bespoke
   `edl+json` is removed, §4.4, as declared, and a perceptual match names its matcher, §3. The golden timeline, which OTIO v0.18.1 refused, was corrected and loaded. §9 has no open question. **0.3.9**, 2026-12-25: §7.1(d) sends the **set** of
   attributed `license`/`egress` pairs, never the ranked result, which folds MA-19 and MA-20; both hand-walked counts close, and the encoding is what is left). Media data plane; asset envelope +
   probe, asset-lineage graph (KINP delta E), analysis→KGP bridge, transforms typed by KCB ports;
@@ -1713,10 +1713,10 @@ vocabulary.
   defined once in the document it bites; **DR-7, DR-8 and DR-11…DR-14 are CLOSED**, and a sentence in
   the bullets above that holds one of them open is dated before 2026-09-12 and reads as of its date.
   Four rules a reader needs: (1) **`green` is not a gate verdict** — it means every encoded step and
-  assertion passed, and four scenarios are green over open deltas today (`kcs:live-schema-mutation`
+  assertion passed, and four scenarios are green over deltas that no assertion covers, all folded by 2026-12-25 (`kcs:live-schema-mutation`
   over V-12…V-16, `kcs:multi-authority` over MA-14…MA-20, `kcs:resume-checkpoint` over FT-X/FT-Y,
   `kcs:audio-modalities` over AU-1…AU-6), because an encoding deliberately does not assert an unfolded
-  delta; (2) a green encoding is evidence only for what it **encodes**, and three clauses no assertion
+  delta and nobody has extended these since; (2) a green encoding is evidence only for what it **encodes**, and three clauses no assertion
   reaches are recorded (DR-3 KGP §4.1 round-trip, DR-4 KMI M-1, DR-5 KFT §3.3/§8.1); (3) every scenario
   has an encoding, and the artefact objections left are **DR-4** and 0.3.8's rule for KMI, the **KGP**
   `kcs:worlds-to-fabric` extension for 0.6.0 onward, and KCB's folds after 0.4.7/0.4.8 on §4.2/§4.3

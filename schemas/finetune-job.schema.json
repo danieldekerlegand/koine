@@ -163,7 +163,6 @@
       "properties": {
         "dpo": {
           "type": "object",
-          "properties": { "beta": { "type": "number", "exclusiveMinimum": 0 } },
           "additionalProperties": true
         }
       },
@@ -234,6 +233,10 @@
     {
       "if": { "properties": { "method": { "const": "dpo" } }, "required": ["method"] },
       "then": { "properties": { "dataset": { "required": ["records"], "properties": { "records": { "minItems": 1 } } } } }
+    },
+    {
+      "if": { "properties": { "method": { "const": "dpo" }, "kft_version": { "not": { "pattern": "^0\\.([0-8]\\.|9\\.0$)" } } }, "required": ["method"] },
+      "then": { "properties": { "hyperparams": { "properties": { "dpo": { "properties": { "beta": { "type": "number", "exclusiveMinimum": 0 } } } } } } }
     },
     {
       "if": {

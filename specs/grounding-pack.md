@@ -1,6 +1,6 @@
 # Koine Grounding-Pack Protocol (KGP)
 
-**Spec version:** 0.8.1
+**Spec version:** 0.8.2
 **Status:** candidate
 **Last updated:** 2026-12-24
 **Applies to:** knowledge authorities (producer/authority), knowledge producers and consumers,
@@ -232,8 +232,8 @@ carries: the same hash, with the namespace of the participant that asserted it i
   withdrawing it leaves another participant's assertion of the same claim standing.
 - Argument 1 of `retracts`, the registry's `retraction`, is the `activity` CURIE of the run that
   withdraws the claim. It is never the record's own `claim` id, which cannot contain itself.
-- Where an argument is a claim, the record's `world` is **that claim's world** (for `supersedes`, which
-  takes two, the world of argument 2, the superseded claim), so two participants
+- Where an argument is a claim, the record's `world` is **that claim's world**, and where both are, it is the world of
+  argument 2 as hashed (for `supersedes`, the superseded claim). This holds for every relation, an equivalence link between claims included, so two participants
   withdrawing one assertion do not disagree about where the withdrawal holds.
 - An **equivalence link** (`same_as`, `exact_match`, `based_on`, `world_aligns_with`) says which ids denote
   one thing, which is not a fact inside some world its asserter may pick. Its `world` is therefore fixed by its
@@ -302,8 +302,7 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
      argument position; the bullets above are exhaustive there. (The form remains available where
      a literal appears outside `HASH_INPUT` — a projection annotation, §4.1 — and carries no
      claim identity.)
-6. **No insignificant whitespace** anywhere in `HASH_INPUT`; the separators above are the
-   only permitted spacing.
+6. **No insignificant whitespace** anywhere in `HASH_INPUT`, and none around a separator.
 7. **Hash** — SHA-256 (pinned in the same table), lowercase hex, `sha256-` prefix. (Assets may use `blake3-` for large
    bytes per KINP §6; claims are small — SHA-256 is mandated for interoperability.)
 
@@ -838,15 +837,15 @@ with defaults written out and date/times and claim arguments in canonical form.
 **Non-canonical TSV is rejected, not repaired.** A pack in this encoding declaring `kgp_version` 0.8.0 or later is
 malformed, and a reader MUST reject it with a report, where TSV rows are out of order or repeated,
 where a symmetric pair is not in sorted order (§2.2), where a relation sits in the wrong one of
-`assertions` and `links` (§2), or where any header, cell, escape or `manifest.json` byte is not the one
+`assertions` and `links` (§2), where a row has a provenance cell and no `source`, or where any header, cell, escape or `manifest.json` byte is not the one
 this section fixes: a confidence of `1.0`, an empty `egress`, a decomposed string argument, a JSON cell
 that is not RFC 8785 output.
 
 **A JSON pack is converted, not rejected,** where it differs from the canonical form only in how a value
 is spelled: a date/time (`2026-07-17T12:00:00Z`), a string argument not in NFC, a number (`1.0`), an
-omitted default, or the order or repetition of records. It is malformed, and a reader MUST reject it with
-a report, where a symmetric pair is not in sorted order, where a relation sits in the wrong list, or where
-a value has no canonical form at all. The `pack_id` of a TSV pack is therefore recomputed over the bytes as
+omitted default, a `valid_time` with a side missing or with both `null` (no `valid_time`), or the order or repetition of records. It is malformed, and a reader MUST reject it with
+a report, where a symmetric pair is not in sorted order, where a relation sits in the wrong list, where
+a `provenance.confidence` is not the record's `confidence` (§2.2), or where a value has no canonical form at all. The `pack_id` of a TSV pack is therefore recomputed over the bytes as
 received; that of a JSON pack over its conversion, whose rows the converter sorts.
 
 **Verification.** A reader of either encoding MUST re-derive each record's `claim` id from `world`,
@@ -1082,7 +1081,7 @@ what this object records instead of discarding.
 
 Some knowledge must **never cross a project boundary at all**, independent of licence,
 confidence, or dialect. KGP models this as an **egress class** carried on **records** (§2.2), and
-nowhere else:
+nowhere else in a pack:
 
 | Egress class | Meaning |
 |---|---|
@@ -1153,6 +1152,10 @@ Ratified 2026-07-17.
    attributable. Token issuance/rotation lives in the control-plane host's infra, not here.
 
 ## Changelog
+
+- **0.8.2** (2026-12-25, patch) — **The world of a link between two claims.** §3.1 fixed it for `supersedes` alone, so `derived_from` over two claims of two worlds had two
+  ids. It is the world of argument 2, for every relation. A link so written that took the other world gets a new id; none is known. §4.2 names three malformed or convertible cases that
+  its lists left out: a `valid_time` with a side missing, a provenance cell without a `source`, and a `provenance.confidence` that differs from the record's.
 
 - **0.8.1** (2026-12-24) — **The projection keeps two assertions of one claim apart, relations get IRIs,
   and a pack's dialect has one derivation.**

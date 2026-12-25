@@ -125,11 +125,11 @@ OWL, RDF) is nearest to it, and how near. It helps a reader who comes from those
 |---|---|
 | `relation` | a relation in this registry |
 | `property` | the full IRI of the outside property |
-| `match` | a SKOS mapping property, without its prefix, read from the koine relation to the outside one: `exactMatch`, `closeMatch`, `broadMatch` (the outside term is wider), `narrowMatch`, `relatedMatch` |
+| `match` | a SKOS mapping property, without its prefix, read from the koine relation to the outside one: `closeMatch`, `broadMatch` (the outside term is wider), `narrowMatch`, `relatedMatch` |
 | `note` | what the difference is |
 
 **No clause reads it.** A producer emits the koine relation and not the outside one, a claim id does not depend on it, and a KGP projection writes the predicate
-KGP §4.1 names. No row says `exactMatch`, because none is one. A relation that is not listed has no neighbour worth naming, or nobody has looked.
+KGP §4.1 names. The guard refuses `exactMatch`, because no relation here is one. A relation that is not listed has no neighbour worth naming, or nobody has looked.
 It is a file of its own, and not a column of the relation files, because every column there is part of what other repositories copy and check. Rows can
 be corrected in place, which a relation's signature never can.
 

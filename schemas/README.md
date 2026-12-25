@@ -15,7 +15,7 @@ registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `world
   The machine-readable form of the KINP [`identity.md`](../specs/identity.md) §7.1 assertion envelope
   and the KGP [`grounding-pack.md`](../specs/grounding-pack.md) §5/§7 axes.
 - [`grounding-pack.schema.json`](grounding-pack.schema.json) — KGP §2 grounding-pack envelope
-  ([`../specs/grounding-pack.md`](../specs/grounding-pack.md), KGP 0.8.1, whose §2.2 defines the
+  ([`../specs/grounding-pack.md`](../specs/grounding-pack.md), KGP 0.8.2, whose §2.2 defines the
   records). A pack declaring `kgp_version` 0.7.x or earlier is still held to the earlier shape, and
   the legacy `cs:` entity id is accepted until KGP 0.9.0. Which of §3.2's rules an argument is
   emitted under is a *registry* fact, read from `arg_types`, not a document shape any schema here can

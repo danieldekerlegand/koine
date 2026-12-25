@@ -2220,7 +2220,7 @@ every live slot in domain A (**DR-9** stands), `green`, `partial-live`, evidence
 assertion, so KINP's encoding condition is met for that fold. It was written against 0.4.0, and
 0.5.0's `activity` kind (§3.1) and 0.6.0's identifier grammar (§3.5) are not asserted; whether that matters to a promotion is the owner's
 call. KMI and KCB are not moved: **MA-13…MA-20** and MA-6's unit half are replayed and deliberately
-unasserted, and their counts stay open.
+unasserted. They folded at KMI 0.3.8, KMI 0.3.9 and KCB 0.5.10, and their counts closed by hand walk on 2026-12-25, so this encoding must be extended.
 
 ### Findings — from the downstream run
 

@@ -5,7 +5,7 @@ based_on	http://www.w3.org/ns/prov#wasInfluencedBy	broadMatch	A figure modelled 
 part_of	http://purl.org/dc/terms/isPartOf	closeMatch	dcterms:isPartOf is about resources, such as a chapter of a book. part_of is about any entity
 instance_of	http://www.w3.org/1999/02/22-rdf-syntax-ns#type	closeMatch	rdf:type licenses the class's entailments. instance_of is a plain fact
 derived_from	http://www.w3.org/ns/prov#wasDerivedFrom	closeMatch	prov:wasDerivedFrom is between things PROV calls entities. derived_from is between any two
-supersedes	http://purl.org/dc/terms/replaces	closeMatch	supersedes is between claims, and withdraws the older one for its asserter (KGP §6.1)
+supersedes	http://purl.org/dc/terms/replaces	closeMatch	supersedes is between claims, or between a re-trained model and its predecessor, and withdraws the older one for its asserter (KGP §6.1)
 retrains	http://www.w3.org/ns/prov#wasRevisionOf	relatedMatch	A new model over the same inputs, and not a revision of the old model's content
 continues	http://www.w3.org/ns/prov#wasInformedBy	broadMatch	Between two activities, as in PROV. continues adds that the second resumed the first
 media:derived_from	http://www.w3.org/ns/prov#wasDerivedFrom	broadMatch	Limited to a transcode, a re-encode or a render

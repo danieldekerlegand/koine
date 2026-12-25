@@ -16,7 +16,7 @@ carries.
 > **A2A's own card signature** in place of a claim this spec could not back: the `signing` shape names a key and holds no
 > signature. **Patch** on §7.3b's axis: every member is optional, no verb, plane, port kind or authority role is added, and no
 > published `schema_id` or digest moves. **0.6.0 stays spoken for** by §2.3. The eighth count is a hand walk of §4.8 and §5's
-> signing rule, in Steps 9 to 11 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cross-owner-posture.md).
+> signing rule, in Steps 10 to 12 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cross-owner-posture.md).
 
 > **Status note (0.5.10):** stays **Candidate** on the same **seven** counts. 0.5.10 folds the fifteen findings
 > the last walks left open: **MA-14, MA-15, MA-16, MT-2** (§3.2, the query and answer documents of `find`),
@@ -1804,7 +1804,7 @@ close it, and the second matters more than the first:
 - A port's `volume` (a) MAY carry a `cost`, in the §2.1 shape, denominated **per `unit`**. Where it
   does, a grant's `budget_units` ceiling (§5) decrements **on delivery** rather than at invoke, and a
   subscription is metered for the first time. Where it does not, the subscription is unmetered exactly
-  as it is today.
+  as it is today, except under a `budget` (§4.8b), which needs a figure and is refused `over-ceiling` for want of one.
 - **An exhausted ceiling MUST NOT be the first signal a subscriber receives.** A producer approaching
   the ceiling MUST signal on the control channel (d) *before* it stops. §5's enforcement rule is that
   an overrun *"fails at the gate"*, which on a stream can only mean **stopping** it — and **a ceiling
@@ -2119,7 +2119,7 @@ caller actually holds:
 
 What this section deliberately does not do: it is **not a decision record**. Whether a fired gate must
 leave a trace is **GOV-2** ([`../docs/reference/governance-taxonomy-map.md`](../docs/reference/governance-taxonomy-map.md)),
-open, on koine's own axis, and this clause's companion rather than part of it — a stop that leaves no
+closed by KCS §9(j) on 2026-12-25, and this clause's companion rather than part of it — a stop that leaves no
 trace is one the other organization cannot verify afterwards, which is the audit question and not the
 escalation one. KCS §9(j) has since given such a trace a shape, and leaves emitting it optional.
 
@@ -2762,17 +2762,20 @@ All three members are required. `id` is 1 to 128 characters of printable US-ASCI
 more, and `unit` is a unit as §5 has it.
 
 - **What is one budget.** Calls to one provider belong to one budget when the grants they came with were issued to the same party **by the same host** and
-  the `id` is the same. The capability, the grant and the world do not matter. An `id` used by another party is another budget, and a provider
+  the `id` is the same. The capability, the grant and the world do not matter. The party is the one the grant names as its holder (§5). A provider that
+  cannot read who that is refuses the call `no-grant`, since it could not tell one party's budget from another's. An `id` used by another party is another budget, and a provider
   MUST NOT let one party learn anything about another's.
 - **The count.** The provider keeps one count for each budget: what finished calls cost, and for calls still running the estimate they were
-  admitted on, or what they have already cost if that is more. It keeps the count for as long as it honours any grant the budget was used under.
+  admitted on, or what they have already cost if that is more. It keeps the count for as long as it honours any grant the budget was used under, and MAY drop it after that. So a caller
+  that renews its grant uses the new one before the old one ends. If it comes later, it takes a new `id` and subtracts what the answers said was `spent` itself,
+  because a provider that has dropped the count starts from zero and has no way to say so.
 - **The check.** Before the work, it adds its estimate for the call to the count. If the sum is more than the `budget_units` of **this call**,
   it refuses `over-ceiling` and names what is left, zero if less. The check and the addition are **one step**, so that two calls that arrive together
   cannot both have the last units. The estimate is what §5 evaluates against a grant: the published cost, or a
   figure for this one job where a profile requires one (KFT §7). A capability with `cost.tier` `free` costs zero. Where the provider has no
   figure at all, it refuses `over-ceiling` rather than guess.
 - **During the work.** A provider MUST NOT charge a budget past the limit of the call that is running. Where the work turns out larger than its estimate it
-  stops, and says what it spent, or bears the rest itself.
+  stops, and says what it spent, or bears the rest itself. A call stopped that way has failed and was not refused, so its answer has `spent`.
 - **On a stream** the count rises with each delivery, as `volume.cost` says (§4.2e), and a limit reached is handled as a grant's ceiling is there:
   `ceiling` before it, `ending` with `over-ceiling` at it. Where both limits apply, the nearer one is reported.
 - **Units.** One budget has one unit. A provider that cannot interpret it refuses `unit-required`, whether or not a boundary is
@@ -2794,14 +2797,17 @@ shape KCS §9(b) gives the same fact.
 - A stream is not answered once, so it has no `spent`. A profile that reports a run's cost in its own payload still does (KFT §6).
 
 **d. `egress`: where the material may be processed.** An `invoke` or a `subscribe` MAY carry `egress`, with a value KGP §7.2 defines: `local-only` or
-`exportable`. `local-only` means that the input of this call, and all that is made from it, stays inside the **provider's own authority domain**.
+`exportable`. `local-only` means that the input of this call, and all that is made from it, stays inside the **provider's own authority domain**, except the answer, which goes
+to the caller.
 
 - The provider MUST do the work on compute inside that domain, and MUST NOT hand the material, whole, in part or in summary, to a model, a
   service or a participant outside it. Logs, traces and caches are included. A model that another company hosts is outside, whoever pays for the account.
 - A provider that cannot do so refuses `policy` with the gate `egress`, before the work. It MUST NOT answer from somewhere else, or with a
   stand-in, in place of refusing.
-- A provider that calls another participant for part of the work MUST send `egress: local-only` with it, and only to one inside the domain that (a)'s rule below allows.
-- What comes back is made from `local-only` material. Records and asset envelopes in it say `local-only` (KGP §2.2, KMI §2).
+- A provider that calls another participant for part of the work MUST send `egress: local-only` with it, and only to one inside the domain that the last rule below allows.
+- **What comes back.** Where caller and provider are in one domain, the material may be `local-only`, so records and asset envelopes in the answer
+  say so (KGP §2.2, KMI §2). Where they are in two, it was not, by the next rule. The operand then says where the work is done, and the records in the answer have
+  the class they would have had without it.
 - **It is no permission.** Material that is `local-only` in the caller's domain does not leave that domain (KGP §7.2, KMI §7.1(e)), and this operand does not
   make it lawful to send it to a provider in another one. It is for a provider in the **caller's own domain**, which may use compute that is not. For
   other material a caller MAY use it across a boundary, as a condition.
@@ -2809,11 +2815,12 @@ shape KCS §9(b) gives the same fact.
   speak, `local-only` governs.
 - **It names a boundary, not a machine, a product or a price.** A caller does not say *use this backend*, and a limit of zero units is not a way to say *local*:
   a free model may be hosted elsewhere.
-- **Before sending.** A caller MUST NOT send `local-only` material with an `invoke` to a provider unless its card lists `egress`, or the caller knows by other means that it processes
-  everything inside the domain. A provider that ignores the operand has already passed the text on when `applied` says so.
+- **Before sending.** A caller that sends `local-only` material with an `invoke` MUST send `egress: local-only` with it, and MUST NOT send it to a provider unless its card lists
+  `egress`, or the caller knows by other means that it processes everything inside the domain. An asset that KMI §7.1(e) bars from crossing for want of a stated policy counts
+  as `local-only` here. A provider that ignores the operand has already passed the text on when `applied` says so.
 
 **Re-ratification.** New normative text, and the **eighth** count: a hand walk of (a) to (d), with §5's rule on card signatures. It is in
-Steps 9 to 11 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cross-owner-posture.md), where §4.6's walk also is.
+Steps 10 to 12 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cross-owner-posture.md), and Step 9 is §4.6's walk.
 
 ---
 
@@ -2847,6 +2854,8 @@ Steps 9 to 11 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cr
   `invoke` **for want of one** rather than assume its own. Fail closed; never convert silently. The
   §4.2e delivery-time evaluation of a subscription's ceiling is unchanged and inherits this
   unchanged.
+- **A grant used with a budget names its holder.** A grant MAY name the party it was issued to, by KINP id, readable by the provider as the issuer is. One that is
+  used for a call with a `budget` (§4.8b) MUST.
 - **A grant has an end (GOV-1).** A grant MAY carry **`expires_at`**, an instant in KGP §3.2's fixed form, readable by the provider that
   enforces it, as the issuer and the major are. A grant whose `expires_at` has come, by the provider's own clock, is **not authorization**. An
   `invoke` or `subscribe` under it is refused `grant-ended` (§4.7), and a `fetch` is answered `refused`, with the gate `grant` where one is named (§4.5a). A grant whose `expires_at` is present and is not in that form is invalid, and is refused `no-grant`
@@ -2923,15 +2932,16 @@ Steps 9 to 11 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cr
   JSON Web Signature over the canonical form of the whole card without that array, so it covers the KCB manifest inside it. KCB
   defines no card signature of its own.
   - A participant whose card is read from another authority domain **SHOULD** sign it. Where the manifest also has
-    `signing`, its `key_id` is the `kid` in the signature's protected header. `alg` there is spelled as JOSE spells it (`EdDSA`), and
-    `signing.alg` as this spec does (`ed25519`).
+    `signing`, its `key_id` is the `kid` in the signature's protected header. `alg` there is spelled as JOSE spells it, `EdDSA` (RFC 7515 and RFC 8037, §1.1's pins), or
+    `Ed25519`, the name RFC 9864 gives the same algorithm, and a reader accepts both. `signing.alg` is spelled as this spec does (`ed25519`).
   - A reader takes the key from what it already holds about that participant, or from the host it trusts for it. A `jku`
     in the header comes from the card itself, and on its own **MUST NOT** be a reason to trust the key it leads to.
   - One signature that verifies under a trusted key makes the card **signed**. Where the reader holds the key a signature names and
     the signature does not verify, and no other one does, the reader **MUST NOT** use the card. In every other case
     the card is **unsigned**, and is read as every card was before 0.5.11. A deployment may refuse unsigned cards. This spec does not.
-  - A2A's canonical form leaves out empty strings, arrays and objects, and `null`. Whether one is there is therefore not protected, and a reader **MUST** read
-    an empty or `null` member of `params` as absent.
+  - A2A §8.4.1 keeps a required member that is empty, and does not say what becomes of an empty member inside `params`. At least one library leaves every empty member
+    out, wherever it is, so that a card holding one verifies under one reading and fails under the other. A provider that signs its card therefore **MUST NOT** have an empty string, array or object, or a
+    `null`, anywhere in it, and gives every member that A2A requires a value. A reader **MUST** read an empty or `null` member of `params` as absent.
   - The signature is on the card. An entry a registry returns (§3.2) is the registry's account of a card, and is not
     signed by the provider. A reader to whom it matters fetches the card.
 - **Merge-review linkage.** A pack arriving from a low-trust provider feeds the hybrid merge
@@ -3424,7 +3434,7 @@ media type, a manifest location (§2.2), an extension URI.
     (`inputs`, `outputs`, `produces`, `consumes`) and the **port itself**, as on the card that carries the change. A
     position in a list is not used, because the subscriber may hold the older card. The frame therefore
     also carries, beside `value`, **`bound_schema_id`**: the `schema_id` the port had when this subscription was bound, where it
-    had one. The subscriber finds its port by that, or by the port's shape members where there is none. The release that moves an operand may
+    had one. The subscriber finds its port by that, or by the port's shape members where there is none. If no port it holds has the same ones, or more than one has, it calls `describe`. The release that moves an operand may
     have moved the digest too. `value` is
     the operand whole, as on that card, and `null` where it is no longer declared, which reads as that
     operand's stated absence and never as *unchanged*. A port in a card's top-level `produces` or `consumes` belongs to
@@ -3906,7 +3916,7 @@ most important thing an owner citing this run must understand:
   operands its provider reads, so that a caller knows before it sends. A reference implementation had minted all three under its own names (its register of
   uncontracted surfaces, §1.4 and §1.7), and the third in the words of its own backend tiers. §4.7 carries the new members. **§5** adopts A2A v1.0's
   `signatures[]` for cards and says what a reader does with one; §4.3i and §2.2 no longer claim that `{key_id, alg}` makes a card attributable. Checked by running
-  `a2a-sdk` 1.4.1: its signature covers the KCB manifest, a changed manifest fails, and an empty member is outside it. **Patch**: all of it is optional, and no digest
+  `a2a-sdk` 1.4.1: its signature covers the KCB manifest, a changed manifest fails, and an empty member is outside it in that library, which A2A's text does not say. **Patch**: all of it is optional, and no digest
   moves. An eighth count opens.
 
 - **0.5.10** (2026-12-25) — **Everything on the wire has a place.** New **§3.2** fixes the `find` query and answer

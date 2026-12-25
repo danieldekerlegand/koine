@@ -1,6 +1,6 @@
 # Koine Media-Interchange Protocol (KMI)
 
-**Spec version:** 0.4.0
+**Spec version:** 0.4.1
 **Status:** Candidate
 **Last updated:** 2026-12-25
 **Applies to:** media authorities (producer/authority for assets + timelines), media producers of
@@ -186,7 +186,7 @@ those bytes and is **excluded from the id** (a re-encode is a different asset �
 - **`source_world` (delta H).** Required only for **ingested** assets that *depict* a world —
   it scopes any knowledge *extracted from* them (§5) and is what engages the firewall (KINP
   §4.3). **Generated/synthesized** assets (a TTS narration, a composed score, a render) depict
-  no world → `source_world: null`. The field is **per-asset**, so a composite never imposes one
+  no world → `source_world: null`, and so does an ingested one that shows none, such as a drum sample. The field is **per-asset**, so a composite never imposes one
   world on its ingested constituents (§5).
 - **`excerpt` (optional).** For an asset that is a rendered sub-range of another, records
   `{ "source": <asset id>, "start_ms", "end_ms" }` — the cut range that the binary
@@ -463,8 +463,7 @@ together account for every input edge — is a **downstream validator artifact**
 live with the implementing runtime, not in koine. It is **named here as a follow-up and not built
 here**, tracked cross-repo alongside KGP's equivalent projection fixture (see `../tasks/chief/`).
 Because emitting a projection is optional, this fixture gates the **projections'** conformance and
-**not** KMI's own re-ratification: that path is unchanged and remains the outstanding re-run of
-[`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md) (see **Pressure test**).
+**not** KMI's own re-ratification.
 ---
 
 ## 4. The timeline / composition model (OpenTimelineIO)
@@ -833,7 +832,10 @@ participant that **asserted** it:
   that cannot be read whole, MUST NOT be served across an authority-domain boundary, whatever other pairs the
   receiver holds**, its own included: a restriction may have been lost on the way, and a permissive pair at hand is
   not evidence that none was. The way out is to `fetch` again and get the set. A holder whose bytes did not
-  come by a `fetch` is not affected, and decides on the pairs it has.
+  come by a `fetch` is not affected, and decides on the pairs it has. One that already held a whole set and fetches again without getting one keeps the set it had.
+- **A lost set stays lost for whoever fetches from the holder.** A holder barred by the rule above may still serve the copy inside its own domain. It then sends **no** `policy`,
+  whatever pairs it has, so that the receiver is barred as well. If it sent its own pair, the receiver would hold a set that looks whole and is not. For the same reason an empty list is no set, and a
+  holder with no pairs sends no `policy`.
 - An `asserter` here is a statement by the sender and is unsigned, as the envelope field is. A sender that
   misattributes a pair is in breach, and a receiver that doubts one can only refuse.
 
@@ -943,9 +945,9 @@ broken identifier.
 **Absence must be answerable, not merely unreached (MA-10).** *Pending* is the right default and it
 becomes unfalsifiable when the only two answers are *here* and *silence*: retention is a **MAY**
 (b), no clause requires a minimum replica count or a durable holder, and a consumer that polls every
-store it can reach cannot tell *not yet propagated* from *no holder remains*. So a store MUST be
-able to answer, for an id it is asked for, **not held, and not expected** — it holds no copy and has
-no replication of that id in flight or scheduled — **distinctly from** *not reachable* and from
+store it can reach cannot tell *not yet propagated* from *no holder remains*. So a store that knows, for an id it is asked for,
+that it is **not held, and not expected** — it holds no copy and has
+no replication of that id in flight or scheduled — MUST say so, **distinctly from** *not reachable* and from
 *not held, pending*. A consumer that reaches every store in the set it can see and gets *not held,
 and not expected* from all of them MAY conclude for **that set**; it MUST NOT conclude anything
 about a store it could not reach, and nothing above changes — the id, the envelope, a lineage edge,
@@ -1233,6 +1235,9 @@ by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
 
 ## Pressure test
 
+**Both hand-walked counts closed on 2026-12-25** (§7.1, *Re-ratification*), and what is left is the encoding. Where the text below calls either one open, it is the
+record of an earlier date.
+
 Exercised by [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
 All blocking deltas were folded in 0.2.0 and are **carried forward unchanged** by 0.3.0: **F**
 (transforms typed by cross-plane KCB ports; KMI owns only the media profile, §6), **H**
@@ -1297,6 +1302,11 @@ Neither closes a count, and one carries a caveat an owner must read before citin
   §7.1.
 
 ## Changelog
+
+- **0.4.1** (2026-12-25, patch) — **A lost policy set is not made good by the next hop.** §7.1(d) barred a holder whose set was lost from serving across a boundary, and let it
+  serve inside its own domain with its own pair. The next holder then had what looked like a whole set, and could pass a `local-only` asset on. The first holder now sends no `policy` at all, and an empty
+  list is no set. §7.1(f) says what KCB §4.5(e) says: a store that knows it holds no copy and expects none says so, and one that cannot tell answers *pending* and conforms.
+  §2 gives an ingested asset that shows no world `source_world: null`. Found by a fresh walk of Steps 8 to 10. No field, `asset` id, schema or claim moves.
 
 - **0.4.0** (2026-12-25) — **The bespoke EDL is gone.** `application/vnd.koine.edl+json` is removed (§4.4), under KCB §7.3: declared at
   0.3.0, dated at 0.3.1, with the whole 0.3.x line as its window. Its removal waited on the media-transform re-run, which closed the same day.

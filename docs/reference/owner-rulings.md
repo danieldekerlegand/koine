@@ -25,7 +25,7 @@ From `agora`'s `docs/reference/uncontracted-surfaces.md` §1 and `docs/reference
 | 1.2 run-evidence document and its address | accepted in part. koine names a report's members, the bytes that are hashed, and two addresses. A report over a whole suite, with live and stand-in counts, stays the implementation's | KCS §4, 0.6.0 |
 | 1.3 `media_map_complete` in, `structure_matches` out | `structure_matches` stays in the core and has a basis since KCS 0.5.0. `media_map_complete` is not adopted, and a runner may declare it as an extension | KCS §5.2, §4 |
 | 1.4 how a ceiling travels, which calls share it, and what was spent | accepted, under koine's names | KCB §4.8b, §4.8c |
-| 1.5 the minted-grant document | declined. Token format stays with the issuing host. What a grant has to state is in the spec: issuer, major, unit and, optionally, its end | KCB §5 |
+| 1.5 the minted-grant document | declined. Token format stays with the issuing host. What a grant has to state is in the spec: issuer, major, unit, its holder where a budget is used and, optionally, its end | KCB §5 |
 | 1.6 a provenance record's identifier | already answered: every element of `provenance` has an `id` | KGP §2.2, §4.2 |
 | 1.7 where a request may be computed | accepted as a boundary, and not as a list of backend tiers | KCB §4.8d |
 | K-1 a `dpo` job without rows | already answered: refused at admission | KFT §4.1 |
