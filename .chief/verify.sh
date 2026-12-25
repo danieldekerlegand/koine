@@ -60,7 +60,7 @@ guard-roadmap-truth|.|bash scripts/check-roadmap-truth.sh
 guard-doc-integrity|.|node scripts/check-doc-integrity.mjs
 guard-doc-links|.|node scripts/check-doc-links.mjs --ratchet --base "${CHIEF_BASE_BRANCH:-main}"
 guard-categories|.|node scripts/check-tasklist-categories.mjs
-guard-schemas|.|node scripts/check-schemas.mjs
+guard-schemas|.|node scripts/check-schemas.mjs && node scripts/check-fixtures.mjs
 guard-registry|.|node scripts/check-registry.mjs
 verify-selftest|.|if [ "${CHIEF_VERIFY_INNER:-0}" = 1 ]; then echo "verify-selftest: already inside the self-test — skipping"; else bash .chief/verify-test.sh; fi
 EOF

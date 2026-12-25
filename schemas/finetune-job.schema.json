@@ -1,14 +1,41 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://koine.ecosystem/schemas/finetune-job.schema.json",
+  "$id": "https://w3id.org/koine/schemas/finetune-job.schema.json",
   "title": "FinetuneJob",
-  "description": "The invoke payload for the KFT `finetune` capability (specs/fine-tuning.md §3, KFT 0.6.0). The machine-readable twin of the job manifest. Two intakes — a base model and a dataset — each a reference plus, optionally, the document that describes it in its own standard's terms, plus the optional `resume` ref that names an interrupted leg of this same training (§3.4) rather than a third intake; the shape follows Kubeflow TrainJob's initializer.{model,dataset}.storageUri precedent (§3.2). Data is referenced by KINP/KGP/KMI id, never inlined, and no descriptor is ever an admission input. The cross-schema $refs below resolve against schemas/provenance.schema.json (shared $defs) and schemas/dataset-jsonl-header.schema.json (the training-record header) in this directory. A golden positive example lives at schemas/fixtures/finetune-job.json; the validators + conformance suite that exercise this schema live downstream in a runtime commons per ADR-0001 (koine = contracts), NOT in koine.",
+  "description": "The invoke payload for the KFT `finetune` capability (specs/fine-tuning.md §3, KFT 0.9.0). The machine-readable twin of the job manifest. Two intakes — a base model and a dataset — each a reference plus, optionally, the document that describes it in its own standard's terms, plus the optional `resume` ref that names an interrupted leg of this same training (§3.4) rather than a third intake; the shape follows Kubeflow TrainJob's initializer.{model,dataset}.storageUri precedent (§3.2). Data is referenced by KINP/KGP/KMI id, never inlined, and no descriptor is ever an admission input. The cross-schema $refs below resolve against schemas/provenance.schema.json (shared $defs) and schemas/dataset-jsonl-header.schema.json (the training-record header) in this directory. A golden positive example lives at schemas/fixtures/finetune-job.json; the validators + conformance suite that exercise this schema live downstream in a runtime commons per ADR-0001 (koine = contracts), NOT in koine.",
   "type": "object",
   "$defs": {
-    "kinpId": {
+    "activityId": {
       "type": "string",
-      "pattern": "^[a-z0-9-]+:[a-z0-9-]+:[^\\s]+$",
-      "description": "A KINP CURIE — namespace:kind:local (e.g. orchestrator:activity:ft-run.9f2a, refkb:model:qwen2.5-3b-instruct, kgp:pack:sha256-7b1e…, analyzer:asset:blake3-a1b2…)."
+      "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?activity:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*$",
+      "description": "A run: a KINP CURIE of kind activity (identity.md §3.1, §3.5), e.g. orchestrator:activity:ft-run.9f2a. The pattern is looser than §3.5: it does not refuse a reserved prefix or a needless escape."
+    },
+    "modelId": {
+      "anyOf": [
+        { "type": "string", "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?ent:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*$" },
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?model:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*$",
+          "deprecated": true,
+          "description": "Read until KFT 0.10.0: a model under a kind KINP §3.1 does not have. Read <ns>:model:x as <ns>:ent:x."
+        }
+      ],
+      "description": "A model: a KINP CURIE of kind ent whose entity record carries type model, e.g. refkb:ent:qwen2.5-3b-instruct. The pattern is looser than §3.5, as activityId's is."
+    },
+    "assetRef": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*:(?:local:|world:(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*(?:#(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9._-]|%[0-9a-f]{2})*)?:)?asset:(?:blake3|sha256)-[0-9a-f]{64}$",
+      "description": "A KMI asset id, in any namespace KINP §3.5 admits, with its whole hash: the current form of provenance.schema.json#/$defs/assetId, without the legacy bare form, which no job manifest ever used."
+    },
+    "packId": {
+      "type": "string",
+      "pattern": "^(?:kgp:pack:)?sha256-[0-9a-f]{64}$",
+      "description": "A KGP pack_id (KGP §2.1), written bare: sha256-7b1e…. The kgp:pack: prefix is DEPRECATED and read until KFT 0.10.0."
+    },
+    "scenarioId": {
+      "type": "string",
+      "pattern": "^kcs:(?:scenario:)?[a-z0-9][a-z0-9._-]*$",
+      "description": "The id of a KCS scenario document (KCS §2): kcs:worlds-to-fabric. Not a KINP id. The kcs:scenario: form is DEPRECATED and read until KFT 0.10.0."
     }
   },
   "properties": {
@@ -17,16 +44,16 @@
       "description": "The KFT spec version this job was authored against (semver). A finetuned model pins the kft_version it was trained under (KFT §11)."
     },
     "job": {
-      "$ref": "#/$defs/kinpId",
+      "$ref": "#/$defs/activityId",
       "description": "The KINP PROV activity id for this run — the reproducibility anchor (KFT §5.2, FT-C)."
     },
     "base_model": {
-      "$ref": "#/$defs/kinpId",
+      "$ref": "#/$defs/modelId",
       "description": "Intake 1 — the base-model KINP `model` entity, the counterpart of Kubeflow TrainJob's initializer.model.storageUri (KFT §3.2). External (Hub) bases are minted entities carrying an external anchor to their Hub coordinate — never a raw hf:… string (KFT §5.1, FT-G)."
     },
     "base_model_descriptor": {
       "type": "array",
-      "items": { "$ref": "#/$defs/kinpId" },
+      "items": { "$ref": "#/$defs/assetRef" },
       "description": "KMI asset ids of the base model's published description — its Hugging Face model card (carrying base_model / base_model_relation, KFT §5.1.1) and/or its KitOps/ModelPack Kitfile (KFT §5.3.1), adopted by reference; KFT restates neither. The model-side twin of dataset.descriptor. Optional and descriptive: the §4.2 egress gate, §4.3 license/trust lineage, and §7 estimate MUST NOT read it, and a base-model coordinate, license, or egress class MUST NOT be derived from it — on disagreement the KINP entity wins (KFT §3.2)."
     },
     "modality": {
@@ -45,22 +72,22 @@
       "properties": {
         "knowledge": {
           "type": "array",
-          "items": { "$ref": "#/$defs/kinpId" },
+          "items": { "$ref": "#/$defs/packId" },
           "description": "KGP GroundingPack ids (text/knowledge data)."
         },
         "media": {
           "type": "array",
-          "items": { "$ref": "#/$defs/kinpId" },
+          "items": { "$ref": "#/$defs/assetRef" },
           "description": "KMI asset ids (multimodal image/video/audio data), fetched lazily via KCB fetch:asset."
         },
         "records": {
           "type": "array",
-          "items": { "$ref": "#/$defs/kinpId" },
-          "description": "KMI asset ids of the training-record JSONL file(s) — a producing application's training exhaust, and the FT-I per-sample join surface. Each carries media type application/vnd.koine.dataset+jsonl (registry/media-types.tsv) and opens with a dataset-jsonl-header (KFT §4.1, FT-M)."
+          "items": { "$ref": "#/$defs/assetRef" },
+          "description": "KMI asset ids of the training-record JSONL file(s) — a producing application's training exhaust, and the per-sample join surface: a row of a paired corpus is {asset, text}, with an optional prompt where the text is the output, or, for audio-to-audio, {source, target} (KFT §4.1, FT-I, AU-1). In a paired job the rows are the samples and media[] is not counted (KFT §7, AU-4). Each carries media type application/vnd.koine.dataset+jsonl (registry/media-types.tsv) and opens with a dataset-jsonl-header (KFT §4.1, FT-M)."
         },
         "descriptor": {
           "type": "array",
-          "items": { "$ref": "#/$defs/kinpId" },
+          "items": { "$ref": "#/$defs/assetRef" },
           "description": "KMI asset ids of MLCommons Croissant v1.1 dataset descriptions (application/ld+json), adopted by reference — KFT describes no dataset itself (KFT §4.1.1). Not positional: one descriptor may cover any subset of knowledge/media/records. Optional and descriptive: the §4.2 egress gate, §4.3 license/trust lineage, and §7 estimate MUST NOT read it; on disagreement the dataset-jsonl-header wins."
         },
         "header": {
@@ -78,22 +105,53 @@
       ],
       "additionalProperties": false
     },
+    "asset_policy": {
+      "type": "array",
+      "description": "OPTIONAL. What the KMI envelope of each media, records and resume.checkpoint asset says, sent with the job so that the KFT §4.2 egress gate and the §4.3 license union can run before any fetch. A claim: the provider compares it with the policy set that arrives with the bytes. An input with no entry, or an entry with no egress, reads as local-only unless the provider already holds its policy. An input under several licenses has one pair for each. Two entries for one input are read as one set.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": { "anyOf": [ { "$ref": "#/$defs/assetRef" }, { "$ref": "#/$defs/modelId" } ], "description": "An entry of dataset.media or dataset.records, resume.checkpoint, or base_model." },
+          "policy": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The set of attributed pairs of KMI §7.1(d).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "asserter": { "type": "string", "minLength": 1, "description": "KINP agent id of the participant whose envelope the pair was read from." },
+                "license": { "type": "string", "minLength": 1 },
+                "egress": { "enum": ["exportable", "local-only"] }
+              },
+              "required": ["asserter"]
+            }
+          }
+        },
+        "required": ["asset", "policy"],
+        "additionalProperties": false
+      }
+    },
     "resume": {
       "type": "object",
       "description": "OPTIONAL. Present = this job is a continuation leg of a training that was interrupted; absent = a cold run, and every resume clause is inert (KFT §3.4). NOT a third intake and NOT warm start: a prior *released* finetuned model is named by base_model (it is a KINP `model` entity like any other), while this names a *mid-run* checkpoint of the same training. A gating input — the checkpoint's inherited egress class joins the §4.2 aggregate and its license joins the §4.3 union — but never corpus: it MUST NOT also appear in dataset.{knowledge,media,records}[]. A resume ref carried anywhere else in the manifest (notably in the permissive hyperparams, which no normative clause reads) is not a resume ref and the job MUST be refused `invalid` (KFT §3.4, §8.1).",
       "properties": {
         "checkpoint": {
-          "$ref": "#/$defs/kinpId",
+          "$ref": "#/$defs/assetRef",
           "description": "KMI asset id of the checkpoint to resume from — the id KFT §6's telemetry event published. Typed by §5.3 (application/vnd.koine.model+… bytes, byte-hash id, fetched via KCB fetch:asset); no new artifact kind is introduced. MUST appear in the run activity's used[] (KFT §5.2), so it is part of the reproducibility anchor (FT-C)."
         },
         "of_job": {
-          "$ref": "#/$defs/kinpId",
+          "$ref": "#/$defs/activityId",
           "description": "KINP activity id of the leg that published the checkpoint. The target of this leg's `continues` edge (KFT §5.2, registry/relations.tsv) — distinct from `retrains` (a re-train from scratch) and `supersedes` (a replacement). A continuation leg MUST mint its own `job` activity and MUST NOT reuse this one."
+        },
+        "other_legs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/activityId" },
+          "description": "The legs under the same root that are not on this job's own chain, such as one that died before its first checkpoint. The provider nets the ceiling over them too (KFT §7). REQUIRED where there are any, which a schema cannot see."
         },
         "at_step": {
           "type": "integer",
           "minimum": 0,
-          "description": "The KFT §6 `step` the checkpoint was published at. `step` counts from the start of the training (the root leg), so this is both the operand §7 nets the remainder estimate from and the boundary §6's curve-join rule turns on. The provider MUST verify it against the prior leg's provenance/telemetry rather than trusting the manifest (KFT §7)."
+          "description": "The KFT §6 `step` the checkpoint was published at. `step` counts from the start of the training (the root leg), so this is both the operand §7 nets the remainder estimate from and the boundary §6's curve-join rule turns on. The provider MUST verify that checkpoint and at_step are one entry of `checkpoints` in the prior leg's run record (KFT §5.2, §7, FT-Y) rather than trusting the manifest."
         }
       },
       "required": ["checkpoint", "of_job", "at_step"],
@@ -101,7 +159,7 @@
     },
     "hyperparams": {
       "type": "object",
-      "description": "Method-specific hyperparameters (epochs, lr, max_seq_len, lora{r,alpha,dropout,target_modules}, …). Permissive — engine adapters own the detail (KFT §9) — and read by NO normative clause, which is why a resume checkpoint ref carried here is refused rather than executed (KFT §3.4). With `method`, this is KFT's deliberate divergence from TrainJob, which passes adaptation through spec.trainer.args (KFT §3.2).",
+      "description": "Method-specific hyperparameters (epochs, lr, max_seq_len, lora{r,alpha,dropout,target_modules}, …). Permissive — engine adapters own the detail (KFT §9). One key is read by a normative clause: a `lora` block pins low-rank adaptation (KFT §3.1), and contradicts `method: full`. No admission gate reads this object, which is why a resume checkpoint ref carried here is refused rather than executed (KFT §3.4). With `method`, this is KFT's deliberate divergence from TrainJob, which passes adaptation through spec.trainer.args (KFT §3.2).",
       "additionalProperties": true
     },
     "export": {
@@ -111,7 +169,7 @@
     },
     "compute": {
       "type": "object",
-      "description": "Placement request. The effective egress is verified against {data ∪ base} at admission and a local-only run is pinned to local compute (KFT §4.2, FT-B).",
+      "description": "Placement request. The effective egress is verified against {data ∪ base ∪ resume.checkpoint} at admission, an asset whose KMI envelope states no egress reading as local-only (FT-W, FT-X), and a local-only run is pinned to local compute (KFT §4.2, FT-B).",
       "properties": {
         "class": {
           "type": "string",
@@ -122,7 +180,7 @@
           "type": "string",
           "enum": ["derived", "exportable", "local-only"],
           "default": "derived",
-          "description": "derived = compute from data ∪ base (recommended); explicit values are still verified and rejected on violation (KFT §4.2, KGP §7.2)."
+          "description": "derived = compute from data ∪ base ∪ resume.checkpoint (recommended); explicit values are still verified and rejected on violation (KFT §4.2, KGP §7.2)."
         }
       },
       "required": ["class"],
@@ -130,8 +188,8 @@
     },
     "eval": {
       "type": "array",
-      "items": { "$ref": "#/$defs/kinpId" },
-      "description": "KCS conformance-scenario ids used as eval/reward (KFT §6.1). A local-only model is evaluated in-tier (FT-D)."
+      "items": { "$ref": "#/$defs/scenarioId" },
+      "description": "KCS conformance-scenario ids used as eval (KFT §6.1). A result is not a training reward. A local-only model is evaluated in-tier (FT-D)."
     },
     "seed": {
       "type": "integer",
@@ -152,6 +210,35 @@
       "additionalProperties": false
     }
   },
+  "if": { "properties": { "modality": { "enum": ["image-text-to-text", "video-text-to-text", "audio-text-to-text", "audio-to-audio"] } }, "required": ["modality"] },
+  "then": {
+    "properties": {
+      "dataset": {
+        "required": ["media", "records"],
+        "properties": { "media": { "minItems": 1 }, "records": { "minItems": 1 } }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "method": { "const": "full" }, "kft_version": { "not": { "pattern": "^0\\.[0-8]\\." } } }, "required": ["method"] },
+      "then": { "properties": { "hyperparams": { "not": { "required": ["lora"] } } } }
+    },
+    {
+      "if": { "properties": { "method": { "const": "dpo" } }, "required": ["method"] },
+      "then": { "properties": { "dataset": { "required": ["records"], "properties": { "records": { "minItems": 1 } } } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "modality": { "enum": ["text-to-image", "text-to-video", "text-to-audio"] },
+          "dataset": { "required": ["records"] }
+        },
+        "required": ["modality", "dataset"]
+      },
+      "then": { "properties": { "dataset": { "required": ["media"], "properties": { "media": { "minItems": 1 } } } } }
+    }
+  ],
   "required": ["kft_version", "job", "base_model", "modality", "method", "dataset", "compute"],
   "additionalProperties": false
 }

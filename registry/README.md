@@ -70,8 +70,10 @@ from, not the only case it governs.
 | `inverse` | inverse relation name, if any (else empty) |
 | `description` | one line |
 
-The tiers **nest** (`grounding-only` ⊂ `horn-safe` ⊂ `full-prolog`): a relation's `tier` is the
-*lowest* tier that can carry it, so a `grounding-only` relation is safe in a `horn-safe` pack.
+The tiers **nest** (`grounding-only` ⊂ `horn-safe` ⊂ `full-prolog`). A relation's `tier` is the lowest
+tier at which a consumer can apply the **rules the relation implies**, such as a transitive closure. It
+does not decide a pack's `dialect`: a pack of ground facts is `grounding-only` whichever relations it uses
+(KGP §5).
 
 #### Why `arg_types` names the literal type, and not just `literal`
 
@@ -110,7 +112,9 @@ registry was still small.
 
 There is no `egress` column: a core or domain relation is `exportable` (the KGP §7.2 default) —
 egress is a property of *what a participant's own predicate carries*, so it is declared per entry
-on that deployment's own bridge mapping (see below), not on the shared vocabulary.
+on that deployment's own bridge mapping (see below), not on the shared vocabulary. A pack carries it
+on **records** only, so a deployment holding such a mapping resolves it to an explicit `egress` on each
+record before its export filter runs (KGP §7.2).
 
 ### Grounding and lineage use the relations that are already here
 
@@ -176,7 +180,7 @@ in-place edit — the same discipline as an immutable relation signature; KGP §
 to the core file here alongside `supersedes` / `retracts`. Model *weights/exports* are KMI **assets**
 and link with the `media:` relations above. No relation is coined only in prose or only in the media
 registry: the lineage predicates live in the relation TSVs, the media-type tokens in
-[`media-types.tsv`](media-types.tsv).
+[`media-types.tsv`](media-types.tsv). An artifact of several files is one tar, marked by the parameter `archive=tar` on its registered type (KFT §5.3).
 
 ## Deployment instance data lives elsewhere
 

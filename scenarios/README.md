@@ -12,28 +12,26 @@ scenario is later encoded so the downstream console can replay it over real MCP/
 a hand-walked pass is what earns `draft → candidate`, but `candidate → ratified` now requires the
 **machine-replayable KCS encoding** of that pass — a document a conformant participant can actually
 run. Every document below is therefore two things at once: the pressure test it already was, and the
-source text for an encoding. **Twelve of the thirteen now have one**, built and run downstream; the
-newest — [`kft-audio-modalities.md`](kft-audio-modalities.md), added 2026-09-12 — does not
-(**DR-14**), and its arrival breaks the downstream set-equality test until it does. The **KCS encoding** column says, per scenario, exactly where that stands, and
-what the 2026-08-24 run of it did.
+source text for an encoding. **All thirteen now have one**, built and run downstream. The **KCS
+encoding** column says, per scenario, exactly where that stands and what its last recorded run did.
 
 ## The scenarios
 
 | Scenario | Pressure-tests | What it hunts | Deltas | KCS encoding |
 |---|---|---|---|---|
-| [`e2e-worlds-to-fabric.md`](e2e-worlds-to-fabric.md) | KINP ([`../specs/identity.md`](../specs/identity.md)), then KGP ([`../specs/grounding-pack.md`](../specs/grounding-pack.md)) | The **identity firewall** — a fiction NPC `based_on` real Napoleon flowing world-producer → knowledge-producer → identity-authority, so fictional facts never contaminate consensus reality. Its *Re-validation* pass then re-runs the claim-minting legs against KGP 0.5.1's retained canonical + RDF projection. | A–E, KGP-1/2 ✅ | ✅ **exists** — `kcs:worlds-to-fabric` · agora `console/src/kcs/scenarios/worlds-to-fabric.ts`. **Ran 2026-08-24, the one fully-live scenario (3/3)** → [results](e2e-worlds-to-fabric.md#downstream-results). ⚠️ **Predates KGP 0.6.0** — every claim here is `id\|id`, so it asserts nothing about the `arg_types` fold and must be **extended** (unowned) |
+| [`e2e-worlds-to-fabric.md`](e2e-worlds-to-fabric.md) | KINP ([`../specs/identity.md`](../specs/identity.md)), then KGP ([`../specs/grounding-pack.md`](../specs/grounding-pack.md)) | The **identity firewall** — a fiction NPC `based_on` real Napoleon flowing world-producer → knowledge-producer → identity-authority, so fictional facts never contaminate consensus reality. Its *Re-validation* pass then re-runs the claim-minting legs against KGP 0.5.1's retained canonical + RDF projection. | A–E, KGP-1/2 ✅ | ✅ **exists** — `kcs:worlds-to-fabric` · agora `console/src/kcs/scenarios/worlds-to-fabric.ts`. **Ran 2026-08-24, the one fully-live scenario (3/3)** → [results](e2e-worlds-to-fabric.md#downstream-results). ⚠️ **Predates KGP 0.6.0–0.8.1** — every claim it encodes is `id\|id`, so it asserts nothing about `arg_types` or any later fold and must be **extended**: five legs, downstream and unowned |
 | [`e2e-media-transform.md`](e2e-media-transform.md) | KCB + KMI ([`../specs/capability-bus.md`](../specs/capability-bus.md), [`../specs/media-interchange.md`](../specs/media-interchange.md)) | **Any-to-any across four participants** — discovery + cross-plane path planning (mood→score), cross-participant CAS byte-fetch, spend ceilings, and the media→knowledge bridge. | F–L | ✅ **exists** — `kcs:media-transform` · agora `console/src/kcs/scenarios/media-transform.ts`. Ran 2026-08-24, green, composer stood in → [results](e2e-media-transform.md#downstream-results) |
 | [`kmi-otio-roundtrip.md`](kmi-otio-roundtrip.md) | KMI §4.2a / §9.5 | **Additive metadata survival** — a third-party OTIO round-trip drops the KINP asset-id carrier and leaves only stale or local paths, forcing an answer on safe id re-attachment. | M-1 | ⚠️ **exists, but** (*focused pressure leg* — follow-up to `e2e-media-transform`) — `kcs:kmi-otio-roundtrip` · agora `console/src/kcs/scenarios/kmi-otio-roundtrip.ts`, which is `kcs:media-transform` re-titled over the same fixture, so **M-1 is unexercised** ([DR-4](kmi-otio-roundtrip.md#findings-from-the-downstream-run)) → [results](kmi-otio-roundtrip.md#downstream-results) |
 | [`e2e-finetune.md`](e2e-finetune.md) | KFT ([`../specs/fine-tuning.md`](../specs/fine-tuning.md)) | The seams KFT **adds** on top of the four planes — the KGP egress gate, model-as-entity identity, and weight/export artifact conventions — on two text finetune jobs. | FT-A…H | ✅ **exists** — `kcs:finetune` · agora `console/src/kcs/scenarios/finetune.ts`. Ran 2026-08-24, green; suite pins **KFT 0.5.0** ([DR-5](e2e-finetune.md#findings-from-the-downstream-run)) → [results](e2e-finetune.md#downstream-results) |
 | [`e2e-finetune-multimodal.md`](e2e-finetune-multimodal.md) | KFT, second pass | **Fully-multimodal** finetunes (image-text-to-text, text-to-video) over KMI assets, plus the **multi-provider** topology (a general provider + a specialist provider, routed by the registry). | FT-I…L | ✅ **exists** — `kcs:finetune-multimodal` · agora `console/src/kcs/scenarios/finetune-multimodal.ts`. Ran 2026-08-24, green; both trainer slots stood in ([DR-6](e2e-finetune.md#findings-from-the-downstream-run)) → [results](e2e-finetune-multimodal.md#downstream-results) |
 | [`e2e-producer-exhaust-finetune.md`](e2e-producer-exhaust-finetune.md) | KFT, third pass | A producing **application's own training exhaust** (accepted edits, generations, preference pairs, QA labels) offered as a training set through the thin adapter of [`../decisions/ADR-0008-fabric-producer-adapter.md`](../decisions/ADR-0008-fabric-producer-adapter.md) — a corpus that is neither KGP claims nor image/video/audio bytes, arriving from a producer rather than an authority. | FT-M…Q | ✅ **exists** — `kcs:producer-exhaust-finetune` · agora `console/src/kcs/scenarios/producer-exhaust-finetune.ts`. Ran 2026-08-24, green → [results](e2e-producer-exhaust-finetune.md#downstream-results) |
-| [`kft-resume-checkpoint.md`](kft-resume-checkpoint.md) | KFT §11.3 ([`../specs/fine-tuning.md`](../specs/fine-tuning.md)) | **Resuming an interrupted run** — §6 calls a checkpoint *resumable* and §3 has no slot that can name one, so the FT-C reproducibility anchor stops determining the run and the only slot that accepts the ref is the one no gate reads. Confirms the warm-start half of §11.3 first, then breaks the resume half. | FT-R…V | ✅ **exists** (*focused pressure leg* — follow-up to `e2e-producer-exhaust-finetune`; **folded into KFT 0.6.0**, and a re-run against the folded text is one of KFT's two gates) — `kcs:resume-checkpoint` · agora `console/src/kcs/scenarios/resume-checkpoint.ts`, which walks the seven steps against the **folded** text and names three properties it leaves unasserted for want of a §5 predicate. Ran 2026-08-26, **green**, `partial-live` (2/4). **[DR-11](kft-resume-checkpoint.md#findings-from-the-absence-of-a-downstream-run) is CLOSED** — recorded here as absent until 2026-09-02, a week stale. KFT keeps the conformance gate on this count and is still blocked by both of its re-runs → [results](kft-resume-checkpoint.md#downstream-results) |
-| [`kft-audio-modalities.md`](kft-audio-modalities.md) | KFT §3.1 ([`../specs/fine-tuning.md`](../specs/fine-tuning.md)) | **The two audio rows, exercised for the first time** — `text-to-audio` (caption→audio) and `audio-to-audio` (paired asset↔asset with **no caption side**, the property §3.1 argues at length). Hunts §3.1's own additivity claim — *"neither row moves a clause of §4"* — against §4's text, and whether the pairing the second row is minted on has any carrier at all. This is **AUD-6**, the one koine-owned finding of [`../docs/reference/generative-audio-modalities-downstream.md`](../docs/reference/generative-audio-modalities-downstream.md). | AU-1…AU-6 | ⚠️ **absent** (*focused pressure leg* — follow-up to `kft-resume-checkpoint`) — **no encoding and no run**, stated on the day the file landed rather than a week later ([DR-14](kft-audio-modalities.md#findings-from-the-absence-of-a-downstream-run)). `coverage.test.ts` holds the downstream set to **set-equality** with `scenarios/*.md`, so this file **breaks that test on arrival** and KFT loses the artefact gate on this count. Downstream work under [ADR-0001](../decisions/ADR-0001-control-plane-topology.md), **unowned** — and when it is built it must assert the **folded** text, not this leg's pre-fold reading (**DR-7**'s hazard, stated in advance) → [results](kft-audio-modalities.md#downstream-results) |
-| [`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md) | KCB §7 ([`../specs/capability-bus.md`](../specs/capability-bus.md)) | **Evolution without a break** — a provider widens, re-prices, mutates-without-bumping, then ships a capability **v2 beside v1** and retires v1, all while a **live subscriber** keeps running. Hunts the one invariant of [ADR-0009](../decisions/ADR-0009-capability-versioning-deprecation.md): *a subscriber never learns of a break by failing.* | V-1…V-8 | ✅ **exists, and must be extended** — `kcs:live-schema-mutation` · agora `console/src/kcs/scenarios/live-schema-mutation.ts`. Ran 2026-08-24 and came back **green over four blocking deltas** ([DR-7](e2e-live-schema-mutation.md#findings-from-the-downstream-run)). Those deltas were **folded at KCB 0.5.0** on 2026-08-26, so the encoding now asserts a subset that predates the fold: the extended set it needs is [**F1–F13**](e2e-live-schema-mutation.md#conformance-case-the-assertions-the-folded-text-requires-kcb-050), ten of thirteen needing declared console extensions (V-8). **Unowned.** → [results](e2e-live-schema-mutation.md#downstream-results) |
-| [`e2e-multi-authority.md`](e2e-multi-authority.md) | KINP §11.1 + KCB §3.1 + KMI §7.1 ([`../specs/identity.md`](../specs/identity.md), [`../specs/capability-bus.md`](../specs/capability-bus.md), [`../specs/media-interchange.md`](../specs/media-interchange.md)) | **Federation without a privileged holder** — two independently built authority domains compose into one fabric: cross-authority `same_as` reconciliation, peering registries, and per-project CAS replication on reference. Hunts the three hazards [ADR-0012](../decisions/ADR-0012-federated-authority-roles.md) names — a firewall bypassed, a peered record that cannot be attributed, a replicated copy that loses identity, provenance or availability. | MA-1…MA-20 | ✅ **exists** — `kcs:multi-authority` · agora `console/src/kcs/scenarios/multi-authority.ts`. Ran 2026-08-24 and came back **green over six blocking deltas**, with every live slot in domain A ([DR-8](e2e-multi-authority.md#findings-from-the-downstream-run), [DR-9](e2e-multi-authority.md#findings-from-the-downstream-run)) → [results](e2e-multi-authority.md#downstream-results) |
+| [`kft-resume-checkpoint.md`](kft-resume-checkpoint.md) | KFT §11.3 ([`../specs/fine-tuning.md`](../specs/fine-tuning.md)) | **Resuming an interrupted run** — §6 calls a checkpoint *resumable* and §3 has no slot that can name one, so the FT-C reproducibility anchor stops determining the run and the only slot that accepts the ref is the one no gate reads. Confirms the warm-start half of §11.3 first, then breaks the resume half. | FT-R…V | ✅ **exists** (*focused pressure leg* — follow-up to `e2e-producer-exhaust-finetune`; **folded into KFT 0.6.0**, and a re-run against the folded text is one of KFT's two gates) — `kcs:resume-checkpoint` · agora `console/src/kcs/scenarios/resume-checkpoint.ts`, which walks the seven steps against the **folded** text and names three properties it leaves unasserted for want of a §5 predicate. Ran 2026-08-26, **green**, `partial-live` (2/4). **[DR-11](kft-resume-checkpoint.md#findings-from-the-absence-of-a-downstream-run) is CLOSED** — recorded here as absent until 2026-09-02, a week stale. KFT keeps the conformance gate on this count; the 0.9.0 [re-run](kft-resume-checkpoint.md#re-run-kft-090-2026-12-25-ft-x-and-ft-y-are-gone-and-count-ii-closes) closes, and the encoding predates it → [results](kft-resume-checkpoint.md#downstream-results) |
+| [`kft-audio-modalities.md`](kft-audio-modalities.md) | KFT §3.1 ([`../specs/fine-tuning.md`](../specs/fine-tuning.md)) | **The two audio rows, exercised for the first time** — `text-to-audio` (caption→audio) and `audio-to-audio` (paired asset↔asset with **no caption side**, the property §3.1 argues at length). Hunts §3.1's own additivity claim — *"neither row moves a clause of §4"* — against §4's text, and whether the pairing the second row is minted on has any carrier at all. This is **AUD-6**, the one koine-owned finding of [`../docs/reference/generative-audio-modalities-downstream.md`](../docs/reference/generative-audio-modalities-downstream.md). | AU-1…AU-6 | ✅ **exists** (*focused pressure leg* — follow-up to `kft-resume-checkpoint`) — `kcs:audio-modalities` · agora `console/src/kcs/scenarios/audio-modalities.ts`, landed at `agora` `e0f7a9a` on 2026-09-12, the day this file did. **Green**, `partial-live` (1/4). **[DR-14](kft-audio-modalities.md#findings-from-the-absence-of-a-downstream-run) is CLOSED.** It asserts what the leg found *holding* and leaves AU-1…AU-6 unasserted, so it **must be extended**: they folded at KFT 0.9.0 and the leg [closes](kft-audio-modalities.md#re-run-kft-090-2026-12-25-count-iii-closes) → [results](kft-audio-modalities.md#downstream-results) |
+| [`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md) | KCB §7 ([`../specs/capability-bus.md`](../specs/capability-bus.md)) | **Evolution without a break** — a provider widens, re-prices, mutates-without-bumping, then ships a capability **v2 beside v1** and retires v1, all while a **live subscriber** keeps running. Hunts the one invariant of [ADR-0009](../decisions/ADR-0009-capability-versioning-deprecation.md): *a subscriber never learns of a break by failing.* | V-1…V-8 | ✅ **exists, and extended** — `kcs:live-schema-mutation` · agora `console/src/kcs/scenarios/live-schema-mutation.ts`. Its 2026-08-24 run was **green over four blocking deltas** ([DR-7](e2e-live-schema-mutation.md#findings-from-the-downstream-run)); those were folded at KCB 0.5.0, and on 2026-09-12 `agora:910` extended it to the full [**F1–F13**](e2e-live-schema-mutation.md#conformance-case-the-assertions-the-folded-text-requires-kcb-050) set, 16 → **44** assertions. **DR-7 is CLOSED**; green, `partial-live` (2/4). V-12…V-16 are unfolded and unasserted → [results](e2e-live-schema-mutation.md#downstream-results) |
+| [`e2e-multi-authority.md`](e2e-multi-authority.md) | KINP §11.1 + KCB §3.1 + KMI §7.1 ([`../specs/identity.md`](../specs/identity.md), [`../specs/capability-bus.md`](../specs/capability-bus.md), [`../specs/media-interchange.md`](../specs/media-interchange.md)) | **Federation without a privileged holder** — two independently built authority domains compose into one fabric: cross-authority `same_as` reconciliation, peering registries, and per-project CAS replication on reference. Hunts the three hazards [ADR-0012](../decisions/ADR-0012-federated-authority-roles.md) names — a firewall bypassed, a peered record that cannot be attributed, a replicated copy that loses identity, provenance or availability. | MA-1…MA-20 | ✅ **exists, and extended** — `kcs:multi-authority` · agora `console/src/kcs/scenarios/multi-authority.ts`. Its 2026-08-24 run was **green over six blocking deltas** ([DR-8](e2e-multi-authority.md#findings-from-the-downstream-run)); on 2026-09-12 `agora:910` extended it to the folded text of KINP 0.4.0 and KMI 0.3.5, 13 → **27** assertions. **DR-8 is CLOSED**; green, `partial-live` (3/6), and every live slot is still in domain A ([DR-9](e2e-multi-authority.md#findings-from-the-downstream-run)). MA-14…MA-20 are unfolded and unasserted → [results](e2e-multi-authority.md#downstream-results) |
 | [`kcb-subscription-firehose.md`](kcb-subscription-firehose.md) | KCB §8.1 ([`../specs/capability-bus.md`](../specs/capability-bus.md)) | **A firehose world drowns its subscriber** — the last open question KCB has. Hunts whether `cost` + spend ceilings (§2.1/§5) reach a *stream* at all, what a saturated subscriber may do other than disconnect, and whether the host §8.1 parks flow control on is even on the path that ADR-0001 routes peer-to-peer. | BP-1…BP-6 | ✅ **exists** (*focused pressure leg* — follow-up to `e2e-live-schema-mutation`; **folded into KCB 0.4.7**, and a re-run against the folded text is the fourth of KCB's gates) — `kcs:subscription-firehose` · agora `console/src/kcs/scenarios/subscription-firehose.ts`, with the predicates §5 cannot state declared as console extensions (BP-6). Ran 2026-08-26, **green**, `partial-live` (3/4). **[DR-12](kcb-subscription-firehose.md#findings-from-the-absence-of-a-downstream-run) is CLOSED**; §4.2's count is open on its **re-run**, not on a missing artefact → [results](kcb-subscription-firehose.md#downstream-results) |
 | [`kcb-cross-owner-posture.md`](kcb-cross-owner-posture.md) | KCB §4.3 ([`../specs/capability-bus.md`](../specs/capability-bus.md)) + [ADR-0013](../decisions/ADR-0013-autonomy-posture-boundary-clause.md) | **A caller's autonomy posture crosses an ownership boundary** — the two cross-owner edges of [`../ECOSYSTEM.md`](../ECOSYSTEM.md) §3, walked with a caller whose rule is *nothing a person cannot undo tomorrow runs unattended*. Hunts whether the fabric can state that rule at all, which posture wins when caller and callee disagree, and whether a posture survives a delegated leg to a third owner the caller never sees. | AP-1…AP-8 | ✅ **exists** (*focused pressure leg* — follow-up to `kcb-subscription-firehose`; **folded into KCB 0.4.8**, and a re-run against the folded text is the fifth of KCB's gates) — `kcs:cross-owner-posture` · agora `console/src/kcs/scenarios/cross-owner-posture.ts`, with AP-1/AP-7's predicates declared as console extensions. Ran 2026-08-26, **green**, `partial-live` (2/4). **[DR-13](kcb-cross-owner-posture.md#findings-from-the-absence-of-a-downstream-run) is CLOSED**; §4.3's count is open on its **re-run** plus ADR-0013's **W3** → [results](kcb-cross-owner-posture.md#downstream-results) |
-| [`kcs-format-stress.md`](kcs-format-stress.md) | KCS ([`../specs/conformance-scenario.md`](../specs/conformance-scenario.md)) | The **scenario format itself** — by trying to encode the other hand-written scenarios above as KCS documents and finding where the format can't express what they need. | M…Q, **R** | ✅ **exists** — `kcs:format-stress` · agora `console/src/kcs/scenarios/format-stress.ts`. Ran 2026-08-24, green — but KCS's artefact is the *attempt* at the nine above, not this run (see below), and that attempt drifted from §5 ([DR-10](kcs-format-stress.md#findings-from-the-downstream-run)). **Re-validated by hand on 2026-09-03 and not clean**: M/N/O/P flip (three corroborated by the run), but the 0.3.0 fold under test only half-flips → new blocking delta **R** ([`structure_matches`'s comparison basis is fixed nowhere](kcs-format-stress.md#findings-from-the-re-validation)), so KCS stays candidate → [results](kcs-format-stress.md#downstream-results) · [re-validation](kcs-format-stress.md#re-validation-kcs-030-walked-2026-09-03) |
+| [`kcs-format-stress.md`](kcs-format-stress.md) | KCS ([`../specs/conformance-scenario.md`](../specs/conformance-scenario.md)) | The **scenario format itself** — by trying to encode the other hand-written scenarios above as KCS documents and finding where the format can't express what they need. | M…Q, **R** | ✅ **exists** — `kcs:format-stress` · agora `console/src/kcs/scenarios/format-stress.ts`. Ran 2026-08-24, green — but KCS's artefact is the *attempt* at the nine above, not this run (see below), and that attempt drifted from §5 ([DR-10](kcs-format-stress.md#findings-from-the-downstream-run)). **Re-validated by hand on 2026-09-03 and not clean**: M/N/O/P flip (three corroborated by the run), but the 0.3.0 fold under test only half-flips → new blocking delta **R** ([`structure_matches`'s comparison basis is fixed nowhere](kcs-format-stress.md#findings-from-the-re-validation)), so KCS stays candidate. **Folded at 0.5.0 and re-validated clean on 2026-12-25** ([walks](kcs-format-stress.md#re-validation-kcs-050-walked-2026-12-25)); the encoding predates it → [results](kcs-format-stress.md#downstream-results) · [re-validation](kcs-format-stress.md#re-validation-kcs-030-walked-2026-09-03) |
 
 ## How a scenario reads
 
@@ -62,9 +60,11 @@ which canonicalization rule a claim argument is emitted under a registry fact �
 **on this page**: the fixture is untouched, but every claim in
 [`e2e-worlds-to-fabric.md`](e2e-worlds-to-fabric.md) stands on an `id|id` relation, so the scenario
 and `kcs:worlds-to-fabric` assert nothing about the fold and must be **extended, not re-run**
-(**DR-7**'s shape on a third spec) — one claim over a literal-typed position and one refusal over a
-position the registry does not type. The scenario half is koine's, the encoding downstream; both
-**unowned**.
+(**DR-7**'s shape on a third spec). KGP is now **0.8.1** and the count has grown with it: the encoding
+owes **five** legs, the fifth being the golden pack and its `pack_id`. koine's half, the scenario section,
+was written and walked on 2026-12-24
+([record](e2e-worlds-to-fabric.md#re-ratification-what-kgp-080-gates-here-2026-12-24)); the encoding is
+downstream and **unowned**. So is an extension of the round-trip fixture to the terms 0.7.0 and 0.8.1 mint.
 **KMI**'s OTIO adoption has been re-validated against
 [`e2e-media-transform.md`](e2e-media-transform.md) (see its *Re-validation* section — the additive
 layer holds, no delta reopened). Both **KCB 0.4.0** and **KMI 0.3.1** nonetheless remain
@@ -77,11 +77,12 @@ break-test of its versioning section, which has now **landed and been run**
 also discharges §2.2's long-declared standalone-manifest removal — with V-8 closed unfolded as
 evidence for KCS §7 open question 1, two remainders deferred with triggers and the shape-registry
 alternative rejected on the record. **KCB nevertheless stays candidate**: a fold does not close its
-own gate, so that count now reads as a **re-run of Steps 3, 5, 7, 8, 9 and 10 against the folded
-text**, and it has not happened. That scenario's *Fold status* section re-reads each finding against
+own gate, so that count became a re-run against the folded text. It was walked on 2026-09-03 and
+again on 2026-09-12, did not close either time, and closed on 2026-12-25 against KCB 0.5.10, which folds **V-12…V-16**. That scenario's *Fold status* section re-reads each finding against
 the folded spec; its *Re-ratification — what this pass gates* section states what a clean re-run
-would license; and its new *Conformance case* section is the assertion set (**F1–F13**) the KCS
-encoding must grow before a re-run can assert the fold at all (**DR-7**).
+would license; and its *Conformance case* section is the assertion set (**F1–F13**) the KCS
+encoding needed before a re-run could assert the fold at all — grown downstream on 2026-09-12
+(**DR-7**, closed).
 
 **KCB's autonomy-posture clause** — the boundary half of **G5**, authorized by
 [ADR-0013](../decisions/ADR-0013-autonomy-posture-boundary-clause.md) and specified as **§4.3** in KCB
@@ -175,9 +176,11 @@ sits on — an operand kept outside a content digest with a declared consequence
 Step 8 holds and Step 10 re-confirms MA-12, but **Step 9 reverses**: two conformant envelopes for one
 `asset` id may carry different policies, §7.1(e)'s MUST is written over *the asset* while every operand
 a holder can obtain is a property of *an envelope*, and nothing ranks them → new delta **MA-13** (High,
-structural, KMI-only and additive). That pass is still the whole of KINP's gate, one of KCB's five
-counts, and one of KMI's two; **KINP is not promoted** (its encoding predates the fold and must be
-extended — **DR-8**, the **DR-7** shape) and **neither KCB nor KMI is promotable**. **KCB's steps were
+structural, KMI-only and additive). That pass is still the whole of KINP's gate, one of KCB's seven
+counts, and one of KMI's two; **KINP is not promoted** (its encoding predated the fold; it was
+extended on 2026-09-12, **DR-8** closed, which covers 0.4.0's clauses; 0.5.0's `activity` kind and 0.6.0's identifier
+grammar need assertions, or an owner's ruling that they are not owed, before the promotion decision) and **neither KCB nor
+KMI is promotable**. **KCB's steps were
 then walked a third time on 2026-09-12**, against the version that writes ADR-0014's clause (**KCB
 0.5.1**): the 2026-09-03 blocker **does not reproduce**, Step 6 flips and Step 7 half-flips, but
 **Step 5 still does not flip** → **MA-14**, **MA-15** and **MA-16**, three carrier-or-scope breaks in
@@ -199,7 +202,14 @@ scenario, one section each. Its *Fold status* section re-reads each finding agai
 *Re-ratification — what this pass gates* carries the per-spec table, what a clean re-run would
 license, and the dated **Resolution**.
 
-## The KCS encodings — twelve of thirteen exist, and none of the six specs is promoted by that
+## The KCS encodings — all thirteen exist, and none of the six specs is promoted by that
+
+> **Corrected 2026-12-24.** This section read *"twelve of thirteen"* and held **DR-7**, **DR-8** and
+> **DR-14** open. All three were discharged downstream on **2026-09-12** — the audio encoding at
+> `agora` `e0f7a9a`, the two extensions by `agora:910` (merged `67c43bd`) — and koine did not learn
+> for three months. Verified by **running** the downstream gates at `agora` `f94a3d0`
+> ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md)
+> §6.5). The two corrections below are kept as the record of the same lag happening twice before.
 
 > **Corrected 2026-08-26 by `84-record-the-downstream-results`.** From 2026-08-19 to this date this
 > section and the column above said `planned` nine times while all nine encodings existed. They were
@@ -221,19 +231,16 @@ license, and the dated **Resolution**.
 > §6.4). The direction of that error is the mirror of the KGP one: koine believed a deliverable had
 > **not** landed when it had.
 
-Read the **KCS encoding** column honestly: it says `exists` **twelve** times — one of them
+Read the **KCS encoding** column honestly: it says `exists` **thirteen** times — one of them
 (`kcs:kmi-otio-roundtrip`) marked ⚠️ because a finding records it does not exercise the row it sits
-in, and several more carrying a finding of the kind that qualifies what the run proved — and `absent`
-**once**, on [`kft-audio-modalities.md`](kft-audio-modalities.md), added **2026-09-12**. A cell with
+in, and several more carrying a finding of the kind that qualifies what the run proved. A cell with
 no finding on it is the only cell that reads clean.
 
-**The `absent` cell is recorded the same day the file landed, and that is the whole of what changed
-about this.** The three 2026-08-26 legs each read *"no encoding"* for a week after one had landed
-(**DR-11**/**DR-12**/**DR-13**); the thirteenth reverses the direction — a scenario arriving *without*
-an encoding — and the cause is identical and unfixed: **the cross-repo obligation has no red light in
-this repo, in either direction.** Nothing in `.chief/verify.sh` goes red when a scenario arrives
-without an encoding, and nothing goes green when one lands, which is why the statement has to be
-written by hand, on arrival, by whoever adds the file.
+**The cross-repo obligation still has no red light in this repo, in either direction.** Nothing in
+`.chief/verify.sh` goes red when a scenario arrives without an encoding, and nothing goes green when
+one lands. The first cost a week in August (**DR-11**/**DR-12**/**DR-13**); the second cost three
+months here. The remedy is unchanged: whoever adds a file says so by hand, and whoever reads this
+column re-verifies it by running the downstream gates.
 
 **What that does to the ladder: nothing, and saying so is the point.** Under
 [the ratification gate](../specs/README.md#the-ratification-gate) an encoding is a **precondition**,
@@ -248,9 +255,13 @@ same result: §4.2's count is now held open by **BP-7** alone and returned no ne
 predating the fold. §4.2's count was **re-run a third time on 2026-09-12 (`chief/970`)**, against the
 fold that answered BP-7, and did not close then either — **BP-9** and **BP-10**, both on the fold's
 perimeter, with that encoding now predating **three** publications of the section it gates. Two qualifications
-survive intact and are the ones a promotion argument now has to answer: **DR-7** (count (ii)'s
-encoding **predates** its fold, so it must be *extended*, not re-run) and **DR-8** (the same for
-`kcs:multi-authority`). **This is the cleanest demonstration the register has of what the gate is
+stood until 2026-09-12 — **DR-7** (count (ii)'s encoding **predated** its fold, so it had to be
+*extended*, not re-run) and **DR-8** (the same for `kcs:multi-authority`) — and both are closed. What
+a promotion argument has to answer now is the same objection where it still holds: the KGP
+`kcs:worlds-to-fabric` encoding predates 0.6.0, 0.7.0 and 0.8.x, the §4.2 and §4.3 encodings predate
+KCB's later folds of those sections, KCB §4.4c, §4.5 and §4.6 are asserted by none, nor are KFT
+§3.3, §8.1 (**DR-5**) and its third audio row, nor KCS §3.1, §5.1 and §9, and neither is KMI
+0.3.8's rule for which policy pair governs. **This is the cleanest demonstration the register has of what the gate is
 worth**: the two encodings arrived, the artefact objection lifted, and the two counts they
 preconditioned are exactly as open as they were — because an encoding is a precondition and never a
 verdict.
@@ -262,7 +273,7 @@ The column's three states mean:
   document exists and ran, but a named finding records that it does not exercise what its row
   claims — the count is met, the content is not.
 - **planned** — the encoding is owned by a named tasklist and not yet built. **No row reads this
-  today**; the state is kept because the next scenario added to this directory starts here.
+  today**; the state is kept because the next scenario added to this directory may start here.
 - **absent** — no encoding and no owner. A spec whose scenario reads `absent` cannot be ratified and
   has nothing scheduled that would change that; the honest move is to schedule it, not to promote
   the spec. **No row reads this today either**, and the state is kept for the same reason `planned`
@@ -301,8 +312,9 @@ exercise as a KCS document — [`../docs/reference/interop-trial.md`](../docs/re
 finding **INT-11** — found that KCS §3's step vocabulary and §5's assertions range over *interactions
 between live participants*, and that no step means *"here is an artefact; is it conformant?"*. That
 is the first verdict a third-party implementer needs and the one they cannot currently obtain, since
-they have nobody to run against. Recorded against a **ratified** spec, so it is a re-open candidate
-for KCS's owner rather than anything scheduled here.
+they have nobody to run against. **KCS 0.5.0 §3.1 closed it as a format on 2026-12-24**: a `validate` step
+checks a supplied artefact with no participants. The gap an implementer feels is still there until a runner
+downstream implements the step, and none does.
 
 **Who built them.** Encoding and running are downstream runtime work, not contract work
 ([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)): koine specifies the format (KCS) and
@@ -315,7 +327,7 @@ using **delta-N `standin`** fixtures for the thirteen participant slots nobody h
 ratification now requires, which is why Phase F4 sat on the critical path rather than beside it.
 **That path is now finished**: the remaining three encodings landed at `agora` `378fd3c` on
 2026-08-26 with a regenerated artifact (twelve scenarios, `sha256-eb8fdc9c…36dd5`, 26 of 44 slots
-live). What is left is not artefacts — it is the re-runs the artefacts were a precondition of.
+live), and the thirteenth at `e0f7a9a` on 2026-09-12 (`sha256-fe3dba96…b69e3`, 27 of 48). What is left is not artefacts — it is the re-runs the artefacts were a precondition of.
 
 **`kcs-format-stress.md` is the exception, and deliberately so.** Its subject is the format itself,
 so the artefact that exercises KCS's clauses is not a run *of* it — it is the attempt to encode the
@@ -349,27 +361,27 @@ hand-walked re-validation, and **MUST** reopen a finding that a recorded downstr
 contradicts. A recorded result never promotes a spec on its own — promotion stays the owner's
 deliberate act — but an owner may no longer promote *past* a recorded failure without answering it.
 
-### The run of record — 2026-08-24
+### The run of record — 2026-09-13
 
-One downstream run has happened and it is recorded, per scenario, in the scenario it ran. The
-suite-level facts, so no scenario has to restate them:
+The suite-level facts of the current downstream artifact, so no scenario has to restate them. Each
+scenario's own section records the run it was written against, and the three documents whose encodings
+changed on 2026-09-12 carry a second, dated record.
 
 | | |
 |---|---|
-| Evidence | **`sha256-eb8fdc9ce041162db78ef80df42998e25793dc6a20e7ac8974f77d7615236dd5`**, generated **2026-08-26T17:26:10.420Z**, twelve scenarios, 26 of 44 slots live, held downstream at `console/evidence/kcs-live-run.json` and regenerable by one committed command. It **supersedes** `sha256-2d9e6c43…c17bb3` (2026-08-24T22:00:37Z, nine scenarios, 19 of 32 live), which koine cited everywhere until 2026-09-03. All **nine** scenario entries carried over are **byte-identical** between the two — checked, not assumed — so every per-scenario reading recorded in this directory stands; what moved is the address, the date and the count |
-| Verified by | [`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) — read off the artifacts, not off a status line |
-| KCS version | 0.3.0 (as declared by every document — but see **DR-10**) |
-| Scope | **nine** scenarios, **32** participant slots, **19 live** / 13 delta-N stand-in (**59%**) |
+| Evidence | **`sha256-fe3dba969c5c277963694e2239a8759dfd4d81af6e3d18ebecc7675e851b69e3`**, generated **2026-09-13T00:33:10.262Z**, held downstream at `console/evidence/kcs-live-run.json` and regenerable by one committed command. It **supersedes** `sha256-eb8fdc9c…36dd5` (2026-08-26, twelve scenarios, 26 of 44 slots live), which had superseded `sha256-2d9e6c43…c17bb3` (2026-08-24, nine scenarios, 19 of 32) |
+| Verified by | [`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) — §6.5: the downstream gates run at `agora` `f94a3d0` on 2026-12-24, not a status line |
+| KCS version | 0.4.0 (as declared by every document — but see **DR-10**) |
+| Scope | **thirteen** scenarios, **48** participant slots, **27 live** / 21 delta-N stand-in (**56%**) |
 | Suite verdict | `green: true` · `live_pass: false` · **`partial-live`** · `transport_failures: []` |
 | Fully live | **one** — `kcs:worlds-to-fabric` (3/3). Every other scenario stood in for at least one participant. |
 
 **What `green` means and does not mean.** Per the runner, a scenario is `green` when every step and
 every assertion it encodes passed with no transport failure. It does **not** mean the pressure test
-came out clean: two of the nine replay scenarios koine records as *not* clean
-([`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md), V-1…V-8 · four blocking, folded at KCB
-0.5.0 **after** this run;
-[`e2e-multi-authority.md`](e2e-multi-authority.md), MA-1…MA-11 · six blocking) and both come back
-green, because the encodings deliberately do not assert an unfolded delta. Reading `green` as "the
+came out clean: the encodings deliberately do not assert an unfolded delta, so
+[`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md) is green with V-12…V-16 open,
+[`e2e-multi-authority.md`](e2e-multi-authority.md) with MA-14…MA-20 open, and
+[`kft-audio-modalities.md`](kft-audio-modalities.md) with AU-1…AU-6 open. Reading `green` as "the
 spec holds" is a larger version of the mistake this repo already made once with `passes: true`.
 
 ### Findings from the run — DR-1…DR-14
@@ -377,41 +389,38 @@ spec holds" is a larger version of the mistake this repo already made once with 
 Each is defined **once**, in the document it bites, in that document's `## Downstream results`
 section. This table is the index, not a second copy.
 
-**Three of the fourteen are closed, and the closure is dated 2026-08-26 — a week before this table
-learned it.** DR-11, DR-12 and DR-13 all said the same thing: a scenario written after the encoding
-set was frozen had no machine-replayable document. `agora` **`378fd3c`** (2026-08-26 12:30:18)
-encoded all three **and regenerated the evidence artifact**, and koine noticed on 2026-09-02, then
-verified it by **running** both downstream gates at `agora` `main` = `c971fc2` on 2026-09-03
+**Six of the fourteen are closed.** **DR-11**, **DR-12** and **DR-13** on 2026-08-26 (`agora`
+`378fd3c`, verified by running at `c971fc2` on 2026-09-03) and **DR-14** on 2026-09-12 (`e0f7a9a`)
+each said a scenario had no machine-replayable document. **DR-7** and **DR-8** said something
+sharper — an encoding that *predates* the fold it would have to assert — and `agora:910` closed both
+on 2026-09-12 by extending the two documents. The last three were verified by **running** the
+downstream gates on 2026-12-24
 ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md)
-§6.0 and §6.4). **No spec in the fabric is blocked by a missing encoding any more, and no spec was
-promoted by that** — every count that named one of the three is still open on its own re-run. The
-obligation runs downstream-to-upstream and nothing carries it: koine has no red light for a scenario
-arriving without an encoding, and none for the encoding arriving either. **DR-14 is the same
-finding arriving from the other side on 2026-09-12** — a thirteenth scenario with no encoding, named
-here on the day the file landed, which is the only remedy this repo has for an obligation with no red
-light.
+§6.5). **No spec was promoted by any of the six**: an encoding is a precondition, and every count one
+of them preconditioned stays open on its own terms.
 
 | # | Severity | Where it is defined | In one line |
 |---|---|---|---|
-| DR-1 | Minor | *here* | 13 of 32 participant slots were stand-ins; only one scenario ran fully live |
+| DR-1 | Minor | *here* | 21 of 48 participant slots are stand-ins (13 of 32 in the first run); only one scenario runs fully live |
 | DR-2 | Minor | *here* | The evidence artifact records a per-scenario aggregate, not pass/fail per assertion with its cited clause |
 | DR-3 | High | [`e2e-worlds-to-fabric.md`](e2e-worlds-to-fabric.md#findings-from-the-downstream-run) | The KGP **R3** projection round-trip is not encoded, so the fully-live pass does not touch KGP's outstanding fixture gate |
 | DR-4 | High | [`kmi-otio-roundtrip.md`](kmi-otio-roundtrip.md#findings-from-the-downstream-run) | Its encoding is `kcs:media-transform` re-titled; **M-1** and the KMI 0.3.3 fold are unexercised |
-| DR-5 | High | [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-downstream-run) | The suite pins KFT 0.5.0 and asserts nothing over §3.3's conversion round-trip or §8.1's graded refusals |
+| DR-5 | High | [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-downstream-run) | The suite asserts nothing (pinned at KFT 0.5.0 on the 2026-08-24 run, 0.8.0 since) over §3.3's conversion round-trip or §8.1's graded refusals |
 | DR-6 | Minor | [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-downstream-run) | The **training-provider** role is a stand-in in all three KFT passes; no live participant has held it |
-| DR-7 | High | [`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md#findings-from-the-downstream-run) | `green` over a pass with four blocking deltas open; V-2/V-7 are replayed but deliberately unasserted |
-| DR-8 | High | [`e2e-multi-authority.md`](e2e-multi-authority.md#findings-from-the-downstream-run) | `green` over a pass with six blocking deltas open; MA-1…MA-5 and MA-8/MA-9 are replayed but unasserted |
+| DR-7 | ~~High~~ **CLOSED 2026-09-12** | [`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md#findings-from-the-downstream-run) | `green` over a pass with four blocking deltas open. The deltas folded at KCB 0.5.0 and `agora:910` extended the encoding to all of F1–F13 (44 assertions); **KCB count (ii) stays open** on V-12…V-16 and its re-run |
+| DR-8 | ~~High~~ **CLOSED 2026-09-12** | [`e2e-multi-authority.md`](e2e-multi-authority.md#findings-from-the-downstream-run) | `green` over a pass with six blocking deltas open. They folded at KINP 0.4.0 / KMI 0.3.5 / KCB 0.4.9 and `agora:910` extended the encoding to assert KINP's and KMI's (27 assertions); **KINP's 0.4.0 clauses have their artefact**, 0.5.0's `activity` kind and 0.6.0's grammar do not, KMI's and KCB's counts stay open |
 | DR-9 | Minor | [`e2e-multi-authority.md`](e2e-multi-authority.md#findings-from-the-downstream-run) | Every live slot sits in domain **A** — the federation was tested against a recorded far side |
 | DR-10 | High | [`kcs-format-stress.md`](kcs-format-stress.md#findings-from-the-downstream-run) | The downstream §5 vocabulary drifted from KCS §5 both ways: no `structure_matches`, plus a `media_map_complete` koine does not name |
 | DR-11 | ~~Blocking~~ **CLOSED 2026-08-26** | [`kft-resume-checkpoint.md`](kft-resume-checkpoint.md#findings-from-the-absence-of-a-downstream-run) | The tenth scenario had no encoding and no run — `resume-checkpoint.ts` landed at `agora` `378fd3c` and ran `green`/`partial-live`; **KFT keeps the artefact gate** and is still blocked by its two open counts |
 | DR-12 | ~~Blocking~~ **CLOSED 2026-08-26** | [`kcb-subscription-firehose.md`](kcb-subscription-firehose.md#findings-from-the-absence-of-a-downstream-run) | Same, for the eleventh — `subscription-firehose.ts` landed in the same commit; KCB's §4.2 count (iv) is open on its **re-run**, not on an artefact |
 | DR-13 | ~~Blocking~~ **CLOSED 2026-08-26** | [`kcb-cross-owner-posture.md`](kcb-cross-owner-posture.md#findings-from-the-absence-of-a-downstream-run) | Same, for the twelfth — `cross-owner-posture.ts` likewise; KCB's §4.3 count (v) is open on its **re-run** plus ADR-0013's **W3**, not on an artefact |
-| **DR-14** | **Blocking** (for KFT alone) | [`kft-audio-modalities.md`](kft-audio-modalities.md#findings-from-the-absence-of-a-downstream-run) | The **thirteenth** scenario has no encoding and no run, recorded on arrival (2026-09-12) rather than a week later. AU-1…AU-6 and the two audio `modality` rows have no machine-replayable document, so **AUD-6's second half is untouched** and it breaks downstream `coverage.test.ts` set-equality. **Unowned**, downstream |
+| DR-14 | ~~Blocking~~ **CLOSED 2026-09-12** | [`kft-audio-modalities.md`](kft-audio-modalities.md#findings-from-the-absence-of-a-downstream-run) | The thirteenth scenario had no encoding and no run — `audio-modalities.ts` landed the same day at `agora` `e0f7a9a` and ran `green`/`partial-live` (1/4). It leaves AU-1…AU-6 unasserted; **KFT's third condition stays open** on that fold and its re-run |
 
 #### DR-1 — 59% live, and the stand-ins are not randomly placed
 
-Nineteen of thirty-two participant slots were live over real MCP/A2A links; the other thirteen were
-delta-N `standin` recordings for roles nobody has adopted. Promotion of a slot from stand-in to live
+*(The figures are the 2026-08-24 run's. The current artifact is 27 of 48, 56%: the new scenarios
+brought more stand-ins than live slots, and the reading below is unchanged.)* Nineteen of thirty-two
+participant slots were live over real MCP/A2A links; the other thirteen were delta-N `standin` recordings for roles nobody has adopted. Promotion of a slot from stand-in to live
 is a **cast change, not a document change**, so this closes by adoption and never by an edit.
 
 What matters more than the percentage is *which* slots. In every scenario but one, the stand-in is
@@ -426,12 +435,13 @@ to rely on.
 The shape this section asks for is *pass/fail per assertion, each assertion carrying the spec clause
 it cites*. What the committed artifact carries is per **scenario**: `green`, live/stand-in coverage,
 the cast, and `transport_failures`. Per-assertion results exist in the run's own conformance report
-but are not what koine can cite, and there is no `clause` field on an assertion — **KCS does not
-define one**; traceability today is by step title and by the §5 predicate's own citation.
+but are not what koine can cite, and there is no `clause` field on an assertion — **KCS did not
+define one** then; traceability was by step title and by the §5 predicate's own citation. *(2026-12-25: KCS §4 now defines one entry per assertion, with its
+`clause`, from a table in KCS §5. The committed artifact predates that.)*
 
 Consequence: a recorded result can tell an owner *this scenario's encoded assertions held*, and
 cannot tell them *this clause was exercised and passed*. Every `## Downstream results` section in
 this directory therefore names the clauses by hand, read off the encoding — which is honest but is
 prose, and will drift. Closing it properly is a **KCS** question (a per-assertion `clause` field, or
-a report shape that carries one), which makes it a re-open input for KCS's owner alongside `INT-11`
-and the V-8/MA-11 extension evidence — not a defect in the run.
+a report shape that carries one), which makes it a re-open input for KCS's owner alongside the
+V-8/MA-11 extension evidence — not a defect in the run.

@@ -3,7 +3,7 @@
 JSON Schema (draft-2020-12) formalizations of the KGP/KINP/KMI/KFT interchange contracts — plus the one
 non-interchange document koine shapes, a participant's in-repo self-description
 ([`../decisions/ADR-0007-self-describing-participant.md`](../decisions/ADR-0007-self-describing-participant.md))
-— published under the `https://koine.ecosystem/schemas/…` namespace. Every schema is **role-scoped** — it names producers,
+— published under the `https://w3id.org/koine/schemas/…` namespace. Every schema is **role-scoped** — it names producers,
 consumers, and authorities, never a specific product. Illustrative CURIEs use the placeholder namespaces
 registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `worldsim` / `analyzer` /
 `mediastore` / `orchestrator` / `provider`).
@@ -11,13 +11,15 @@ registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `world
 ## Layout
 
 - [`provenance.schema.json`](provenance.schema.json) — shared `$defs` every other schema `$ref`s:
-  `contractVersion`, `provenance` (with its optional `reproduction`, KGP §7.1.1), `license`, `tier`, `dialect`, `egress`, `csid`, `assetId`, `nodeRef`.
+  `contractVersion`, `prov` (KINP §7.1: who asserted it), `provenance` (KGP §2.2: where the material came from, with its optional `reproduction`, §7.1.1), `license`, `tier`, `dialect`, `egress`, `csid`, `entityId`, `assetId`, `nodeRef`.
   The machine-readable form of the KINP [`identity.md`](../specs/identity.md) §7.1 assertion envelope
   and the KGP [`grounding-pack.md`](../specs/grounding-pack.md) §5/§7 axes.
 - [`grounding-pack.schema.json`](grounding-pack.schema.json) — KGP §2 grounding-pack envelope
-  ([`../specs/grounding-pack.md`](../specs/grounding-pack.md), KGP 0.5.0; **unchanged by KGP 0.6.0**,
-  whose argument-type fold adds no field — which of §3.2's rules an argument is emitted under is a
-  *registry* fact, read from `arg_types`, not a document shape any schema here can carry). This is the §4 **JSON**
+  ([`../specs/grounding-pack.md`](../specs/grounding-pack.md), KGP 0.8.1, whose §2.2 defines the
+  records). A pack declaring `kgp_version` 0.7.x or earlier is still held to the earlier shape, and
+  the legacy `cs:` entity id is accepted until KGP 0.9.0. Which of §3.2's rules an argument is
+  emitted under is a *registry* fact, read from `arg_types`, not a document shape any schema here can
+  carry. This is the §4 **JSON**
   encoding — the lossless twin of the canonical TSV, and deliberately *not* a JSON-LD document: per
   [`../decisions/ADR-0006-kgp-rdf-prov-jsonld-relationship.md`](../decisions/ADR-0006-kgp-rdf-prov-jsonld-relationship.md)
   KGP **retains** its bespoke canonical, and RDF-star / W3C PROV / JSON-LD is a one-directional
@@ -25,7 +27,7 @@ registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `world
   path, `provenance` stays PROV-*shaped* rather than PROV-*named*, and a `claimId` received as a
   projection annotation must be re-derived per §3 before it is trusted.
 - [`entity-grounding-snapshot.schema.json`](entity-grounding-snapshot.schema.json) — compact,
-  license-filtered entity snapshot (KGP §2 entity envelope).
+  license-filtered entity snapshot, a names-and-keys sibling of the KGP §2.2 entity record.
 - [`canonical-world-export.schema.json`](canonical-world-export.schema.json) — a **world producer's**
   generated-world export to a knowledge authority (synthetic trust tier, KGP §7).
 - [`canonical-graph-export.schema.json`](canonical-graph-export.schema.json) — a **producer's**
@@ -44,9 +46,9 @@ registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `world
   ([`../decisions/ADR-0005-otio-canonical-timeline.md`](../decisions/ADR-0005-otio-canonical-timeline.md)),
   so this is a **profile over an OTIO document** — OTIO's composition structure stays open and
   unmodified (§4.1), and the schema checks only koine's additive layer (§4.2): the KINP asset id at
-  every clip's `media_reference.metadata.koine.asset`, `RationalTime`/`TimeRange` timing with no
+  every media reference's `metadata.koine.asset`, `RationalTime`/`TimeRange` timing with no
   separate frame-rate field, and the OPTIONAL `metadata.koine` timeline carriers `kmi_version` +
-  the delta-I `media_map` (§4.2d/§4.3). It also rejects the deprecated EDL's clip shape (§4.4), so
+  the delta-I `media_map` (§4.2d/§4.3). It also rejects the removed EDL's clip shape (§4.4), so
   a legacy document cannot pass as canonical. Lineage (§3) and analysis (§5) are KGP assertions
   that live *outside* the timeline and are deliberately out of scope here. `$ref`s
   `provenance.schema.json#/$defs/contractVersion` (as `kmi_version`).
@@ -75,6 +77,12 @@ registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `world
   a finetune job, kept off any library surface (like koine's other fixtures). It validates green against
   `finetune-job.schema.json`; the full negative/conformance fixture suite is a runtime concern, not
   koine's (see Scope below).
+- [`fixtures/grounding-pack.json`](fixtures/grounding-pack.json) and
+  [`fixtures/grounding-pack/`](fixtures/grounding-pack/) — one **golden positive** knowledge pack in both
+  of KGP's lossless encodings: the JSON twin, and the five canonical files of KGP §4.2. One claim is
+  asserted by two producers, one argument is a string with a quote, a backslash and a line break, and the
+  `pack_id` is recomputable from the files by KGP §2.1. The JSON file validates green against
+  `grounding-pack.schema.json`.
 - [`fixtures/media-timeline.json`](fixtures/media-timeline.json) — the same, for
   `media-timeline.schema.json`: one **golden positive** multitrack V/A conform (V1 clip over an A1
   score and an A2 narration), each clip carrying its asset id, plus a `media_map`. It mirrors the
@@ -84,7 +92,7 @@ registered in KINP [`identity.md`](../specs/identity.md) §3.4 (`refkb` / `world
   also a consumer, in the `analyzer` placeholder namespace. Every value is a pointer — a repo-relative path
   or a served URL — so the fixture demonstrates the bounds as much as the shape.
 
-## The four portability axes (KGP 0.5.0)
+## The four portability axes (KGP §5, §7)
 
 Logic-dialect and egress are commonly conflated under one "portability" flag. KGP keeps them
 apart; the schemas model each as its own field so no consumer inherits a merged axis:

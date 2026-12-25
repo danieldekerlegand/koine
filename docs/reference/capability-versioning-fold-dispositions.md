@@ -271,6 +271,9 @@ one that discovered once, never subscribed, and invokes on a cadence of its own.
 cannot reach it by construction, and a cadence or a TTL is then the only remaining mechanism. That
 break is not this scenario's: `analyzer` held all three forms and the stream is what died.
 
+*2026-12-25:* a grant can now state its own end (KCB §5, `expires_at`), for governance reasons (GOV-1) and not for this break. A discovery
+binding still has no TTL, and DEFER-D stands for it.
+
 ### V-3 — the canonicalization is unversioned · **FOLD** · KCB §7.1, §7.2 (and §7.4's thread)
 
 **Forced, and self-inflicted if left.** §7.1 step 1 keeps only the shape keys of §2.1's **current**

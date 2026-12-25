@@ -1,0 +1,199 @@
+{
+  "kgp_version": "0.8.0",
+  "pack_id": "sha256-7b56308fe93aee4efd18a0ea53a80eaa2d080874d2730b49acae003829fca8cb",
+  "producer": "worldsim",
+  "worlds": [
+    "worldsim:world:alderforest"
+  ],
+  "kind": "snapshot",
+  "basis": null,
+  "dialect": "grounding-only",
+  "entities": [
+    {
+      "csid": "worldsim:world:alderforest:ent:alder-keep",
+      "entityType": "place",
+      "fields": {},
+      "provenance": {
+        "source": "worldsim-roster",
+        "confidence": 1
+      },
+      "license": "CC0-1.0",
+      "egress": "exportable"
+    },
+    {
+      "csid": "worldsim:world:alderforest:ent:army-of-ash",
+      "entityType": "group",
+      "fields": {
+        "label": "Army of Ash",
+        "aliases": [
+          "the Ash"
+        ]
+      },
+      "provenance": {
+        "source": "worldsim-roster",
+        "confidence": 1
+      },
+      "license": "CC0-1.0",
+      "egress": "exportable"
+    },
+    {
+      "csid": "worldsim:world:alderforest:ent:npc-renaud",
+      "entityType": "character",
+      "fields": {
+        "label": "Renaud"
+      },
+      "provenance": {
+        "source": "worldsim-roster",
+        "confidence": 1
+      },
+      "license": "CC0-1.0",
+      "egress": "exportable"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "analyzer:claim:sha256-f9993df20972ff4437b3189561ece6d2dbf2e52832bcf40b6684df0189412154",
+      "world": "worldsim:world:alderforest",
+      "relation": "cine:commands",
+      "subject": "worldsim:world:alderforest:ent:npc-renaud",
+      "object": "worldsim:world:alderforest:ent:army-of-ash",
+      "confidence": 0.62,
+      "embedding_model": "provider:ent:embedder-small",
+      "embedding": [
+        0.5,
+        -0.25,
+        1e-07
+      ],
+      "prov": {
+        "agent": "analyzer:agent:vision-critic",
+        "activity": "analyzer:activity:1a2b",
+        "asserted": "2026-07-17T12:00:00.000Z",
+        "method": "vision-analysis@2.3",
+        "run": "pass-2"
+      },
+      "provenance": {
+        "source": "frame-9",
+        "source_url": "https://media.example/frame-9",
+        "retrieved_at": "2026-07-16",
+        "confidence": 0.62
+      },
+      "license": "CC-BY-4.0",
+      "egress": "exportable"
+    },
+    {
+      "id": "worldsim:claim:sha256-0ff0bd9ca0dd5b8a90f566ac263d0f4f674b51b1a6d451a3a2bc976163c36d66",
+      "world": "worldsim:world:alderforest",
+      "relation": "co_occurs",
+      "subject": "worldsim:world:alderforest:ent:banner-100",
+      "object": "worldsim:world:alderforest:ent:banner-9",
+      "confidence": 1,
+      "prov": {
+        "agent": "worldsim:agent:simulator",
+        "activity": "worldsim:activity:gen.4f0c",
+        "asserted": "2026-07-17T12:00:00.000Z"
+      },
+      "license": "CC0-1.0",
+      "egress": "exportable"
+    },
+    {
+      "id": "worldsim:claim:sha256-2fb1a1ab801282028bee35d4e3f8557419da991fbf35545ca3dc40def3e21096",
+      "world": "worldsim:world:alderforest",
+      "relation": "cine:says",
+      "subject": "worldsim:world:alderforest:ent:npc-renaud",
+      "object": "He said \"hâte-toi\" \\ go\nand left",
+      "confidence": 0.8,
+      "prov": {
+        "agent": "worldsim:agent:simulator",
+        "activity": "worldsim:activity:gen.4f0c",
+        "asserted": "2026-07-17T12:00:00.000Z"
+      },
+      "license": "CC0-1.0",
+      "egress": "exportable"
+    },
+    {
+      "id": "worldsim:claim:sha256-7ab683a6ad765f9addf7fe195901eea1f2c0b5bc7936aa7ac18b165460ac0228",
+      "world": "worldsim:world:alderforest",
+      "relation": "located_in",
+      "subject": "worldsim:world:alderforest:ent:npc-renaud",
+      "object": "worldsim:world:alderforest:ent:alder-keep",
+      "confidence": 1,
+      "valid_time": {
+        "start": "0412-03-01T00:00:00.000Z",
+        "end": null
+      },
+      "prov": {
+        "agent": "worldsim:agent:simulator",
+        "activity": "worldsim:activity:gen.4f0c",
+        "asserted": "2026-07-17T12:00:00.000Z"
+      },
+      "license": "CC0-1.0",
+      "egress": "exportable"
+    },
+    {
+      "id": "worldsim:claim:sha256-f9993df20972ff4437b3189561ece6d2dbf2e52832bcf40b6684df0189412154",
+      "world": "worldsim:world:alderforest",
+      "relation": "cine:commands",
+      "subject": "worldsim:world:alderforest:ent:npc-renaud",
+      "object": "worldsim:world:alderforest:ent:army-of-ash",
+      "confidence": 1,
+      "prov": {
+        "agent": "worldsim:agent:simulator",
+        "activity": "worldsim:activity:gen.4f0c",
+        "asserted": "2026-07-17T12:00:00.000Z"
+      },
+      "license": "CC0-1.0",
+      "egress": "exportable"
+    }
+  ],
+  "links": [
+    {
+      "id": "analyzer:claim:sha256-c2e5543934558784f037e6cba1e272af016b7af4f4ba34e2fda2fc7b5c81794c",
+      "world": "worldsim:world:alderforest",
+      "relation": "based_on",
+      "subject": "worldsim:world:alderforest:ent:npc-renaud",
+      "object": "refkb:ent:napoleon-i",
+      "confidence": 0.8,
+      "prov": {
+        "agent": "analyzer:agent:vision-critic",
+        "activity": "analyzer:activity:1a2b",
+        "asserted": "2026-07-17T12:00:00.000Z"
+      },
+      "license": "CC-BY-4.0",
+      "egress": "exportable"
+    }
+  ],
+  "provenance": [
+    {
+      "id": "analyzer:activity:1a2b",
+      "kind": "activity",
+      "used": [
+        "mediastore:ent:frame-9"
+      ]
+    },
+    {
+      "id": "analyzer:agent:vision-critic",
+      "kind": "agent"
+    },
+    {
+      "id": "worldsim:activity:gen.4f0c",
+      "kind": "activity"
+    },
+    {
+      "id": "worldsim:agent:simulator",
+      "kind": "agent",
+      "label": "World simulator"
+    }
+  ],
+  "manifest": {
+    "counts": {
+      "entities": 3,
+      "assertions": 5,
+      "links": 1
+    },
+    "created": "2026-07-18T09:00:00.000Z",
+    "license_policy": {
+      "CC0-1.0": 7,
+      "CC-BY-4.0": 2
+    }
+  }
+}

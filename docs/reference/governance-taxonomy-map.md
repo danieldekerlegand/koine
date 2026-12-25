@@ -281,6 +281,16 @@ finding is a unit of work for an owner to fold or dismiss, not a status change.
 | **GOV-2** | **Med-High** | G6a (audit) | **The fabric's gates decide and record nothing.** KGP §7.2 says a consumer MUST reject a `local-only`-carrying pack "and report it" — to whom, in what shape, retained for how long, is unaddressed. KCB §5 refuses an over-ceiling invoke. KFT §4 admits or refuses, and §8.1 grades the refusal into a **report** — which is a *response to a caller*, not a record. Fabric-wide there is exactly one MUST-record (KFT §3.3.1) and it is about conversion loss. Consequence, and it is on koine's own axis: the strongest claim koine can make about its enforcing gates is *"a conformant producer filtered"* — never *"here is the evidence it did."* License propagation and egress control are only as good as the record that the filter ran, and there is no such record. | A minimal shared **gate-decision record** — gate, outcome, the ids of the inputs it read, the policy version it read them against — attached to the PROV activity KFT §5.2 already uses, reusing PROV rather than minting a log format. **Or** an explicit statement that a decision record is the implementer's (ADR-0001) and koine deliberately fixes no shape for it. What is not tenable is the current silence, which reads as an oversight rather than a boundary. | KGP §7 · KCB §5 · KFT §4 / §8.1 |
 | **GOV-3** | Med | G6b (replay) | **"Replayable" overstates what a report guarantees.** KCS §4's report is content-addressable, but the run it reports cannot be reproduced from it: the participants' MCP revision is stamped only if the console chooses to (INFORMATIVE, §4 note), the capability major an `invoke` resolved to is carried nowhere (V-5), and no spec version in play is recorded. Two KCS reports of "the same" scenario can therefore describe runs that differ in ways neither report shows. | The step-4 report names the run's **operative pins** — each participant's observed MCP revision, each resolved capability `(name, major)`, and the spec versions asserted against. This is **evidence for KCS §7 open question 3** (recording fidelity) and makes no demand on the ratified spec — the same posture as finding **V-8**. It also gets cheaper once V-5 lands, since the invoke will then carry the version it resolved. | KCS §4 / §7 (OQ3) · KCB §4 (V-5) |
 
+**Closed 2026-12-25.** The table is the reading of its date. What each finding became:
+
+| Finding | Closure |
+|---|---|
+| **GOV-1** | KCB 0.5.10 §5: a grant MAY carry `expires_at`, an ended one is refused `grant-ended`, and a live stream ends with it. How a host tells a provider of an earlier withdrawal stays the host's, and the clause says that silence proves nothing |
+| **GOV-2** | KCS 0.5.0 §9(j): an optional gate-decision record, with who receives and keeps it left to the deployment |
+| **GOV-3** | KCS 0.5.0 §4: a report carries the run's pins, and says that they compare runs and do not reproduce them |
+
+The *Partial* grades of the map are not re-taken here. That is a new reading of all six dimensions.
+
 ### Not findings — checked, and deliberately left alone
 
 Recording these matters as much as the findings: each is a place where the taxonomy exposes an

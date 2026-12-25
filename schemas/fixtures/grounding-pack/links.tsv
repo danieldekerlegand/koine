@@ -1,0 +1,2 @@
+id	world	relation	subject	object	confidence	valid_start	valid_end	embedding_model	embedding	prov_agent	prov_activity	prov_asserted	prov_method	source	source_url	retrieved_at	reproduction	license	egress	extra
+analyzer:claim:sha256-c2e5543934558784f037e6cba1e272af016b7af4f4ba34e2fda2fc7b5c81794c	worldsim:world:alderforest	based_on	worldsim:world:alderforest:ent:npc-renaud	refkb:ent:napoleon-i	0.8					analyzer:agent:vision-critic	analyzer:activity:1a2b	2026-07-17T12:00:00.000Z						CC-BY-4.0	exportable	

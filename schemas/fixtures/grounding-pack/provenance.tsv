@@ -1,0 +1,5 @@
+id	kind	extra
+analyzer:activity:1a2b	activity	{"used":["mediastore:ent:frame-9"]}
+analyzer:agent:vision-critic	agent	
+worldsim:activity:gen.4f0c	activity	
+worldsim:agent:simulator	agent	{"label":"World simulator"}

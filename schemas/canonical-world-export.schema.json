@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://koine.ecosystem/schemas/canonical-world-export.schema.json",
+  "$id": "https://w3id.org/koine/schemas/canonical-world-export.schema.json",
   "title": "CanonicalWorldExport",
   "description": "A world producer's generated world (world IR + Prolog KB) handed to a knowledge authority as a deterministic export envelope, ingested into the synthetic trust tier (KGP §7). Exact on the envelope; the `ir` payload is the producer's own versioned world-IR shape (permissive here).",
   "type": "object",

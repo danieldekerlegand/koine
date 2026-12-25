@@ -1,5 +1,5 @@
 {
-  "policyVersion": "0.2.0",
+  "policyVersion": "0.2.1",
   "description": "License classes for per-record SPDX labeling and partitioned packaging. 'license' fields hold an SPDX id or one of the pseudo-ids below. An identifier may be listed under more than one class (e.g. a share-alike non-commercial id); it then holds every class it is listed under (rules[3]).",
   "classes": {
     "public-domain": { "spdx": ["CC0-1.0", "CC-PDM-1.0"], "pseudoIds": ["US-GOV-PD"], "obligations": "none for the SPDX ids. US-GOV-PD: public domain in the United States (17 U.S.C. §105); status elsewhere is the consumer's to assess; credit the issuing agency as it asks" },
@@ -11,7 +11,7 @@
   },
   "rules": [
     "A record with an unknown/blank license, or one whose identifier is listed under no class, is INVALID at every boundary — producers must resolve, never default silently.",
-    "Pack/export license manifests must partition counts by class; consumers reject classes outside their configured allowlist with a per-record report. A record holding more than one class is counted under each, so per-class counts may sum to more than the record count.",
+    "Pack/export license manifests count records by license identifier (KGP §2.1), each record once; consumers reject classes outside their configured allowlist with a per-record report. Counts by class are derived from this file: a record holding more than one class counts under each, so those may sum to more than the record count.",
     "Default consumer allowlist: public-domain + attribution.",
     "An identifier listed under more than one class holds every class it is listed under. A record is admitted only if every class it holds is on the consumer's allowlist, and an admitted record carries the obligations of every class it holds.",
     "A record labelled US-GOV-PD MUST carry provenance.source_url naming the issuing agency's own public-domain statement; a consumer treats a US-GOV-PD record without one as unlabelled (the first rule).",

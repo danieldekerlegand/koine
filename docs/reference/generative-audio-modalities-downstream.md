@@ -1,6 +1,6 @@
 # Downstream notice — the KFT audio modalities, and what each mirror must do
 
-> **Status:** Current · **Updated:** 2026-09-12 (§9 — AUD-6 half-discharged; §10 — a **third** token landed at KFT 0.8.0) · **Owner:** koine · **Informative**
+> **Status:** Current · **Updated:** 2026-12-24 (§9 — AUD-6 discharged for the two 0.7.0 rows; §10 — a **third** token landed at KFT 0.8.0) · **Owner:** koine · **Informative**
 
 [KFT 0.7.0](../../specs/fine-tuning.md) added two `modality` tokens — **`text-to-audio`** and
 **`audio-to-audio`** — to a **closed** vocabulary that three named participants mirror. The
@@ -273,6 +273,13 @@ leg's own `## Downstream results`, on the day the file landed rather than a week
   moving neither. AUD-6's own status therefore goes from *open* to **half-discharged**: exercised by
   a pass, not by an encoding, and now carrying six open deltas of its own.
 
+**Updated 2026-12-24 — the encoding half landed the same day, and AUD-6 is discharged for the two
+0.7.0 rows.** `kcs:audio-modalities` was built at `agora` `e0f7a9a` on 2026-09-12 and ran green
+(**DR-14**, closed; [`kcs-encoding-gate-verification.md`](kcs-encoding-gate-verification.md) §6.5). It
+asserts what held and none of AU-1…AU-6, so those six still bar a re-ratification and the encoding must
+be extended when they fold. The third row (§10) is walked by neither the leg nor its encoding, so
+AUD-6 stays open for that row alone. The bullets above are the record as written that morning.
+
 **AUD-4 is unchanged by this, and one thing in it is sharpened.** The narrow provider's deferral
 still ends the way its own dated record says it does. But AU-3 says the re-route AUD-4 turns on is
 not computable from ports as §8.1 defines it, so *recognise the token so an unimplemented modality
@@ -327,7 +334,7 @@ The asker is named **by role** there and here, never by repository.
 adoption here, or hold its version back for a mirror. **AUD-1…AUD-6 are not reopened and no finding
 is renumbered**: the four discharged at §8's named shas stay discharged *for the rows they were about*
 (a mirror at 0.7.0 is correct about 0.7.0 and merely behind), AUD-4 stays open under its own dated
-downstream deferral, and **AUD-6** stays **half-discharged** — the third row is *published*, not
-*exercised*, and the encoding half (**DR-14**) is downstream and unowned. Whether a mirror has picked
+downstream deferral, and **AUD-6** stays open for this row alone — it is *published*, not
+*exercised*: neither the audio leg nor its encoding (**DR-14**, closed) walks it. Whether a mirror has picked
 this up is that repo's finding, recorded where adoption is always recorded. The one claim made here is
 §7's: **after today, no consumer of this enum can say it was not told.**

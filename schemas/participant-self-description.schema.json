@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://koine.ecosystem/schemas/participant-self-description.schema.json",
+  "$id": "https://w3id.org/koine/schemas/participant-self-description.schema.json",
   "title": "ParticipantSelfDescription",
   "description": "The SOURCE self-description a participant keeps in its OWN repository (decisions/ADR-0007-self-describing-participant.md decision 7): one reviewable document stating where its four facets — identity, capability, egress, translation — live, so what it serves can be derived from and checked against a declared intent instead of hand-maintained. It is NOT a second manifest and is NOT served: the runtime self-description is the KCB AgentCard extension (specs/capability-bus.md §2), which this document only points at and which stays authoritative. Bounded by ADR-0007 decision 7 to pointers and references, never payloads — it references the KCB manifest shape rather than restating it, and embeds no bridge/predicate mapping entries, no topology, and no node/edge ontology (those are the deployment's instance data and stay in the participant's own repo, per CLAUDE.md). Koine holds this shape only; the filled-in values never come here. Role-scoped: the illustrative values in the field descriptions and in the golden positive at schemas/fixtures/participant-self-description.json use the KINP identity.md §3.4 placeholder namespaces (refkb / worldsim / analyzer / mediastore / orchestrator / provider). Validators live downstream per ADR-0001, NOT in koine.",
   "type": "object",

@@ -1,5 +1,10 @@
 # Scenario: Fine-tune across participants (KFT pressure test)
 
+> **Id spelling (2026-12-24).** The ids below are the ones this pass was walked with. Since KFT 0.8.1 §3 a model
+> is `<ns>:ent:…`, a provider `<ns>:agent:…`, a pack its bare `pack_id`, and a Hub anchor `hf:ent:…`. The
+> `…:model:…`, `…:org:…`, `kgp:pack:…` and `ext:hf:…` spellings are read until KFT 0.10.0. No finding turns
+> on them.
+
 **Purpose:** stress-test [`../specs/fine-tuning.md`](../specs/fine-tuning.md) (KFT 0.1.0)
 against two concrete finetune jobs crossing multiple participants and modalities, deliberately
 hunting for seam bugs **before** it leaves Draft. Same method as the media pressure test
@@ -273,8 +278,23 @@ FT-C's run-as-reproducibility-anchor.
 
 | # | Severity | Gap | Consequence |
 |---|---|---|---|
-| DR-5 | **High** | The encoded suite pins **KFT 0.5.0** and asserts nothing over §3.3 (the Axolotl / LLaMA-Factory / TRL / OpenAI conversion mapping, whose conformance criterion is the **round-trip**) or §8.1 (the six refusal grades and the SHOULD-level `route_to[]`). Every refusal is the ungraded §5 `refused` predicate. | KFT's two newest normative surfaces have **no** machine-replayable document citing them. `specs/fine-tuning.md` already records them as *"new normative surface no pass has exercised"*; this run confirms that from the other side and it is no longer a prediction. Neither can be cited in a re-ratification. Building the coverage is downstream work ([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)); unowned today. |
+| DR-5 | **High** | The encoded suite pins **KFT 0.5.0** (*as of the 2026-08-24 run; 0.8.0 since, with nothing below changed*) and asserts nothing over §3.3 (the Axolotl / LLaMA-Factory / TRL / OpenAI conversion mapping, whose conformance criterion is the **round-trip**) or §8.1 (the six refusal grades and the SHOULD-level `route_to[]`). Every refusal is the ungraded §5 `refused` predicate. | KFT's two newest normative surfaces have **no** machine-replayable document citing them. `specs/fine-tuning.md` already records them as *"new normative surface no pass has exercised"*; this run confirms that from the other side and it is no longer a prediction. Neither can be cited in a re-ratification. Building the coverage is downstream work ([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)); unowned today. |
 | DR-6 | Minor | Across **all three** KFT passes (`kcs:finetune` 2/3, `kcs:finetune-multimodal` 1/3, `kcs:producer-exhaust-finetune` 1/3) the **training-provider** role — general trainer and specialist alike — is a delta-N stand-in in every slot. No live participant has ever held it. | KFT's downstream evidence is asymmetric: the admitting side is live, the provider side is recorded. Promotion is a cast change, not a document change, so this closes when a provider adopts — no edit here or downstream. Stated so an owner citing this run knows which half it covers. |
 
 Suite-wide limits **DR-1** and **DR-2** are recorded in
 [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands).
+
+## Lifecycle leg — a re-train on the record (2026-12-25)
+
+Step 7 asked for a relation between a model and its re-train, and `retrains` was registered for it. No walk had used it since.
+
+| Step | What happens | What must follow |
+|---|---|---|
+| R1 | Job 1 is run again with the same inputs, seed and config | a new `job` activity and a new model entity, linked `retrains(new, old)` between the two models. Two ids, never one (KFT §5.2) |
+| R2 | the authority prefers the new model and says `supersedes(new, old)` | the old model is not withdrawn: it stays resolvable, with its lineage and policy (KGP §6.1, last paragraph) |
+| R3 | in another re-train the first leg fails at step 400, and a second takes it up | the second leg's activity is linked `continues` to the first, not `retrains`. The first minted no model. The model the second mints is the one linked `retrains` to the old model |
+| R4 | the provider, which asserted `retrains(new, old)`, finds that the two runs had different corpora | it retracts the **link**, a claim of its own. Both models stand |
+
+**Walked by hand, 2026-12-25, by a reader who had not written the text: every step holds, on the third version of KGP §6.1.** The first let a
+restored claim bring its old records back and gave a relay no duty. The second owed a withdrawal to readers who may not see it. No runner has
+executed this leg, and no encoding asserts it. Steps R3 and R4 failed as first written, and were reworded.

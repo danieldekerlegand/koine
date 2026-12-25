@@ -24,6 +24,7 @@ The timeline contains two clips:
 
 ```json
 {
+  "OTIO_SCHEMA": "Clip.1",
   "name": "alderforest-wide",
   "media_reference": {
     "OTIO_SCHEMA": "ExternalReference.1",

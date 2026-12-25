@@ -1,8 +1,8 @@
 # Koine Media-Interchange Protocol (KMI)
 
-**Spec version:** 0.3.8
+**Spec version:** 0.4.0
 **Status:** Candidate
-**Last updated:** 2026-09-12
+**Last updated:** 2026-12-25
 **Applies to:** media authorities (producer/authority for assets + timelines), media producers of
 any modality, and media consumers.
 **Depends on:** [`identity.md`](identity.md) (KINP) for the `asset` id, `source_world`, and
@@ -10,6 +10,12 @@ any modality, and media consumers.
 bridge; [`capability-bus.md`](capability-bus.md) (KCB) for transforms-as-capabilities.
 **Adopts:** [OpenTimelineIO](https://opentimeline.io) (OTIO) as the canonical timeline /
 composition model (§4, [ADR-0005](../decisions/ADR-0005-otio-canonical-timeline.md)).
+
+> **Status note (0.4.0):** stays **Candidate**. The bespoke timeline format `application/vnd.koine.edl+json`, deprecated since
+> 0.3.0, is **removed** (§4.4), as declared at 0.3.1. The re-run its removal waited for closed on 2026-12-25. §3 also has a perceptual match name the matcher that scored it. Nothing else moves.
+
+> **Status note (0.3.9):** stays **Candidate**. §7.1(d) sends the set of attributed policy pairs in place of
+> one evaluated pair (**MA-19**, **MA-20**), carried by KCB §4.7. The conditions below are unchanged in kind.
 
 > **Status note (0.3.0):** dropped from Ratified back to **Candidate** because 0.3.0 changes the
 > *canonical composition model* — a timeline is now an OTIO `Timeline` (§4) and the bespoke
@@ -175,9 +181,8 @@ those bytes and is **excluded from the id** (a re-encode is a different asset �
 - `probe` is the normalized output of a technical probe (an `ffprobe`-style asset probe).
   Its shape is descriptive, not identity-bearing.
 - An asset MAY be a *structured document* (a timeline, §4) rather than raw media; then
-  `media_type` is `application/vnd.opentimelineio+json` and `probe` is omitted. The deprecated
-  `application/vnd.koine.edl+json` (§4.4) is likewise probe-less and remains a valid asset type
-  to *read*.
+  `media_type` is `application/vnd.opentimelineio+json` and `probe` is omitted. An archived
+  `application/vnd.koine.edl+json` asset (§4.4) is likewise probe-less.
 - **`source_world` (delta H).** Required only for **ingested** assets that *depict* a world —
   it scopes any knowledge *extracted from* them (§5) and is what engages the firewall (KINP
   §4.3). **Generated/synthesized** assets (a TTS narration, a composed score, a render) depict
@@ -197,6 +202,9 @@ those bytes and is **excluded from the id** (a re-encode is a different asset �
     §7.2 filters `local-only` **records** out at pack construction. These fields govern **bytes**,
     and they are evaluated by the participant that *serves* them, in its own authority domain, at
     the moment of a `fetch` — §7.1(e). No KGP clause changes and no KGP enforcement point moves.
+  - **`license` is one identifier, or a non-empty array of them** where the bytes carry several and all of them hold, as weights
+    trained on two corpora do. In a set of pairs (§7.1(d)) such an envelope is one pair per identifier, each
+    with the same `asserter` and `egress`, and (e) has every one of them checked.
   - **Both are optional, and absent is not `exportable`.** An envelope carrying neither is
     conformant and is exactly a 0.3.4 envelope; what absence means at a domain boundary is fixed by
     §7.1(e), which fails closed on it.
@@ -228,6 +236,18 @@ KINP `same_as` proposal (KINP §11 decision 2) — it is *proposed*, never auto-
 identity. **Shared *meaning* across re-encodes is still carried at the entity level via
 `attaches_to`** — two re-encodes of the same footage attach to the same entities regardless of
 whether `perceptual_match` has been computed.
+
+**A match says how it was made (NORMATIVE).** A confidence means nothing without the method that gave it. The `prov.method` of a
+`media:perceptual_match` record (KGP §2.2, optional elsewhere) is REQUIRED, and is the canonical CURIE of the **matcher**, an entity of whoever publishes it:
+`analyzer:ent:phash-video-3`.
+
+- The CURIE stands for one algorithm in one version, with its parameters and its way of turning a raw distance into a
+  `confidence`. The `fields` of the matcher's entity record describe these for a reader (KGP §2.2), and only the CURIE is compared. If the algorithm, its version, a parameter or that
+  conversion changes, the matcher is a **new entity**, as a model is for `embedding_model` (KINP §7.1).
+- Two confidences may be compared only where the CURIE is the same. A consumer MUST NOT rank, average or combine across matchers, and
+  a threshold for review is set per matcher, where a `same_as` proposal's is set per world.
+- A `method` that is not a CURIE names no matcher. A match without one, such as one made before 0.4.0, stays a match whose confidence is comparable to nothing.
+- koine names no algorithm and prefers none.
 
 All lineage relations are **binary** (subject, relation, object), like every KGP assertion.
 Parameters such as an excerpt's cut range are not extra relation arguments — they are recorded
@@ -476,6 +496,9 @@ the media-map obligation in §4.3.
   MUST emit versions from the OTIO **core** schema family. A consumer that meets a schema version
   it does not know SHOULD apply OTIO's own schema upgrade/downgrade path rather than rejecting the
   document; version negotiation is OTIO's mechanism, not KMI's.
+- **Which versions (NORMATIVE).** A producer MUST emit versions that the pinned OTIO release (below) can read. A consumer MUST accept every
+  version that release can read. A consumer that meets a newer one it cannot bring down MUST refuse the document and name the
+  schema and version. It MUST NOT skip the item: a timeline with a clip missing is a different edit.
 - **KMI adds no classes to OTIO's schema.** Everything koine contributes rides OTIO's own
   extension point — namespaced `metadata` dicts, under the `koine` key (§4.2). A stock OTIO reader
   opens a koine timeline unchanged; a koine consumer additionally resolves ids, lineage, and
@@ -490,9 +513,8 @@ due 2026-04-10 and is ~4 months overdue, with about a third of its issues open),
 against each other** (OTIO issue **#1985**). Neither reverses the adoption — see the 2026-08-13
 amendment log in [ADR-0005](../decisions/ADR-0005-otio-canonical-timeline.md) — and the second is
 the concrete, cited case for §4.2's **asset-id envelope** and §4.3's **media map**: a KINP asset id
-is an identity where `target_url` is only a location. Which OTIO **core schema versions** a
-conformant timeline may declare remains open (§9.1); this note pins the revision KMI was written
-against, not a conformance range.
+is an identity where `target_url` is only a location. The pin also fixes which core schema versions a conformant
+timeline may declare: those that release reads. Moving the pin moves them, and is a change to this spec.
 
 ### 4.2 koine's additive layer over OTIO
 
@@ -514,12 +536,17 @@ id of the media it plays, in `metadata.koine.asset`:
     "OTIO_SCHEMA": "TimeRange.1",
     "start_time": { "OTIO_SCHEMA": "RationalTime.1", "value": 288, "rate": 23.976 },
     "duration":   { "OTIO_SCHEMA": "RationalTime.1", "value":  96, "rate": 23.976 } },
-  "media_reference": {
+  "media_references": { "DEFAULT_MEDIA": {
     "OTIO_SCHEMA": "ExternalReference.1",
     "target_url":  "file:///conform/renaud-approach.mov",          // location — may be stale
     "metadata": { "koine": { "asset": "analyzer:asset:blake3-c3d4…" } }   // identity — always
-  } }
+  } },
+  "active_media_reference_key": "DEFAULT_MEDIA" }
 ```
+
+`Clip.2` holds its references in `media_references`, under names, with `active_media_reference_key` saying which one is played. `Clip.1` holds one, in
+`media_reference`. The key MUST be one that `media_references` has. The two forms are not interchangeable: the pinned release refuses a `Clip.2` in the older form.
+
 
 - The **id is authoritative; the `target_url` is advisory.** A consumer that can `fetch` by asset
   id (§7) MUST prefer the id over the URL when the two disagree or the URL does not resolve.
@@ -592,31 +619,22 @@ ship an **asset-id ↔ resolved-path media map** — or an equivalent self-conta
 per referenced asset (`{ <asset id>: <resolved path or URL> }`); it MAY ride the canonical timeline
 at `metadata.koine.media_map` (§4.2d), or travel beside the adapter output.
 
-### 4.4 Legacy `application/vnd.koine.edl+json` (deprecated)
+### 4.4 Legacy `application/vnd.koine.edl+json` (removed at 0.4.0)
 
-KMI ≤ 0.2.0 defined a bespoke canonical JSON EDL. As of 0.3.0 it is **deprecated**: readable, not
-normative, and no longer the source of truth (ADR-0005).
+KMI ≤ 0.2.0 defined a bespoke canonical JSON EDL. It was deprecated at 0.3.0
+([ADR-0005](../decisions/ADR-0005-otio-canonical-timeline.md)) and is **removed at this version**, the one 0.3.1 declared under the
+fabric-wide deprecation policy ([`capability-bus.md`](capability-bus.md) §7.3,
+[ADR-0009](../decisions/ADR-0009-capability-versioning-deprecation.md)).
 
-- Existing EDL assets **remain valid**, fetchable, content-addressed assets. Nothing is invalidated.
-- A producer MUST NOT emit `application/vnd.koine.edl+json` for a **new** timeline. It MAY continue
-  to serve the legacy form alongside the OTIO form for already-published edits.
-- A consumer SHOULD accept both while the transition window is open, and MUST treat the **OTIO
-  form as authoritative** when both are offered for the same edit.
-- **The type is removed at KMI 0.4.0.** From that version a producer MUST NOT emit
-  `application/vnd.koine.edl+json` and a consumer is no longer obliged to accept it. Removal ends
-  the *obligation* to emit or accept — never the ability to read archived assets, which stay valid,
-  fetchable, and resolvable at their original content-addressed ids.
-- That window is declared under the fabric-wide deprecation policy, stated once for every retiring
-  surface in [`capability-bus.md`](capability-bus.md) §7.3
-  ([ADR-0009](../decisions/ADR-0009-capability-versioning-deprecation.md)): a deprecation names its
-  own end (§7.3a); the end is a **version of this spec**, not a calendar date, because a version is
-  a deadline a consumer can read off the contract while a date is a deployment fact (§7.3b); it is
-  at least one full minor after the 0.3.0 that declared the deprecation, so declaring and removing
-  are never the same publication (§7.3c); both forms stay served and functional for the whole window
-  (§7.3d); and **0.4.0 may move later, never earlier** — pulling it in would break every consumer
-  that planned against it (§7.3e).
+- A producer MUST NOT emit `application/vnd.koine.edl+json`, for a new timeline or beside the OTIO form of an old one.
+- A consumer is no longer obliged to accept it. One that does not MAY treat such an asset as any media type it does not read.
+- An asset already published stays what it was: valid, content-addressed, and fetchable at its original id (KCB §7.3f). Serving its
+  bytes on a `fetch` is not emitting it.
+- A KCB card MUST NOT offer the type, in a capability's outputs or in `params.produces`. A converter that reads archived edits MAY list
+  it as an input, or in `consumes`.
+- Where both forms of one edit exist, the OTIO form is the authoritative one.
 
-Every legacy construct maps totally onto OTIO, so no existing edit is orphaned:
+An archived edit is still convertible. Every legacy construct maps totally onto OTIO, so no existing edit is orphaned:
 
 | Legacy EDL (KMI ≤ 0.2.0 §4) | OTIO |
 |---|---|
@@ -625,7 +643,7 @@ Every legacy construct maps totally onto OTIO, so no existing edit is orphaned:
 | `tracks[]` with `kind: video\|audio` | `Track` with `kind: Video\|Audio` inside the `Stack` |
 | clip `{ in_ms, out_ms }` | `Clip.source_range` — a `TimeRange` (start + duration) at that rate |
 | clip `timeline_ms` | position in the track's ordered children, with `Gap` filling any lead-in |
-| clip `asset` (KINP id) | `media_reference.metadata.koine.asset` (§4.2a) |
+| clip `asset` (KINP id) | the clip's active media reference, `metadata.koine.asset` (§4.2a) |
 | clip `effects[]`, `gain_db` | `Clip.effects` / namespaced clip metadata |
 | `transitions[]` | `Transition` items placed in the track at the cut |
 
@@ -668,7 +686,7 @@ Consequences that fall out of the earlier planes for free:
 "Any-to-any" conversion (PDF→movie, movie→PDF) is realized as **typed transforms**, not a gateway.
 A transform is a **KCB capability** whose inputs/outputs are **ports** (KCB §2.1), which span
 all planes. KMI owns only the **media profile** — the `media`-plane port type: a `media_type`
-plus optional constraints (resolution ceiling, codec, duration) and `world_pattern`. Knowledge-
+plus optional constraints (resolution ceiling, codec, duration ceiling) and `world_pattern`. Knowledge-
 and entity-plane port types are owned by KGP / KINP.
 
 ```jsonc
@@ -677,6 +695,12 @@ and entity-plane port types are owned by KGP / KINP.
   "outputs": [ { "plane": "media", "media_types": ["audio/wav"], "constraints": { "tts": true } } ] }
 ```
 
+- **`constraints` is a description, not a matching key (NORMATIVE).** It is an object. A key with the name of a field of `probe`, or of one of its streams (§2:
+  `duration_ms`, `codec`, `width`, `sample_rate`), has that field's meaning and gives the value the port takes or produces, and the same name after `max_` gives
+  its upper limit. A stream field is about every stream that has it, unless the stream's `kind` and a dot stand before it: `video.codec`, `max_video.width`.
+  Any other key is the provider's own. Between two legs of a chain, constraints never decide whether one port feeds the next (KCB §3.2). A
+  caller reads them on the entries a query returns and chooses, and a caller that does not know a key cannot assume it is met. A query that itself names
+  `constraints`, in its `port` or in a path's `from` or `to`, asks for a port with exactly that object.
 - Because ports span planes (KCB §2.1), a transform may consume **knowledge** and produce
   **media** — e.g. `mood(knowledge) → score(audio)`, or `analysis: media → knowledge` (§5).
   Media-profile-only typing (this spec's 0.1.0 draft) could not express those; **delta F** fixed
@@ -771,9 +795,8 @@ asserted, not a fact the receiving store invents about bytes it just received.
 **MA-13** correction. The pair is an ordinary §2 envelope field — **per-asserter**, unsigned, read
 off its own `prov` — while the `asset` id binds **bytes**, so two participants holding the same id
 may each assert a conformant envelope with a **different** pair. What travels with a replicated copy
-is therefore the **serving** participant's pair **as it evaluated it under (e)**, never — as this
-clause said through 0.3.7 — the pair carried by the envelope the *requesting* participant already
-holds. The reason is measured, not a preference between two equally good sources: the serving
+comes from the **serving** participant, never — as this clause said through 0.3.7 — from the envelope the
+*requesting* participant already holds. The reason is measured, not a preference between two equally good sources: the serving
 participant is the party that MUST evaluate the pair before it serves at all (e), so the value
 already exists at the instant of the serve and carrying it forward invents nothing; whereas the
 requester may hold **no** envelope whatever — it is asking for bytes it does not have — and where it
@@ -781,12 +804,45 @@ holds one it may hold the permissive copy of a divergent pair, which is precisel
 governed by `local-only` somewhere else was replicated under an `exportable` reading with **no
 misbehaviour at any hop**.
 
+**What travels is the set of attributed pairs, not one combined pair (MA-19, MA-20).** NORMATIVE. A serving
+participant sends **every** pair it evaluated under (e) for that `asset` id, each with the KINP id of the
+participant that **asserted** it:
+
+```jsonc
+"policy": [
+  { "asserter": "worldsim:agent:studio",   "license": "CC-BY-4.0", "egress": "local-only" },
+  { "asserter": "mediastore:agent:main",   "license": "PROPRIETARY", "egress": "exportable" }
+]
+```
+
+- `asserter` is the `prov.agent` of the envelope the pair was read from. A pair received under this clause is
+  passed on with the `asserter` it came with, never with the sender's own id, and exact repeats are dropped. A
+  value the envelope did not state is left out, and is not filled in. Two different pairs under one
+  `asserter` are **both** sent, and (e) ranks them: they carry no time, so nobody but the asserter can say which is
+  current, and the order in which they arrived is not evidence. Of its **own** pairs the asserter itself sends only what it now asserts (one pair, or one per license), beside any
+  it holds from others, and a holder that fetches from the asserter replaces what it held under that name. A pair that was relaxed therefore
+  takes effect at a holder of a copy by a `fetch` from the asserter and by no other route. One that was tightened takes effect wherever it
+  arrives, because (e) ranks it above the old one, but nothing pushes it to a holder that does not fetch.
+- **The result of (e)'s ranking is never sent.** On two axes it can be a pair nobody asserted, as it is in the
+  example: `PROPRIETARY` from one and `local-only` from the other. That is right for deciding **this serve** and
+  wrong as something to hand on, because no one could be asked to reconsider it and each hop could only
+  tighten it. This is [ADR-0014](../decisions/ADR-0014-federated-merge-merges-attributions.md): merge the
+  attributions, never the contents. The receiver ranks the same set and reaches the same restriction.
+- The carrier is KCB **§4.7**: `policy` in `kcb-result`, or `KCB-Fetch-Policy` where a `fetch` runs over
+  plain HTTP. A receiver keeps the set with the bytes. **A copy that arrived with no set, or with one
+  that cannot be read whole, MUST NOT be served across an authority-domain boundary, whatever other pairs the
+  receiver holds**, its own included: a restriction may have been lost on the way, and a permissive pair at hand is
+  not evidence that none was. The way out is to `fetch` again and get the set. A holder whose bytes did not
+  come by a `fetch` is not affected, and decides on the pairs it has.
+- An `asserter` here is a statement by the sender and is unsigned, as the envelope field is. A sender that
+  misattributes a pair is in breach, and a receiver that doubts one can only refuse.
+
 Everything else here stands unchanged, and the narrowness of the exception is unchanged with it — no
 envelope is fabricated, no lineage edge is written, no `prov` record is minted, **no field is added
 to §2** and **no `asset` id moves** (the pair is outside the id by §2's own rule, and (a)'s byte
 hash is untouched). The pair is still **not** authorship or provenance: who asserted an envelope is
 read off that envelope's `prov`, never off the store the bytes came from, and a serving participant
-that passes on the pair it evaluated is **passing on an assertion, not making one** — which is why
+that passes on the pairs it evaluated is **passing on assertions, not making one** — which is why
 this remains a carry and not a synthesis, and why (d)'s prohibition on synthesizing an envelope for
 replicated bytes is undisturbed. A store that receives bytes and no policy has received bytes and no
 policy; (e) says what it may then do with them.
@@ -845,7 +901,10 @@ is, and the question here is which honest assertion **governs**.
   the **most restrictive** of them governs the serve. It is taken **per axis**: the narrowest
   `license` class admitted by any of them (KGP §7.1,
   [`../policy/license-classes.json`](../policy/license-classes.json)), and `local-only` over
-  `exportable` on `egress` (KGP §7.2).
+  `exportable` on `egress` (KGP §7.2). License classes are a set and not a ladder, so *narrowest* means that
+  **every** pair's `license` must pass the check on its own, as KGP §7.1 already requires of an identifier
+  that holds several classes. A pair that states no `license` or no `egress` adds no permission on that axis;
+  if no pair states one, the third bullet above applies to it.
 - A holder **MUST NOT** prefer its own pair, and MUST NOT prefer the pair that permits the serve.
   A holder that serves under the permissive pair of a divergent set breaches this clause even where
   every other clause it can evaluate is satisfied.
@@ -1070,6 +1129,10 @@ and **KMI stays Candidate** — as it would have on a clean walk, since one of i
 KMI's to discharge. Record: that scenario's *Re-run — Steps 8–10 walked by hand against KCB 0.5.2 /
 KMI 0.3.7 (2026-09-12)* section.
 
+**At 0.3.9 count (i) closes (hand-walked, 2026-12-25), and so does count (ii), which is KCB's.** MA-12 to MA-20 do not reproduce. The walks, two
+of them failed, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
+What remains is the encoding: DR-4, and no assertion for 0.3.8's and 0.3.9's rules. The paragraphs around this one are the history.
+
 **MA-13 is folded at 0.3.8, and count (i) does not close on it.** The fold is the one the second
 pass named and no more: (d) names the **serving** participant's evaluated pair as the one that
 travels, the divergence rule above states that the **most restrictive** of the pairs a holder holds
@@ -1129,8 +1192,8 @@ reads *fold **MA-19 + MA-20** (this spec, §7.1(d), one edit) and **MA-17 + MA-1
 edit), then re-run Steps 8–10 again*, and all four are **unowned** — so the 0.3.8 note's observation
 that this spec had **no koine-side item of its own** outstanding is **withdrawn**: it had one for a
 few hours. Count (ii) is restated and does not move (**KCB's**, and not clean — **MT-1**), the
-conformance gate is unmoved (**DR-4**, **DR-8**/**DR-7**), **DEFER-C is unmoved**, and **KMI stays
-Candidate** — as it would have on a clean walk, since one of its two counts is not KMI's to discharge.
+conformance gate is unmoved (**DR-4**, **DR-8**/**DR-7**; *DR-7 and DR-8 closed 2026-09-12, DR-4
+stands*), **DEFER-C is unmoved**, and **KMI stays Candidate** — as it would have on a clean walk, since one of its two counts is not KMI's to discharge.
 **No version and no clause moved for this walk.** Record: that scenario's *Re-run — Steps 8–10 walked
 by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
 
@@ -1150,13 +1213,10 @@ by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
 
 ## 9. Open questions
 
-1. **OTIO schema-version pinning** — which OTIO core schema versions a conformant timeline may
-   declare, and how strictly §4.1's "apply OTIO's upgrade/downgrade path" binds a consumer that
-   meets an unknown version. (The *expressiveness ceiling* this question used to ask about the
-   bespoke EDL — nested sequences, keyframed effects, color grades — is closed by adoption:
-   they are in the adopted model. ADR-0005.)
-2. **Profile vocabulary granularity** — how fine constraints get (e.g. "H.264 High@L4.1")
-   before path-finding becomes brittle; likely a coarse core + optional constraints.
+1. **OTIO schema-version pinning** — **closed in 0.4.0** by §4.1: the versions the pinned release reads, and a document with a newer
+   one is refused by name.
+2. **Profile vocabulary granularity** — **closed in 0.4.0** by §6: `constraints` describes a port and never decides a path, so a
+   fine one cannot make path-finding brittle.
 3. **CAS operational model** — **resolved in 0.3.4** by §7.1. It mirrored KINP §11 decision 1 and
    KCB's registry-federation question, and all three are decided together by
    [ADR-0012](../decisions/ADR-0012-federated-authority-roles.md): a single shared store stays
@@ -1164,9 +1224,8 @@ by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
    across stores. KINP's half is §11 decision 1 there; KCB's is now normative **KCB §3.1**. The
    numbering of the questions here is unchanged, so §9.1/§9.2/§9.4 still name what they always
    did.
-4. **Perceptual-hash choice** — which pHash/audio-fingerprint/embedding backs
-   `media:perceptual_match`, and recording it (like KGP `embedding_model`) so scores are
-   comparable.
+4. **Perceptual-hash choice** — **closed in 0.4.0** by §3: a match names its matcher, so scores can be compared where they are
+   comparable. Which algorithm to run is the producer's choice, and koine does not make it.
 5. **Additive-metadata survival** — **closed in 0.3.3** by §4.2a's fail-closed re-import rule:
    a producer detects loss when `metadata.koine.asset` is absent, re-attaches only after exact
    byte verification against a known KINP asset id, and rejects or quarantines an unverified
@@ -1238,6 +1297,38 @@ Neither closes a count, and one carries a caveat an owner must read before citin
   §7.1.
 
 ## Changelog
+
+- **0.4.0** (2026-12-25) — **The bespoke EDL is gone.** `application/vnd.koine.edl+json` is removed (§4.4), under KCB §7.3: declared at
+  0.3.0, dated at 0.3.1, with the whole 0.3.x line as its window. Its removal waited on the media-transform re-run, which closed the same day.
+  The conversion table stays, so an archived edit can still be read. **Minor**, because a producer that still emitted the type no
+  longer conforms. No `asset` id, field, relation, schema key or KGP clause moves, no registry row named the type, and no
+  implementation is known to emit it. No count opens or closes: no scenario step reads §4.4. No card may offer the type.
+
+  **A perceptual match names its matcher** (§3, closing §9 question 4): `prov.method` is REQUIRED on `media:perceptual_match` and holds the
+  matcher's CURIE. It is outside the claim hash, so no claim id moves.
+
+  **§9 has no open question left.** §4.1 says which OTIO schema versions a timeline may declare (question 1), and §6 what a port's
+  `constraints` mean (question 2).
+
+  **koine's timeline example and golden fixture were not readable by OTIO, and now are.** Both wrote a `Clip.2` with the single `media_reference` of
+  `Clip.1`, and v0.18.1 refuses that. The schema now holds each version to its own form and admits the `null` ranges OTIO itself writes. Checked by loading
+  the fixture with that release and holding what it writes back to the schema. A downstream copy of either file has to be taken again.
+
+- **0.3.9** (2026-12-25) — **What travels with a replicated copy (MA-19, MA-20).** §7.1(d) let the
+  `license`/`egress` pair accompany the bytes and named no form for it, and it sent the *evaluated* pair, which
+  on two axes can be one nobody asserted. What travels is now the **set** of pairs, each with the participant
+  that asserted it, carried where KCB §4.7 says; the ranking in (e) decides a serve and is never sent. (e) says
+  what *narrowest* means for licence classes, which have no order. §2's `license` may be an array, for bytes under
+  several licences at once, and travels as one pair each. **Patch**: no `asset` id, no
+  KGP clause and no schema moves, a single identifier is written as before, and a single-store deployment behaves as before. **Count (i) closes** on a hand walk of Steps
+  8–10 of `scenarios/e2e-multi-authority.md` against this text and KCB 0.5.10 (§7.1).
+
+- **Editorial** (2026-12-24) — **DR-8 is closed, so the conformance gate fails on one document, not
+  two.** `kcs:multi-authority` was extended downstream on 2026-09-12 to assert §2's `license`/`egress`
+  and §7.1(d)(e) as 0.3.5 folded them, and was verified here by running it ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5).
+  **DR-4** stands: `kcs:kmi-otio-roundtrip` does not exercise its own row. 0.3.8's ranking rule and
+  **MA-19/MA-20** are not asserted, and both counts stay open. §7.1's gate paragraphs above record each
+  walk as it was taken and are not rewritten. **No version, status or clause moves.**
 
 - **Editorial** (2026-09-12) — **count (i) re-run against text carrying both folds; it does not
   close, and it takes a sixth shape.** Steps 8–10 of

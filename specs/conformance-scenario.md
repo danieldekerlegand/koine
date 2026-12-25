@@ -1,8 +1,8 @@
 # Koine Conformance-Scenario format (KCS)
 
-**Spec version:** 0.4.0
+**Spec version:** 0.5.0
 **Status:** Candidate
-**Last updated:** 2026-09-12
+**Last updated:** 2026-12-25
 **Applies to:** the conformance console (executor) and every participant it drives
 **Depends on:** [`identity.md`](identity.md) (KINP), [`grounding-pack.md`](grounding-pack.md)
 (KGP), [`capability-bus.md`](capability-bus.md) (KCB), [`media-interchange.md`](media-interchange.md)
@@ -23,7 +23,8 @@ actual protocols, not a mock.
 
 ## 1. Scope
 
-KCS defines the **scenario document** (§2), the **step vocabulary** (§3), the **execution &
+KCS defines the **scenario document** (§2), the **step vocabulary** (§3, with §3.1's check of a
+supplied artefact), the **execution &
 observation model** (§4), the **cross-plane assertion vocabulary** (§5) — including §5.1's
 normative **evidence-precedence** rule, which fixes *which* evidence decides an assertion — and the
 **exchange record** (§9), the optional emitted-telemetry shape an observer may rely on. It does not
@@ -35,10 +36,11 @@ define the console UI, transport internals (that's MCP/A2A + KCB), or payload fo
 
 ```jsonc
 {
-  "kcs_version": "0.4.0",
+  "kcs_version": "0.5.0",
   "id":    "kcs:worlds-to-fabric",
   "title": "Fiction stays uncontaminated across the media→knowledge bridge",
-  "timeout_ms": 120000,                     // scenario-level liveness bound (delta P)
+  "timeout_ms": 120000,                     // REQUIRED: scenario-level liveness bound (delta P)
+  "settle_ms": 5000,                        // OPTIONAL: how long the log stays open after the last step (§4)
   "participants": [                         // capability providers, by KINP identity (KCB §2)
     { "identity": "refkb:agent:resolver",      "planes": ["knowledge"] },
     { "identity": "analyzer:agent:pipeline",   "planes": ["media", "knowledge"] },
@@ -61,7 +63,9 @@ records that the participant was stubbed (delta N).
 Every step (§3) carries an **`id`**. A step's output is addressable as `${<step-id>.<path>}`, so
 a later step or assertion can reference a value produced — or **minted** — at run time: the
 provisional-local entity id an `invoke` mints (KINP §6), a `resolve` result, a `pack_id`, a
-`fetch`ed asset id. Setup-seeded ids bind the same way. Without bindings a multi-step scenario
+`fetch`ed asset id. Setup-seeded ids bind the same way: a `setup` step by its own `id`, and
+`${setup.<name>}` for a fixed value. An entry of `setup` that is no step but `{ "name": "source_asset", "value":
+"mediastore:asset:blake3-…" }` gives a value its name, and makes no call. Without bindings a multi-step scenario
 cannot thread runtime values; with them the firewall/dedup scenarios become expressible.
 
 ## 3. Step vocabulary
@@ -76,6 +80,7 @@ assets) and carry **plane-typed** ports (KCB §2.1) — never inline blobs.
 | `subscribe` | register for a world/capability; collect the delta stream (KCB §4, KGP §6) | world / capability |
 | `resolve` | look up an entity / equivalence closure (KINP §8) | KINP id or descriptor |
 | `emit` | write a GroundingPack / assertion into the fabric (KGP) | pack / claim |
+| `validate` | check a supplied artefact against the spec that defines it (§3.1); contacts no participant | an entry of `artifacts` |
 | `assert` | evaluate a predicate over the observation log (§5) | see §5 |
 
 Every step carries an **`id`** (§2.1) and MAY reference prior outputs via `${id.path}`. A step
@@ -86,36 +91,191 @@ in declared order by default; a step may declare `after: [stepId…]` for explic
 (mirrors the real interleavings the pressure tests exercised), and an optional `timeout_ms`
 bounds its liveness (delta P).
 
+### 3.1 `validate` — checking an artefact without a second party (NORMATIVE — INT-11)
+
+An implementer's first question is *is what I produced conformant?*, and until now a scenario could only ask
+what live participants did. A document MAY declare the artefacts it brings, and a `validate` step checks one.
+
+```jsonc
+"participants": [],                          // may be empty when nothing below contacts one
+"artifacts": {
+  "pack": { "kind": "grounding-pack", "path": "../grounding-pack.json", "sha256": "sha256-…" },
+  "v1":   { "kind": "claim", "value": { "world": "…", "relation": "…", "subject": "…", "object": "…" } }
+},
+"steps": [
+  { "id": "good", "step": "validate", "artifact": "pack" },
+  { "id": "ids",  "step": "assert", "that": "conforms_to(${good}, KGP§3)" },
+  { "id": "one",  "step": "assert", "that": "normalizes_to(v1, sha256-f999…)" }
+]
+```
+
+**The artefact.** An entry carries a `kind` and either `value`, the JSON itself, or `path` with `sha256`.
+A `path` is relative to the scenario document. For a file, `sha256` is `sha256-<hex>` over its bytes. For a
+pack in the canonical TSV (KGP §4.2) the path is the directory, and `files` replaces `sha256`: one entry per
+file of the pack, all five, `{"manifest.json": "sha256-…", "entities.tsv": "sha256-…", …}`. The pack's own
+`pack_id` is no substitute. It is part of what is being checked, and it does not cover `manifest`, `producer` or
+`kgp_version`. A runner that finds other bytes than the document names stops there and reports the
+**document** as broken. That is not a verdict on the artefact.
+
+**What is checked.** The step runs every clause in the row for its kind:
+
+| `kind` | Clauses |
+|---|---|
+| `grounding-pack` | the eight listed below |
+| `finetune-job` | KFT§3, KFT§3.1 |
+| `timeline` | KMI§4 |
+| `self-description` | ADR-0007 (the document shape) |
+| `claim` | none on its own; it is an operand of `normalizes_to` (§5) |
+
+**What a clause name means here is what this section says it checks**, and nothing further. A spec's section holds
+rules a static check cannot see, and a runner that reports `holds` is reporting these tests:
+
+| Clause | Tests |
+|---|---|
+| KGP§2 | the published schema, over the JSON twin where the pack is TSV; every relation in the list §2 puts it in |
+| KGP§2.1 | `pack_id` recomputes; `worlds`, the counts §2.1 names in `manifest.counts`, and `manifest.license_policy`, match the records |
+| KGP§2.2 | a symmetric pair is in sorted order; `provenance.confidence`, where present, equals the record's |
+| KGP§3 | the world and every argument is one its type and KINP §3.5 admit, every claim id re-derives, and every link whose world §4.2's *Verification* can derive has that world. The world of a `retracts` or `supersedes` is **not** tested, because the claim it names is usually in another pack |
+| KGP§4.2 | nothing §4.2 calls malformed for the encoding at hand; for TSV, the bytes are the canonical ones |
+| KGP§5 | `dialect` is the tier §5 requires a producer to declare, whatever a consumer may tolerate |
+| KGP§7.1 | every `license` is an identifier the policy file lists under a class, and a `US-GOV-PD` record has the `source_url` that file's rules require |
+| KGP§7.2 | no record is `local-only`, unless `boundary` says otherwise (below) |
+| KFT§3 | the published schema; every id KFT §3 lists as a KINP id is of the kind it gives that field and is spelled as KINP §3.5 requires, so an escape for a character that needs none is a violation. What a dataset header carries in its own `provenance` is the emitter's and is not tested |
+| KFT§3.1 | `modality` and `method` are published tokens. A combination is violated only where KFT §3.1 names it as incompatible (`dpo` with `text-to-image`, or, from 0.9.0, `full` with a `hyperparams.lora` block); the table's `method` column is what is typical, and the rest is each provider's admission check |
+
+For the other kinds a document shape is the published schema in [`../schemas/`](../schemas/) and nothing more.
+The schemas are JSON Schema draft 2020-12, pinned in
+[`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md).
+
+**Which version governs.** The one the artefact declares (`kgp_version`, `kft_version`), so an older pack is
+held to the rules it was built under. **A reading window is the consumer's, not the producer's**: where the
+declared version forbids a producer to emit a spelling or shape, an artefact that uses it violates the clause,
+even though readers still accept it and the published schema does too. A job declaring `kft_version` 0.8.1 with
+`refkb:model:q` violates KFT§3; one declaring 0.8.0 does not. An artefact that declares none is checked at
+the version the step names in `against` (`"KMI 0.3.8"`). A step that omits `against` for such an artefact, or
+whose `against` contradicts the artefact's own declaration, makes the document broken. For a pack declaring
+`kgp_version` 0.7.x or earlier, KGP§2.1, §2.2, §4.2 and §5 are `not-applicable`, because 0.8.x introduced what
+they test. KGP§2 is the schema alone. KGP§3 is one test: the hash in `id` is SHA-256 over `HASH_INPUT` built
+from the record's cells, after sorting a symmetric pair and writing a literal argument the way §3.2 rule 5
+says, unless it is already written so. Identifiers, the world and the relation's name go in as they stand, and their spelling is not judged. A
+pack using a relation the runner's registry lacks is treated as below, and a pack whose records do not carry the four claim cells is `not-evaluated`. KGP§7.1 and §7.2 are tested
+as above, a record with no `license` being a violation of §7.1, against the runner's current policy file.
+
+**The result.** For each clause, one of four, with a reason and, for a violation, where:
+
+| Result | When |
+|---|---|
+| `violated` | the runner found **one** place where the artefact breaks the clause, whatever else it could not check |
+| `not-evaluated` | it found none, and could not finish: it does not implement the declared version, its registry lacks a relation the pack uses, its policy file is older than the one the declared version names and lacks an identifier, or the artefact cannot be read far enough |
+| `not-applicable` | the clause has nothing to say about this artefact's declared version |
+| `holds` | it ran every test listed for the clause, and found none |
+
+A runner MUST NOT stop at the first problem: it evaluates every clause it can, so the result does not depend on
+the order it works in. A relation the runner's registry lacks makes KGP§3 `not-evaluated` for that record alone,
+and a wrong id in another record still makes the clause `violated`.
+
+The step passes when no clause is `violated` or `not-evaluated` and at least one `holds`. With `expect: "reject"`
+it passes when at least one clause is `violated`, whatever the others are. `not-evaluated` says nothing against
+the artefact, and `not-applicable` blocks nothing. `${step}` binds this result (§2.1).
+
+A pack that holds `local-only` records violates KGP§7.2 unless the step declares `"boundary": "inside"`, which
+states that the check is run inside the project the pack was built in.
+
+**What a pass does not mean.** The artefact conforms, as far as those tests reach. The participant that made it may still refuse a
+valid pack, answer a `fetch` wrongly, or assert false things in perfect form. No live scenario is satisfied by
+a `validate` step, and the ratification gate ([`README.md`](README.md#the-ratification-gate)) is not either.
+
+A complete document, with an artefact that must fail beside one that must pass, is
+[`../schemas/fixtures/conformance-scenario/grounding-pack-static.json`](../schemas/fixtures/conformance-scenario/grounding-pack-static.json).
+The runner is downstream ([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)); koine's own fixture
+guard checks its examples and is not one.
+
 ## 4. Execution & observation model
 
-1. **Discover** participants via the registry; **open direct** MCP/A2A links (no proxy).
+0. **Check the document**, before anything is contacted: that every step type, predicate, operand count and named value is
+   one its `kcs_version` has, or an extension this runner declares (§7 question 1); that every `${…}`, `after` and step operand names a step or a declared entry; that an amount
+   states its unit and the scenario its `timeout_ms`, in a document of 0.5.0 or later; that every artefact has the hash given; and whatever else a section calls
+   `broken`. A predicate the runner does not have is reported by name as **not supported here**, so that a reader can tell it
+   from a mistake in the document. If one of these is wrong the result is **`broken`**, a third
+   overall result beside green and red. The report names what is wrong and holds no assertion results. Anything that shows only while running is a
+   failure and never `broken`.
+1. **Discover** participants via the registry; **open direct** MCP/A2A links (no proxy). A document with
+   no participants opens none.
 2. **Run** steps (honoring `after` / `timeout_ms`), recording every request, response, and
-   stream frame into an **observation log** (each entry stamped with participant, plane, KINP ids
+   stream frame, and the result of every `validate` step, into an **observation log** (each entry stamped with participant, plane, KINP ids
    touched, transaction time); a step exceeding its `timeout_ms` fails liveness rather than
    hanging the run.
-3. **Evaluate** `assert` steps against the log.
+   **A step that fails does not stop the run (NORMATIVE).** The steps after it run as they would have, in `setup`, `steps` and `teardown` alike.
+   A step, an `assert` included, that uses a `${…}` with no value is not run and has failed, and that is its end. `after` waits for a step to **end**, whether or not it
+   succeeded. When the scenario's `timeout_ms` is spent, the steps still running have timed out and those not started are not run and have failed. `teardown`
+   always runs, outside that bound, each of its steps under its own `timeout_ms`, or under one as long as the scenario's where it has none. An `assert` that needs no such value is still evaluated.
+3. **Evaluate** every `assert` **once, after the last step of the document, `teardown` included, has ended, against the whole log**,
+   wherever among the steps it is written. The log closes when the last step ends, or after the scenario's
+   `settle_ms`, an OPTIONAL top-level integer, if it has one. That time is outside `timeout_ms`. What arrives later is not in the run, and an
+   answer that comes after its step timed out is logged but is no observation for that step. A scenario that counts on
+   records exported after the answer gives them that time. A predicate about a claim or a link asks whether the log shows it
+   **asserted**: a retraction later in the log, in a step or in `teardown`, does not undo that, and is itself a link the log shows.
 4. **Report** a conformance result: per-assertion pass/fail + the supporting log slice, plus
-   overall green/red. The report is itself content-addressable and archivable.
+   overall green/red, or `broken`. The report is itself content-addressable and archivable. It carries the run's **pins**:
+
+   | Pin | Value |
+   |---|---|
+   | `document` | `sha256-` and the hex SHA-256 of the scenario document's bytes as the runner read them |
+   | `kcs_version` | the version of this spec whose rules the runner applied. `null` where the document declares one the runner does not implement |
+   | `specs` | an object from each other spec whose clauses the runner judged by (`KINP`, `KGP`, `KMI`, `KCB`, `KFT`) to a sorted array of the versions it used. Two packs of two versions give `KGP` two entries |
+   | `extensions` | an array of the names of the declared extension predicates the document used, sorted; `[]` for none |
+   | `data` | an object from the path in this repository of each policy and registry file the runner read (`policy/license-classes.json`, `registry/relations.tsv`) to `sha256-` and the hex SHA-256 of the bytes it read |
+   | `participants` | one entry for each in the document: `identity` as written there, `standin` as a boolean, and `protocols`, an array of `{name, version}` with one entry for each protocol spoken with it, sorted by name: `mcp`, `a2a`, or `http` for a plain exchange such as a `fetch`. It is `[]` where nothing was spoken, as with a stand-in or one never reached |
+   | `resolved` | one entry for each `invoke` and `subscribe` step that ran: `step`, and `capability`, the `{name, version}` the call resolved to (KCB §4.4c), whether it then went ahead or was refused. `"none"` where no version was: the refusal was `no-satisfying-version`, `version-required` or `not-found`, or the step names no capability. After any other refusal that does not name a version, the version is `null` |
+   | `started_at`, `ended_at` | instants in KGP §3.2's fixed form |
+
+   A value the runner could not learn is `null`, never left out and never guessed. A provider names the version it ran only in some cases (KCB §4.4c), so
+   `{"name": "compose", "version": null}` is common in `resolved`: a part that is known is written. A `broken` report has `document` and `kcs_version` and no other pin.
+
+   Each `assert` step has **one entry**:
+
+   | Member | Value |
+   |---|---|
+   | `step`, `that` | the step's id, and the assertion as written |
+   | `result` | `pass` or `fail`, with a `reason` where it failed |
+   | `clause` | the clause the predicate tests, from the table in §5. For an extension it is what its author declared, or `null` |
+   | `evidence` | the positions in the log of the entries that decided it, in order. The first entry of the log is `0` |
+   | `basis` | for the three predicates of §5.1 only: an array of the kinds of evidence there were, `observed`, `attributed`, both, or `[]`. `["attributed"]` alone is the mark §5.1(d) requires |
+   | `emitters` | beside `basis`: the KINP ids of the emitters of the attributed records, sorted, `[]` for none |
+
+   The run is **green** where every assertion passed and every step ended as the document expects. Otherwise it is **red**: a step that timed out,
+   failed, or was refused without `expect: reject` makes it so with no assertion about it. A total such as *15 of 16 passed* may stand
+   beside the entries and never in their place.
+
+   Pins let a reader **compare** two runs, and say why they differ. They do not let anyone
+   **reproduce** one: participants are live and model output varies (§7 question 2). "Replayable" is said of the document, not of the run.
 
 The console is a *participant/observer*: it may inject requests and read streams, but inter-
 service traffic still flows peer-to-peer (ADR-0001). Idempotent replay is free — content-
 addressed claim/asset ids make redelivery safe (KGP §6, KCB §4).
 
-> **Record which MCP revision each participant speaks (INFORMATIVE).** Step 1 above opens the *same
+**What the log keeps (NORMATIVE).** Every request, answer, refusal and frame, whole, with each claim, link and envelope in it. The
+bytes of an asset are left out: the entry has the `asset` id, the length, and whether the bytes matched the id. So a report's evidence can be
+read by someone who was not there, and a log does not become a second store of media. Credentials MUST NOT be logged. The log keeps the `egress` of what it
+holds. A report leaves an authority domain only as a **reduced report**: every `local-only` record in it is cut to its id, and so is every asset envelope that is `local-only` or
+says nothing about egress (KMI §2). A gate-decision record that §9(j) keeps inside is taken out. The entry stays in its place in both cases, with
+`"withheld": true`, so that the positions `evidence` gives still hold. A reduced report is another document, with another hash, and names the whole one in
+**`reduced_from`**, as `sha256-` and the hex SHA-256 of its bytes. Text of a withheld record that a `reason`, or the
+*where* of a `validate` result, quotes is cut with it. A report with nothing to withhold is not reduced.
+
+**What a runner owes (NORMATIVE).** It names in its own documentation the `kcs_version`s it implements, and implements each of them whole: every step,
+every §5 predicate and §5.1's evidence rule. It finds a document that declares another version `broken`. It adds a predicate only as a
+declared extension, under a name §5 does not have.
+
+> **Why the revision each participant speaks is a pin (INFORMATIVE).** Step 1 above opens the *same
 > direct MCP/A2A links production uses*, and MCP's wire is not one wire: the revision KCB pins made the core
 > stateless, and a client speaking it is not a client speaking its predecessor — see
 > [`capability-bus.md`](capability-bus.md) §1.1 and §4.1 for the pin and the per-verb consequences,
 > and [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md) for the version of record.
 > The consequence for a scenario is evidentiary: a green run proves the protocols **as spoken on the
 > run**, so a report that does not say which revision each participant spoke cannot be read as
-> evidence for the other. A console is therefore the right place to stamp each participant's observed
-> MCP revision into the step 2 observation log alongside the other per-entry facts, and to surface it
-> in the step 4 report. Being informative, that is a recommendation to an executor, not an RFC-2119 obligation on
-> anything; this note **adds no requirement to the scenario document**: no `participants[]` field, no
-> step, and no assertion in §5 is introduced or changed by it — the revision is a property of the
-> connection the console already opens, and recording it is reporting fidelity (§7 open question 3),
-> not conformance. It is called out here because the alternative is a report that silently averages
-> two incompatible wires.
+> evidence for the other. That is what the `protocols` pin of step 4 is for. It adds nothing to the scenario document: the revision is a
+> property of the connection the console already opens.
 
 ## 5. Cross-plane assertion vocabulary
 
@@ -132,15 +292,43 @@ four planes:
 - **Control (KCB):** `capability_path_exists(from, to)`, `cost_within_ceiling(invoke, budget)`,
   `tier_resolved(invoke, tier)`, `dangling_ref_tolerated(ref)`, `refused(step)` (a step with
   `expect: reject` was correctly refused — e.g. an unauthorized `fetch` or over-ceiling `invoke`).
-- **Liveness/timing:** `completes(step)`, `always_completes(scenario)` (the zero-spend property).
-- **Determinism/invariants:** `structure_matches(a, b)` (the outputs may differ in generated
-  bytes/content, but their declared structural or cross-plane invariants match — for example,
-  the same attachment target, source world, or constituent topology). This predicate MUST NOT
+- **Artefacts (§3.1):** `conforms_to(result, clause)` and `violates(result, clause)` read one clause out of a
+  `validate` result: `holds` and `violated` respectively; `not-evaluated` and `not-applicable` fail both. The clause MUST be
+  one the row for that `kind` lists. `normalizes_to(claim, hash)` derives the claim's id under KGP §3 as of
+  **0.8.1**, and compares it with the bare `sha256-<hex>`. It is KGP §3.3's test vector
+  in executable form. The three read nothing but the artefact, so §5.1 does not reach them.
+- **Liveness/timing:** `completes(step)` holds where the step was run and ended before its time was spent, whatever came of it, a refusal included. A step that was not
+  run did not complete. `always_completes(scenario)` (the zero-spend property) holds where that is true of every step but the `assert`s, `teardown` included, and
+  the scenario's `timeout_ms` was not spent.
+- **Determinism/invariants:** `structure_matches(a, b, [invariant, …])` — two generated outputs may differ in bytes and
+  content, and the **named** invariants are the same. What each name compares is §5.2's. This predicate MUST NOT
   be interpreted as byte equality.
 
 When a scenario exercises generated or otherwise nondeterministic output, its assertions MUST
 test the stable structure/invariants that the contract promises, rather than exact generated
 content. Exact-content assertions remain valid only where exact content is itself the contract.
+
+**The clause each predicate tests (NORMATIVE).** It is the value of `clause` in the report (§4 step 4).
+
+| Predicate | Clause |
+|---|---|
+| `no_sameas_across_worlds` | `KINP§4.5` |
+| `based_on_exists`, `firewall_holds` | `KINP§4.3` |
+| `resolves_to` | `KINP§8` |
+| `claim_in_world` | `KINP§5` |
+| `claims_converge` | `KGP§3.3` |
+| `provenance_present` | `KGP§2.2` |
+| `asset_attaches_to`, `source_world_is` | `KMI§2` |
+| `analysis_attributed_to_constituent` | `KMI§5` |
+| `capability_path_exists` | `KCB§3.2` |
+| `cost_within_ceiling` | `KCB§5` |
+| `tier_resolved` | `KCS§9` |
+| `dangling_ref_tolerated` | `KCB§4` |
+| `refused` | `KCB§4.5` for a `fetch` step, `KCB§4.7` for any other |
+| `conforms_to`, `violates` | the second operand |
+| `normalizes_to` | `KGP§3` |
+| `completes`, `always_completes` | `KCS§4` |
+| `structure_matches` | `KCS§5.2` |
 
 ### 5.1 Evidence precedence — which evidence decides a predicate (NORMATIVE)
 
@@ -163,9 +351,10 @@ false.
 
 - A **direct observation** is an entry the runner recorded in §4 step 2's observation log from a
   connection it opened itself — a request it sent, a response it received, a stream frame it read.
-  It is the runner's own account of the exchange.
+  It is the runner's own account of the exchange. It is *present* for a predicate only where it states the
+  predicate's own fact (e): an answer that says nothing about spend is no observation of the spend.
 - An **attributed record** is a §9 exchange record. It is its emitter's assertion and nobody else's
-  (§9g): a runner never composes one, never completes a field its emitter left absent, and never
+  (§9g): a runner never composes one for another party, never completes a field its emitter left absent, and never
   rewrites one.
 - **A direct observation outranks an attributed record, always. The reverse ordering is
   forbidden.** The reason is fixed by §9(a) and is not a preference: emission is OPTIONAL and this
@@ -176,12 +365,24 @@ false.
 
 **b. A record is bound to a step before anything is compared.** A runner **MUST** bind a record to a
 step on the facts the record states — §9(b)'s `verb`, `capability`, `caller`/`callee`, and the
-`trace` / `refs` correlation — and **MUST NOT** bind on timing proximity, log adjacency, or ordering
+`trace` correlation — and **MUST NOT** bind on timing proximity, log adjacency, or ordering
 in the log. A record the runner cannot so bind is **not evidence for that step**, MUST be ignored
 for it, and MAY be reported as unbound. This clause comes first because two runners that bound
 different records to one step would diverge *before* the ordering rule was ever reached.
 
-**c. The four cases (NORMATIVE).** A runner evaluating one of the three predicates for a step
+**A record binds to a step only if that step is the one step of the run it fits.** Five things are compared, and nothing
+else a record states takes part: `verb`; the capability's `name`, as it was sent in the call; its `version`, only where the step's call or its answer
+stated one; `caller` and `callee`; and `trace`, where the record carries one, in which both `trace_id` and `parent_id`
+must be the ones the runner sent with that step's call. `status`, `spend`, `ceiling`, `tier`, `world` and `refs` are never
+compared here: they are what the record is evidence of. Where a record fits two steps it is unbound, however well
+its time fits one of them. A runner that wants records it can use on a repeated call therefore sends each
+call a `traceparent` of its own.
+
+**The runner is a party too.** It is the caller of the calls it makes. A record it writes about its own call is its
+observation, not a second attribution. Where a scenario declares a `standin` (§2), the runner calls it as it would a
+live endpoint, and what comes back is observed in the same way. The report says that it came from a stand-in.
+
+**c. The cases (NORMATIVE).** A runner evaluating one of the three predicates for a step
 **MUST** decide it exactly as follows, and **MUST NOT** apply any other rule:
 
 | The runner's own observation | Bound record(s) (b) | Verdict |
@@ -215,7 +416,7 @@ It is also why this publication is a **minor** and not a patch.
   rather than the run.
 - Reporting is the whole of the fix, and the reason is §4's own report shape: the report is
   **content-addressed**, so a divergence resolved silently is not merely invisible, it is
-  *reproducibly* invisible — the same hash over two runs that disagreed. That is exactly how delta
+  invisible to everyone the report is later shown to. That is exactly how delta
   **R**'s divergence hides, one axis over.
 - Where the verdict is decided by a record (the fourth row of (c)), the report **MUST** mark it as
   attributed and name the emitter. A verdict standing on a participant's own account of itself is
@@ -230,15 +431,19 @@ It is also why this publication is a **minor** and not a patch.
   disagreement.
   - `refused(step)` reads whether a **gate refused**. §9(d)'s `refused` against an observed refusal
     agrees; `failed` is *not* `refused` in §9(d)'s closed enum, so a record reading `failed` against
-    an observed refusal (or the reverse) **is** a disagreement, and so is `ok` against one.
-  - `cost_within_ceiling(invoke, budget)` reads the spend measured against the ceiling **in the
-    ceiling's stated unit** (§9c). Nothing is converted, by the emitter or by the runner.
+    an observed refusal (or the reverse) **is** a disagreement, and so is `ok` against one. A call that timed out
+    observed neither a refusal nor its absence, so there the record decides.
+  - `cost_within_ceiling(invoke, budget)`: the fact is the **spend**, an amount and its unit. `budget`, the operand, is
+    the ceiling, written `<amount> <unit>`, as in `5000 orchestrator:credit`. One with no unit makes the document `broken`; in a
+    document of an earlier version than 0.5.0 it leaves nothing to compare, and the assertion fails. A record's own `ceiling` is not read, so its absence changes nothing. Two
+    accounts of the spend that differ are a disagreement even where both are within the ceiling. Nothing is
+    converted, by the emitter or by the runner: a spend in another unit than the ceiling's is no evidence.
   - `tier_resolved(invoke, tier)` reads the **provenance trust tier** §9(e) fixes that field on. A
     record carrying one of the fabric's other two *tier* axes in it is not a disagreement about the
     tier — it is a **non-conformant record**, and the runner reports it as one rather than comparing
     it.
 - **An absence is not a disagreement.** A field that reads *unstated* under §9 — an absent `tier`,
-  an absent `ceiling` or `spend`, an amount carrying no unit (§9c), an absent `world` which §9(b)
+  an absent `spend`, a `status` of `unknown`, an amount carrying no unit (§9c), an absent `world` which §9(b)
   forbids reading as `null` — supplies nothing to compare, so it can neither agree nor disagree with
   an observation. A runner **MUST NOT** substitute a default in order to obtain a comparison, and in
   particular **MUST NOT** read an un-denominated amount as *within* or as zero. Such a record is
@@ -265,24 +470,60 @@ It is also why this publication is a **minor** and not a patch.
   two runners can agree on every predicate name, reject the same unknown ones, and still return
   different reports, because the evidence rule those names are evaluated under **is not visible in a
   scenario document**. Whether the fixed core needs a conformance obligation on the *runner* —
-  declare the vocabulary version **and** the evidence rule you implement — is the question, it is
-  recorded in §7 question 1, and it is **not closed here**.
+  declare the vocabulary version **and** the evidence rule you implement — was the question, and §4's *What a runner owes* answers it:
+  a runner names the versions it implements and implements each one whole, this rule included.
 - A **declared console extension** (§7 question 1's escape hatch, used as designed by **V-8** and
   **MA-11**) that decides its predicate off an exchange record is bound by (a)'s ordering — a record
   never outranks the runner's own observation, whatever predicate reads it — and its author declares
   the evidence rule beside the predicate, as the extension itself is declared.
-- §5's fixed core is otherwise **unchanged**: no predicate is added, removed or re-signatured, and
-  `structure_matches`'s open comparison basis — blocking delta **R** — is **untouched**. R is a
-  *comparison* basis and this is an *evidence* basis; supplying one does not supply the other, and a
-  runner given this rule tomorrow would still have to invent R's.
+- §5's fixed core is otherwise **unchanged** by this rule. `structure_matches` had an open *comparison* basis (delta
+  **R**), which is a different thing from this *evidence* basis; §5.2 supplies it since 0.5.0.
 
 **g. What this rule does not do.** It adds no predicate, no step (§3), no field or participant entry
 (§2), no binding (§2.1) and no report verdict (§4). It adds no obligation to emit — §9(a) stands
 unchanged, and a scenario runs identically against participants that emit nothing, since a run in
-which no record exists is decided entirely by the first and last rows of (c). It does **not** close
-delta **R**, does **not** discharge **DR-10** — which is downstream work under
+which no record exists is decided entirely by the first and last rows of (c). It does **not** discharge **DR-10** — which is downstream work under
 [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) and stays unowned — and does **not**
 promote KCS.
+
+### 5.2 What `structure_matches` compares (NORMATIVE — delta R)
+
+`a` and `b` are `asset` ids, so they are hashes of bytes that are expected to differ, and equality of the ids says
+nothing. The predicate compares what is **said about** the two assets, and only what the scenario names. The third
+operand is a non-empty list from this closed set:
+
+| Invariant | What is read | The same when |
+|---|---|---|
+| `media_type` | the envelope's `media_type` (KMI §2) | the strings are equal, letter case aside |
+| `streams` | the `kind` of every entry in the envelope's `probe.streams` (KMI §2) | the lists of kinds hold the same kinds, each as many times, in any order |
+| `source_world` | the envelope's `source_world` (KMI §2) | the ids are equal, or both are an explicit `null` |
+| `attaches_to` | the envelope's `attaches_to` (KINP §7.2, KMI §2) | the sets of ids are equal. Ids are compared as written. An equivalence closure is not consulted, because it depends on whose links a runner holds |
+| `lineage` | every KMI §3 link with this asset as its `subject`, except `media:perceptual_match` | the sets of (`relation`, `object`) are equal |
+
+**Where the facts come from.** From the envelopes and links in this run's observation log (§4), and from nowhere
+else: a runner does not probe the bytes, query a registry, or remember an earlier run. A scenario that needs
+a fact therefore has a step that brings it into the log.
+
+**What decides.**
+
+- Each named invariant is decided by itself, and the predicate passes only if **every** one is the same.
+- An invariant that is not in the log for one of the two assets has nothing to compare, and the assertion **fails**.
+  An absent `source_world` is not `null`. For `lineage`, no link in the log for one of the two is an absence too,
+  whatever was asked, because no step returns *there are none*.
+- Where the log holds several envelopes for one asset, those that state a named invariant are compared, and one that
+  is silent on it is passed over. An explicit `null` states it. If two that state it differ, the assertion **fails**: the
+  runner does not choose between them (§5.1(d) and (e) are the same rules). For `lineage` the links of the whole log are
+  one set.
+- The report gives, for each named invariant, the two values read and the log entries they were read from. A
+  difference that hides behind one verdict is what this section exists to prevent.
+- An empty list, a missing list or a name outside the table makes the **document** broken, in one that declares
+  `kcs_version` 0.5.0 or later. In an earlier one the two-operand form was allowed and had no meaning two
+  runners could share, so the assertion fails with the reason *no basis*. A document of an earlier version that
+  gives a third operand is broken: its version does not have one.
+
+A scenario that needs an invariant not listed asserts it with the predicate that names it, or declares an
+extension (§7 question 1). Equality of `license`, `egress` or any other policy field is left out on purpose: those
+are asserted by a party about an asset (KMI §7.1) and are not structure.
 
 ## 6. Relationship to the written scenarios
 
@@ -298,7 +539,9 @@ Encoding them is a downstream conformance-console tasklist (see `../tasks/chief/
 
 ## 7. Open questions
 
-1. **Assertion extensibility** — a fixed vocabulary (§5) vs. a small predicate DSL over the
+1. **Assertion extensibility** — **closed 2026-12-25** by §4's *What a runner owes*: a fixed core, declared extensions, and a duty on the
+   runner to implement a version whole or refuse it. There is no predicate language; one is reopened by a predicate that a declared
+   extension cannot express. *What follows is the question's history.* A fixed vocabulary (§5) vs. a small predicate DSL over the
    observation log. Leaning: fixed core + an escape hatch.
    *Evidence from downstream use, 2026-08-24.* The escape hatch was used exactly as this question
    imagines it, twice, by different authors of different scenarios:
@@ -330,7 +573,7 @@ Encoding them is a downstream conformance-console tasklist (see `../tasks/chief/
    closed by 0.4.0.**
 2. **Determinism** — **folded in 0.3.0:** model outputs vary; scenarios MUST assert
    *structure/invariants* (firewall, cost, world-scoping), not exact generated content, unless
-   exact content is itself the contract. `structure_matches(a, b)` is the fixed-core predicate
+   exact content is itself the contract. `structure_matches` is the fixed-core predicate
    for comparing generated outputs without requiring byte equality.
    *Unexercised downstream as of 2026-08-24* — per **DR-10**, no encoded document can assert
    `structure_matches` because the predicate does not exist in the runner, so the fold has no
@@ -347,8 +590,10 @@ Encoding them is a downstream conformance-console tasklist (see `../tasks/chief/
    The clause added at 0.3.0 stands as written and is **not** withdrawn; what is missing is its
    positive content, and supplying it — by delegating the basis to named clauses one plane over, or
    by giving §2/§3 a declaration slot — is a normal minor revision gated by a pressure test. It is
-   **unowned**, and it is what the single re-validation count now reads as.
-3. **Recording fidelity** — how much stream payload the observation log retains vs. references by
+   **unowned** as of that date.
+   *Supplied 2026-12-25, in 0.5.0.* §5.2 gives the predicate a list of invariants, each defined by the clause that
+   owns it. Both routes the finding offered are taken at once: the scenario declares, and the plane defines.
+3. **Recording fidelity** — **closed 2026-12-25** by §4's *What the log keeps* and its one entry for each assertion. *The question, and its history:* how much stream payload the observation log retains vs. references by
    id (ties to KMI byte transport).
    *Evidence from downstream use, 2026-08-24.* Finding **DR-2** records that the committed run
    artifact carries a **per-scenario aggregate** — id, verdict, live/stand-in slot counts — and not
@@ -627,10 +872,10 @@ onto the evidence axis. Two consequences land back on this section rather than s
 not default them into a comparison; and where both parties to one exchange emit, a runner holds
 **two attributions** and may not merge them into one.
 
-**i. What this section does not do.**
+**i. What this section does not do.** (Said of the exchange record; (j) keeps to the same limits.)
 
 - It adds **no obligation to instrument**, no sampling rule, no retention or redaction policy (how
-  much the log retains is §7 question 3), no collector, no exporter and no transport.
+  much the log retains is §4's *What the log keeps*), no collector, no exporter and no transport.
 - It adds **no schema twin**. [`../schemas/`](../schemas/) models interchange documents a producer
   must hit; KCS has no twin for §2's scenario document either, and minting one for §9 alone would
   put a machine-checkable floor under one section and none under the document that carries it. If a
@@ -640,6 +885,31 @@ not default them into a comparison; and where both parties to one exchange emit,
   and a scenario runs identically against participants that emit nothing.
 - It does not close delta **R**, does not discharge **DR-10**, and does not promote KCS.
 
+**j. The gate-decision record (NORMATIVE — GOV-2).** The specs define gates that refuse, and a gate that fires leaves nothing another
+organization can read later. A participant that runs a gate MAY record the decision in this shape:
+
+| Field | Presence | Value | Absent reads |
+|---|---|---|---|
+| `kind` | REQUIRED | exactly `"gate-decision"` | not a record of this shape |
+| `gate` | REQUIRED | the clause that defines the gate, a token in §3.1's form: `KGP§7.1`, `KCB§5`, `KFT§4.2` | not usable as evidence |
+| `decided_by` | REQUIRED | the KINP id of the participant that ran it | not usable as evidence |
+| `outcome` | REQUIRED | `admitted` or `refused` | `unknown`, as is any other token |
+| `at` | REQUIRED | an instant in KGP §3.2's fixed form | unstated |
+| `inputs` | REQUIRED | an array with one entry for each thing the gate read: `what`, one of `record`, `asset`, `pack`, `model`, `grant`, `capability` or `other`; `id`, its KINP id or `pack_id`, or `null` for a thing that has none, as a grant has not; and `read`, an object from field name to **an array of the distinct values** read in that field, with `null` among them where a source lacked it. For a grant `read` includes its `issuer`, and for a capability its `name` and `version`. Several records of one claim are one entry, and so is an asset with several attributed policy pairs, whose field is `policy` and whose values are the pairs (KMI §7.1(d)) | unstated; never *read nothing* |
+| `policy` | REQUIRED where the gate reads a policy file | an array of `{ name, version, allowed }`, one for each file read: its name in [`../policy/`](../policy/), its `policyVersion`, and the classes or tiers the gate would admit | unstated |
+| `reason` | OPTIONAL | on `refused`, the refusal exactly as the caller got it: KCB §4.7's object, KCB §4.5(a)'s outcome and gate for a `fetch`, or KFT §8.1's grade | unstated |
+| `activity` | OPTIONAL | the KINP `activity` id of the run the decision was for (KFT §5.2) | not tied to a run |
+| `trace` | OPTIONAL | as in (b) | uncorrelated |
+
+- **Emission is optional**, on (a)'s ground, and an absent record asserts nothing: not that the gate ran, and not that it did not.
+- **It is its author's account** ((g)). It shows what a participant says it read and decided, and can be checked against the inputs, which
+  are named by id where they have one. It does not prove that nothing else went through.
+- **It carries ids and policy fields, never content.** An input that may not leave the domain is not disclosed by a record that does. Where
+  even the id may not leave, the record stays too.
+- **No predicate of §5 reads it.** `refused(step)` is decided as §5.1 says. In a run's log a record of this kind is supporting evidence only.
+- Who receives it, how long it is kept and how it travels are the deployment's
+  ([ADR-0001](../decisions/ADR-0001-control-plane-topology.md)). A carrier in band would be KCB's to name ((f)).
+
 
 ## Pressure test
 
@@ -648,8 +918,14 @@ both hand-written scenarios as KCS). Deltas folded in 0.3.0: **Q** (`structure_m
 stable-invariant rule, §5/§7.2) in response to Attempt 3's generated-output break. Earlier deltas
 remain in force: **M** (step `id` + `${id.path}` bindings, §2.1/§3), **O** (`expect: ok|reject` +
 `refused`, §3/§5), **N** (`standin` participants, §2), **P** (`timeout_ms`, §2/§3/§4). **Candidate**:
-that re-validation has now been walked, and it did **not** clear it — see *The re-validation, walked
-2026-09-03* below. §7.1 assertion extensibility and §7.3 recording fidelity remain open.
+the re-validation is walked and **clean at 0.5.0** (2026-12-25, fifth walk), and what is left is the encoding, downstream. §7.1
+assertion extensibility and §7.3 recording fidelity were closed later that day (§4), and that text is walked separately.
+
+**The re-validation at 0.5.0.** Delta **R** does not reproduce, and §5.1 is exercised by a leg written for it (Attempt 5), which puts a record
+and an observation in disagreement on purpose. Four walks before the clean one each found something two runners
+would have reported differently; all are corrected here and listed in the scenario (§ *Re-validation — KCS 0.5.0, walked
+2026-12-25*). No runner has executed §3.1, §5.1 or §5.2, so the machine-replayable half of the gate is open and downstream, with
+DR-10. The paragraphs below are the history and are left as written.
 
 **Downstream evidence (2026-08-24), and the one thing it costs the pending re-validation.** KCS is
 the one spec whose conformance artefact is earned by **use** rather than by a run
@@ -747,7 +1023,46 @@ a demotion, so 0.3.0 re-enters at the **ordinary, conformance-gated** rule: a fu
 a clean re-validation **and** the machine-replayable artefact, which for this spec is the attempt at
 the nine documents and is the part already paid.
 
+**§3.1 is new and has been walked once, on paper (2026-12-24).** Attempt 4 of
+[`../scenarios/kcs-format-stress.md`](../scenarios/kcs-format-stress.md#attempt-4-kcsgrounding-pack-static-2026-12-24)
+encodes the 2026-08-18 interop trial as a document and attacks the clause. No runner implements it. The single
+count above, *fold R and re-validate*, is restated and does not move; the re-validation now has §3.1 to read too.
+
+**Delta R is folded and §5.1 has its leg (2026-12-25).** §5.2 is the fold. Attempts 5 and 6 of
+[`../scenarios/kcs-format-stress.md`](../scenarios/kcs-format-stress.md) put a record and an observation in
+disagreement on purpose, and compare two generated outputs under named invariants. The count now reads: re-validate
+0.5.0 against Attempts 1 to 6. A fold does not close it.
+
 ## Changelog
+
+- **0.5.0** (2026-12-24) — **Candidate.** Added **§3.1, `validate`**, which closes **INT-11** of the interop trial
+  and koine's half of the implementability audit's **IMP-16**: a document may bring artefacts, a `validate` step
+  checks one against the spec that defines it, clause by clause, and no second party has to exist. §2's
+  `participants` may be empty, §3 gains the step, §4 opens no link for such a document, and §5 gains
+  `conforms_to`, `violates` and `normalizes_to`. The first runnable document in this repository is
+  `schemas/fixtures/conformance-scenario/grounding-pack-static.json`. **Minor**: a runner of 0.4.0 does not know the
+  step and must refuse the document. A 0.4.0 document still runs. Its verdicts can change where it used `structure_matches`, relied on a record that §5.1(b)
+  no longer binds, or stated a budget without a unit (below). **Not** folded: §7
+  question 1, §7 question 3 (though a `validate` result is reported per clause, which that question asks of
+  every assertion). The status does not move and no count closes.
+  *Corrected in review the same day, before publication:* how clause results combine, a fourth result
+  (`not-applicable`), five file hashes for a TSV pack, and what each clause name tests. Each
+  had let two runners return different verdicts on one document.
+  *Added 2026-12-25, still before publication:* **§5.2**, which folds delta **R**. `structure_matches` takes a third
+  operand, the list of invariants to compare, and each is read from the run's log under the clause that defines it. A
+  0.4.0 document that used the two-operand form fails on it with *no basis*, where before its verdict was the runner's guess.
+  *Corrected in review, the same day:* §5.1(b) binds a record only where exactly one step fits it; (e) fixes the spend as
+  the fact `cost_within_ceiling` compares, against the operand; a stand-in's answers are observed; §4 has a third result,
+  `broken`, found before anything runs; asserts are evaluated once, at the end, against the whole log; and §2 gains
+  the optional `settle_ms`.
+  *Added 2026-12-25, still before publication:* the shape of a report's entry for an assertion (§4), with the table of clauses in §5, what the log keeps,
+  the **reduced report** that may leave a domain, what makes a run red, and what a runner owes. They close §7 questions 1 and 3.
+  Also: a scenario's `timeout_ms` is **REQUIRED** in a document that declares 0.5.0, a failed step does not stop the run (§4), and `completes` and
+  `always_completes` say what they test (§5). An author who moves a document from 0.4.0 has to look at the first.
+
+  *Added 2026-12-25, still before publication:* a report carries the run's **pins** (§4, **GOV-3**), and §9(j) gives a gate decision an
+  optional record (**GOV-2**). The first is a new duty on a runner; the second binds only who emits one. §4 also says what a log keeps, what
+  an assertion's entry in the report holds and what a runner owes, which closes §7 questions 1 and 3.
 
 - **0.4.0** (2026-09-12) — **Candidate.** Added **§9, the exchange record**, and **§5.1, the
   evidence-precedence rule** — two halves of one fold, published together because the first is

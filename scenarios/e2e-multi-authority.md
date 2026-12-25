@@ -751,7 +751,7 @@ target reinstates ADR-0012's rejected option (a); a federation-scoped canonical 
 mandatory and would move ids already minted → **DEFER-B**).
 
 **MA-4's independent half** was re-walked too, on the case that needs no reconciliation ambiguity at
-all — both domains anchoring to `wikidata:Q517` under §4.4. The two claims still hash differently on
+all — both domains anchoring to Wikidata's Q517 under §4.4. The two claims still hash differently on
 the **world** axis, and §5 now says so deliberately: each authority's `…:world:consensus-reality` is
 its own, sameness is *asserted, never assumed*, a consumer **MUST NOT** infer world identity from the
 local part of a world id, and **MUST NOT** rewrite either into the other — which is the clause that
@@ -2200,12 +2200,54 @@ peering and replication against a cooperative fixture, never against an independ
 authority. That is the property ADR-0012 is staked on — *"neither was built with the other in
 mind"* — and it is the one a stand-in cannot supply.
 
+**The encoding was extended on 2026-09-12, and DR-8 is closed.** `agora:910` (merged `67c43bd`)
+rewrote `kcs:multi-authority` against **KINP 0.4.0** and **KMI 0.3.5**; koine verified it on
+2026-12-24 by running it at `agora` `f94a3d0` ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5).
+**27** assertions (was 13), fifteen declared console extensions (was four), still **3 of 6 live** with
+every live slot in domain A (**DR-9** stands), `green`, `partial-live`, evidence
+`sha256-fe3dba96…b69e3`. Six mutations of the federated answers each turn it red.
+
+| Folded clause | Step | Now asserted by |
+|---|---|---|
+| KINP §4.1 — weakest link; cut or re-evaluate at the boundary (MA-1) | 3 | `closure_carries_weakest_link`, `closure_bounded_at_the_authority_boundary` |
+| KINP §4.5 — never `same_as` on an unresolvable operand (MA-2) | 2 | `no_sameas_on_unresolvable_operand` + `based_on_exists` |
+| KINP §6 — convergence is domain-scoped (MA-3) | 4 | `convergence_is_domain_scoped` + `claim_in_world` |
+| KINP §4.2 / §5 — `world_aligns_with`, asserted and never identity (MA-4) | 4 | `world_alignment_asserted`, `world_alignment_is_not_identity` |
+| KINP §3.4 — the non-federated prefix commons (MA-7) | 5 | `prefix_disjointness_established`, `prefix_collision_reported` |
+| KMI §2, §7.1(d)(e) — the pair travels; the gate reads it; no policy, no onward serve (MA-5) | 8, 9 | `policy_travelled_with_the_copy`, `egress_refused_on_its_own_policy`, `no_policy_no_onward_serve` + `refused` |
+
+**What it does and does not license.** Every clause KINP folded at 0.4.0 now has an encoded
+assertion, so KINP's encoding condition is met for that fold. It was written against 0.4.0, and
+0.5.0's `activity` kind (§3.1) and 0.6.0's identifier grammar (§3.5) are not asserted; whether that matters to a promotion is the owner's
+call. KMI and KCB are not moved: **MA-13…MA-20** and MA-6's unit half are replayed and deliberately
+unasserted, and their counts stay open.
+
 ### Findings — from the downstream run
 
 | # | Severity | Gap | Consequence |
 |---|---|---|---|
-| DR-8 | **High** (reading hazard, not a new break) | `kcs:multi-authority` returns **`green`** over a pass with MA-1…MA-11 open and six blocking. The encoding is right to be silent on the broken properties, but the evidence artifact records only the aggregate, so nothing in it says which properties were skipped — and the skipped set is where every blocking delta lives. | A green line here may **not** be cited as evidence for KINP §11.1, KCB §3.1 or KMI §7.1. All three stay candidate on exactly the terms the *Re-ratification — what this pass gates* section above sets, and this run moves none of them. What it **does** support is the eight rows above, most usefully ADR-0012's central invariant (minting with both authorities dark) and the three §7.1 CAS clauses. |
+| DR-8 | ~~High~~ **CLOSED 2026-09-12** (reading hazard, not a new break) | `kcs:multi-authority` returns **`green`** over a pass with MA-1…MA-11 open and six blocking. The encoding is right to be silent on the broken properties, but the evidence artifact records only the aggregate, so nothing in it says which properties were skipped — and the skipped set is where every blocking delta lives. | A green line here may **not** be cited as evidence for KINP §11.1, KCB §3.1 or KMI §7.1. All three stay candidate on exactly the terms the *Re-ratification — what this pass gates* section above sets, and this run moves none of them. What it **does** support is the eight rows above, most usefully ADR-0012's central invariant (minting with both authorities dark) and the three §7.1 CAS clauses. |
 | DR-9 | Minor | Every live slot sits in domain **A**; domain **B**'s authority and both CAS stores are delta-N stand-ins. The federation was therefore tested across a boundary with a **recorded** counterparty on the far side. | The properties that depend on the far authority being *independently operated* — MA-2's missing operands, MA-8/MA-9's peer attribution — cannot be distinguished here from a fixture that simply did not model them. Closing this needs a second adopter, not a document change. |
 
 Suite-wide limits **DR-1** and **DR-2** are recorded in
 [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands).
+
+## Re-run — Steps 5 to 10, KCB 0.5.10 and KMI 0.3.9 (2026-12-25): counts (iii), (vi) and KMI (i) close
+
+Walked by hand by readers who had not written the text, against each version of KCB 0.5.10 and KMI 0.3.9 as it was
+corrected in review. No runner was involved, and the encodings predate this text.
+
+| Count | Steps | Walks | Verdict |
+|---|---|---|---|
+| KCB (iii), §3.1 | 5–7 | clean on the second, third and fourth | **closes** |
+| KCB (vi), §4.5 | 8–10 | not on the second; clean on the third and fourth | **closes** |
+| KMI (i), §7.1 | 8–10 | not on the second and fourth; clean on the third and fifth | **closes**, though never on two walks in a row |
+
+| Delta | Now |
+|---|---|
+| MA-14, MA-15, MA-16 | gone: a merged entry keeps `attributions[]`, each with what it `reported`; `unresolved` names what they disagree on; card members are covered (§3.2) |
+| MA-17, MA-18 | gone: a `fetch` outcome and the gate that refused have named carriers (§4.5, §4.7) |
+| MA-19, MA-20 | gone: what travels with a copy is the **set** of pairs, each with its asserter, and never the result of ranking them (KMI §7.1(d)) |
+
+On its last failed walk, KMI's count fell to one sentence about an asserter's own pairs when an envelope has several licences. It is
+corrected and was walked once since.

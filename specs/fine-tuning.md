@@ -1,16 +1,16 @@
 # Koine Fine-Tuning Protocol (KFT)
 
-**Spec version:** 0.8.0
+**Spec version:** 0.9.0
 **Status:** Candidate
-**Last updated:** 2026-09-12
+**Last updated:** 2026-12-25
 **Applies to:** `finetune` capability providers (general and specialized), the control-plane host
 (registry, grants, orgs), training-data producers, and finetuned-model consumers.
-**Depends on:** [`identity.md`](identity.md) (KINP 0.2.x) for model/entity ids, lineage
-relations, and provenance; [`capability-bus.md`](capability-bus.md) (KCB 0.4.x) for the
-capability shape, verbs, cost, and grants; [`grounding-pack.md`](grounding-pack.md) (KGP 0.5.x)
+**Depends on:** [`identity.md`](identity.md) (KINP 0.6.x) for model/entity ids, lineage
+relations, and provenance; [`capability-bus.md`](capability-bus.md) (KCB 0.5.x) for the
+capability shape, verbs, cost, and grants; [`grounding-pack.md`](grounding-pack.md) (KGP 0.8.x)
 for knowledge training data and the egress/license/trust axes; [`media-interchange.md`](media-interchange.md)
-(KMI 0.3.x) for media training data and weight/export assets;
-[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.2.x) for eval/reward.
+(KMI 0.4.x) for media training data and weight/export assets;
+[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.5.x) for eval.
 
 > **How to read these pins — track-current, `MAJOR.MINOR.x`.** Every pin above is spelled
 > `MAJOR.MINOR.x` and names the plane's **current published version**, not its last-ratified one.
@@ -20,19 +20,20 @@ for knowledge training data and the egress/license/trust axes; [`media-interchan
 >   `Depends on:` resolves to that plane's current version. A pin to a superseded version
 >   therefore names a document no reader can retrieve. Through 0.4.0 the KCB/KGP/KMI pins read
 >   0.2.0 / 0.4.0 / 0.2.0 — each plane's *last-ratified* version — and had gone silently stale as
->   the planes moved; they now track KCB 0.4.x, KGP 0.5.x, KMI 0.3.x.
-> - **A candidate profile may compose candidate planes.** Three of the five pins (KGP, KMI, KCB)
->   are candidate, as is KFT itself. That is deliberate and not a defect: what a profile may not
+>   the planes moved; they have tracked the current version since 0.4.0.
+> - **A candidate profile may compose candidate planes.** All five pinned planes are candidate,
+>   as is KFT itself. That is deliberate and not a defect: what a profile may not
 >   do is compose a version whose text is unavailable.
 > - **Re-check trigger.** A **minor or major** bump in any pinned plane obliges a re-read of the
->   sections KFT cites (§2 → KCB §2/§2.1, §4 → KGP §7/§7.2, §5 → KMI assets/lineage, §7 → KCB §5)
+>   sections KFT cites (§2 → KCB §2/§2.1, §4 → KGP §7/§7.2, §5 → KMI assets/lineage, §7 → KCB §5,
+>   §3 → KINP §3.1/§3.5)
 >   before KFT's next status transition. A **patch** bump does not: in koine's lifecycle a patch
 >   carries editorial, rationale, or deprecation-naming changes that do not move a cited clause,
 >   and a patch that does move one is a defect in that plane's versioning — the spec-level analogue
 >   of KCB §7.2's *digest-without-a-bump*.
 
 > **A profile, not a fifth plane.** Fine-tuning does not move a new kind of data — it *composes*
-> the four ratified planes into one operation: consume training data (KGP knowledge / KMI media)
+> the four data and control planes into one operation: consume training data (KGP knowledge / KMI media)
 > and a base-model entity (KINP), produce a new model entity (KINP) plus weight assets (KMI),
 > orchestrated as a capability on the bus (KCB). KFT fixes only what is finetuning-specific — the
 > `finetune` capability shape, the job manifest, the run/metrics lifecycle, and the model-artifact
@@ -84,7 +85,7 @@ Once the three adoptions above are subtracted and the fourth standard's shape is
 things are left that no maintained standard holds. They are collected here, in one place, so an
 implementer can see what KFT is *for* rather than inferring it from the sections it is spread across —
 and each is stated with the reason nothing else covers it, because a claim without that reason is
-marketing. Everything else in this document is either composition of the four ratified planes or a
+marketing. Everything else in this document is either composition of the four planes or a
 reference to somebody else's standard.
 
 **1. The `objective × adaptation` taxonomy (§3, §3.1).** Fine-tuning varies along **two independent
@@ -104,18 +105,17 @@ Read against the two axes, §3's `method` vocabulary decomposes like this:
 
 | `method` | objective axis | adaptation axis |
 |---|---|---|
-| `sft` | supervised | unpinned — full-weight unless a `hyperparams.lora` block narrows it |
+| `sft` | supervised | unpinned — the provider's choice unless a `hyperparams.lora` block narrows it (§3.1) |
 | `full` | supervised | full-weight, pinned |
 | `lora` | supervised | low-rank adapter |
 | `qlora` | supervised | low-rank adapter over a quantized base |
-| `dpo` | preference | unpinned |
+| `dpo` | preference | unpinned, as for `sft` |
 
 That decomposition is **informative and reading-only** — it renames no field and moves no
 admission outcome — and it exposes an honest gap the claim would otherwise paper over: one enum is
 carrying both axes, so `sft`/`full` overlap on the objective axis and the common real combination
 *preference objective + low-rank adaptation* (`dpo` + LoRA) is expressible only by the presence of
-a `hyperparams.lora` block rather than by the method token. §11.6 records that as an open question;
-closing it is an **additive optional field**, never a change to `method`'s value space or to FT-F.
+a `hyperparams.lora` block rather than by the method token. §3.1 says what a job that leaves the axis open gets.
 
 **2. Egress-gated placement (§4.2).** The class of the *data* decides where the *compute* may run:
 a corpus (or base) that is `local-only` under KGP §7.2 pins the run to local / in-tier compute, and a
@@ -146,7 +146,9 @@ binding are re-expressed in four incompatible vocabularies that agree on the sem
 every key. The four planes already make the *data* portable by reference; §3.3 makes the **job**
 portable, as a normative mapping with named lossy edges and a refuse-rather-than-drop rule. This is
 plausibly the single most valuable thing KFT delivers, which is why it is a **specified artefact**
-(§3.3) and not an aspiration recorded here.
+(§3.3) and not an aspiration recorded here. The claim is scoped to what the four trainers train. None of them
+trains the two audio-generation modalities of §3.1, and a job for a modality its target does not train is refused
+(§3.3.2), so for those the mapping has nothing to carry yet (**AU-5**).
 
 Claims 1–3 are stated normatively where they live (§3.1/FT-F, §4.2, §8.1); claim 4 is specified in
 §3.3. This subsection **binds no clause of its own** — it is the index to the four, and if it ever
@@ -157,12 +159,12 @@ disagrees with them, they win.
 ## 2. The `finetune` capability
 
 A training provider advertises `finetune` in its KCB capability manifest (KCB §2). At the pinned
-**KCB 0.4.x that manifest is one named extension of the provider's A2A AgentCard**, not a document
+**KCB 0.5.x that manifest is one named extension of the provider's A2A AgentCard**, not a document
 of its own: the block below is an entry in `capabilities.extensions[].params.capabilities` on the
 card the provider already serves (KCB §2). The standalone `/.well-known/kcb-manifest.json` that
-KFT's earlier KCB 0.2.0 pin implied is deprecated, and KCB §7.3 fixes its removal at **KCB 0.5.0**
-(KCB §2.2 carries the field-by-field migration) — so a provider that advertises `finetune` only on
-the standalone file is conformant today and unreachable after that version. Inputs and
+KFT's earlier KCB 0.2.0 pin implied was **removed at KCB 0.5.0** (KCB §2.2 carries the field-by-field
+migration), so a registry need not crawl it and a provider that advertises `finetune` only there may
+never be found. Inputs and
 outputs are **plane-typed ports** (KCB §2.1), so a single capability spans the entity, knowledge,
 and media planes — which is exactly what fine-tuning needs (data in one plane, model out in
 another):
@@ -192,9 +194,18 @@ another):
   that accepts its modality. They all share the **name** `finetune` and are told apart by their
   *ports*: a specialized variant advertised as `finetune-image` would be invisible to a consumer
   searching for `finetune`, which is exactly the fragmentation KCB §7.1 forbids.
-- **Versioning fields (KCB 0.4.x).** A capability is a `(name, semver version)` pair and every port
+- **Where two modalities have the same ports, the port's `shape` tells them apart (AU-3).** In §3.1's table that is
+  `text-to-audio` and `audio-to-audio`, which both take KMI audio and nothing else. A provider that accepts a
+  modality whose *Data-plane port* another row shares MUST write the `shape` of its training-data media port as
+  **`training-set:<modality>`**, for example `training-set:audio-to-audio`, with one capability entry for each modality. For
+  any other modality it MAY. A plain `training-set` on such a port says that the provider takes audio and not
+  which kind of job, so a consumer asks before it sends one. `shape` is a routing key a query can match
+  (KCB §3.2), and is inside the port's `schema_id`, so a provider that changes it bumps its version.
+- **Versioning fields (KCB 0.5.x).** A capability is a `(name, semver version)` pair and every port
   SHOULD carry a content-addressed `schema_id` over its declared shape (KCB §7.1); `cost` sits
-  outside that digest, so a re-price does not re-digest the contract. The `schema_id`s are elided
+  outside that digest, so a re-price does not re-digest the contract. A
+  knowledge port's `shape` (`training-set` above) routes and does not describe the payload: a consumer with
+  no `payload_schema_id` to compare has no cross-check on it (KCB §7.1). The `schema_id`s are elided
   from the illustration above for brevity — that is abridgement, not a KFT exemption, and KFT
   restates neither rule. §11.5 records the one consequence specific to fine-tuning: what a
   finetuned model's pinned versions mean once the capability moves.
@@ -218,9 +229,9 @@ that the job picks up from.
 
 ```jsonc
 {
-  "kft_version": "0.1.0",
+  "kft_version": "0.9.0",
   "job":        "orchestrator:activity:ft-run.9f2a",       // KINP activity id — this run (PROV, §5)
-  "base_model": "refkb:model:qwen2.5-3b-instruct",         // intake 1 — KINP model-entity ref, externally anchored (§5.1)
+  "base_model": "refkb:ent:qwen2.5-3b-instruct",           // intake 1 — KINP model-entity ref, externally anchored (§5.1)
   "base_model_descriptor": ["refkb:asset:blake3-mk1f…"],   // the base's published card / ModelKit, by reference (§3.2)
   "modality":   "text-generation",                         // §3.1
   "method":     "qlora",                                   // sft | lora | qlora | full | dpo
@@ -230,24 +241,46 @@ that the job picks up from.
     "at_step":    4000                                     // the §6 step it was published at (§7 nets the estimate from here)
   },
   "dataset": {                                             // intake 2 — data-plane refs (§4), never inline
-    "knowledge": ["kgp:pack:sha256-7b1e…"],                // KGP GroundingPack ids
+    "knowledge": ["sha256-7b1e…"],                         // KGP pack ids (KGP §2.1), written bare
     "media":     ["analyzer:asset:blake3-a1b2…"],          // KMI asset ids (multimodal)
     "records":   ["mediastore:asset:blake3-e9d7…"],        // training-record JSONL, as KMI assets (§4.1, FT-M)
     "header":    [ { /* dataset-jsonl-header — one per records[] entry (§4.1, FT-O) */ } ],
     "descriptor":["refkb:asset:blake3-cr0a…"]              // Croissant v1.1 description(s), by reference (§4.1.1)
   },
+  "asset_policy": [                                        // OPTIONAL — what is said of each input, for admission (§4.2)
+    { "asset": "analyzer:asset:blake3-a1b2…",
+      "policy": [ { "asserter": "analyzer:agent:pipeline", "license": "CC-BY-4.0", "egress": "exportable" } ] } ],
   "hyperparams": { "epochs": 3, "lr": 2e-4, "max_seq_len": 2048,
                    "lora": { "r": 16, "alpha": 32, "dropout": 0.05,
                              "target_modules": ["q_proj","k_proj","v_proj","o_proj"] } },
   "export":  ["gguf:Q4_K_M", "safetensors-adapter"],       // requested output variants (§5)
   "compute": { "class": "single-gpu-a100-80gb", "egress": "derived" }, // egress computed from data (§4)
-  "eval":    ["kcs:scenario:vespace-rule-gen", "kcs:scenario:cefr-grade"], // KCS reward/eval (§6)
+  "eval":    ["kcs:vespace-rule-gen", "kcs:cefr-grade"], // KCS eval (§6)
   "signing": { "key_id": "…", "alg": "ed25519" }           // shared signing shape (KCB §5 / KGP §9.3)
 }
 ```
 
+**Which ids are KINP CURIEs, and which are not (NORMATIVE).** `job`, `base_model`, `resume.checkpoint`, `resume.of_job`, and every
+asset reference are KINP ids and follow KINP §3.5. `job` and `resume.of_job` are of kind `activity`,
+`base_model` of kind `ent`, and the rest of kind `asset`. Three spellings earlier versions showed do not:
+
+| Thing | Written | Earlier spelling | Why |
+|---|---|---|---|
+| a model | `<ns>:ent:<local>`, with entity type `model` on its record | `<ns>:model:<local>` | `model` is an entity **type** ([`../registry/entity-types.tsv`](../registry/entity-types.tsv)), not a KINP kind (KINP §3.1) |
+| a provider | `<ns>:agent:<local>` | `<ns>:org:<local>` | `org` is not a kind either |
+| a grounding pack | its `pack_id`, `sha256-<hex>`, bare | `kgp:pack:sha256-<hex>` | KGP §2.1 defines no namespaced form; `kgp` mints nothing |
+
+`eval[]` names KCS scenarios by the `id` in the scenario document, `kcs:<name>` (KCS §2). That is not a
+KINP id. The `kcs:scenario:<name>` form shown before matched no document. A producer MUST NOT emit any of
+the four earlier spellings. A provider MUST accept them **on read** until **KFT 0.10.0** (KCB §7.3), reading
+`<ns>:model:x` as `<ns>:ent:x`, `<ns>:org:x` as `<ns>:agent:x`, and the last two by dropping the extra
+segments, and it writes the present spelling into every record it mints. A claim that carries a
+`…:model:…` argument keeps the id it was minted with. Its corrected twin is another claim, and nothing
+merges the two.
+
 The machine-readable twin is [`../schemas/finetune-job.schema.json`](../schemas/finetune-job.schema.json)
-(draft-2020-12), which sits alongside its `$ref`ed
+(JSON Schema draft 2020-12, pinned in
+[`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md)), which sits alongside its `$ref`ed
 [`../schemas/dataset-jsonl-header.schema.json`](../schemas/dataset-jsonl-header.schema.json) and
 [`../schemas/provenance.schema.json`](../schemas/provenance.schema.json), and is validated **downstream** per
 [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) (koine specifies, implementers
@@ -298,9 +331,10 @@ was **declined with a trigger rather than rejected**, and ratified at 0.8.0 when
 see the paragraph after this one), and the named
 providers these rows are published ahead of are in
 [`../docs/reference/generative-audio-modalities.md`](../docs/reference/generative-audio-modalities.md)
-(informative). Neither row moves a clause of §4: both sides of an audio pair are `dataset.media[]`
-entries, so §4.2's effective-egress union over *every media asset* and §4.3's license/trust union
-already reach them.
+(informative). Neither row changes the gate, for two different reasons (**AU-2**). In an `audio-to-audio` corpus both
+sides of a pair are `dataset.media[]` entries, so §4.2's union over *every media asset* and §4.3's union reach
+them. In a `text-to-audio` corpus the audio is a `dataset.media[]` entry and the caption is in a
+`dataset.records[]` row, whose header the same two unions read. What a row holds for each is §4.1's.
 
 **The audio-understanding row (0.8.0), and why it is not either of those.** `audio-text-to-text` is
 the **fourth member of the `…-text-to-text` family**, not a third audio-generation row: it names a
@@ -318,6 +352,17 @@ with a published trigger** and ratified when that trigger fired; the reading, th
 and the rejected grains are in
 [`../docs/reference/generative-audio-modalities.md`](../docs/reference/generative-audio-modalities.md)
 §7 (informative).
+
+**What an unpinned axis means (NORMATIVE).** `method: sft` or `dpo` with a `hyperparams.lora` block is a low-rank run, and the provider may load the base quantized. Without the block the
+job leaves the adaptation to the provider, and that is a choice given away, not a mistake: the provider picks one its card
+admits and prices the job for it (§7). A provider MUST NOT refuse a job for leaving it open. A caller that cares pins it. `method: full` with a
+`hyperparams.lora` block contradicts itself and is refused `invalid`.
+
+- The run's record MUST name what was run, pinned or picked, as **`adaptation`**: `full`, `lora` or `qlora`. It is written when the record is opened (§5.2),
+  before the work starts. It is `null` only where a conversion target chose and has not said (§3.3.2), and is filled in if the target says so while the record is open.
+- A **continuation leg** has the adaptation of the leg it continues, whose checkpoint has that form. A `resume` job that pins another is refused `invalid`. Where the
+  earlier record names none, the earlier job's `method` says it where that pins one, and otherwise the checkpoint does. A pin that can be checked against neither
+  is refused `unsatisfiable-here`: an adapter's weights do not show whether its base was quantized.
 
 `modality` and `method` are **not** independent: a provider **MUST validate** the
 `modality × method` combination (and the base model's architecture) **at admission** and reject an
@@ -450,12 +495,12 @@ a registered `dataset_info.json`), **TRL** (Python config objects — `SFTConfig
 
 | KFT §3 field | Axolotl | LLaMA-Factory | TRL | OpenAI FT API | Disposition when `—` |
 |---|---|---|---|---|---|
-| `base_model` (via its `ext:hf:…` anchor, §5.1) | `base_model` | `model_name_or_path` | model id argument to the trainer | `model` (allow-listed bases only) | n/a |
+| `base_model` (via its `hf:ent:…` anchor, §5.1) | `base_model` | `model_name_or_path` | model id argument to the trainer | `model` (allow-listed bases only) | n/a |
 | `dataset.{knowledge,media,records}[]` | `datasets[].path` | `dataset` (name registered in `dataset_info.json`) | a `datasets.Dataset` | `training_file` (an uploaded file id) | n/a |
 | `dataset.header[]` (license · trust · **egress** · `recordCount`) | — | — | — | — | **out of band, and its egress axis gates** (below) |
 | `dataset.descriptor[]` (Croissant, §4.1.1) | — | — | — | — | droppable |
 | `base_model_descriptor[]` (§3.2) | — | — | — | — | droppable |
-| `modality` (§3.1) | implied by base + config | `template` / task | implied by trainer class | implied by `model` | n/a |
+| `modality` (§3.1) | implied by base + config | `template` / task | implied by trainer class | implied by `model` | **REFUSE** where the target at its pinned revision does not train that modality (**AU-5**) |
 | `method` — **objective axis** | `rl: dpo`; absent = supervised | `stage: sft \| dpo \| pt \| rm \| ppo` | trainer class (`SFTTrainer` / `DPOTrainer`) | `method.type` (`supervised` / `dpo` / `reinforcement`) | n/a |
 | `method` — **adaptation axis** | `adapter: lora \| qlora` | `finetuning_type` (+ `quantization_bit`) | `peft.LoraConfig` (+ quantized load) | **—** | **REFUSE if pinned** |
 | `hyperparams.{epochs,lr,max_seq_len}` | `num_epochs`, `learning_rate`, `sequence_len` | `num_train_epochs`, `learning_rate`, `cutoff_len` | `SFTConfig` / `TrainingArguments` | `method.*.hyperparameters.{n_epochs, learning_rate_multiplier}`; **no sequence-length control** | out of band (`max_seq_len`) |
@@ -464,6 +509,7 @@ a registered `dataset_info.json`), **TRL** (Python config objects — `SFTConfig
 | `compute.class` | accelerate / DeepSpeed config | accelerate / DeepSpeed config | accelerate config | — (managed placement) | out of band |
 | `compute.egress` + the **effective egress class** (§4.2) | — | — | — | — **and structurally cross-boundary** | **REFUSE** — see below |
 | `resume.checkpoint` (§3.4) | a local checkpoint path, after the ref is `fetch`ed to bytes | a local checkpoint path, after the ref is `fetch`ed to bytes | a local checkpoint path on the constructed config object | **—** — its `model` accepts an already-finetuned model, which is §3.4's *warm start*, not resumption | **REFUSE** — gating |
+| `asset_policy` (§4.2) | — | — | — | — | out of band. It fed the gate and is not training input |
 | `resume.{of_job,at_step}` (§3.4) | — | — | — | — | out of band — the leg identity (§5.2) and §7's netting operand |
 | license class · trust tier (§4.3) | — | — | — | — | out of band + §5.4 re-asserted on return |
 | budget ceiling / `spent_units` (§7) | — | — | — | — (account billing, not a per-job ceiling) | out of band |
@@ -471,8 +517,19 @@ a registered `dataset_info.json`), **TRL** (Python config objects — `SFTConfig
 | `seed` | `seed` | `seed` | `TrainingArguments.seed` | `seed` | n/a |
 | `eval[]` — KCS scenarios (§6.1) | — | — | — | — | out of band — **never** mapped onto `eval_dataset` / `validation_file` |
 
-Five consequences are normative:
+Six consequences are normative:
 
+- **A modality the target does not train is a refusal (AU-5).** The cells of the `modality` row say how a target
+  that trains a modality expresses it, and not that it trains them all. A converter **MUST** establish that the target
+  trains the job's modality, and otherwise refuse `out-of-envelope` (§8.1) and emit nothing. As observed
+  on 2026-08-13 none of the four trains `text-to-audio` or `audio-to-audio`. A config that names an audio base in a
+  text trainer is well formed, and it fails only once the compute is paid for.
+
+- **The managed column is closed to most callers.** The OpenAI fine-tuning API ended self-serve use on 2026-12-15 and
+  remains for restricted access only
+  ([finding F-2](../docs/reference/upstream-standards.md#f-2-the-openai-fine-tuning-api-closed-to-self-serve-use-closed)).
+  A converter **MUST NOT** emit to it for an account without that access. The column stays, because what it shows
+  about a managed target holds for any other.
 - **A `local-only` job MUST NOT be converted to a managed cloud target.** The OpenAI fine-tuning API
   executes on the provider's infrastructure by construction, so converting a run whose effective
   egress class (§4.2) is `local-only` **is** the boundary crossing §4.2 forbids. The converter
@@ -484,8 +541,8 @@ Five consequences are normative:
   `qlora` onto a bare `method.type: supervised` silently trains a different model than the one the
   manifest describes, at a different cost, with a different artifact kind on the far side (§5.1.1's
   `base_model_relation` would be wrong too). If the job leaves the adaptation axis unpinned (`sft`,
-  `dpo` with no `hyperparams.lora` block), the conversion proceeds and the record notes that the
-  target chose.
+  `dpo` with no `hyperparams.lora` block), the conversion proceeds, the conversion record notes that the
+  target chose, and the run's `adaptation` is what the target reports, or `null` where it reports nothing.
 - **An eval binding is never demoted to a validation file.** `eval[]` names **KCS scenarios** run
   against the finetuned model *as a capability* (§6.1). A held-out file is not that, and mapping one
   onto the other converts a conformance gate into a loss number. It is carried out of band and the
@@ -497,7 +554,7 @@ Five consequences are normative:
   silently. A target with **no** resume surface **MUST** be refused, not handed the job as a cold
   run: a cold run over the same manifest trains a different model, at full cost, discarding work the
   checkpoint already holds. And because §4.2 now reads the checkpoint, a leg resuming a
-  `local-only`-inheriting one carries a `local-only` effective class into the first consequence above
+  `local-only`-inheriting one carries a `local-only` effective class into the `local-only` consequence above
   — the managed-cloud refusal — however `exportable` its new corpus is.
 - **License, trust tier and egress are re-asserted on the way back.** No target returns them, so the
   artifacts a conversion brings home carry **only** what §5.4 derives from the KFT-side inputs. A
@@ -576,6 +633,7 @@ on exactly the inputs it did before. Present ⇒ the job is a continuation leg.
 |---|---|---|
 | `checkpoint` | REQUIRED | KMI asset id of the checkpoint to resume from — the same id §6 published. §5.3 already types it (`application/vnd.koine.model+…` bytes, byte-hash id, `fetch:asset`); no new artifact kind, media type, or plane is introduced here. |
 | `of_job` | REQUIRED | KINP activity id of the leg that published it (§5.2) — what makes the leg attributable and what §5.2's `continues` edge points at. |
+| `other_legs` | where there are any | the KINP activity ids of the legs under the same root that are **not** on this job's chain, such as one that died before its first checkpoint (§7). |
 | `at_step` | REQUIRED | The §6 `step` the checkpoint was published at: §7's netting operand and the boundary §6's join rule turns on. |
 
 Four rules bind it:
@@ -615,7 +673,7 @@ turns those planes' existing axes into fine-tuning admission control.
 
 Training data is referenced under **three** slots, one per kind of thing a corpus can be:
 
-- **Knowledge/text data** (`dataset.knowledge[]`) is one or more KGP GroundingPacks (`kgp:pack:…`);
+- **Knowledge/text data** (`dataset.knowledge[]`) is one or more KGP GroundingPacks, by `pack_id`;
   their `dialect` (KGP §5) and the shared relation registry describe the content.
 - **Media data** (`dataset.media[]`, multimodal) is one or more KMI assets (`…:asset:…`), fetched
   lazily via the KCB `fetch:asset` verb + grant (KMI §7, KCB delta G). Augmented/derived training
@@ -641,7 +699,8 @@ first line of the file, describing the training-record layout and carrying the l
   object is the degenerate one-file form). It exists so the provider can run the §4.2 egress gate and
   the §7 spend estimate **before** fetching a byte. A provider that later fetches the file **MUST**
   verify the inline header against the file's actual first record and **reject the job with a report**
-  on disagreement — the inline copy is a claim, the file is the truth.
+  on disagreement — the inline copy is a claim, the file is the truth. A job whose headers are not one for each entry of
+  `records[]` is refused `invalid`.
 - **The header's axes are file-level aggregates (FT-N/FT-P).** `egress` is the **most restrictive**
   class over the file's rows and `license` the **union** of theirs; `recordCount` is the number of
   rows after the header. A producer **MUST NOT** emit a file whose header understates any row —
@@ -651,12 +710,33 @@ first line of the file, describing the training-record layout and carrying the l
   *description* of the three above, and it is **Croissant's, not KFT's** (§4.1.1). The slot holds
   KMI asset ids of Croissant v1.1 documents; it is optional, additive, and **never read by the
   admission gate**.
-- **Paired multimodal samples (FT-I).** `dataset.knowledge[]` and `dataset.media[]` name the
-  *referenced corpora*, not the training samples. The **per-sample pairing** — which image goes with
-  which caption, the basic shape of every image/video-text-to-text (and the caption side of
-  text-to-image) finetune — rides the **`dataset.records[]` training records**: a row references both
-  a KMI `asset` id *and* its text. Alignment thus travels with the same records that already carry
-  license + trust tier; the corpus arrays are the fetch/egress manifest, the records are the join.
+- **Paired samples (FT-I, AU-1).** `dataset.knowledge[]` and `dataset.media[]` name the *referenced
+  corpora*, not the training samples. The **per-sample pairing** rides the **`dataset.records[]` training
+  records**, so alignment travels with the same records that already carry license and trust tier: the
+  corpus arrays are the fetch/egress manifest, the records are the join. A row names its
+  members by these keys:
+
+  | Corpus | Modalities (§3.1) | Row |
+  |---|---|---|
+  | asset → text | `image-text-to-text`, `video-text-to-text`, `audio-text-to-text` | `{ "asset": "<KMI asset id>", "text": "…", "prompt": "…" }`, `prompt` optional |
+  | text → asset | the captioned `text-to-image`, `text-to-video`, `text-to-audio` | `{ "text": "…", "asset": "<KMI asset id>" }` |
+  | text → text | `text-generation`, any `method` but `dpo` | `{ "text": "…", "prompt": "…" }`, `prompt` optional |
+  | preference | any modality that produces text, `method` `dpo` | `{ "prompt": "…", "chosen": "…", "rejected": "…" }`, with `asset` where the modality takes one |
+  | asset → asset | `audio-to-audio` | `{ "source": "<KMI asset id>", "target": "<KMI asset id>" }` |
+
+  The keys are REQUIRED except `prompt`. In an asset → text row `text` is what the model is to **produce**, and
+  `prompt` is what it is given beside the asset: the question of a question-answering corpus, or the instruction. A
+  text → text row is the same without the asset. In a preference row `chosen` is the output to prefer over `rejected`. In
+  a text → asset row `text` is what it is given and `asset` what it is to produce. In an asset → asset row it is `source`
+  and `target`: nothing else in a job says which side is which, and swapping them trains the inverse model. A
+  row without its required keys fails the run with a report; a producer with other key names rewrites them, and a
+  descriptor (§4.1.1) cannot stand in for that, because no clause may depend on one. A row MAY have other members, and a
+  provider that does not use one **MUST** say so in the run's report, by name.
+
+  A job of an asset → text or asset → asset modality **MUST** carry `dataset.media[]` and `dataset.records[]`, a `dpo` job
+  **MUST** carry `dataset.records[]`, and one that does not is refused `invalid` at admission (§8.1): without rows there are no pairs. A text → asset job without
+  `records[]` trains on its assets alone; one with `records[]` and no `media[]` is refused `invalid` too. Every asset a row names MUST be in `dataset.media[]`, because that is what the gate read. A
+  provider that meets one that is not fails the run with a report.
 
 #### 4.1.1 Dataset description — MLCommons Croissant, adopted by reference
 
@@ -714,7 +794,7 @@ set**." KFT operationalizes that sentence:
 
 - The **effective egress class** of a finetune run is the *most restrictive* egress class across
   **all** its training data — every knowledge record (KGP §7.2), every media asset, and every
-  `dataset.records[]` file (its header's `egress`, §4.1) — **and the base-model entity's own egress
+  `dataset.records[]` file (its header's `egress`, §4.1) — **and the base model's own egress
   class (FT-B).** If any input — data *or* base — is `local-only`, the run's effective egress is
   `local-only`. (A can't-leave base pins an all-`exportable` corpus to local compute just as a
   `local-only` record does.)
@@ -726,13 +806,47 @@ set**." KFT operationalizes that sentence:
   the case this closes: without it the gate computes over `{new corpus ∪ base}`, finds everything
   `exportable`, and admits a cross-boundary placement for bytes that memorized what §4.2 was
   protecting.
-- **The gate reads the header, never the trust tier (FT-N).** For a record file the *only* descriptor
-  available at admission is its `dataset-jsonl-header`, so that header MUST carry the class
+- **An asset's class is on its envelope, and a silent envelope is `local-only` (FT-W, FT-X).** Every
+  `dataset.media[]` entry, every `dataset.records[]` file and `resume.checkpoint` is a KMI asset, and its
+  §2 envelope is where its `egress` is stated. Where the provider has no envelope for one, or the envelope states no
+  `egress`, the gate reads that asset as **`local-only`**. This is KMI §2's own reading (*absent is not
+  `exportable`*) taken at admission, where it can still be reported, and not after placement, when KMI §7.1(e)
+  would stop the bytes. For a checkpoint it also closes §3.4's gap: §5.4 has every publisher state the
+  class, so silence means that the class was lost on the way or was never bound. A producer that wants its corpus
+  to go to external compute therefore states `egress` on each envelope and sends what they say with the job, in
+  **`asset_policy`**: entries for the assets of `media[]`, `records[]` and `resume.checkpoint`, and for `base_model`, whose
+  `policy` is the set of attributed pairs KMI §7.1(d) defines, one pair for each license identifier that holds. Two entries for
+  one input are read as one set. Without an entry a provider has only what it already holds. Where there are several
+  pairs for one asset, KMI §7.1(e) says which governs.
+- **What arrives is compared with what was admitted.** `asset_policy` and an inline header are claims made so that the gate
+  can run before any transfer. For every asset of `media[]`, `records[]` and `resume.checkpoint`, and for the base model's weights where they are fetched as KMI
+  assets, the provider **MUST** evaluate the
+  set that comes with the bytes, and for a record file its own first record too. A document fetched for a descriptor slot is no
+  input, and is not compared. Bytes that arrive with no
+  set, or with one that cannot be read whole, count as `local-only`. If the result does not permit where
+  the job was placed, or names a license identifier that is not in the union it was admitted on, the provider **MUST** stop before it
+  uses the data or moves it on, and report.
+- **A base model nobody spoke for is `local-only` here (FT-B, FT-X).** The class and the licenses of `base_model` are what
+  its **policy** says: for a model a run produced, the `policy` in that run's record (§5.2), and for any other model what the
+  participant that minted the entity states for the published weights. The job carries it in `asset_policy` under the
+  model's id. For a model a run produced, which is one whose entity pins a run's activity id (§5.2), the provider **MUST** read that run's record and compare: it refuses `invalid`
+  where the job says less, and `unsatisfiable-here` where it cannot read the record. The job alone is a claim about somebody
+  else's model. The record of a run before KFT 0.9.0 has no `policy`: its provider MAY add it, closed or not, and until then
+  the model reads as one nobody spoke for. The `egress` and `license` of a KGP record *about* the model (KGP §2.2) are that record's own, and are not
+  read here. With no policy, or one that states no `egress`, the base is `local-only`: its weights hold what it
+  was trained on, and silence is how that restriction gets lost. Weights that come from outside the fabric, as from a
+  model hub, bring no policy with them, and are not refused for that.
+- **A record file has two carriers, and the more restrictive governs (FT-W).** Its header speaks for the **rows** and
+  its envelope for the **bytes**. The file's class is `exportable` only where the envelope says so and the header
+  does not say otherwise. A producer **MUST NOT** emit a record file whose envelope is more permissive than its
+  header in `egress`, nor one whose envelope omits a license its header names.
+- **The gate never reads the trust tier (FT-N).** The `dataset-jsonl-header` is the only descriptor of a record
+  file's **rows** available at admission, so that header SHOULD carry the class
   explicitly. A provider **MUST NOT** infer egress from the `tier` — KGP §7.2 makes the trust tier
   descriptive and the egress class enforcing, and `personal` data that happens to be `exportable`
   (or `curated` data that is not) is exactly the case an inference gets wrong. A record file whose
-  header omits `egress` takes KGP §7.2's `exportable` default, which is why understating it (§4.1) is
-  a producer bug, not a permissive choice.
+  header omits `egress` takes KGP §7.2's `exportable` default **for its rows**, which is why understating it (§4.1) is
+  a producer bug, not a permissive choice. That default says nothing about the envelope, and does not stand in for it.
 - A `local-only` run **MUST** execute on local / in-tier compute. The provider **MUST NOT** ship
   the training data, the base weights, or the job to any compute backend that crosses the
   originating trust boundary (a rented/cloud GPU, a managed training API). Only an **all-`exportable`**
@@ -748,26 +862,34 @@ set**." KFT operationalizes that sentence:
   the job (e.g. `local-only` video-diffusion data on a tier without the required GPU), the provider
   **MUST fail at admission with a report** — never hang, never silently cloud-place (a privacy
   breach), never silently downscope the data. An impossible-to-place gated job is a rejected job.
-- **The gate sits upstream of every encoding (KGP 0.5.x) — no clause added.** KGP §7.2 filters
+- **A `local-only` pack reaches a provider only inside its own boundary (KGP 0.8.x).** KGP §7.2 has a
+  consumer reject a pack that holds `local-only` content unless it knows the pack was built inside its own
+  project boundary. An in-tier provider is that case. A provider that cannot tell rejects, with a report.
+  Egress is read from each **record**: the shared relation registry publishes none.
+- **The gate sits upstream of every encoding — no clause added.** KGP §7.2 filters
   `local-only` at pack construction and states that enforcement is **never delegated to a
-  serialization or projection**, so the RDF-star / PROV / JSON-LD projection KGP 0.5.x specifies
+  serialization or projection**, so the RDF-star / PROV / JSON-LD projection KGP specifies
   (KGP §4.1) carries the egress class only so a consumer can *re-check* it. A projected corpus is
   therefore not a route around this gate: the rules above already bind the referenced pack, whatever
-  encoding it arrives in. The claim-identity surface KFT depends on (KGP §3/§3.3) is byte-unchanged
-  across 0.4.0 → 0.5.x, so no `kgp:pack:…` reference in a job manifest (§3) moved.
+  encoding it arrives in. **Pack ids did move:** KGP 0.8.0 §2.1 made the `pack_id` reproducible, so
+  the same records have another id than they did under 0.7.x. An id in an archived job or run record stays
+  valid as it was written (KGP §2.1). A new job names the pack by its current id.
 
 This makes the local-vs-cloud placement decision **contract-governed**, not an operator setting:
 the same axis that keeps private knowledge out of cross-project packs keeps it off rented GPUs.
 
 ### 4.3 License & trust lineage
 
-- Every training record/asset carries an SPDX **license class** (KGP §7.1). The finetuned model's
-  provenance (§5) records the **union** of license classes across its training corpus **and the base
+- Every training record/asset carries an SPDX license identifier, and an identifier may hold **several
+  license classes** (KGP §7.1: a NonCommercial-ShareAlike licence is in two). The union below takes every class
+  held, and a consumer admits the model only if it allows all of them. The finetuned model's
+  provenance (§5) records the **union** of license identifiers, and so of the classes they hold, across its training corpus **and the base
   model's own license (FT-B)** — a non-commercial base (e.g. FLUX.1-dev) makes the model
   non-commercial regardless of the data. A downstream consumer admits or rejects the *model* with the
   same class-based allowlist it applies to a pack (KGP §7.1) — so "may this finetuned model ship
   commercially?" is answerable from its lineage.
-- The **provenance trust tier** (KGP §7, `curated`/`acquired`/`synthetic`/`personal`) travels as a
+- The **provenance trust tier** ([`../policy/trust-tiers.json`](../policy/trust-tiers.json):
+  `curated`/`acquired`/`synthetic`/`personal`; KGP §7 filters on it) travels as a
   descriptive data-quality signal on the run — orthogonal to egress (§4.2) and license. It is not an
   admission gate here, but it is recorded so eval (§6) and model-selection can weigh it.
 - **A resume ref is in the union too (§3.4).** Where the job carries `resume`, the union license is
@@ -775,6 +897,13 @@ the same axis that keeps private knowledge out of cross-project packs keeps it o
   earlier leg's corpus is *in the weights* whether or not this leg re-lists those records in its own
   `dataset` — so a continuation leg that lists only a permissively-licensed new corpus does not
   launder the restriction the leg it continues acquired.
+- **A license nobody stated cannot be unioned (FT-X).** Where the provider finds no `license` for an input of the job
+  (a `media[]` asset or `resume.checkpoint` on its envelope, a record file on its envelope or header, the base model in its
+  policy), it **MUST** refuse the job
+  `refused-policy` (§8.1), naming the input. It **MUST NOT** leave it out of the union, or read
+  silence as permissive: the model would then claim a class its corpus never had. Where a record file's
+  header and envelope name different licenses, both are in the union. A document named only by a descriptor slot is not
+  an input.
 
 ---
 
@@ -795,10 +924,15 @@ reserved lifecycle relations (KINP §4):
 
 ```prolog
 % base is a minted entity with an external anchor to the Hub coordinate (FT-G):
-same_as(refkb:model:qwen2.5-3b-instruct, ext:hf:Qwen/Qwen2.5-3B-Instruct).
-based_on(orchestrator:model:qwen2.5-3b-worldsim-slm, refkb:model:qwen2.5-3b-instruct).
-derived_from(orchestrator:model:qwen2.5-3b-worldsim-slm, refkb:model:qwen2.5-3b-instruct).
+same_as(refkb:ent:qwen2.5-3b-instruct, hf:ent:%51wen%2f%51wen2.5-3%42-%49nstruct).
+based_on(orchestrator:ent:qwen2.5-3b-worldsim-slm, refkb:ent:qwen2.5-3b-instruct).
+derived_from(orchestrator:ent:qwen2.5-3b-worldsim-slm, refkb:ent:qwen2.5-3b-instruct).
 ```
+
+The anchor is an external id under KINP §4.4: prefix `hf`, and the Hub's `<owner>/<name>` as the local id,
+case kept, so `/` and every uppercase letter are percent-encoded. Decoding it returns the exact coordinate
+§5.1.1 publishes, `Qwen/Qwen2.5-3B-Instruct`. The `ext:hf:<owner>/<name>` form shown before is not a KINP
+id. It is read until KFT 0.10.0 as `hf:ent:` followed by the coordinate encoded that way.
 
 #### 5.1.1 Published lineage — the Hugging Face `base_model` convention, adopted by reference
 
@@ -812,19 +946,19 @@ by millions of repos and **validated and linked by the Hub itself**, alongside
 and lose; there is nothing KFT could put in such a field that `base_model` does not already say.
 
 - When a producer **publishes** a weight or export asset (§5.3) to the Hub, it **MUST** populate
-  `base_model` from the base entity's **external anchor** — the `same_as ext:hf:…` link §5.1
-  already requires (FT-G) — and **SHOULD** populate `base_model_relation` from the job's `method`
-  and artifact kind:
+  `base_model` from the base entity's **external anchor** — the `same_as hf:ent:…` link §5.1, decoded,
+  already requires (FT-G) — and **SHOULD** populate `base_model_relation` from the artifact kind and the run's
+  `adaptation` (§3.1), and leave it out where that is `null` and the artifact does not show it:
 
-  | KFT artifact | `method` | `base_model_relation` |
+  | KFT artifact | `adaptation` | `base_model_relation` |
   |---|---|---|
   | LoRA / QLoRA adapter | `lora`, `qlora` | `adapter` |
-  | full or preference-tuned weights | `sft`, `full`, `dpo` | `finetune` |
+  | full weights, supervised or preference-tuned | `full` | `finetune` |
   | merged fp16 weights | any (merge step, §5.3) | `merge` |
   | GGUF / ONNX / CoreML / TFLite export | any (quantize/convert, §5.3) | `quantized` |
 
 - **When the base has no Hub coordinate.** A locally-trained base, a licensed vendor checkpoint, or
-  an earlier finetune of the fabric's own has no `ext:hf:…` anchor. The producer **MUST NOT** invent,
+  an earlier finetune of the fabric's own has no `hf:ent:…` anchor. The producer **MUST NOT** invent,
   guess, or approximate one: an unresolvable `base_model` value is strictly worse than an absent one,
   because the Hub validates and links the key and a dangling coordinate misattributes lineage to
   whatever repo it happens to name. Instead, `base_model` is **omitted**, and the base's **KINP
@@ -859,12 +993,19 @@ derives from this base?"):
 
 ```jsonc
 { "activity": "orchestrator:activity:ft-run.9f2a",
-  "agent":    "provider:org:trainer",              // signed (§7); the training provider
-  "used":     ["kgp:pack:sha256-7b1e…", "analyzer:asset:blake3-a1b2…",
-               "refkb:model:qwen2.5-3b-instruct"],        // the base entity, not a raw hf:… string (FT-G)
-  "generated":["orchestrator:model:qwen2.5-3b-worldsim-slm",
+  "agent":    "provider:agent:trainer",            // signed (§7); the training provider
+  "used":     ["sha256-7b1e…", "analyzer:asset:blake3-a1b2…",
+               "refkb:ent:qwen2.5-3b-instruct"],          // the base entity, not a raw hf:… string (FT-G)
+  "generated":["orchestrator:ent:qwen2.5-3b-worldsim-slm",
                "orchestrator:asset:blake3-w0…"],    // the weight asset(s), §5.3
+  "checkpoints": [                                  // every checkpoint published, in order (FT-Y)
+    { "asset": "orchestrator:asset:blake3-ck12…", "step": 4000, "spent_units": 812000,
+      "media_type": "application/vnd.koine.model+safetensors; archive=tar" } ],   // §5.3
+  "adaptation": "qlora",                            // what was run, pinned or picked (§3.1)
   "seed": 42, "config_hash": "sha256-cfg…",         // reproducibility anchor lives on the RUN (FT-C)
+  "policy": [ { "asserter": "provider:agent:trainer", "license": "CC-BY-4.0",  "egress": "exportable" },
+              { "asserter": "provider:agent:trainer", "license": "Apache-2.0", "egress": "exportable" } ], // §5.4
+  "est_units": 1740000,                             // what the leg was admitted on (§7)
   "budget_units": 1800000, "spent_units": 1732004 } // §7
 }
 ```
@@ -878,6 +1019,25 @@ linked to its predecessor with a `retrains` / `supersedes` lifecycle relation (K
 [`../registry/relations.tsv`](../registry/relations.tsv) — `retrains` is registered there alongside
 `supersedes` / `retracts`), never a silent id collision.
 
+**The record holds the run's checkpoints, and is written as they are published (NORMATIVE, FT-Y).** For every
+checkpoint a run publishes (§6), its record **MUST** carry the asset id, its `media_type`, the `step` and the `spent_units` **this leg** has spent so far (`step` counts from the root leg, §6),
+and the provider **MUST** store that entry durably **before** it emits the telemetry event that names the
+checkpoint. The record of a run is therefore open while the run is, and closes at its terminal state. A run that
+ends `failed` or `canceled`, or whose process simply dies, leaves the entries already written, and those
+are what §3.4 resumes from and what §7 checks. A telemetry stream is not a record: a subscriber may join late, and a
+producer may shed events (§6). The record **MUST** also be opened, with the
+job id, the `continues` link, the `adaptation` (§3.1) and the estimate the leg was admitted on (`est_units`), before the leg starts work, so that a leg
+which dies early is still on record. Where a leg ended without a final `spent_units`, it is **charged its `est_units`** for §7,
+unless its provider can establish the real figure and writes it. The last figure in `checkpoints` is only
+a floor: the work after it was spent too. A record from before 0.9.0 may hold neither figure. Its provider **MAY** add one, closed or not;
+until it does, a job that has this leg under its root is refused `unsatisfiable-here`, as for a record that cannot be read.
+
+A root leg that dies before its first checkpoint leaves nothing to continue. The retry is a cold job, with a root and a
+ceiling of its own, and only whoever issues the grants can bound the two together.
+
+The record is the activity's, held by the provider that ran the leg, and read by resolving the job id (KINP §8) with
+that provider or a registry it publishes to. A provider that cannot reach it treats it as unreadable (§7).
+
 **A resumed run is a NEW activity, linked by `continues` (NORMATIVE).** A run that resumes from a
 checkpoint (§3.4) **MUST** mint a new `job` activity and **MUST NOT** reuse or amend the record of the
 leg it continues. A KINP PROV activity is one occurrence with one `agent`, one `used[]`, and one
@@ -889,7 +1049,9 @@ same pinned inputs, `supersedes` **replaces** a prior record. A continuation leg
 replaces nothing — it picks up work in progress.
 
 - The edge runs from the new leg to `resume.of_job`. Legs form a chain; the training's **root** is the
-  leg with no outgoing `continues`.
+  leg with no outgoing `continues`. Where a leg died before it published a checkpoint, the next one continues the same
+  leg it did, so the legs of one training form a **tree** under that root. The model comes from one chain of it, and the
+  money was spent on all of it (§7).
 - **"What trained this model?" is answered over the chain, not over one leg.** The finetuned model
   entity is minted by the leg that reaches `succeeded` and pins **that** leg's activity id (§5.1); the
   corpus, spend, and placement history of the whole training is recovered by walking `continues` to
@@ -911,19 +1073,33 @@ are the KMI relations in [`../registry/relations/media.tsv`](../registry/relatio
 | Artifact | KMI media type | Lineage link |
 |---|---|---|
 | LoRA adapter | `application/vnd.koine.model+safetensors` | `media:derived_from` base weights |
+| full weights (`method: full`, or any run that adapts no adapter) — **AU-6** | `application/vnd.koine.model+safetensors` | `media:derived_from` base weights |
 | merged fp16 | `application/vnd.koine.model+safetensors` | `media:derived_from` adapter + base |
-| GGUF Q4_K_M | `application/vnd.koine.model+gguf` | `media:variant_of` merged fp16 |
-| ONNX / CoreML / TFLite | `application/vnd.koine.model+onnx` (etc.) | `media:variant_of` merged fp16 |
+| GGUF Q4_K_M | `application/vnd.koine.model+gguf` | `media:variant_of` merged fp16, or the full weights |
+| ONNX / CoreML / TFLite | `application/vnd.koine.model+onnx` (etc.) | `media:variant_of` merged fp16, or the full weights |
+
+A `full` run has no adapter and no merge step: its weights are complete as they leave the run, and every export is a
+variant of them. A run whose job leaves the adaptation open (§3.1) is recorded by what it produced.
+
+**One asset is one run of bytes (NORMATIVE).** A checkpoint, and each row above, is one file of a registered type, because an `asset` id is the
+hash of one run of bytes. A run that writes shards merges them into such a file before it publishes.
+
+Some artifacts **are** several files: a Core ML package is a directory, a large ONNX model keeps its weights beside the graph, and an adapter or a resumable
+checkpoint may need a settings or optimizer file next to its weights. Such an artifact is published as **one uncompressed tar** (POSIX ustar or pax) of those files, with paths relative to its
+root (a Core ML package's `Manifest.json` is at the top, and the package's own name is in no path), and its `media_type` is the registered type with the parameter `archive=tar`: `application/vnd.koine.model+coreml; archive=tar`. Without the parameter the bytes are the file itself. A port lists the
+type without the parameter, and a consumer that cannot open the archive refuses the artifact and does not guess. It refuses one that holds an absolute path, a `..` or a link. A ModelKit (§5.3.1) is a way to ship assets and is not itself an asset: its parts are.
 
 Quantizations are `variant_of` (same model, different byte encoding) exactly as KMI models
 resolution variants of a video — so a host's GGUF/ONNX/CoreML/TFLite export surface
 falls out of the ratified media plane for free, with lineage, rather than as a new subsystem.
 
-**What the KMI 0.3.x pin changes here: nothing.** KFT uses only the asset envelope (KMI §2), the
-lineage graph (KMI §3), and byte transport (KMI §7) — the surfaces 0.3.x left untouched. It cites
-no clause of KMI §4, so neither the OTIO adoption nor the deprecation of
-`application/vnd.koine.edl+json` (KMI §4.4, removed at **KMI 0.4.0** under KCB §7.3) reaches a
-model artifact: weights and exports are plain assets, never timeline items.
+**What the KMI 0.4.x pin changes here.** KFT uses the asset envelope (KMI §2), the lineage graph (KMI §3)
+and byte transport (KMI §7). The envelope's optional `license` and `egress` fields are read by §4.2 and §4.3, which
+say what a silent one means for a job (**FT-W**, **FT-X**). KFT cites
+no clause of KMI §4, so neither the OTIO adoption nor the removal of
+`application/vnd.koine.edl+json` (KMI §4.4, at **KMI 0.4.0** under KCB §7.3) reaches a
+model artifact: weights and exports are plain assets, never timeline items. 0.4.0's other change, that a perceptual match names its matcher (KMI §3), touches a
+relation KFT does not use.
 
 #### 5.3.1 Weights packaging — KitOps / ModelPack, adopted by reference
 
@@ -968,7 +1144,10 @@ it, the gate is only half a gate (a model trained on `local-only` data can memor
 published model would exfiltrate exactly what §4.2 protected).
 
 - The finetuned model entity **and every weight/export asset it generates** inherit the **most
-  restrictive egress class** and the **union license** of `{training data ∪ base model}` (§4.2/§4.3).
+  restrictive egress class** and the **union license** of everything §4.2 and §4.3 read: `{training data ∪ base model ∪
+  resume.checkpoint}`. The union is a **set of identifiers**, written as a set: an array in a KMI envelope's `license` (KMI
+  §2), and one pair each in a `policy`. It is never one identifier picked from it, nor a composed expression, which KGP §7.1
+  would refuse as unknown.
 - A `local-only`-inheriting model **MUST NOT** be registered in a cross-boundary registry, pushed to
   a cloud/Hub, or `fetch`ed across the tier boundary — the same enforcement KGP §7.2 applies to
   packs, now applied to model artifacts. The registry (§8) rejects a cross-boundary registration of a
@@ -986,7 +1165,9 @@ published model would exfiltrate exactly what §4.2 protected).
   `local-only`-inheriting checkpoint **MUST NOT** be fetched across the tier boundary, pushed to a
   cloud store, or replicated into a store outside the authority domain (KMI §7.1) — and a provider
   offered such a ref by a resuming leg outside that boundary refuses it under §4.2.
-- Inheritance is carried on the model's provenance (§5.2) and on each weight asset's envelope, so it
+- The run's record **MUST** carry the result as **`policy`** (§5.2), and each weight asset's envelope states it:
+  the model is what the next job names as its `base_model`, and §4.2 reads it from there.
+- Inheritance is carried on the run's record and on each weight asset's envelope, so it
   travels with the bytes and is answerable without re-deriving the corpus.
 
 ---
@@ -1014,6 +1195,13 @@ published model would exfiltrate exactly what §4.2 protected).
   consumers tolerate the dangling ref and `fetch` lazily (KCB delta L). The class that ref resolves
   under is fixed at publication by §5.4 — a stream carrying a checkpoint id never widens what a
   consumer may do with the bytes.
+- **An event that names a checkpoint is never shed (NORMATIVE, FT-Y).** KCB §4.2b lets a producer coalesce or defer
+  without being asked because a KGP payload loses nothing by it. A telemetry event is not a KGP payload: it is
+  one reading of a curve, and joining two loses one. So a provider **MUST NOT** coalesce or drop telemetry unless the
+  subscriber asked for it (`on_overflow`), and even then an event with a `checkpoint` **MUST** be delivered, as
+  a retraction must there. `samples` and metrics may go. KCB §4.2c's `resume` names a pack id and has no value on this
+  stream. A subscriber that missed part of it reads the checkpoints from the run's record (§5.2), and has no way
+  back to the metrics it missed.
 - **A continuation leg streams under its own `job` id, and `step` keeps counting (NORMATIVE, §3.4).**
   Because §5.2 requires a resumed run to mint a **new** activity, the `job+step` key above stays sound
   across a resumption: two legs never collide on it, and the idempotency guarantee is unchanged and
@@ -1030,11 +1218,11 @@ published model would exfiltrate exactly what §4.2 protected).
   loses nothing.
 - **Completion.** The terminal event carries the generated finetuned-model entity id, its weight
   asset ids (§5.3), the resolved eval results (§6.1), and `spent_units` (§7).
-- **Eval / reward** *(§6.1)*. `job.eval` names KCS conformance scenarios (a world producer's
+- **Eval** *(§6.1)*. `job.eval` names KCS conformance scenarios (a world producer's
   rule-generation and grading harnesses, an authority's frozen eval protocols) run against the
   finetuned model **as a capability**, over the real path, in a downstream conformance console
   (KCS, ADR-0001 §7). The same scenarios serve as
-  reward signals for preference methods (`method: dpo`) and as release gates. **Eval respects the
+  release gates. A result is no training signal: `method: dpo` learns from the preference rows in `dataset` (§4.1). **Eval respects the
   egress gate (FT-D):** a model that inherits `local-only` (§5.4) is evaluated **in-tier**, never
   shipped to the console across the boundary, and eval data carries its own egress class.
 
@@ -1047,36 +1235,57 @@ published model would exfiltrate exactly what §4.2 protected).
   most expensive capability class, the ceiling is a hard admission gate: a run whose projected
   `cost` (§2, `gpu-seconds`) exceeds the ceiling is **rejected before it starts**, and placement
   (§4.2) selects a backend that respects both the ceiling and the egress class.
-- **What the grant is scoped to (KCB 0.4.x).** A grant binds to `(capability, major)` (KCB §5): an
+- **Whose grant, and in what unit (KCB 0.5.x).** A grant names its issuing host, and a provider honours only
+  the issuers it lists (KCB §5). Where the grant crosses an authority domain its ceiling states its unit, and
+  a provider that cannot interpret that unit refuses the run. `gpu-seconds` is KFT's meter, not an assumed
+  unit for somebody else's `budget_units`.
+- **What the grant is scoped to (KCB 0.5.x).** A grant binds to `(capability, major)` (KCB §5): an
   `invoke:finetune` token issued while `finetune` was at major 1 authorizes every **1.x** and does
   **not** authorize major 2, and the major never enters the grant name. Two consequences for a
   training run, neither of them a KFT clause: a provider cannot widen an already-issued ceiling by
   publishing a breaking `finetune`, and a **re-price** is a version bump the pinned caller can see
   rather than a silent bill — the ceiling is evaluated at invoke against the *then-published* cost,
-  so a raise past the remaining ceiling fails at the gate (KCB §5). The per-job estimate below is
+  so a raise past the remaining ceiling fails at the gate (KCB §5). Which major a job runs under is the
+  `invoke`'s `version`, else the grant's, else a refusal, never the highest published (KCB §4.4c). The per-job estimate below is
   KFT's own addition on top of that machinery, not a replacement for it.
 - **Admission-time estimate (FT-E).** The manifest's static `cost.est_units` (§2) cannot gate a
   variable-size job whose data is `fetch`ed lazily (KMI §7). The provider therefore computes a
   **per-job estimate** at admission — after resolving dataset cardinality — and checks *that* against
   the ceiling; a run is admitted only if the resolved estimate fits, not merely the manifest figure.
-- **Cardinality of a record file comes from its header (FT-P).** For `dataset.knowledge[]` and
-  `dataset.media[]`, cardinality is resolvable from the manifest — the arrays enumerate their members.
+- **Cardinality of a record file comes from its header (FT-P).** For `dataset.media[]`, cardinality is resolvable from the job: the array enumerates its members. A member
+  of `dataset.knowledge[]` is a pack, which holds as many samples as it has assertions: the provider reads `manifest.counts`
+  (KGP §2.1), and re-counts when it reads the pack. In a paired job the packs are counted beside the rows.
   A single `dataset.records[]` asset (§4.1) may hold ten rows or ten million, so cardinality is *not*
   recoverable from the reference, and transferring the file to count it would defeat the
   before-you-fetch estimate this clause exists for. The header's **`recordCount`** carries it, and the
-  provider **MUST** re-check the count when it fetches (§4.1) and **fail the run with a report** if
+  provider **MUST** refuse `invalid` a job whose header lacks it, **MUST** re-check the count when it fetches (§4.1) and **fail the run with a report** if
   the file exceeds the estimate the ceiling was granted against.
+- **A paired corpus is counted by its rows (AU-4).** Where a job of a paired modality (§4.1) carries `dataset.records[]`, the
+  number of samples is the **sum of the `recordCount`s** and of any packs' assertions, and `dataset.media[]` is **not** counted: its members are the
+  parts of the samples, two to a sample in an asset → asset corpus. Counting both prices the job two or
+  three times and refuses `over-budget` one that fits. `dataset.media[]` is counted only in a text → asset job that has no
+  `records[]`, where each member is a sample by itself.
 - **A continuation leg is estimated on the remainder (NORMATIVE, §3.4).** Where the job carries
   `resume`, resolving cardinality is not enough: the corpus and `epochs` are unchanged, so an
   unmodified estimate prices the **whole** training again. The provider **MUST** estimate the
   **remaining** work — the resolved total less the work completed at `resume.at_step` — and **MUST**
-  verify `at_step` against the prior leg's provenance (§5.2) and telemetry (§6) rather than trusting
-  the manifest, refusing with code `invalid` (§8.1) on disagreement. That is the same discipline §4.1
+  verify that `resume.checkpoint` and `at_step` are one entry of the `checkpoints` in the prior leg's record (§5.2)
+  rather than trusting the manifest, refusing with code `invalid` (§8.1) on disagreement, and with
+  `unsatisfiable-here` where **it** cannot read that record, since the provider that ran the leg can. Telemetry (§6) is not a substitute for it. A leg run before KFT 0.9.0 has no `checkpoints`:
+  its provider MAY add them to that record, closed or not, and until then the checkpoint cannot be resumed from. That is the same discipline §4.1
   applies to an inline `dataset-jsonl-header`: the manifest states it up front so the gate can run
   before any transfer, and the provider re-checks it against the artifact.
 - **The ceiling bounds the training, not the leg (NORMATIVE).** A continuation leg's estimate is
-  checked against the ceiling **net of the cumulative `spent_units` of every leg in its §5.2
-  `continues` chain**. Both failures this closes are real. Against a fresh full ceiling, one training
+  checked against the ceiling **net of the cumulative `spent_units` of every leg under the same root** (§5.2): the
+  chain it continues **and** every other leg that descends from it, among them those that died without a checkpoint. A leg that is
+  still running is charged its `est_units`. Links run from a leg to the
+  one before it, so nobody can list a leg's descendants by following them. The **caller** knows them, since it asked for every one: the job
+  **MUST** name each leg that is not on its own chain in **`resume.other_legs`**, and the provider reads the record
+  of each, as it does along the chain. A caller **MUST NOT** ask for a leg while another under the same root is running, or
+  start two at once. A provider that knows of a leg the job does not name refuses it `invalid`; one that cannot read a
+  named leg's record refuses `unsatisfiable-here`. *What this does not do:* a caller
+  that hides a leg is not found out by the provider, only by whoever issued the grant and sees every leg spend it.
+  The omission is a false statement in a signed manifest. Both failures this closes are real. Against a fresh full ceiling, one training
   is authorized twice and §7's hard gate stops bounding a run at all — every preemption
   re-authorizes it. Against the *remaining* ceiling with a *whole-run* estimate, the leg is refused
   `over-budget` (§8.1) for work it will not do, with a truthfully empty `route_to[]` because no
@@ -1136,14 +1345,15 @@ a conversion that would drop a gating field (§3.3). Each of those says *"refuse
   | `invalid` | The manifest is malformed, self-contradictory, or names an unresolvable id | No |
   | `incompatible` | The requested `modality × method` (or base architecture) is not a coherent job (FT-F) | No |
   | `out-of-envelope` | Coherent, but outside *this* provider's advertised ports, modality, or scale | **Yes** |
-  | `unsatisfiable-here` | Coherent and in-envelope, but this provider's in-tier compute cannot run it under the job's egress pin (FT-J) | **Yes**, in-tier |
+  | `unsatisfiable-here` | Coherent and in-envelope, but this provider's in-tier compute cannot run it under the job's egress pin (FT-J), or it cannot read a run record §4.2 or §7 has it check | **Yes**, in-tier. With an empty `route_to[]` where a pinned adaptation can be checked against nothing (§3.1), as no other provider can check it either |
   | `refused-policy` | A normative gate refused it here — egress (§4.2), license (§4.3), or ceiling (§7) | **Only** where the same gate would pass |
   | `over-budget` | The admission-time estimate exceeds the grant ceiling (§7, FT-E) | Yes, under a different grant or a cheaper provider |
 
 - When the grade admits a re-route — `out-of-envelope`, `unsatisfiable-here`, and the qualified
   `refused-policy` / `over-budget` cases — the report **SHOULD** carry **`route_to[]`**: resolvable
   registry addresses (§8, KINP §8) of providers whose advertised `finetune` ports accept this job's
-  modality and method. It is an **address**, never a product name — the same
+  modality and method. Where the modality shares its ports with another, that means a port whose `shape` names it
+  (§2, **AU-3**), and a provider with only a plain `training-set` there is not named. It is an **address**, never a product name — the same
   registry-returns-an-address discipline [ADR-0007](../decisions/ADR-0007-self-describing-participant.md)
   states for self-descriptions — and it is a **hint**, not a delegation: the refusing provider does not
   forward the job, re-issue the grant, or speak for the named provider's admission, which runs again
@@ -1156,9 +1366,8 @@ a conversion that would drop a gating field (§3.3). Each of those says *"refuse
 - A report **SHOULD** carry the offending field path and the class or value that failed, so a caller
   can repair rather than re-guess; it **MUST NOT** disclose the *contents* of a `local-only` corpus in
   doing so (naming the class is enough).
-- **The gate does not move (NORMATIVE).** This section adds no admission input and no admission
-  outcome. Every job admitted at KFT 0.4.0 is still admitted, every job refused is still refused for
-  the same reason and from the same inputs, and FT-A…FT-Q are untouched. What changes is the shape of
+- **The gate does not move here (NORMATIVE).** This section adds no admission input and no admission
+  outcome; what §4 and §7 admit is theirs to say. What changes is the shape of
   a refusal that was already going to happen.
 
 ---
@@ -1236,11 +1445,11 @@ configuration, not a dedicated wiring program.
 
 ## 11. Open questions
 
-1. **Adapter selection policy** — does the provider pick the engine (LLaMA-Factory vs Unsloth vs
-   diffusers) purely from `modality`+`method`, or does the job manifest allow a hint? Keep it
-   producer-internal (§9) unless a pressure test forces it into the contract.
-2. **Multi-node / distributed runs** — cost metering and checkpoint lineage (§5.3/§6) across GPUs;
-   likely a producer concern, but the `cost` unit and checkpoint-asset shape must not preclude it.
+1. **Adapter selection policy** — **closed 2026-12-25: there is no hint.** The provider picks the engine, and a job that depends on which one
+   ran is not portable across providers, which is what §1.1 claims of it. A caller that must have one engine picks a provider
+   that runs it. Reopened by a job whose result is wrong, and not only different, on an engine that §3.1 admits.
+2. **Multi-node / distributed runs** — **closed 2026-12-25: nothing here depends on the number of machines.** A run is one `job` with one
+   `spent_units`, however many devices spent it. A checkpoint is one `asset` and one run of bytes, whatever shards it was written in (§5.3).
 3. **Resumption & warm-start** — **resolved** (2026-08-26) by
    [`../scenarios/kft-resume-checkpoint.md`](../scenarios/kft-resume-checkpoint.md), the focused
    pressure leg this note's own *unless a pressure test forces it into the contract* clause was
@@ -1253,8 +1462,9 @@ configuration, not a dedicated wiring program.
    **§5.2** makes a continuation leg a new activity linked by `continues`, **§5.4** binds a mid-run
    checkpoint's class at publication, **§6** fixes the leg's stream and the curve-join rule, and **§7**
    estimates the remainder against a chain-cumulative ceiling. FT-R…FT-V.
-4. **Eval-as-reward coupling** — how tightly `method: dpo` binds to a KCS scenario as its reward
-   (§6.1); whether reward scenarios need a distinct KCS profile.
+4. **Eval-as-reward coupling** — **closed 2026-12-25: they are not coupled.** `method: dpo` learns from the preference rows in
+   `dataset` (§4.1). `eval[]` judges the model that comes out (§6.1). A KCS result is pass or fail over a whole run and is no reward for a row.
+   Rows made from scenario results are data like any other, with a source, a license and an egress.
 5. **Capability versioning** — **resolved** (2026-08-13), and resolved once for the whole fabric
    rather than twice: KCB's open question 2 is now normative
    [`capability-bus.md`](capability-bus.md) §7 per
@@ -1271,16 +1481,9 @@ configuration, not a dedicated wiring program.
    versions (`kft_version`, `kcb_version`), the **manifest-shape** version (the KCB §2 extension
    URI), and the **capability** version. Informative here — this section states no clause of its
    own, and §§2–8 are unchanged by the resolution.
-6. **One enum, two axes** — §1.1's taxonomy claim is KFT's, and §1.1's own decomposition table shows
-   `method` carrying **both** axes in a single token: `sft` and `full` overlap on the objective axis,
-   and *preference objective + low-rank adaptation* (`dpo` + LoRA — a common real configuration) is
-   expressible only by the presence of a `hyperparams.lora` block rather than by the method token.
-   Every target in §3.3's matrix separates the two (Axolotl `rl:` + `adapter:`, LLaMA-Factory `stage:`
-   + `finetuning_type:`, TRL trainer-class + `LoraConfig`), so the conversion is where the conflation
-   bites first. The fix is an **additive optional** `objective` field with `method` retained and
-   unchanged in value space — never a redefinition of `method`, which would move FT-F's admission
-   check and break every 0.4.0 manifest. Deferred to a pressure pass rather than guessed at: the
-   question is whether an unpinned axis should be a provider default or an admission refusal.
+6. **One enum, two axes** — **closed 2026-12-25 by §3.1's *What an unpinned axis means*.** `method` carries both the objective and the
+   adaptation, and `sft` and `dpo` leave the second open. A second field was not needed: the manifest says low-rank by a
+   `hyperparams.lora` block, and says nothing otherwise, and the run's record says what was done.
 
 ---
 
@@ -1333,6 +1536,13 @@ withdrawn or changed in meaning. The stressors exercised across the three passes
   §4.3's union reach both sides of a pair, and that a corpus with **no caption side** can say which
   source goes with which target. The first three hold; the last does not (**AU-1**).
 
+**Where the three counts stand at 0.9.0 (walked by hand, 2026-12-25).** All three close: **(i)** the
+producer-exhaust section, **(iii)** the audio leg with a question-answering job beside its two, and **(ii)** the resumption
+leg, on its fourth and sixth walks and not on its fifth, which asked what to charge a crashed leg from before 0.9.0 (§5.2). FT-W, FT-X, FT-Y and AU-1 to AU-6 do not reproduce. Each scenario has a
+section with its walks, those that failed included. No runner has executed any of this: the
+encodings predate 0.9.0 and must be extended downstream, which is its own condition ([`README.md`](README.md#the-ratification-gate)).
+The paragraphs below are the history of each count and are left as written.
+
 **What re-ratification is still waiting on — restated at 0.5.0, not replaced.** The gate is the
 same one 0.4.0 opened and it has not moved: a re-run of the third pass's
 *Re-validation — KFT 0.4.0* section in
@@ -1379,6 +1589,23 @@ an exhaustive operand-else-grant-else-**refuse** resolution rule. This is **not*
 FT-M…FT-Q fold — it is on §7's grant surface, not §4's admission path — and it opens no third gate; it
 is a **precondition on the status transition**, and it is recorded rather than quietly re-inherited as
 closed, because *closed by `chief/71`* was true on 2026-08-13 and has not been true since.
+
+**The precondition was met again on 2026-12-24 (0.8.1).** The five pins read KINP 0.6.x, KCB 0.5.x, KGP 0.8.x,
+KMI 0.3.x and KCS 0.5.x, and the cited sections were re-read against those texts:
+
+| Cited | What had moved | Here |
+|---|---|---|
+| KINP §3.1, §3.5, §4.4 | a grammar, and one spelling for an external id | §3's id table, §5.1's anchor |
+| KCB §2, §2.1, §2.2, §7.1 | the standalone manifest is gone; `payload_schema_id` | §2 |
+| KCB §5, §4.4c | issuer, unit of a ceiling, which major runs | §7 |
+| KGP §2.1, §7.1, §7.2 | pack ids, several classes per licence, egress on records only | §3, §4.2, §4.3 |
+| KMI §2, §3, §7 | `license`/`egress` on the envelope, and which pair governs | §4.2 and §4.3, folded at 0.9.0 (FT-W, FT-X) |
+| KCS §2, §3.1, §5.1 | nothing KFT relied on; §3.1's `validate` step is new and can check a job manifest; the `eval[]` spelling never matched §2 | §3 |
+
+None of it closes a count. The trigger stands and fires again at the next minor bump of any of the five.
+
+**It fired on 2026-12-25**, for KMI 0.4.0. That version removes KMI §4.4's bespoke timeline format and has a perceptual match name its matcher (§3). KFT cites
+no clause of KMI §4 and uses no perceptual match, so the pin moves to 0.4.x and no text here does.
 
 **0.6.0 adds a second gate, and it is narrow.** A re-run of
 [`../scenarios/kft-resume-checkpoint.md`](../scenarios/kft-resume-checkpoint.md) against the folded
@@ -1489,9 +1716,9 @@ claimed about §4.2, §4.3, §5.4 or §8.1 broke**: all four were attacked on an
 which is why every delta is additive and **KFT-only** and none is a model break. They are a **third**
 condition on promotion — a fold, then that leg again — additional to the two gates above, **neither
 of which moves** (no job in that leg carries `resume`, and no corpus in it is a producer's exhaust).
-The leg's own artefact objection is stated on the day it landed rather than a week later: it has
-**no KCS encoding and no run** (**DR-14**), so **AUD-6 is half-discharged** — exercised by a pass,
-not by an encoding — and the encoding is downstream and **unowned**.
+The leg's own artefact objection was stated on the day it landed (**DR-14**) and closed the same day:
+its encoding exists downstream and ran green, asserting what held and none of AU-1…AU-6. **AUD-6 is
+therefore discharged for these two rows**, and the encoding must be extended when the six fold.
 
 **A third audio row lands at 0.8.0, and it adds no fourth condition — it widens the third.**
 §3.1's `audio-text-to-text` (2026-09-12) is the same kind of thing 0.7.0's two rows were on the day
@@ -1559,6 +1786,53 @@ re-ratification:
 ---
 
 ## Changelog
+
+- **0.9.0** (2026-12-25) — **Silence, pairs and checkpoints.** Folds **FT-W, FT-X, FT-Y** and **AU-1** to **AU-6**,
+  every finding the three counts had open. §4.2: an asset whose KMI envelope states no `egress` is read as
+  `local-only`, a record file's header and envelope are both read and the more restrictive governs, and what
+  arrives is compared with what was admitted. §4.3: an asset with no stated license refuses the job. §5.2: a run's
+  record lists its checkpoints and is written as each is published, so a leg that died can be resumed and checked;
+  §6: an event naming a checkpoint is never shed; §7: `at_step` is verified against that record. §4.1: a paired row
+  names its members (`asset`/`text`, `source`/`target`), and §7 counts rows and not the assets in them. §2, §8.1:
+  modalities with equal ports are told apart by `shape`. §3.3.2: a modality the target does not train is refused.
+  §5.3: full weights have a row. **Minor**, because a job admitted before can now be refused: one bound for external
+  compute whose assets state no `egress`. Such a job already stopped at KMI §7.1(e), later and less clearly. The
+  vocabulary of §3.1 does not move. Local jobs can be refused too: one with an input whose license nobody stated, and a
+  paired one without rows. The schema asks a paired job for `media` and `records`. Walked against this text, all three counts close (*Pressure test*). The id spellings 0.8.1 retired are still read until KFT 0.10.0.
+  *Corrected in review the same day, before publication,* after a first walk that closed no count: every fetched asset is
+  compared on arrival and one with no policy is `local-only`; a base model's silence is read the same way, and its
+  license must be stated; the ceiling is net of **every** leg under the root, with a leg that left no figure charged its
+  estimate; §3.3.2 says that the OpenAI target is closed to self-serve use; a row has `prompt`, and says which side is the output; the job gains the optional **`asset_policy`**, without which a
+  provider could not have known what the envelopes say, and **`resume.other_legs`**, because the links of a run do not lead to
+  its siblings; a union of licenses is written as a set, and the run's record carries it as `policy`; an output
+  inherits from the checkpoint too; packs are counted by their assertions; text-only and preference rows have keys; `records[]` is REQUIRED for the three modalities whose
+  corpus is asset → text; and no descriptor can supply key names.
+
+  *Added 2026-12-25, still before publication:* §3.1 says what a job that leaves its adaptation open gets, and the run's record names what was
+  run (`adaptation`). With that, §11 has no open question: there is no engine hint, a run is one job on any number of machines, and
+  a KCS result is not a reward.
+
+  *Editorial, the same day:* the KMI pin reads 0.4.x. KMI 0.4.0 removes a timeline format KFT never cited, so nothing here moves with it.
+
+- **0.8.1** (2026-12-24) — **Id kinds and dependency pins.** §3 fixes how a job names a model (`…:ent:…`), a
+  provider (`…:agent:…`), a pack (the bare `pack_id`) and an evaluation scenario (`kcs:<name>`), because the
+  `model`, `org` and `pack` kinds shown before are not in KINP §3.1's closed list and `kcs:scenario:…` named no
+  document. §5.1's Hub anchor becomes `hf:ent:…` under KINP §4.4. The earlier spellings are read until **KFT
+  0.10.0**. The five pins in the header move to the current versions, after re-reading what KFT cites; *Pressure
+  test* says what had moved, and §2, §4.2, §4.3, §5.3 and §7 state the consequences, each of which is the cited
+  plane's rule and not a new one of KFT's. The schema twin and its fixture move with it.
+  A `key_id` is a key's name and not a KINP id, so the fixture's no longer looks like one.
+  In review, before publication, §3 gained the kind of each field, and the schema twin holds `job`, `resume.of_job`
+  and `base_model` to it.
+  **Patch**, on the ground 0.7.1 gave: no spelling corrected here was ever admitted by the plane that defines it.
+  §3.1's vocabulary, §4's admission rules, §6 and §8.1 do not move. **No count closes and none is added**, and
+  the status stays candidate. The scenarios keep the spelling they were walked with and say so.
+
+- **Editorial** (2026-12-24) — **DR-14 is closed: the audio leg has an encoding and a run.**
+  `kcs:audio-modalities` landed downstream on 2026-09-12, the day the scenario did, and was verified
+  here by running it ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5). It asserts what that leg found holding and none of AU-1…AU-6, so
+  the third condition stays open and the encoding must be **extended** when they fold. The third row,
+  `audio-text-to-text`, is still walked by nothing. **No version, status or clause moves.**
 
 - **0.8.0 — the audio-understanding modality** (2026-09-12) — **§3.1** gains one `modality` token,
   **`audio-text-to-text`**, over the **existing** `media(audio)` plane, as the fourth member of the

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://koine.ecosystem/schemas/media-timeline.schema.json",
+  "$id": "https://w3id.org/koine/schemas/media-timeline.schema.json",
   "title": "MediaTimeline",
-  "description": "koine's additive profile over an OpenTimelineIO (OTIO) Timeline — the canonical timeline / composition model a media authority (producer + authority for assets and timelines) serves to any media consumer, per KMI media-interchange.md §4 and decisions/ADR-0005. This schema deliberately does NOT re-specify OTIO: composition structure is OTIO's own, unmodified, and stays open (KMI adds no classes to OTIO's schema — §4.1). It checks only koine's additive layer (§4.2): every clip's media reference carries the KINP asset id at metadata.koine.asset, timing is OTIO RationalTime / TimeRange with no separate frame-rate field, and the optional asset-id ↔ resolved-path media map (delta I, §4.3). The asset-lineage graph (§3) and the analysis → knowledge bridge (§5) are KGP assertions that live OUTSIDE the timeline and are therefore out of scope here. The deprecated application/vnd.koine.edl+json form (§4.4) is not modelled: this schema validates the canonical form only, and rejects the legacy clip shape it maps from.",
+  "description": "koine's additive profile over an OpenTimelineIO (OTIO) Timeline — the canonical timeline / composition model a media authority (producer + authority for assets and timelines) serves to any media consumer, per KMI media-interchange.md §4 and decisions/ADR-0005. This schema deliberately does NOT re-specify OTIO: composition structure is OTIO's own, unmodified, and stays open (KMI adds no classes to OTIO's schema — §4.1). It checks only koine's additive layer (§4.2): every clip's media reference carries the KINP asset id at metadata.koine.asset, timing is OTIO RationalTime / TimeRange with no separate frame-rate field, and the optional asset-id ↔ resolved-path media map (delta I, §4.3). The asset-lineage graph (§3) and the analysis → knowledge bridge (§5) are KGP assertions that live OUTSIDE the timeline and are therefore out of scope here. The application/vnd.koine.edl+json form, removed at KMI 0.4.0 (§4.4), is not modelled: this schema validates the canonical form only, and rejects the legacy clip shape it maps from.",
   "type": "object",
   "properties": {
     "OTIO_SCHEMA": {
@@ -25,7 +25,7 @@
   "required": ["OTIO_SCHEMA", "tracks"],
   "not": {
     "required": ["fps"],
-    "$comment": "The rate is carried by each RationalTime / TimeRange (§4.1). A document-level `fps` is the deprecated EDL shape (§4.4 mapping table), not the canonical one."
+    "$comment": "The rate is carried by each RationalTime / TimeRange (§4.1). A document-level `fps` is the removed EDL shape (§4.4 mapping table), not the canonical one."
   },
   "additionalProperties": true,
   "$defs": {
@@ -107,10 +107,10 @@
       "type": "object",
       "description": "OTIO Clip. koine's one obligation on it (§4.2a): the media it plays is addressed by KINP asset id, so a media reference MUST be present and MUST carry that id. The legacy per-clip in_ms / out_ms / timeline_ms fields (§4.4) are rejected — their canonical form is source_range plus position in the track's ordered children.",
       "properties": {
-        "OTIO_SCHEMA": { "type": "string", "pattern": "^Clip\\.\\d+$" },
+        "OTIO_SCHEMA": { "type": "string", "pattern": "^Clip\\.[12]$" },
         "name": { "type": "string" },
-        "source_range": { "$ref": "#/$defs/timeRange" },
-        "media_reference": { "$ref": "#/$defs/mediaReference" },
+        "source_range": { "anyOf": [{ "$ref": "#/$defs/timeRange" }, { "type": "null" }] },
+        "media_reference": { "$ref": "#/$defs/mediaReference", "description": "Clip.1 only. Clip.2 replaced it with media_references." },
         "media_references": {
           "type": "object",
           "minProperties": 1,
@@ -125,7 +125,11 @@
         },
         "metadata": { "type": "object" }
       },
-      "anyOf": [{ "required": ["media_reference"] }, { "required": ["media_references"] }],
+      "allOf": [
+        { "if": { "properties": { "OTIO_SCHEMA": { "const": "Clip.1" } } },
+          "then": { "required": ["media_reference"] },
+          "else": { "required": ["media_references", "active_media_reference_key"] } }
+      ],
       "not": {
         "anyOf": [
           { "required": ["in_ms"] },
@@ -147,7 +151,7 @@
           "description": "Location — advisory, and may be stale. Absent on a MissingReference.",
           "examples": ["file:///conform/renaud-approach.mov"]
         },
-        "available_range": { "$ref": "#/$defs/timeRange" },
+        "available_range": { "anyOf": [{ "$ref": "#/$defs/timeRange" }, { "type": "null" }] },
         "metadata": {
           "type": "object",
           "properties": { "koine": { "$ref": "#/$defs/koineMediaMetadata" } },

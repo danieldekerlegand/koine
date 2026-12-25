@@ -1,8 +1,8 @@
 # Koine Identity & Namespace Protocol (KINP)
 
-**Spec version:** 0.5.0
+**Spec version:** 0.6.0
 **Status:** Candidate
-**Last updated:** 2026-09-12
+**Last updated:** 2026-12-24
 **Applies to:** every participant that mints, publishes, or resolves identifiers — producers,
 consumers, identity authorities, control-plane hosts.
 
@@ -76,12 +76,13 @@ knowledge.
 https://id.<root>/<kind>/<namespace>/<local-id>
 ```
 
-- `<root>` — the ecosystem's identity domain. **Placeholder:** `id.koine.example`
+- `<root>` — the ecosystem's identity domain. **Placeholder:** `koine.example`
   (production root TBD).
 - `<kind>` — one of: `ent` | `claim` | `asset` | `world` | `agent` | `activity` | `src`.
-- `<namespace>` — the minting authority (§3.4).
+- `<namespace>` — the minting authority (§3.4), alone or followed by a world it mints in (§5) or by
+  `local` (§6). Its grammar is §3.5's.
 - `<local-id>` — opaque within the namespace; `[a-z0-9][a-z0-9._-]*` (lowercase,
-  percent-encode anything else).
+  percent-encode anything else, as §3.5 fixes).
 
 Canonical IRIs SHOULD be dereferenceable (§8): dereferencing returns the thing plus its
 known equivalences and provenance.
@@ -183,7 +184,7 @@ id(world, worldsim, alderforest)
 ```
 
 A **URN alternative** (`urn:koine:<kind>:<namespace>:<local-id>`) is reserved for
-contexts that reject `https` IRIs; IRIs are preferred because resolvability is the point.
+contexts that reject `https` IRIs, with `#` written `;` as in §3.5's IRI form; IRIs are preferred because resolvability is the point.
 
 ### 3.4 Namespace registry
 
@@ -252,8 +253,78 @@ Two rows are **normative**, not illustrative:
 
 | Namespace | Registered to | Notes |
 |---|---|---|
-| `wikidata`, `musicbrainz`, `geonames`, … | external authorities | For anchoring; never minted by a Koine participant (§4.4). |
+| `wikidata`, `musicbrainz`, `geonames`, `hf`, … | external authorities | For anchoring; never minted by a Koine participant. §4.4 fixes how each one's ids are written. A registration for another authority states the identifier it uses and whether case is significant in it. |
 | `<ns>:local` | any participant | Provisional, pre-reconciliation locals under that participant's own prefix (§6). |
+
+### 3.5 Grammar, parsing and IRI expansion (NORMATIVE — IMP-6, INT-4)
+
+A CURIE is hashed inside a claim (KGP §3.2 rule 3), so one thing must have one spelling, byte for
+byte. The grammar:
+
+```
+curie      = namespace ":" kind ":" local
+           / prefix ":world:" world-name           ; a world id: kind is "world", namespace a prefix only
+namespace  = prefix
+           / prefix ":local"                       ; provisional, before reconciliation (§6)
+           / prefix ":world:" world-name           ; scoped to a world (§5)
+kind       = "ent" / "claim" / "asset" / "agent" / "activity" / "src"      ; "world" as above
+prefix     = a-z *( a-z / 0-9 / "-" )              ; registered (§3.4); never "local" or a kind
+world-name = local [ "#" local ]                   ; "#" introduces a fork (§5)
+local      = first *( first / "." / "_" / "-" )
+first      = a-z / 0-9 / triplet
+triplet    = "%" 2( 0-9 / a-f )                    ; one UTF-8 octet, lowercase hex
+```
+
+**Parsing.** Split on `:`, which appears nowhere inside a segment. The last segment is the local id, the
+one before it is the kind, and what precedes the kind is the namespace. That leaves a prefix alone
+(three segments), `<prefix>:local` (four) or `<prefix>:world:<world-name>` (five). A string with any other
+shape, or with a kind outside the list, is not a KINP id. Neither is one whose local id or world name is not
+what the encoding rule below produces: `refkb:ent:%6eapoleon` fits the grammar and is a second spelling of
+`napoleon`, and `%ff`, `%2e` and a decomposed `e%cc%81` have no conformant minter. A consumer refuses either
+kind or reports it, and MUST NOT repair it. The test is to decode each local id and world name, encode it
+again and compare.
+
+**One Unicode version.** NFC changes as characters are added, so an id minted under one release could be
+spelled differently under the next. Text that is hashed or encoded as identity, here and in KGP §3.2, holds
+only code points **assigned in Unicode 15.1.0** (pinned in
+[`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md)). A minter MUST refuse text
+with any other, noncharacters and unpaired surrogates included. For text within that set, every later release
+gives the same NFC, so a current library is safe once the check has been made. A library older than 15.1 is not.
+Raising the pin admits text that was refused and moves no id.
+
+**Percent-encoding has one form.** Take the local id's text in Unicode NFC, then its UTF-8 octets. An
+octet the grammar admits literally at that position is written literally, and every other octet as a
+triplet with **lowercase** hex: `é` is `%c3%a9`, never `%C3%A9`. Three consequences:
+
+- An uppercase ASCII letter that carries meaning is encoded (`Q` is `%51`). A participant minting its own
+  ids avoids the case by choosing lowercase ones. Nobody lowercases a local id they did not mint, except
+  as §4.4 says.
+- `%` itself is `%25`. The text `.` or `..` is not a local id.
+- Two ids are the same id only if their bytes are equal. A participant MUST NOT put a CURIE through a
+  generic URI normalizer before hashing or comparing it. RFC 3986 §6.2.2 lets one uppercase the hex and
+  decode `%51`, and either changes the claim id.
+
+How a minter turns a name into a local id (*Élodie* into `npc-%c3%a9lodie`, `npc-elodie` or `npc-0417`)
+is its own business. The result is opaque, and nobody re-derives it.
+
+**The IRI form** has exactly three path segments after the root, in the order `<kind>`, `<namespace>`,
+`<local-id>`. The namespace is **one** segment with its colons kept, and the `#` of a fork is written `;`,
+because `#` would begin a fragment that never reaches a server:
+
+```
+worldsim:world:alderforest:ent:npc-renaud  → https://id.koine.example/ent/worldsim:world:alderforest/npc-renaud
+worldsim:world:alderforest#save-7f         → https://id.koine.example/world/worldsim/alderforest;save-7f
+worldsim:world:alderforest#save-7f:ent:x   → https://id.koine.example/ent/worldsim:world:alderforest;save-7f/x
+analyzer:local:ent:e-8842                  → https://id.koine.example/ent/analyzer:local/e-8842
+wikidata:ent:q517                          → https://id.koine.example/ent/wikidata/q517
+```
+
+The mapping is reversible. An IRI may have been normalized in transit, so whoever recovers a CURIE from
+one **first** splits each path segment on its literal `:` and `;`, then decodes and re-encodes each part by the
+rule above, then joins them again with `;` written `#`. That returns the one spelling whatever the
+intermediary did. The order matters: decoded whole, a fork `alderforest;save-7f` and a world whose name
+contains a semicolon, `alderforest%3bsave-7f`, become the same text. `;` is safe as the marker because it is reserved: a normalizer
+does not turn an encoded `%3b` into it.
 
 ---
 
@@ -371,7 +442,8 @@ Worked case — a world producer's fictional general modeled on the real Napoleo
 based_on(id(ent, 'worldsim:world:alderforest', 'npc-renaud'),
          id(ent, refkb, 'napoleon-i'), confidence(0.8)).
 
-% A claim asserted ONLY inside the fictional world (note the @world scoping, §5):
+% A claim asserted ONLY inside the fictional world (note the @world scoping, §5).
+% `fought` is illustrative: it is in no registry file, so it is not mintable as a claim id as it stands.
 fought(id(ent, 'worldsim:world:alderforest', 'npc-renaud'),
        id(ent, 'worldsim:world:alderforest', 'dragon-3')) @ world(alderforest).
 ```
@@ -390,8 +462,27 @@ Do not reinvent identity for things the world already identifies. An authority's
 (`refkb:ent:…`) carries `same_as` / `exact_match` links to external authority IDs:
 
 ```prolog
-same_as(id(ent, refkb, 'napoleon-i'), id(ent, wikidata, 'Q517'), confidence(1.0)).
+same_as(id(ent, refkb, 'napoleon-i'), id(ent, wikidata, q517), confidence(1.0)).
 ```
+
+**An external id is written as an ordinary entity CURIE (NORMATIVE):** `<prefix>:ent:<local-id>`, where
+the prefix is the external authority's registered one (§3.4) and the local id is **that authority's own
+identifier**. Never without the kind segment (`wikidata:Q517`), and never as a URL.
+
+- Where the authority's identifiers stay distinct when case is ignored, their ASCII letters are
+  **lowercased**. Otherwise case is kept, by encoding each uppercase letter (§3.5).
+- Which of the two applies is a fact about the prefix, so its registration states it. For the prefixes
+  registered in §3.4:
+
+| Prefix | Identifier used | Written | To recover the authority's own spelling |
+|---|---|---|---|
+| `wikidata` | the entity id, `Q517` | `wikidata:ent:q517` | uppercase it |
+| `musicbrainz` | the MBID, a UUID | `musicbrainz:ent:<uuid>` in lowercase | as it stands |
+| `geonames` | the numeric id | `geonames:ent:2988507` | as it stands |
+| `hf` | the Hugging Face Hub's `<owner>/<name>`, case kept | `hf:ent:%51wen%2f%51wen2.5-3%42-%49nstruct` | decode the triplets |
+
+- A participant that meets a prefix whose registration does not say MUST encode the uppercase letters. That
+  loses nothing, where lowercasing a case-sensitive id would merge two things.
 
 Wikidata is the primary general real-world anchor; a media producer anchors audio/artist/gear
 entities to MusicBrainz; places anchor to GeoNames; etc. Pick the authority that already
@@ -494,7 +585,19 @@ Assertions without an explicit world default to the producer's declared world.
 |---|---|---|
 | **Assertion** | `claim` id = hash of the normalized claim (predicate + args in canonical order + world). | **Never.** |
 | **Asset** | `asset` id = hash of the bytes (algorithm-prefixed: `blake3-…`, `sha256-…`). | **Never.** |
-| **Entity** | Mint a **provisional local** id immediately: `<ns>:ent:<uuid-or-hash>` (or `<ns>:local:…`). | **Never at creation.** |
+| **Entity** | Mint a **provisional local** id immediately: `<ns>:ent:<uuid-or-hash>` (or `<ns>:local:ent:<id>`). | **Never at creation.** |
+
+Both algorithms are pinned in [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md).
+A BLAKE3 id carries the default 32-byte output, so either kind of hash is 64 hex characters.
+
+**An assertion's namespace attributes; its hash identifies (NORMATIVE).** An assertion's identity is
+the `sha256-<hex>` of the normalized claim (KGP §3.1), and it has no namespace in it. The CURIE
+`<ns>:claim:sha256-<hex>` puts in front of that hash the namespace of the participant that asserted
+it, so two participants asserting one fact in one world carry two CURIEs over one hash. A participant
+MUST compare, deduplicate and merge assertions on the hash part, and MUST NOT rewrite another
+participant's namespace into its own. The namespace of a claim is a bare prefix: a claim's world is inside
+the hash already. This is particular to `claim`: for every other kind the whole
+CURIE is the identifier.
 
 The **resolver** (§8) later reconciles provisional locals against canonical entities and
 emits `same_as` links — eventually-consistent, never blocking. This preserves:
@@ -561,14 +664,14 @@ splits the two times.
 
 ```jsonc
 {
-  "id":        "analyzer:claim:sha256-9f3c…", // content hash (§6)
+  "id":        "analyzer:claim:sha256-7ab683a6…", // asserting namespace + content hash (§6)
   "world":     "worldsim:world:alderforest",  // §5
   "subject":   "worldsim:world:alderforest:ent:npc-renaud",
-  "relation":  "fought",
-  "object":    "worldsim:world:alderforest:ent:dragon-3",
+  "relation":  "located_in",                   // a registry relation (KGP §3.2)
+  "object":    "worldsim:world:alderforest:ent:alder-keep",
   "confidence": 0.62,
   "embedding":  [/* optional vector */],
-  "embedding_model": "…",                          // REQUIRED when embedding present; re-embed on mismatch
+  "embedding_model": "provider:ent:embedder-small", // REQUIRED when embedding present; a CURIE
   "valid_time": { "start": "…", "end": null },   // when true IN ITS WORLD
   "prov": {                                        // W3C PROV shape
     "agent":    "orchestrator:agent:continuity-critic",
@@ -583,7 +686,11 @@ splits the two times.
 - **Transaction time** (`prov.asserted`) — when it entered the fabric.
   Together these answer both "what was true in 1799?" and "what did we believe last month?"
 - **Embedding** is model-specific: `embedding_model` records which model produced it. A
-  consumer whose model differs MUST re-embed rather than compare vectors across models. Both
+  consumer whose model differs MUST re-embed rather than compare vectors across models.
+  **`embedding_model` is the canonical CURIE of the model, an entity** (`provider:ent:embedder-small`,
+  §3.2), never a bare model name: two participants compare vectors only if this value says they used the
+  same model, and a name is not an identifier (IMP-18). A model known to an external registry is anchored
+  there by a link (§4.4), like any entity. Both
   `embedding` and `embedding_model` are excluded from the claim hash (KGP §3.1), so they never
   affect claim identity (resolves KGP §9 decision 2).
 - Equivalence links (`same_as`, `based_on`, …) are ordinary assertions using these
@@ -596,9 +703,9 @@ splits the two times.
   "id":       "mediastore:asset:blake3-a1b2…", // hash of bytes
   "media_type": "audio/wav",
   "bytes":     480000,
-  "source_world": "worldsim:world:alderforest",// REQUIRED at ingest — the world the bytes
-                                                //   depict; claims extracted from this asset
-                                                //   default to this world (delta A)
+  "source_world": "worldsim:world:alderforest",// REQUIRED for an ingested asset that depicts a
+                                                //   world; null for a generated one. Claims
+                                                //   extracted from it default to this world (delta A)
   "attaches_to": ["refkb:ent:tr-808"],         // entities this asset depicts/realizes
   "produced_by": "mediastore:activity:…",
   "prov": { /* as above */ }
@@ -606,8 +713,11 @@ splits the two times.
 ```
 
 Assets **attach to entities by identifier** — media is not a node type in the knowledge
-graph; it hangs off entities in the fabric. `source_world` is **required at ingest** (delta
-A): it is how the firewall (§4.3) engages on ingested media — knowledge extracted from an
+graph; it hangs off entities in the fabric. `source_world` is **required for an ingested asset that
+depicts a world**, and is `null` for a generated one (a synthesized narration, a render), which depicts
+none (KMI §2, delta H; IMP-17). A participant MUST NOT refuse a generated asset for the `null`, and MUST
+NOT write `null` for an ingested asset whose world it merely does not know: it mints a world for that source
+(§5) and names it, and what the world turns out to be is asserted later (§4.2). The field is (delta A) how the firewall (§4.3) engages on ingested media — knowledge extracted from an
 asset lands in the asset's `source_world`, never silently in consensus reality.
 
 **Out of scope (delta E):** `asset` ids are byte-exact hashes and do *not* capture perceptual
@@ -820,6 +930,13 @@ rejected alternatives are recorded for provenance.
    [`../docs/reference/promotability.md`](../docs/reference/promotability.md); what the fold did to
    each gate is reasoned in
    [`../docs/reference/federation-fold-dispositions.md`](../docs/reference/federation-fold-dispositions.md).
+
+   **Updated 2026-12-24 — that extension landed downstream on 2026-09-12, and DR-8 is closed.** The
+   encoding now asserts §4.1's weakest-link rule, §4.2's `world_aligns_with`, §4.5's fourth branch,
+   §6's domain-scoped convergence and §3.4's non-federated commons, through declared console
+   extensions; it is recorded in the scenario's `## Downstream results`. It was written against KINP
+   0.4.0, so 0.5.0's `activity` kind (§3.1) is not asserted. **KINP stays Candidate**: an encoding is a
+   precondition, and promotion is the owner's act.
 2. **Merge aggressiveness → hybrid.** Auto-apply `same_as`/`based_on` above a confidence
    threshold; route high-impact or below-threshold links to a **review queue**, reusing the
    authority's convergence-QA gate. *Rejected:* always-auto (contamination risk) and
@@ -851,12 +968,60 @@ a `green` run means *the encoded assertions held*, never *the spec holds*; and t
 [ADR-0012](../decisions/ADR-0012-federated-authority-roles.md), so it touches **none** of the
 federation surface §11 decision 1 opened. This spec's single count — the cross-authority break test
 below — is **unaffected** by it: MA-1…MA-4 were folded at 0.4.0 and this encoding still asserts
-nothing about them, which is why the count's remaining leg is an **extension** of the encoding
-rather than a re-run of it.
+nothing about them, which is why the count's remaining leg was an **extension** of the encoding
+rather than a re-run of it. *(That extension landed 2026-09-12; see §11 decision 1.)*
 
 ---
 
 ## Changelog
+
+- **0.6.0** (2026-12-24) — **The identifier-grammar fold (IMP-6, IMP-17, IMP-18, INT-4).** §3.1 gave a
+  charset for a local id and none for a namespace, though a world-scoped id puts colons in one; nobody
+  said how to parse it, how it expands into an IRI, or which case a percent triplet takes. Since a CURIE
+  is hashed inside a claim, each silence was a second claim id.
+
+  **New §3.5** gives the whole grammar, a parse rule that reads from the right, one percent-encoding
+  (NFC, UTF-8, lowercase hex, encode only what must be) and a reversible IRI expansion in which a fork's
+  `#` is written `;`. **§4.4** fixes how an external authority's id is written. Three spellings of one
+  Wikidata entity were in this repo (`wikidata:Q517`, `id(ent, wikidata, 'Q517')`, and the lowercase form
+  a conformant producer emits); it is `wikidata:ent:q517`. **§7.1** says `embedding_model` is a CURIE,
+  which only an optional projection table had said (KGP §4.1). *Added in review the same day:* the pinned
+  Unicode version, without which NFC had two answers for a character newer than one side's library. **§7.2** adopts KMI §2's reading of
+  `source_world`: required for an ingested asset that depicts a world, `null` for a generated one.
+
+  **Why lowercase hex, against RFC 3986.** That RFC recommends uppercase. Here everything else in a CURIE
+  is already lowercase, so one rule covers the whole string, and it is what the
+  [interop trial](../docs/reference/interop-trial.md)'s producer emitted by reading §3.1 as written.
+  **Rejected:** widening the charset to admit uppercase. It would make `Q517` and `q517` two ids that
+  look like one, which is how the three spellings arose.
+
+  **What moves.** No spelling that was unambiguously conformant changes. A claim whose argument used
+  uppercase hex, or an external id with an uppercase letter written literally, was hashed from a spelling
+  this grammar does not admit, and gets a new claim id. No claim id published in this repo is one.
+  **Minor:** it narrows what a conformant producer may emit. **Status stays candidate**; the grammar was
+  run over every CURIE in this tree
+  ([record](../scenarios/e2e-worlds-to-fabric.md#identifier-grammar-kinp-060-walked-2026-12-24)), and no
+  downstream encoding asserts it yet. One thing it exposes is not fixed here: KFT's examples use kinds
+  §3.1 does not have (`refkb:model:…`, `provider:org:…`, `kgp:pack:…`); KFT 0.8.1 corrects them, and `hf`
+  is registered in §4.4 for them.
+
+- **0.5.1** (2026-12-24) — **What the namespace on a claim id means (IMP-5), and two examples made
+  real (INT-1).** §6 gains one normative paragraph: an assertion is identified by the hash and
+  attributed by the namespace, so comparison and merge run on the hash part. KGP §3.1 has always
+  minted a bare hash and §7.1 has always shown a namespaced id; nothing said which of the two was the
+  identity, and a consumer keying on the whole string merged nothing. §7.1's example now uses a
+  registered relation (`located_in`, was `fought`) and the true hash of the claim it shows, and §4.3's
+  Prolog example says its relation is illustrative. **Patch:** no id form is added or withdrawn, no
+  `claim` id moves, no field changes, and an implementation that already merged on the hash is
+  unaffected. **Status stays candidate.** §11 decision 1's count is not re-opened; the new paragraph
+  is exercised where two producers assert one claim, which is KGP 0.8.0's leg
+  ([`../scenarios/e2e-worlds-to-fabric.md`](../scenarios/e2e-worlds-to-fabric.md)), and it has no
+  encoded assertion yet.
+
+- **Editorial** (2026-12-24) — **The encoding extension this spec's gate waited on has landed (DR-8
+  closed).** `kcs:multi-authority` was extended downstream on 2026-09-12 to assert the five clauses
+  0.4.0 folded (§3.4, §4.1, §4.2, §4.5, §6), and was verified here by running it ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5).
+  §11 decision 1 says what that leaves. **No version, status or clause moves.**
 
 - **0.5.0** (2026-09-12) — **The run-activity fold (IMP-7).** §3.1 fixed `<kind>` at a closed six
   and `<local-id>` at `[a-z0-9][a-z0-9._-]*`, and **this protocol's own worked examples broke both

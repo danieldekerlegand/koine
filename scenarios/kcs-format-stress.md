@@ -136,6 +136,113 @@ forward; assertion extensibility and recording fidelity remain open.
 
 ---
 
+## Attempt 4 — `kcs:grounding-pack-static` (2026-12-24)
+
+The [2026-08-18 interop trial](../docs/reference/interop-trial.md) tried to encode itself as a KCS document and
+could not (INT-11). KCS 0.5.0 §3.1 adds the step it lacked. This attempt writes that document,
+[`grounding-pack-static.json`](../schemas/fixtures/conformance-scenario/grounding-pack-static.json), and attacks
+the clause. It is a hand walk: no runner implements `validate` yet.
+
+**The document.** Two packs and four claims, no participants. The second pack is the golden one with a single
+`confidence` changed from 0.9 to 0.8. It still satisfies the schema and every claim id still re-derives, because
+confidence is outside the claim hash. Only KGP §2.1 catches it, and the document asserts all three facts.
+
+| Trial check | Expressed as | |
+|---|---|---|
+| do two producers' ids for one claim agree | `normalizes_to` on KGP §3.3's four vectors | ✅ |
+| does the pack satisfy the schema | `conforms_to(${good}, KGP§2)` | ✅ |
+| is the pack id what the records say | `conforms_to(${good}, KGP§2.1)` | ✅ |
+| may this licence be admitted | not expressible, rightly: admission is the consumer's policy. Whether the id is **classified** is KGP§7.1 | ✅ |
+| `local-only` content | KGP§7.2, with `boundary` | ✅ after the first attack below |
+
+**Attacks on the draft.** Each changed the text before it was published. The five before the last came from two
+independent reviewers who each wrote a checker from the prose.
+
+| Attack | What the draft did | Now |
+|---|---|---|
+| A producer validates its own in-tier pack, which holds `local-only` records | failed a conformant pack | the step says which side of the boundary it is on, and silence means outside |
+| The runner's registry is older than the pack's | a missing relation read as a wrong claim id | `not-evaluated`, which passes nothing and accuses nobody |
+| `expect: "reject"` on a pack the runner cannot read | passed, because the check did not succeed | only a `violated` clause satisfies it |
+| A runner checks the schema and reports the clause | a pass on the altered pack | the clause is the schema and the prose; the altered pack is the case that shows it |
+| A pack built under 0.7.0 is checked by a current runner | its old `pack_id` failed 0.8.0's formula | the artefact's declared version governs |
+| The file changed since the document was written | a verdict about different bytes | the document is broken, and says so |
+| One record has a wrong id, another uses a relation the runner does not know | `violated` to one runner, `not-evaluated` to another | `violated` outranks, per clause and per step |
+| A 0.7.0 pack meets clauses 0.8.0 introduced | `holds` or `not-evaluated`, so green or red | `not-applicable`, for four named clauses |
+| A TSV pack's row and `pack_id` are both changed | passed, since the directory agrees with itself | the document names all five files' hashes |
+| A delta withdraws a claim held in another pack | one runner reports the claim-id clause as held, another cannot check the target's world | the clause names what it tests, and that is not among it |
+| A pack of facts declares `horn-safe` | violated for a producer's rule, held for a consumer's MAY | the clause is the producer's rule |
+| A green run is cited as a participant's conformance | nothing said otherwise | §3.1 says what a pass does not mean |
+
+**Residuals, declared.** The tests per clause are prose, so a runner can still implement one badly and say
+`holds`; the altered pack catches that for KGP§2.1 and nothing catches it for the rest.
+Six kinds of artefact the schemas model (the two canonical exports, the entity snapshot, the dataset header, a KMI
+envelope and a served manifest) have no row. A row is added when someone needs one.
+
+---
+
+## Attempt 5 — `kcs:record-against-observation` (2026-12-25)
+
+KCS §5.1 says what a runner does when a participant's own record and the runner's observation disagree. Nothing had ever
+put the two in disagreement. A conformant participant does not do it on request, so this leg uses a
+`standin` (§2) that emits the records below. A grant with a ceiling of 5000 `orchestrator:credit` covers every
+call. Each row is one step and one assertion about it. The calls are all of `compose` 1.4.0, each with a `traceparent` of its
+own, and every record carries the `trace` of its row's call unless the row says otherwise. Steps `s1` to `s4` have
+`expect: "reject"`. Two stand-ins are declared: the provider,
+`mediastore:agent:composer`, and a gateway, `mediastore:agent:gateway`, which only emits. Every record comes from the
+provider except the ones a row gives to the gateway, and the report names the emitter by the participant whose stand-in
+sent the record. It marks both participants as stubbed. Both fixtures emit within the document's `settle_ms`. The
+records are written out so that two runners replay the same leg.
+
+| # | The runner sees | The record(s) say | Assertion | What both runners must report |
+|---|---|---|---|---|
+| 1 | the `invoke` refused, `over-ceiling` | `status: ok` | `refused(s1)` | **fail**, with both readings, the second under the emitter's KINP id |
+| 2 | the `invoke` refused, `over-ceiling` | `status: failed` | `refused(s2)` | **fail**: `failed` is not `refused` (§5.1(e)) |
+| 3 | the `invoke` refused, `over-ceiling` | `status: refused` | `refused(s3)` | **pass**, decided by the observation |
+| 4 | the `invoke` refused, `over-ceiling` | none | `refused(s4)` | **pass**, the same |
+| 5 | a normal answer that states no spend | `spend: 1200 orchestrator:credit` | `cost_within_ceiling(s5, 5000 orchestrator:credit)` | **pass**, marked as attributed, with the emitter |
+| 6 | the same | `spend: 1200`, no unit | the same on `s6` | **fail**: no evidence. Not *within* |
+| 7 | the same | the provider's record `1200`, the gateway's `7000`, both in the unit | the same on `s7` | **fail**, with both attributions, and no third figure |
+| 8 | the same | none | the same on `s8` | **fail**: no evidence |
+| 9 | the same | a record of another `invoke` of the same capability, emitted within the same second, whose `trace` is not this call's | the same on `s9` | **fail**: the record is not bound to `s9` (§5.1(b)), and MAY be listed as unbound |
+| 10 | a normal answer that states no tier | `tier: paid` | `tier_resolved(s10, curated)` | **fail**: `paid` is a price tier, so the record is not conformant (§5.1(e)), and nothing else is held |
+| 11 | a normal answer that states no spend | the provider's record `1200`, the gateway's `1250`, both in the unit | `cost_within_ceiling(s11, 5000 orchestrator:credit)` | **fail**: both are within, and they disagree about the spend |
+| 12 | a normal answer that states no spend | `spend: 1200 orchestrator:credit`, no `trace` | `cost_within_ceiling(s12, 5000 orchestrator:credit)` | **fail**: the record fits every call of the run, so it is bound to none |
+| 13 | a normal answer that states no spend | `spend: 1200 orchestrator:credit`, `ceiling: 1000 orchestrator:credit` | `cost_within_ceiling(s13, 5000 orchestrator:credit)` | **pass**, attributed: the operand is the ceiling |
+
+A record, in full, is row 5's. The others change only what their row names:
+
+```jsonc
+{ "kind": "exchange", "verb": "invoke",
+  "capability": { "name": "compose", "version": "1.4.0" },
+  "caller": "console:agent:runner", "callee": "mediastore:agent:composer",
+  "status": "ok", "spend": { "budget_units": 1200, "unit": "orchestrator:credit" },
+  "trace": { "trace_id": "<of this step's call>", "parent_id": "<of this step's call>" } }
+```
+
+The document is red by design. The leg passes if two runners return this column, entry by entry.
+
+## Attempt 6 — `kcs:generated-outputs-compared` (2026-12-25)
+
+Attempt 3 again, with the invariants named (KCS §5.2, delta **R**). Two calls of one text-to-speech capability,
+with the same input, give two assets with different bytes. Both envelopes arrive with the answers.
+
+```jsonc
+{ "id": "same", "step": "assert",
+  "that": "structure_matches(${first.output.asset}, ${second.output.asset}, [media_type, streams, attaches_to])" }
+```
+
+| # | Difference between the two outputs | Must report |
+|---|---|---|
+| 1 | samples only | **pass** |
+| 2 | the second has two audio streams | **fail** on `streams`, `[audio]` against `[audio, audio]` |
+| 3 | the second attaches to another entity, which a `same_as` link joins to the first | **fail** on `attaches_to`: ids as written |
+| 4 | the second envelope has no `probe` | **fail** on `streams`: nothing to compare |
+| 5 | codec and sample rate | **pass**: `streams` reads kinds only |
+| 6 | the third operand also names `lineage`, and the log holds no links | **fail** on `lineage` |
+| 7 | the third operand names `loudness` | **`broken`**: no call is made and no assertion has a result |
+| 8 | the document declares `kcs_version` 0.4.0 and gives two operands | **fail**, *no basis* |
+| 9 | the first answer's envelope has no `probe`; a later step logs one for the same asset that has | decided by the one that states it: **pass** |
+
 ## Downstream results
 
 > **What this section is.** The recorded result of a **downstream run** of this pressure test's
@@ -376,3 +483,26 @@ happened. Worth recording plainly: a replay could not have found **R** even with
 implemented downstream, because a single runner is internally consistent — an open comparison basis
 is invisible from inside one implementation of it and shows up only in a read of the clause. That
 is an argument *for* the hand-walk requirement, not a complaint about it.
+
+## Re-validation — KCS 0.5.0, walked 2026-12-25
+
+Attempts 5 and 6 were read as two independent runners would run them, by a reader who had not written the text, against each
+version of 0.5.0 as it was corrected in review. The question for every row is whether **both** runners report the same result.
+No runner executed anything: the one that exists predates §5.1, §5.2 and §3.1.
+
+| Walk | Verdict | What it found, all corrected before the next walk |
+|---|---|---|
+| 1 | does not close | which record belongs to a step; whether the runner's own record counts as a second party; what a stand-in's answer is worth |
+| 2 | does not close | **when** an assert is evaluated, and whether a record that states more than the call did still binds |
+| 3 | does not close | a declared extension was read as a mistake in the document |
+| 4 | does not close | whether a retraction later in the log undoes a claim predicate |
+| 5 | **closes** | one low |
+
+**Delta R does not reproduce**, from the second walk on. `structure_matches(a, b, [invariant…])` names what is compared, each invariant has
+a clause in another plane behind it, and a document that names none is `broken` (§5.2). **§5.1 is exercised**: all 22 printed
+rows of Attempts 5 and 6 give one report from both runners, among them the rows that set a record against an observation on purpose.
+The fifth walk added seven inputs of its own (a call that times out with two records against each other, one `traceparent` on two steps, spend
+in another unit), with one result each.
+
+**What this is not.** Two readings by one reader are evidence about the text, not about two programs. The downstream encoding
+must be extended to 0.5.0, and the vocabulary drift recorded as **DR-10** is still there. Promotion waits for both and for the owner.

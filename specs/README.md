@@ -11,12 +11,12 @@ reference by name. No runtime code lives here — *koine specifies, implementers
 
 | Spec | Protocol | Plane | Version · status |
 |---|---|---|---|
-| [`identity.md`](identity.md) | **KINP** — Identity & Namespace | keystone — the shared namespace every join is expressed in | 0.5.0 · 🟡 candidate |
-| [`grounding-pack.md`](grounding-pack.md) | **KGP** — Grounding-Pack | data — knowledge (claims / predicates / graph) | 0.7.0 · 🚧 candidate |
-| [`media-interchange.md`](media-interchange.md) | **KMI** — Media-Interchange | data — media (assets, lineage, OTIO timelines, transforms) | 0.3.8 · 🚧 candidate |
-| [`capability-bus.md`](capability-bus.md) | **KCB** — Capability-Bus | control — discovery / invoke / subscribe over MCP + A2A | 0.5.9 · 🚧 candidate |
-| [`conformance-scenario.md`](conformance-scenario.md) | **KCS** — Conformance-Scenario | test — declarative scenario data that drives **N real** participants over their actual MCP/A2A connections, asserting cross-plane properties, each cited to the clause it checks and decided under §5.1's evidence-precedence rule, plus the optional emitted **exchange record** (§9) | 0.4.0 · 🚧 candidate |
-| [`fine-tuning.md`](fine-tuning.md) | **KFT** — Fine-Tuning | profile — composes the four planes into a `finetune` capability | 0.8.0 · 🚧 candidate |
+| [`identity.md`](identity.md) | **KINP** — Identity & Namespace | keystone — the shared namespace every join is expressed in | 0.6.0 · 🟡 candidate |
+| [`grounding-pack.md`](grounding-pack.md) | **KGP** — Grounding-Pack | data — knowledge (claims / predicates / graph) | 0.8.1 · 🚧 candidate |
+| [`media-interchange.md`](media-interchange.md) | **KMI** — Media-Interchange | data — media (assets, lineage, OTIO timelines, transforms) | 0.4.0 · 🚧 candidate |
+| [`capability-bus.md`](capability-bus.md) | **KCB** — Capability-Bus | control — discovery / invoke / subscribe over MCP + A2A | 0.5.10 · 🚧 candidate |
+| [`conformance-scenario.md`](conformance-scenario.md) | **KCS** — Conformance-Scenario | test — declarative scenario data that drives **N real** participants over their actual MCP/A2A connections, asserting cross-plane properties, each cited to the clause it checks and decided under §5.1's evidence-precedence rule, plus the optional emitted **exchange record** (§9) | 0.5.0 · 🚧 candidate |
+| [`fine-tuning.md`](fine-tuning.md) | **KFT** — Fine-Tuning | profile — composes the four planes into a `finetune` capability | 0.9.0 · 🚧 candidate |
 
 **The table is a convenience mirror.** Each spec's own version + status header is the source of
 truth. This table — and the ones in [`../README.md`](../README.md) and
@@ -95,7 +95,8 @@ fold, so it re-enters at the ordinary gate — which the discharged debt now sat
 fold's own re-validation as what remains. **That re-validation was walked by hand on 2026-09-03 and
 did not clear it**: the fold half-flips, `structure_matches` having a normative *MUST NOT be byte
 equality* and no statement of what it does compare, so the count changed shape rather than closing
-(new blocking delta **R** — see [`conformance-scenario.md`](conformance-scenario.md) *Pressure test*).
+(new blocking delta **R** — see [`conformance-scenario.md`](conformance-scenario.md) *Pressure test*). **At 0.5.0 it does clear it**
+(walked 2026-12-25), and what remains is the encoding, which predates 0.5.0.
 KCS stays `candidate`, and when it does promote it is under **this** rule and not the grandfathered
 one — the grandfather clause does not survive a demotion.
 
@@ -169,9 +170,10 @@ content-addressed run record that koine has verified **exists and covers all nin
 `green` verdict is that artifact's own claim rather than something re-run here
 ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md)).
 
-So the **artefact gate is met for all six specs** — corrected **2026-09-03**, from *"four of the
-six"* — and for all six what a promotion waits on is no longer this rule. It is each spec's own
-outstanding pass — an unfolded delta set, an un-re-run scenario, a missing downstream fixture. For
+So **every scenario has an encoding** — corrected **2026-09-03**, from *"four of the six"* specs.
+Whether an encoding cites the clauses being ratified is separate, and today it does not for KGP (0.6.0
+to 0.8.1), KMI (DR-4, and 0.3.8's rule), KINP (0.5.0's `activity`, 0.6.0's grammar) or KCB's later folds. Beside that
+stands each spec's own outstanding pass — an unfolded delta set, an un-re-run scenario, a missing downstream fixture. For
 **KGP** that outstanding pass was the whole of what remained, and it closed on 2026-08-28: the §4.1
 round-trip fixture landed downstream, was read and perturbed at a named sha, and KGP 0.5.2 was
 promoted — this rule's first promotion. **KGP has since been demoted again** (0.6.0, 2026-09-12 —
@@ -194,7 +196,10 @@ precondition, and every count it preconditioned is still open.
 encoding that **predates the fold it would have to assert** satisfies the count and not the clause:
 `kcs:live-schema-mutation` for KCB count (ii) (**DR-7**) and `kcs:multi-authority` for KINP's only
 count (**DR-8**) both came back `green` over open blocking deltas, because an encoding deliberately
-does not assert a delta koine has not folded. Each must be **extended**, not re-run. Adding a document
+does not assert a delta koine has not folded. Each had to be **extended**, not re-run, and both were,
+downstream on **2026-09-12** (verified 2026-12-24,
+[§6.5](../docs/reference/kcs-encoding-gate-verification.md)) — so KINP's 0.4.0 clauses now have their
+artefact (0.5.0's §3.1 `activity` kind and 0.6.0's §3.5 grammar have no assertion citing them), and KCB count (ii) waits on its own unfolded deltas alone. The rule outlives the two instances. Adding a document
 to [`../scenarios/`](../scenarios/) incurs this gate, and no koine guard notices — the red light is
 downstream, in both directions: nothing here goes red when a scenario arrives without an encoding, and
 nothing here goes green when the encoding lands. **A third spec now shows the same shape, and it is the one that had been promoted.** KGP 0.5.2
@@ -203,11 +208,12 @@ runnable artefact behind it — once the §4.1 round-trip fixture was delivered 
 at a named sha** rather than taken from a tasklist's `passes` flags
 ([`../docs/reference/kgp-projection-gate-verification.md`](../docs/reference/kgp-projection-gate-verification.md)).
 Its **0.6.0** fold (2026-09-12) returned it to `candidate`, and `kcs:worlds-to-fabric` predates that
-fold exactly as the two above predate theirs: every claim in the scenario stands on an `id|id`
+fold exactly as the two above predated theirs: every claim in the scenario stands on an `id|id`
 relation, so the encoding asserts no literal-typed argument position and would come back `green`
-without touching the fold. It must be **extended** too. **All six are `candidate` and none is
-promotable today** — the count is back to **0 of 6** — for spec-specific reasons that this
-section no longer supplies. One line per
+without touching the fold. It must be **extended** too. **All six are `candidate`** — the count is back to **0 of 6** — five for
+spec-specific reasons this section no longer supplies, and **KINP** because assertions for
+0.5.0's `activity` kind and 0.6.0's grammar, or an owner's ruling that they are not owed, still stand before the promotion
+decision. One line per
 spec naming that reason — and ranking the six by what a promotion actually costs from here — is
 [`../docs/reference/promotability.md`](../docs/reference/promotability.md); the *program* view, with
 tasklists and phases, stays in [`../ROADMAP.md`](../ROADMAP.md) *Phase 1*, which covers four of the
@@ -225,7 +231,8 @@ Two things this correction deliberately does **not** do:
   to prevent:
   - **`green` is not a gate verdict.** Per the runner, `green` means every encoded step and
     assertion passed with no transport failure. Two scenarios came back green over passes koine
-    records as *not* clean, with four and six blocking deltas open (**DR-7**, **DR-8**), because an
+    records as *not* clean, with four and six blocking deltas open (**DR-7**, **DR-8**, both closed
+    since by extending the encodings), because an
     encoding deliberately does not assert a delta that has not been folded. Citing `green` as "the
     spec holds" is the `passes: true` error one layer down.
   - **A green encoding is evidence only for what it encodes.** Three findings record a clause that
@@ -285,8 +292,8 @@ that no SPDX release has ever defined — which no amount of careful reading wou
 - **Status is a lifecycle:** `draft → candidate → ratified`, and the two promotions are gated
   differently — the second is **conformance-gated** ([The ratification gate](#the-ratification-gate)
   above). A spec is also demoted back to **candidate** when a later change touches its model shape.
-  **All six sit there now** — KINP 0.5.0, KMI 0.3.8, KCB 0.5.9, KCS 0.4.0, KFT 0.8.0 and, since
-  2026-09-12, KGP (0.6.0 then, 0.7.0 now) — each for its own reason; which re-validation is outstanding for which spec
+  **All six sit there now** — KINP 0.6.0, KMI 0.4.0, KCB 0.5.10, KCS 0.5.0, KFT 0.9.0 and, since
+  2026-09-12, KGP (0.6.0 then, 0.8.1 now) — each for its own reason; which re-validation is outstanding for which spec
   is tracked in [`../ROADMAP.md`](../ROADMAP.md). KGP **was** `ratified` from 2026-08-28, the first
   promotion under the conformance gate, and its 0.6.0 argument-type fold demoted it the ordinary
   way — which is the rule working, not a setback: the fold closed a blocking interoperability

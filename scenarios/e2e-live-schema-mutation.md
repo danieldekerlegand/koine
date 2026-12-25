@@ -1,5 +1,10 @@
 # Scenario: a capability mutates under a live subscriber (KCB §7 break-test)
 
+> **Id spelling (2026-12-24).** The ids below are the ones this pass was walked with. Since KFT 0.8.1 §3 a model
+> is `<ns>:ent:…`, a provider `<ns>:agent:…`, a pack its bare `pack_id`, and a Hub anchor `hf:ent:…`. The
+> `…:model:…`, `…:org:…`, `kgp:pack:…` and `ext:hf:…` spellings are read until KFT 0.10.0. No finding turns
+> on them.
+
 **Purpose:** break-test [`../specs/capability-bus.md`](../specs/capability-bus.md) **§7**
 (KCB 0.4.0, *Candidate*) — the versioning, compatibility and deprecation surface encoded from
 [`../decisions/ADR-0009-capability-versioning-deprecation.md`](../decisions/ADR-0009-capability-versioning-deprecation.md).
@@ -523,7 +528,8 @@ under [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) and it is **un
 closed** (all three encoded downstream on 2026-08-26; verified by running the gate at `agora`
 `c971fc2`). Those three were *"no document at all"*; this one is *"a document that predates the
 fold"*, which **DR-7** is the record of, and it is the harder of the two to notice. Until it lands, a green
-`kcs:live-schema-mutation` remains evidence for what it encodes and for nothing else.
+`kcs:live-schema-mutation` remains evidence for what it encodes and for nothing else. **It landed on
+2026-09-12** — see *Downstream results* — and that last sentence holds regardless.
 
 ---
 
@@ -678,7 +684,7 @@ Two conditions, and **neither is sufficient alone**:
    **And a clean re-run needs an encoding that can fail.** Per **DR-7** the current
    `kcs:live-schema-mutation` came back `green` over all four blocking deltas because it does not
    assert an unfolded one; re-running it against 0.5.0 would assert the same subset. The extended
-   assertion set is *Conformance case* above (**F1–F13**), and building it is unowned downstream work.
+   assertion set is *Conformance case* above (**F1–F13**), and it was built downstream on 2026-09-12.
 2. **KCB's other gate closes.** Re-running [`e2e-media-transform.md`](e2e-media-transform.md)
    against the 0.3.0 AgentCard-extension manifest shape is an *independent* gate on the same
    candidate ([KCB §7.5](../specs/capability-bus.md#75-pressure-test-for-this-section) and that
@@ -1599,11 +1605,52 @@ recording rather than performed by a live provider. Given that this scenario's w
 a provider does to a subscriber over a release cycle, that is the more consequential half of
 **DR-1** here than the raw 50%.
 
+**The encoding was extended on 2026-09-12, and DR-7 is closed.** `agora:910` (merged `67c43bd`)
+rewrote `kcs:live-schema-mutation` against KCB 0.5.8; koine verified it on 2026-12-24 by running it at
+`agora` `f94a3d0` ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md) §6.5).
+
+| | |
+|---|---|
+| Encoded as | **44** assertions (was 16). All of **F1–F13** are asserted; every row needed at least one declared console extension, and twelve were added to the five that existed |
+| Over what links | **2 of 4 live**, unchanged — the provider that mutates and the archival-pin holder are still stand-ins |
+| Result | `green` · **`partial-live`** · evidence `sha256-fe3dba96…b69e3`, generated 2026-09-13, KCS 0.4.0. The mutation tests turn the replay red at a named assertion |
+
+Three halves of rows could not be written, each for a reason recorded upstream: **F9** is asserted
+through step 5's label rule rather than `structure_matches`, whose comparison basis is KCS delta
+**R**; **F13**'s koine-spec axis has no manifest entry a replay could read; and **F3** passes only
+where the provider *states* the version it resolved, which **MT-3** says no clause requires.
+*Conformance case* called this work unowned and estimated ten extensions; it is done and took twelve.
+
+**What it does not do.** It closes no KCB count. The encoding asserts folded text only, so it says
+nothing about **V-12…V-16**, and count (ii) still reads *fold those, then re-run*. Any fold after KCB
+0.5.8 starts the same hazard again.
+
 ### Findings — from the downstream run
 
 | # | Severity | Gap | Consequence |
 |---|---|---|---|
-| DR-7 | **High** (reading hazard, not a new break) | `kcs:live-schema-mutation` returns **`green`** over a pass koine records as **not clean** — V-1…V-8 open, V-2/V-4/V-5/V-7 blocking. The green is honest and the encoding is right to be silent, but nothing in the evidence artifact says which deltas were skipped. | A green line here may **not** be cited as evidence that KCB §7 holds. It is evidence that the *ten supportable rows* of the §Assertions table hold, over a half-recorded cast, **while the four blocking deltas remain open**. This run therefore does not move either KCB gate: the *Re-ratification — what this pass gates* section above stands unchanged, and the clean §7.5 re-run it demands has still not happened. |
+| DR-7 | ~~High~~ **CLOSED 2026-09-12** (reading hazard, not a new break) | `kcs:live-schema-mutation` returns **`green`** over a pass koine records as **not clean** — V-1…V-8 open, V-2/V-4/V-5/V-7 blocking. The green is honest and the encoding is right to be silent, but nothing in the evidence artifact says which deltas were skipped. | A green line here may **not** be cited as evidence that KCB §7 holds. It is evidence that the *ten supportable rows* of the §Assertions table hold, over a half-recorded cast, **while the four blocking deltas remain open**. This run therefore does not move either KCB gate: the *Re-ratification — what this pass gates* section above stands unchanged, and the clean §7.5 re-run it demands has still not happened. |
 
 Suite-wide limits **DR-1** and **DR-2** are recorded in
 [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands).
+
+## Re-run — KCB 0.5.10 (2026-12-25): count (ii) closes
+
+Walked by hand by readers who had not written the text, against each version of KCB 0.5.10 as it was corrected in
+review. No runner was involved, and the encoding predates this text. The count closed on the second walk, failed on the third to the eighth, and closed on the ninth.
+
+| Delta | Now |
+|---|---|
+| V-12, V-13 | gone: a retrieved declaration is stated to prove integrity and not that it is current, and `refused` is named as neither branch (§7.1(d)) |
+| V-14 | gone: a consumer that meets a bare prefix on a port that needs a rule id has a reading for it (§7.1, §7.2) |
+| V-15 | gone: an entry marked `deprecated` carries `removal_version` (§2, §7.3a) |
+| V-16 | gone: `entry_changed` says where each operand sits and what its new value is (§7.3g) |
+
+**What failed the later walks was not versioning.** Once V-12 to V-16 were folded, every finding concerned the live `subscribe` this scenario
+starts from: which port it binds to when a release has moved a digest or a `volume`, how two majors are told apart, what a
+`subscribe:world/…` grant covers, and what a stream scoped to one world may send. The last was the serious one. An asset with
+`source_world` `null` was sent to any world, though it may be cut from another world's clips or read from its script. §4.7 now has a producer
+send only what it can show is of the subscribed world or of none, all the way back to what it was made from.
+
+*Declared, not closed.* The rule is strict: a score made from this world's knowledge and from consensus-reality facts is of two
+worlds, and is sent to a subscriber of neither.
