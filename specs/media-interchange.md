@@ -1111,6 +1111,10 @@ and **KMI stays Candidate** — as it would have on a clean walk, since one of i
 KMI's to discharge. Record: that scenario's *Re-run — Steps 8–10 walked by hand against KCB 0.5.2 /
 KMI 0.3.7 (2026-09-12)* section.
 
+**At 0.3.9 count (i) closes (hand-walked, 2026-12-25), and so does count (ii), which is KCB's.** MA-12 to MA-20 do not reproduce. The walks, two
+of them failed, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
+What remains is the encoding: DR-4, and no assertion for 0.3.8's and 0.3.9's rules. The paragraphs around this one are the history.
+
 **MA-13 is folded at 0.3.8, and count (i) does not close on it.** The fold is the one the second
 pass named and no more: (d) names the **serving** participant's evaluated pair as the one that
 travels, the divergence rule above states that the **most restrictive** of the pairs a holder holds
@@ -1286,8 +1290,8 @@ Neither closes a count, and one carries a caveat an owner must read before citin
   that asserted it, carried where KCB §4.7 says; the ranking in (e) decides a serve and is never sent. (e) says
   what *narrowest* means for licence classes, which have no order. §2's `license` may be an array, for bytes under
   several licences at once, and travels as one pair each. **Patch**: no `asset` id, no
-  KGP clause and no schema moves, a single identifier is written as before, and a single-store deployment behaves as before. **No count closes**: Steps
-  8–10 of `scenarios/e2e-multi-authority.md` re-enter against this text and KCB 0.5.10.
+  KGP clause and no schema moves, a single identifier is written as before, and a single-store deployment behaves as before. **Count (i) closes** on a hand walk of Steps
+  8–10 of `scenarios/e2e-multi-authority.md` against this text and KCB 0.5.10 (§7.1).
 
 - **Editorial** (2026-12-24) — **DR-8 is closed, so the conformance gate fails on one document, not
   two.** `kcs:multi-authority` was extended downstream on 2026-09-12 to assert §2's `license`/`egress`

@@ -270,7 +270,9 @@ vocabulary.
 - `specs/capability-bus.md` — KCB 0.5.10, **candidate** (**0.5.10**, 2026-12-25, folds the fifteen findings
   the paragraphs below still call open: MA-14…MA-18, MT-2, MT-3, BP-9, BP-10, AP-10, V-12…V-16. New §3.2 is the
   `find` query and answer, new §4.7 the one place that says where every operand, answer, refusal and frame
-  travels. No count is closed by it). Control plane over MCP/A2A; cross-plane
+  travels. Walked by hand the same day: none of the fifteen reproduces;
+  counts (i), (iii), (v) as text, (vi) and (vii) close; (ii) and (iv) stay open on what a world-scoped stream may send, §4.7/§4.2c. The
+  encodings predate it). Control plane over MCP/A2A; cross-plane
   ports (§2.1), `fetch` verb + grant, `world_pattern` on media ports, capability `cost` + grant
   spend ceilings, dangling-ref tolerance. §2 manifest redefined as a named A2A **AgentCard
   extension** (`capabilities.extensions[]`) — collapses the two well-known files into one served
@@ -1054,7 +1056,7 @@ vocabulary.
   declared in advance (no echo, so a caller cannot tell a key read from a key ignored); no scenario file
   added (set-equality downstream), so where the walk lives is the owner's call.
 - `specs/media-interchange.md` — KMI 0.3.9, **candidate** (**0.3.9**, 2026-12-25: §7.1(d) sends the **set** of
-  attributed `license`/`egress` pairs, never the ranked result, which folds MA-19 and MA-20). Media data plane; asset envelope +
+  attributed `license`/`egress` pairs, never the ranked result, which folds MA-19 and MA-20; both hand-walked counts close, and the encoding is what is left). Media data plane; asset envelope +
   probe, asset-lineage graph (KINP delta E), analysis→KGP bridge, transforms typed by KCB ports;
   `source_world` conditional-on-ingest and per-asset. §4 **adopts OpenTimelineIO** as the
   canonical timeline model (ADR-0005) — koine adds only identity (asset id on the clip's media
@@ -1310,7 +1312,7 @@ vocabulary.
   §7 byte-unchanged, no `asset` id moves, no schema twin touched; the edit is §7.1's gate paragraph, a
   changelog entry and a scenario section.
 - `specs/conformance-scenario.md` — KCS 0.5.0, **candidate** (0.5.0, 2026-12-24: §3.1's `validate` step checks a supplied artefact with no
-  second party, INT-11; the runner is downstream and delta R is untouched). Declarative, replayable scenarios
+  second party, INT-11; §5.2 gives `structure_matches` a named list of invariants, which folds delta R, and the re-validation walked clean on 2026-12-25. The encoding is downstream). Declarative, replayable scenarios
   driving participants over their real MCP/A2A connections; cross-plane assertion vocabulary.
   The 0.3.0 determinism fold adds `structure_matches(a, b)` and requires generated-output
   scenarios to assert stable structure/invariants rather than exact bytes/content; §7.1 and §7.3
@@ -1411,8 +1413,8 @@ vocabulary.
   putting a record and an observation in disagreement **on purpose**, and no document in
   `scenarios/` does.
 - `specs/fine-tuning.md` — KFT 0.9.0, **candidate** (**0.9.0**, 2026-12-25, minor, folds FT-W, FT-X, FT-Y and AU-1…AU-6:
-  a silent envelope is `local-only`, a run's record lists its checkpoints, paired rows name their members; no count
-  closes by it. ratified 2026-07-23 on two pressure passes:
+  a silent envelope is `local-only`, a run's record lists its checkpoints, paired rows name their members; walked the
+  same day, counts (i) and (iii) close and (ii) owes one confirming walk. ratified 2026-07-23 on two pressure passes:
   `scenarios/e2e-finetune.md` → FT-A…H, `scenarios/e2e-finetune-multimodal.md` → FT-I…L; a **third**
   pass, `scenarios/e2e-producer-exhaust-finetune.md`, then pressure-tested a *producing application's*
   training exhaust arriving via ADR-0008 and found the §4 **intake** incomplete — FT-M `dataset.records[]`
