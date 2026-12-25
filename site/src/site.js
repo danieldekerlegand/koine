@@ -24,8 +24,8 @@
   function find(q) {
     const words = q.toLowerCase().replace(/§/g, ' ').split(/\s+/).filter(Boolean);
     if (!words.length) return START.map((s) => { const [k, n] = s.split(' '); return index.find((x) => x.k === k && x.n === n); }).filter(Boolean).map((x) => ({ x, words }));
-    const code = words.find((w) => /^(kinp|kgp|kmi|kcb|kcs|kft)$/.test(w)); const num = words.find((w) => /^\d+(\.\d+)*$/.test(w));
-    const rest = words.filter((w) => w !== code && !(num && w === num));
+    const code = words.find((w) => /^(kinp|kgp|kmi|kcb|kcs|kft)$/.test(w)); const num = words.find((w) => /^\d+(\.\d+)*[a-z]?$/.test(w))?.replace(/[a-z]$/, '');
+    const rest = words.filter((w) => w !== code && !(num && w.replace(/[a-z]$/, '') === num));
     const out = [];
     for (const x of index) {
       if (code && x.k.toLowerCase() !== code) continue;
@@ -51,10 +51,10 @@
     found.forEach(({ x, words }, i) => {
       const at = words.length ? Math.max(0, x.x.toLowerCase().indexOf(words[0]) - 50) : 0;
       let snip = x.x.slice(at, at + 150); if (at) snip = `…${snip.replace(/^\S*\s/, '')}`; if (at + 150 < x.x.length) snip = `${snip.replace(/\s\S*$/, '').replace(/[\s—∪,;:({\[-]+$/, '')}…`;
-      const a = el('a', { href: root + x.u, id: `hit-${i}`, className: `x-${x.k.toLowerCase()}`, tabIndex: -1 }, el('b', {}, x.n ? `${x.k} §${x.n}` : x.k), el('span', {}, mark(x.t.replace(/(\w)'(?=\w)/g, '$1’'), words)), el('small', {}, mark(snip, words)));
+      const a = el('a', { href: root + x.u, id: `hit-${i}`, className: `x-${x.k.toLowerCase()}`, tabIndex: -1 }, el('b', {}, x.n ? `${x.k} §${x.n}` : x.k), el('span', {}, mark(x.t.replace(/(\w)'(?=\w)/g, '$1’'), words)), el('small', {}, mark(snip.replace(/(\w)'(?=\w)/g, '$1’').replace(/^…[^.]{0,60}: (?=[A-Z][a-z]*: )/, '…'), words)));
       a.setAttribute('role', 'option'); a.addEventListener('mousemove', () => pick(i)); a.addEventListener('click', () => dlg.close()); hits.append(a);
     });
-    pick(0);
+    hits.append(el('p', { className: 'end' }, `${found.length === 1 ? 'One match' : `${found.length} best matches`}. Arrow keys to move, Enter to open.`)); pick(0);
   }
   function pick(i, scroll) {
     const all = $$('a', hits); if (!all.length) return; sel = (i + all.length) % all.length;
@@ -75,7 +75,7 @@
   const data = $('#rail-data') && JSON.parse($('#rail-data').textContent); let now = null;
   const line = 20 + parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 110);
   function spy() {
-    let cur = data || heads[0]?.getBoundingClientRect().top < line ? heads[0] : null; for (const h of heads) { if (h.getBoundingClientRect().top < line) cur = h; else break; }
+    let cur = data || document.querySelector('.with-eg,.wide-reg') || heads[0]?.getBoundingClientRect().top < line ? heads[0] : null; for (const h of heads) { if (h.getBoundingClientRect().top < line) cur = h; else break; }
     if (cur === now) return; now = cur;
     links.forEach((a) => { a.classList.remove('on'); a.removeAttribute('aria-current'); });
     if (!cur) return;
@@ -156,3 +156,5 @@
     conv.append(wrap);
   }
 })();
+
+document.querySelector('[data-copy]')?.addEventListener('click', (e) => navigator.clipboard?.writeText(JSON.stringify(JSON.parse(document.getElementById('eg-data').textContent), null, 2)).then(() => { e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy'; }, 1500); }));

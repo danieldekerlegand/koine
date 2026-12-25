@@ -2,9 +2,9 @@
   "identifier": [
     "namespace",
     "kind",
-    "name",
+    "name of the world",
     "kind",
-    "name"
+    "name of the entity"
   ],
   "questions": {
     "KINP": "What is this thing called?",

@@ -3,11 +3,13 @@
 name: site
 on:
   pull_request:
+    paths: [site/**, .github/workflows/site.yml]
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency: { group: 'site-${{ github.ref }}', cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest

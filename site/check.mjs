@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import MarkdownIt from 'markdown-it';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), 'dist');
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
@@ -43,5 +44,28 @@ for (const f of files.filter((x) => x.endsWith('.css'))) {
     else if (!url.startsWith('data:') && !existsSync(resolve(dirname(f), url))) errors.push(`${relative(root, f)}: missing ${url}`);
   }
 }
+// The text of each spec is all there, and a § names the spec it opens.
+const text = (h) => h.replace(/<(script|style|aside)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const bare = (s) => s.replace(/normative|informative/gi, '').replace(/[^\p{L}\p{N}+=<>|/%#§→≥≤-]/gu, '');
+const SPECS = { KINP: 'identity', KGP: 'grounding-pack', KMI: 'media-interchange', KCB: 'capability-bus', KCS: 'conformance-scenario', KFT: 'fine-tuning' };
+const names = Object.fromEntries(Object.entries(SPECS).map(([c, f]) => [`${f}.md`, c]));
+const md = new MarkdownIt(); let blocks = 0; let refs = 0;
+for (const [code, f] of Object.entries(SPECS)) {
+  const dir = join(root, code.toLowerCase());
+  const page = bare(text(pages.get(join(dir, 'index.html')))) + bare(text(pages.get(join(dir, 'history/index.html'))));
+  for (const t of md.parse(readFileSync(join(root, '../../specs', `${f}.md`), 'utf8'), {})) {
+    if (t.type !== 'inline' && t.type !== 'fence') continue;
+    if (/^\*\*(?:Spec version|Status|Last updated|Applies to|Depends on):/.test(t.content) || t.map?.[0] === 0) continue;
+    const want = bare(t.type === 'fence' ? t.content : t.children.map((c) => (/break/.test(c.type) ? ' ' : c.content)).join(''));
+    blocks++;
+    if (!page.includes(want)) errors.push(`${code}: ${t.map ? `line ${t.map[0] + 1}` : 'a table cell'} of the source is not on the page as written: ${t.content.slice(0, 90)}`);
+  }
+}
+for (const [file, html] of pages) for (const m of html.matchAll(/data-ref="(K\w+) §/g)) {
+  const before = text(html.slice(Math.max(0, m.index - 900), html.lastIndexOf('<a', m.index)).replace(/^[^<]*>/, '').replace(/<\/?(?:td|th|tr|li|p|h\d)\b[^>]*>/g, ' ¶ ')).replace(/\s+$/, '');
+  const by = before.match(/\b(KINP|KGP|KMI|KCB|KCS|KFT)$|\b([a-z-]+\.md)$/); refs++;
+  const to = by && (by[1] ?? names[by[2]] ?? 'another document');
+  if (to && to !== m[1]) errors.push(`${relative(root, file)}: a § after ${by[0]} opens ${m[1]}: …${before.slice(-60)}`);
+}
 if (errors.length) { const seen = [...new Set(errors)]; console.error(seen.slice(0, 40).join('\n')); if (seen.length > 40) console.error(`and ${seen.length - 40} more`); console.error(`site: ${errors.length} problems`); process.exit(1); }
-console.log(`site: OK, ${pages.size} pages and ${links} internal links; nothing is loaded from another host`);
+console.log(`site: OK, ${pages.size} pages and ${links} internal links; ${blocks} blocks of spec text match the source, ${refs} § links open the spec they name, nothing is loaded from another host`);

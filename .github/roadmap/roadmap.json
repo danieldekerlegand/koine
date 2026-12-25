@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T06:21:20+00:00",
+  "updated": "2026-12-25T06:28:10+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -1627,7 +1627,16 @@
       "source": "owner request 2026-12-23",
       "note": "Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.",
       "target": 9,
-      "wave": 5
+      "wave": 5,
+      "rounds": [
+        {
+          "at": "2026-12-25T06:28:10+00:00",
+          "score": 6,
+          "blockers": 2,
+          "majors": 4,
+          "note": "First functional review, at 1af52be: some § links opened the wrong spec, a filter hid text that binds, a schema and the policy rules were shown in part, search missed tables; all corrected, and the checker now tests the first against the source"
+        }
+      ]
     },
     {
       "id": "spec-browser-wow",
@@ -1658,6 +1667,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Third round at 621cf3f, two blind judges: seven of eleven pages at 9 for one, lowest 8.0 for both; corrected"
+        },
+        {
+          "at": "2026-12-25T06:28:10+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fourth round at 1af52be, two blind judges: spec pages at 9 for both, lowest 8.0 for both; corrected"
         }
       ]
     },

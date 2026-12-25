@@ -110,30 +110,33 @@ const curl = (s) => s.replace(/(\w)'(\w|(?=\s|$))/g, '$1’$2');
 const Token = md.parse('x', {})[0].constructor;
 const cited = new Map(); // `${code}#${num}` -> Map(url#id -> label)
 
-const NOT_OURS = /(?:RFC \d+|Unicode|UAX ?#?\d+|PROV(?:-O)?|C2PA|OMC|OTIO|A2A|MCP|JCS|SKOS|Croissant|OpenLineage|OpenTelemetry|ECOSYSTEM\.md|README\.md|§[\d.]+ of|scenario)[\s,’'s*`)]*$/;
+const FILES = Object.fromEntries(SPECS.map((s) => [basename(s.file), s.code]));
+/** The spec named directly before a §: `KGP`, `KGP's`, `KCB 0.5.0` or `identity.md`. */
+const named = (before) => { const m = before.match(/\b(?:(KINP|KGP|KMI|KCB|KCS|KFT)(?:\s+\d+\.\d+\.\d+)?|([a-z-]+\.md))(?:['’]s)?\s*$/); return m && (m[1] ?? FILES[m[2]] ?? 'none'); };
+const NOT_OURS = /(?:RFC \d+[^.;:§]{0,24}|\.md|Unicode|UAX ?#?\d+|PROV(?:-O)?|C2PA|OMC|OTIO|A2A|MCP|JCS|SKOS|Croissant|OpenLineage|OpenTelemetry|ECOSYSTEM\.md|README\.md|§[\d.]+ of|scenario)[\s,’'s*`)]*$/;
 
 /** Turns `KGP §7.1`, `§4.2c` and `ADR-0014` in running text into links. */
-function crossref(text, env) {
-  const re = /(?:(KINP|KGP|KMI|KCB|KCS|KFT)(\s+))?§(\d+(?:\.\d+)*)([a-z](?![a-z]))?|ADR-(\d{4})/g;
-  const out = []; let at = 0; let m; let last = null;
+function crossref(text, env, state = { prior: '', last: null }) {
+  const re = /(?:(KINP|KGP|KMI|KCB|KCS|KFT)(\s*))?§(\d+(?:\.\d+)*)([a-z](?![a-z]))?|ADR-(\d{4})/g;
+  const out = []; let at = 0; let m; const p0 = state.prior.length; const full = state.prior + text; let { last } = state;
   while ((m = re.exec(text))) {
-    const before = text.slice(0, m.index);
+    const before = full.slice(0, p0 + m.index);
     if (m[5]) {
       const url = adrUrl[`ADR-${m[5]}`];
-      last = { code: null, end: re.lastIndex };
+      last = { code: null, end: p0 + re.lastIndex };
       if (url && url !== env.url) { out.push(text.slice(at, m.index), { href: url, text: m[0], cls: 'ref' }); at = re.lastIndex; }
       continue;
     }
     let code = m[1];
     if (!code) {
-      const gap = last ? text.slice(last.end, m.index) : null;
-      if (gap !== null && /^\s*(?:\/|–|-|→)\s*$/.test(gap)) code = last.code;
+      const gap = last ? full.slice(last.end, p0 + m.index) : null; const by = named(before);
+      if (by) code = by === 'none' ? null : by;
+      else if (gap !== null && /^\s*(?:\/|–|-|→)\s*$/.test(gap)) code = last.code;
       else if (gap !== null && last.foreign && /^\s*(?:,|and|or|&|, and)\s*$/.test(gap)) code = null;
       else if (/ADR-\d{4}\*{0,2}\s*$/.test(before) || NOT_OURS.test(before)) code = null;
-      else if (env.after && !before.trim() && env.after.end) code = env.after.code;
       else code = env.code ?? null;
     }
-    last = { code, end: re.lastIndex, foreign: !!m[1] || code !== env.code };
+    last = { code, end: p0 + re.lastIndex, foreign: !!m[1] || code !== env.code };
     const sec = code && sections[code].get(m[3]);
     if (!sec) continue;
     const clause = m[4] && sec.clauses.has(m[4]) ? m[4] : null;
@@ -148,7 +151,7 @@ function crossref(text, env) {
       cited.get(key).set(`${env.url}#${env.here.id}`, env.here.label);
     }
   }
-  out.push(text.slice(at));
+  out.push(text.slice(at)); state.last = last;
   return out;
 }
 
@@ -246,7 +249,7 @@ function render(tokens, env) {
       }
     }
   }
-  return md.renderer.render(tokens, md.options, env).split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<[^>]*>)/).map((x, k) => (k % 2 ? x : x.replace(/(^|[\w)\]])'(?=s\b)/g, '$1’'))).join('').replace(/\s*\((NORMATIVE|INFORMATIVE)\b((?:(?!<\/?h\d)[\s\S])*?)\)(?=<\/h\d>)/g, (_, w) => ` <span class="nb">${w.toLowerCase()}</span>`).replace(/\s*\((NORMATIVE|INFORMATIVE)\)([.:]?)<\/strong>/g, (_, w, p) => `${p}</strong> <span class="nb">${w.toLowerCase()}</span>`);
+  return md.renderer.render(tokens, md.options, env).split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<[^>]*>)/).map((x, k) => (k % 2 ? x : x.replace(/(^|[\w)\]])'(?=s\b)/g, '$1’'))).join('').replace(/\s*\((NORMATIVE|INFORMATIVE)\b((?:(?!<\/?h\d)[\s\S])*?)\)(?=<\/h\d>)/g, (_, w, more) => ` <span class="nb">${w.toLowerCase()}</span>${more.trim() ? `<small class="nx">${more.replace(/^[\s,—–-]+/, '')}</small>` : ''}`).replace(/\s*\((NORMATIVE|INFORMATIVE)\)([.:]?)<\/strong>/g, (_, w, p) => `${p}</strong> <span class="nb">${w.toLowerCase()}</span>`);
 }
 const untag = (s) => s.replace(/\s*\((?:NORMATIVE|INFORMATIVE)\b[^)]*\)/, '').replace(/\s*\(\d+\.\d+\.\d+[^)]*\)$/, '');
 const raw = (html) => { const t = new Token('html_inline', '', 0); t.content = html; return t; };
@@ -254,8 +257,9 @@ const unique = (set, id) => { let x = id; let n = 1; while (set.has(x)) x = `${i
 const plain = (s) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '');
 
 function inline(children, env, heading) {
-  const out = []; let inLink = 0;
+  const out = []; let inLink = 0; const state = { prior: '', last: null };
   for (let k = 0; k < children.length; k++) {
+    if (k) { const b = children[k - 1]; state.prior += /break/.test(b.type) ? ' ' : /^(?:text|code_inline)$/.test(b.type) ? b.content : ''; }
     const c = children[k];
     if (c.type === 'link_open') {
       inLink++;
@@ -267,7 +271,7 @@ function inline(children, env, heading) {
     }
     if (c.type === 'link_close') inLink--;
     if (c.type !== 'text' || inLink || heading) { out.push(c); continue; }
-    for (const part of crossref(c.content, env)) {
+    for (const part of crossref(c.content, env, state)) {
       if (typeof part === 'string') { if (part) out.push(raw(keyword(part))); } else {
         out.push(raw(`<a class="${part.cls}" href="${esc(rel(env.url, part.href))}"${part.ref ? ` data-ref="${part.ref}"` : ''}>${esc(part.text)}</a>`));
       }
@@ -296,7 +300,7 @@ function shell({ url, title, body, cls = '', section = '', description = '' }) {
 <link rel="icon" href="${r('assets/icon.svg')}" type="image/svg+xml">
 <link rel="preload" href="${r('assets/commissioner-latin-full-normal.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r('assets/site.css')}">
-<script>try{var t=localStorage.getItem('koine-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('koine-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="${cls}" data-root="${r('')}">
 <a class="skip" href="#main">Skip to content</a>
@@ -403,10 +407,10 @@ for (const s of SPECS) {
 <button type="button" class="here" data-here hidden><b>${s.code}</b> <span></span><small>${esc(s.version)} ${esc(s.status)}</small><i>Contents</i></button>
 <article>
 <header class="head"><p class="eyebrow">${s.code}</p><h1>${esc(s.title)}</h1>
-<dl class="facts"><div><dt>Version</dt><dd>${esc(s.version)}</dd></div><div><dt>Status</dt><dd>${pill(s.status)}</dd></div><div><dt>Updated</dt><dd><time>${esc(s.updated)}</time></dd></div><div><dt>Requirements</dt><dd>${must}</dd></div></dl>
+<dl class="facts"><div><dt>Version</dt><dd>${esc(s.version)}</dd></div><div><dt>Status</dt><dd>${pill(s.status)}</dd></div><div><dt>Updated</dt><dd><time>${esc(s.updated)}</time></dd></div></dl>
 <div class="abstract">${absHtml}</div>
 <details class="more"><summary>Applies to, depends on</summary><dl>${['Applies to', 'Depends on'].filter(fact).map((k) => `<dt>${k}</dt><dd>${mdInline(fact(k), { ...env, toc: null })}</dd>`).join('')}</dl></details>
-<div class="tools"><button type="button" data-must aria-pressed="false">Show only what binds</button><a href="${rel(s.url, histUrl)}">History and pressure tests</a><a class="out" href="${sourceLink(s.file)}">Source</a></div>
+<div class="tools"><button type="button" data-must aria-pressed="false">Highlight MUST and SHOULD</button><a href="${rel(s.url, histUrl)}">History and pressure tests</a><a class="out" href="${sourceLink(s.file)}">Source</a></div>
 </header>
 <div class="prose">${html}</div>
 </article>${rail}</div>`,
@@ -415,12 +419,12 @@ for (const s of SPECS) {
       url: histUrl, title: `${s.code} history`, section: 'Specs', cls: `doc spec s-${s.code.toLowerCase()}`, description: `How ${s.code} got to ${s.version}.`,
       body: `<div class="cols"><div class="side">${sw(histUrl)}<details class="toc" open><summary>On this page</summary>${tocHtml(htoc)}</details></div>
 <article><header class="head"><p class="eyebrow"><a href="${rel(histUrl, s.url)}">${s.code} ${s.version}</a></p><h1>History and pressure tests</h1>
-<p class="lede">What each release changed, what was tried against it, and what broke. None of this binds an implementer: the <a href="${rel(histUrl, s.url)}">spec</a> does.</p></header>
+<p class="lede">What each release changed, what was tried against it, and what broke. The status notes repeat what the spec says in full. None of this binds an implementer: the <a href="${rel(histUrl, s.url)}">spec</a> does.</p></header>
 <div class="prose">${histHtml}</div></article></div>`,
     });
   });
   // search: each section of the body
-  for (const [num, x] of sections[s.code]) search.push({ k: s.code, n: num, t: untag(plain(x.title)), u: `${s.url}#${x.id}`, x: plain(x.body.filter(((f) => (l) => { if (/^\s*```/.test(l)) { f = !f; return false; } return !f && !/^\s*\|/.test(l); })(false)).map((l) => l.replace(/^\s*(?:[-*>]|\d+\.)\s+/, '')).join(' ')).replace(/\s+/g, ' ').replace(/[|]+|-{3,}/g, ' ').slice(0, 6000) });
+  for (const [num, x] of sections[s.code]) search.push({ k: s.code, n: num, t: untag(plain(x.title)), u: `${s.url}#${x.id}`, x: plain(x.body.filter((l) => !/^\s*```|^[\s|:-]*$/.test(l)).map((l) => l.replace(/^\s*\||\|\s*$/g, '').replace(/\s+\|\s+/g, ', ')).map((l) => l.replace(/^\s*(?:[-*>]|\d+\.)\s+/, '')).join(' ')).replace(/\s+/g, ' ').replace(/-{3,}/g, ' ') });
 }
 
 // ------------------------------------------------------------------ plain documents
@@ -433,11 +437,12 @@ function docPage({ file, url, section, crumb, crumbUrl, extra = '', title: force
   if (h1 >= 0) tokens.splice(h1, 3);
   const toc = []; const env = { file, url, toc, ids: new Set(), name: section === 'Decisions' ? title.slice(0, 8) : title.replace(/^Scenario: /, '') };
   const html = render(tokens.filter((t) => !(t.type === 'hr' && t.level === 0)), env);
+  const later = (t) => /^Re-|^Downstream results|\d{4}-\d{2}-\d{2}/.test(t.title);
   const show = title.replace(/^Scenario:\s*/, '').replace(/\s*\([^)]*\)\s*$/, '').replace(/^(ADR-\d{4})\s*[—:-]\s*/, '').replace(/^\w/, (c) => c.toUpperCase());
   deferred.push(() => shell({
     url, title: show, section: section === 'Decisions' ? 'Docs' : section, cls: 'doc plain', description: show,
-    body: `<div class="cols"><div class="side"><p class="crumb"><a href="${rel(url, crumbUrl)}">← ${crumb}</a></p>${toc.length > 1 ? `<details class="toc" open><summary>On this page</summary>${tocHtml(toc, toc.length > 40 || section === 'Scenarios' ? 2 : 3)}</details>` : ''}</div>
-<article><header class="head">${section === 'Scenarios' ? '' : `<p class="eyebrow">${section === 'Decisions' ? title.slice(0, 8) : 'Document'}</p>`}<h1>${esc(curl(show))}</h1>${extra || `<div class="tools"><a class="out" href="${sourceLink(file)}">Source</a></div>`}</header>
+    body: `<div class="cols"><div class="side"><p class="crumb"><a href="${rel(url, crumbUrl)}">← ${crumb}</a></p>${toc.length > 1 ? `<details class="toc" open><summary>On this page</summary>${section === 'Scenarios' ? tocHtml(toc.filter((t) => !later(t)), 2) + (toc.some((t) => t.level === 2 && later(t)) ? `<details class="later"><summary>Later readings</summary>${tocHtml(toc.filter(later), 2)}</details>` : '') : tocHtml(toc, toc.length > 40 ? 2 : 3)}</details>` : ''}</div>
+<article><header class="head">${section === 'Scenarios' ? '' : `<p class="eyebrow">${section === 'Decisions' ? title.slice(0, 8) : 'Document'}</p>`}<h1>${esc(curl(show))}</h1>${extra?.replace('@@findings', `#${toc.find((x) => /^Findings/.test(x.title))?.id ?? ''}`) || `<div class="tools"><a class="out" href="${sourceLink(file)}">Source</a></div>`}</header>
 <div class="prose">${html}</div></article></div>`,
   }));
   search.push({ k: section === 'Decisions' ? title.slice(0, 8) : section === 'Scenarios' ? 'Scenario' : 'Doc', n: '', t: show, u: url, x: plain(src).replace(/\s+/g, ' ').slice(0, 900) });
@@ -448,19 +453,19 @@ function docPage({ file, url, section, crumb, crumbUrl, extra = '', title: force
 // scenarios
 /** How many findings a list such as "F–L, MT-1…MT-3" names. */
 const count = (s) => { const ord = (x) => (/^\d+$/.test(x) ? Number(x) : x.charCodeAt(0));
-  const n = s.split(/,\s*/).reduce((sum, r) => { const m = r.trim().match(/^(?:[A-Z]+-)?([A-Z]|\d+)(?:[…–/](?:[A-Z]+-)?([A-Z]|\d+))?$/); if (!m) fail(`a list of findings I cannot count: ${r}`); return sum + (m[2] ? ord(m[2]) - ord(m[1]) + 1 : 1); }, 0);
-  return `${n} finding${n === 1 ? '' : 's'}`; };
+  const n = s.split(/,\s*/).reduce((sum, r) => { const m = r.trim().match(/^(?:[A-Z]+-)?([A-Z]|\d+)(?:[…–/](?:[A-Z]+-)?([A-Z]|\d+))?$/); if (!m) return NaN; return sum + (m[2] ? ord(m[2]) - ord(m[1]) + 1 : 1); }, 0);
+  return n ? `${n} finding${n === 1 ? '' : 's'}` : 'Findings'; };
 const scenarioRows = tables('scenarios/README.md', '## The scenarios')[0].map(([file, tests, hunts, deltas, enc]) => {
   const f = `scenarios/${file.match(/\(([^)]+)\)/)[1]}`;
   const specs = SPECS.filter((s) => tests.includes(s.code)).map((s) => s.code);
   const [, lead, tail] = hunts.match(/\*\*(.+?)\*\*\s*(?:[—–-]\s*)?([\s\S]*)/) ?? [null, '', hunts];
   return { file: f, url: urls.get(f), specs, lead: plain(lead), tail, deltas: count(plain(deltas).replace(/\s*✅/g, '')), run: enc.match(/kcs:[a-z0-9-]+/)?.[0] };
 });
-for (const r of scenarioRows) { r.story = json('site/src/figures.json').scenarios[r.url.split('/').at(-2)] ?? fail(`site/src/figures.json has no line for ${r.url}`); }
+for (const r of scenarioRows) { r.story = json('site/src/figures.json').scenarios[r.url.split('/').at(-2)] ?? `${r.lead}.`; }
 if (scenarioRows.length !== scenarioFiles.length) fail('scenarios/README.md and scenarios/*.md disagree');
 for (const row of scenarioRows) {
   const p = docPage({ file: row.file, url: row.url, section: 'Scenarios', crumb: 'All scenarios', crumbUrl: 'scenarios/',
-    extra: `<p class="lede">${esc(row.story)}</p><p class="tags">Tests ${row.specs.map((c) => specLink(row.url, byCode[c])).join(' ')}<a class="out" href="${sourceLink(row.file)}">Source</a></p><p class="when">First read against older versions of the specs. <a href="${rel(row.url, 'status/')}">Where they stand today</a>.</p>` });
+    extra: `<p class="lede">${esc(row.story)}</p><p class="tags">Tests ${row.specs.map((c) => specLink(row.url, byCode[c])).join(' ')}<a class="out" href="${sourceLink(row.file)}">Source</a></p><p class="when"><a href="@@findings">${row.deltas}</a> so far. This is the record as written, starting from older versions. <a href="${rel(row.url, 'status/')}">Where the specs stand today</a></p>` });
   row.findings = p.toc.find((x) => /^Findings/.test(x.title))?.id;
   row.title = p.title.replace(/\s*\([^)]*\)\s*$/, '');
 }
@@ -468,7 +473,7 @@ for (const row of scenarioRows) {
   const url = 'scenarios/';
   shell({
     url, title: 'Scenarios', section: 'Scenarios', cls: 'wide', description: 'The end-to-end stories each spec has to survive.',
-    body: `<header class="head"><h1>Thirteen stories, told to break things</h1>
+    body: `<header class="head"><h1>${['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen'][scenarioRows.length - 10] ?? scenarioRows.length} stories, told to break things</h1>
 <p class="lede">Each scenario pushes concrete data through several participants and marks, step by step, what held and what broke. A spec is promoted only after it survives the scenarios that test it.</p></header>
 <div class="table" tabindex="0" role="region" aria-label="Scenarios and the specs they test"><table class="matrix"><thead><tr><th scope="col">Scenario</th>${SPECS.map((s) => `<th scope="col"><a class="tag t-${s.code.toLowerCase()}" href="${rel(url, s.url)}">${s.code}</a></th>`).join('')}<th scope="col">What broke</th></tr></thead><tbody>
 ${scenarioRows.map((r) => `<tr><th scope="row"><a href="${rel(url, r.url)}">${esc(curl(r.title))}</a><span>${esc(r.story)}</span></th>${SPECS.map((s) => `<td>${r.specs.includes(s.code) ? `<i class="dot t-${s.code.toLowerCase()}"><span class="vh">${s.code}</span></i>` : ''}</td>`).join('')}<td class="d"><a href="${rel(url, r.url)}${r.findings ? `#${r.findings}` : ''}">${esc(r.deltas)}</a></td></tr>`).join('\n')}
@@ -490,15 +495,16 @@ const REFERENCE = [
   ['How findings were settled', ['capability-versioning-fold-dispositions', 'federation-fold-dispositions', 'fold-coordination-federation-versioning', 'eval-relation-domain', 'generative-audio-modalities', 'generative-audio-modalities-downstream']],
   ['Housekeeping', ['dead-code-inventory', 'dead-code-undecidable', 'doc-drift-corrections', 'tasklist-ledger']],
 ];
-for (const d of docs) if (d.group === 'reference' && !REFERENCE.some(([, n]) => n.includes(basename(d.file, '.md')))) fail(`${d.file} has no group on the documents page: add it to REFERENCE in site/build.mjs`);
+// A document nobody has placed yet is listed last, so a change to the repository never waits for this folder.
+{ const rest = docs.filter((d) => d.group === 'reference').map((d) => basename(d.file, '.md')).filter((n) => !REFERENCE.some(([, l]) => l.includes(n))); if (rest.length) REFERENCE.push(['Others', rest]); }
 {
   const url = 'docs/'; const about = json('site/src/figures.json').docs;
-  const entry = (d) => `<li><a href="${rel(url, d.url)}">${esc(curl(d.title.replace(/^Guide: p/, 'P').split(' — ')[0].replace(/koine$/, 'Koine')))}<small>${esc(about[basename(d.file) === 'README.md' ? d.file.split('/')[0] : basename(d.file, '.md')] ?? fail(`site/src/figures.json has no line for ${d.file}`))}</small></a></li>`;
+  const entry = (d) => `<li><a href="${rel(url, d.url)}">${esc(curl(d.title.replace(/^Guide: p/, 'P').split(' — ')[0].replace(/koine$/, 'Koine')))}<small>${esc(about[basename(d.file) === 'README.md' ? d.file.split('/')[0] : basename(d.file, '.md')] ?? '')}</small></a></li>`;
   const list = (g) => `<ul class="list">${docs.filter((d) => d.group === g).map(entry).join('')}</ul>`;
   shell({ url, title: 'Docs', section: 'Docs', cls: 'wide', description: 'Guides, reference and decisions.',
     body: `<header class="head"><h1>Documents</h1><p class="lede">None of these binds an implementer. They explain the specs, record why they are as they are, and keep the evidence.</p></header>
 <div class="split"><section><h2>Start here</h2>${`<ul class="list big">${docs.filter((d) => ['guides', 'explanation'].includes(d.group)).map(entry).join('')}</ul>`}<h2>Overviews</h2>${list('overview')}</section>
-<section><h2 id="decisions">Decisions</h2><ul class="list">${adrs.map((d) => `<li><a href="${rel(url, d.url)}"><span class="n">${basename(d.file).slice(4, 8)}</span><span>${esc(curl(d.title))}<small>Accepted <time>${d.date ?? ''}</time></small></span></a></li>`).join('')}</ul><p class="note">0002 to 0004 were about one deployment and are kept with it.</p></section>
+<section><h2 id="decisions">Decisions</h2><ul class="list">${adrs.map((d) => `<li><a href="${rel(url, d.url)}"><span class="n">${basename(d.file).slice(4, 8)}</span><span>${esc(curl(d.title))}<small>Accepted <time>${d.date ?? ''}</time></small></span></a></li>${d.file.includes('ADR-0001') ? '<li class="gap"><small>0002 to 0004 were about one deployment and are kept with it.</small></li>' : ''}`).join('')}</ul></section>
 <section>${REFERENCE.map(([h, names]) => `<h2>${h}</h2><ul class="list">${docs.filter((d) => d.group === 'reference' && names.includes(basename(d.file, '.md'))).map(entry).join('')}</ul>`).join('')}</section></div>` });
   shell({ url: 'decisions/', title: 'Decisions', section: 'Docs', cls: 'wide', description: 'Architecture decision records.',
     body: `<header class="head"><h1>Decisions</h1><p class="lede">Why the fabric is shaped the way it is: one record for each decision, with what was rejected.</p></header><ul class="list big">${adrs.map((d) => `<li><a href="${rel('decisions/', d.url)}"><span class="n">${basename(d.file).slice(4, 8)}</span>${esc(d.title)}</a></li>`).join('')}</ul>` });
@@ -518,14 +524,15 @@ function tsv(path) {
   const short = (iri) => { const p = Object.keys(PREFIX).find((x) => iri.startsWith(x)); return p ? `${PREFIX[p]}:${iri.slice(p.length)}` : iri; };
   const NEAR = { exactMatch: 'same as', closeMatch: 'close to', broadMatch: 'narrower than', narrowMatch: 'wider than', relatedMatch: 'related to' };
   const env = { file: 'registry/README.md', url };
-  const stop = (s) => codeify(s.replace('e.g. →', 'e.g. ').replace(/(\w)→(\w)/g, '$1 to $2').replace(/([^.?!])$/, '$1.'));
+  const stop = codeify;
   const domains = [...new Set(rels.map((r) => r.domain))];
   const NAMES = { core: 'Core', cine: 'Cinematography', eval: 'Evaluation', media: 'Media', soc: 'Social' };
   const relHtml = domains.map((d) => `<section class="rels" data-domain="${d}"><h3 id="d-${d}">${NAMES[d] ?? d}</h3>${rels.filter((r) => r.domain === d).map((r) => {
     const roles = r.arg_roles.split('|'); const types = r.arg_types.split('|'); const q = equiv[r.relation];
     search.push({ k: 'Relation', n: '', t: r.relation, u: `${url}#r-${slugify(r.relation.replace(':', '-'))}`, x: r.description });
-    return `<div class="relrow" id="r-${slugify(r.relation.replace(':', '-'))}" data-text="${esc(`${r.relation} ${r.description} ${r.arg_roles} ${q ? short(q.property) : ''}`.toLowerCase())}"><p class="sig"><b>${esc(r.relation)}</b><span>(</span>${roles.map((x, i) => `<span class="arg">${esc(x)}<i>: ${esc(types[i])}</i></span>`).join('<span>, </span>')}<span>)</span></p><p>${mdInline(stop(r.description), env)}</p>${q || r.inverse || r.symmetric === 'true' ? `<p class="near">${[r.symmetric === 'true' ? 'Symmetric' : '', r.inverse ? `Inverse: ${esc(r.inverse)}` : '', q ? `${NEAR[q.match].replace(/^\w/, (c) => c.toUpperCase())} <a class="out" href="${esc(q.property)}">${esc(short(q.property))}</a>` : ''].filter(Boolean).join(' · ')}</p>${q?.note ? `<p class="near">${mdInline(stop(q.note), env)}</p>` : ''}` : ''}</div>`;
+    return `<div class="relrow" id="r-${slugify(r.relation.replace(':', '-'))}" data-text="${esc(`${r.relation} ${r.description} ${r.arg_roles} ${q ? short(q.property) : ''}`.toLowerCase())}"><p class="sig"><b>${esc(r.relation)}</b><span>(</span>${roles.map((x, i) => `<span class="arg">${esc(x)}<i>: ${esc(types[i])}</i></span>`).join('<span>, </span>')}<span>)</span>${r.symmetric === 'true' ? ' <span class="req">symmetric</span>' : ''}${r.tier !== 'grounding-only' ? ` <span class="req">${esc(r.tier)}</span>` : ''}</p><p>${mdInline(stop(r.description), env)}</p>${q || r.inverse ? `<p class="near">${[r.inverse ? `Inverse: ${esc(r.inverse)}` : '', q ? `${NEAR[q.match].replace(/^\w/, (c) => c.toUpperCase())} <a class="out" href="${esc(q.property)}">${esc(short(q.property))}</a>` : ''].filter(Boolean).join(' · ')}</p>${q?.note ? `<p class="near">${mdInline(stop(q.note), env)}</p>` : ''}` : ''}</div>`;
   }).join('')}</section>`).join('');
+  const rules = (r) => `<h3>Rules</h3><ol>${r.map((x) => `<li>${mdInline(x.replace(/\brules\[/g, 'rules\\['), env)}</li>`).join('')}</ol>`;
   const lic = json('policy/license-classes.json'); const tiers = json('policy/trust-tiers.json');
   const cols = (title, rows, spec) => `<div class="table" tabindex="0" role="region" aria-label="${title}"><table class="stack" role="table"><thead><tr role="row">${spec.map(([h]) => `<th scope="col" role="columnheader">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr role="row">${spec.map(([h, f]) => `<td role="cell" data-label="${h}">${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const toc = [['relations', 'Relations'], ...domains.map((d) => [`d-${d}`, NAMES[d] ?? d, 3]), ['modalities', 'Model modalities'], ['entity-types', 'Entity types'], ['media-types', 'Media types'], ['licenses', 'License classes'], ['trust', 'Trust tiers']].map(([id, title, level = 2]) => ({ id, title, level }));
@@ -534,13 +541,14 @@ function tsv(path) {
     body: `<div class="cols"><div class="side"><details class="toc" open><summary>On this page</summary>${tocHtml(toc)}</details></div><article>
 <header class="head"><h1>The shared vocabulary</h1><p class="lede">When two participants use one of these names, they mean the same thing by it. A published signature never changes, because every claim that uses it is hashed over it.</p></header>
 <div class="prose reg"><h2 id="relations">Relations</h2>
+<p>A relation is grounding-only (${mdInline("KGP §5", env)}) unless it is marked otherwise.</p>
 <p class="filter"><label for="rf">Filter</label><input id="rf" type="search" placeholder="A name or a word" autocomplete="off"><output for="rf">${rels.length} relations</output></p>
 ${relHtml}
 <h2 id="modalities">Model modalities</h2>${cols('Model modalities', tsv('registry/enums/modality.tsv'), [['Name', (r) => `<code>${esc(r.modality)}</code>`], ['Trained on', (r) => esc(r.data_planes)], ['Methods', (r) => esc(r.typical_method.replace(/\|/g, ', '))], ['What it is', (r) => mdInline(r.description, env)]])}
 <h2 id="entity-types">Entity types</h2>${cols('Entity types', tsv('registry/entity-types.tsv'), [['Name', (r) => `<code>${esc(r.entity_type)}</code>`], ['Refined by', (r) => esc(r.refinement)], ['What it is', (r) => mdInline(r.description, env)]])}
 <h2 id="media-types">Media types</h2>${cols('Media types', tsv('registry/media-types.tsv'), [['Name', (r) => `<code>${esc(r.media_type)}</code>`], ['Lineage', (r) => (r.lineage_relation ? `<code>${esc(r.lineage_relation)}</code>` : '')], ['What it is', (r) => mdInline(r.description, env)]])}
-<h2 id="licenses">License classes</h2>${cols('License classes', Object.entries(lic.classes), [['Class', ([k]) => `<b>${esc(k)}</b>`], ['Identifiers', ([, v]) => [...(v.spdx ?? []), ...(v.pseudoIds ?? [])].map((x) => `<code>${esc(x)}</code>`).join(' ')], ['What it asks', ([, v]) => esc(v.obligations)]])}
-<h2 id="trust">Trust tiers</h2>${cols('Trust tiers', Object.entries(tiers.tiers), [['Tier', ([k]) => `<b>${esc(k)}</b>`], ['Open releases', ([, v]) => (v.mayEnterOpenReleases ? 'May enter' : 'Never')], ['What it is', ([, v]) => esc(v.description)]])}
+<h2 id="licenses">License classes</h2>${cols('License classes', Object.entries(lic.classes), [['Class', ([k]) => `<b>${esc(k)}</b>`], ['Identifiers', ([, v]) => [...(v.spdx ?? []), ...(v.pseudoIds ?? [])].map((x) => `<code>${esc(x)}</code>`).join(' ')], ['What it asks', ([, v]) => esc(v.obligations)]])}${rules(lic.rules)}
+<h2 id="trust">Trust tiers</h2>${cols('Trust tiers', Object.entries(tiers.tiers), [['Tier', ([k]) => `<b>${esc(k)}</b>`], ['Open releases', ([, v]) => (v.mayEnterOpenReleases ? 'May enter' : 'Never')], ['What it is', ([, v]) => [v.description, v.containment, v.note].filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('')]])}${rules(tiers.rules)}
 </div></article></div>`,
   });
 }
@@ -556,16 +564,20 @@ for (const f of schemaFiles) {
     if (p.type === 'array') return `array${p.items ? ` of ${ty(p.items)}` : ''}`; const alt = p.oneOf ?? p.anyOf; if (alt) return alt.map(ty).join(' or '); return esc([p.type].flat().filter(Boolean).join(' or ') || 'any'); };
   d.description &&= SPECS.reduce((x, s) => x.replaceAll(`${s.file} §`, `${s.code} §`), d.description).replace(/(K\w+ §[\d.]+), K\w+ (\d)/g, '$1, version $2');
   const first = (x) => x.split(/(?<=[a-z0-9)]\.)\s+(?=[A-Z])/)[0];
-  const props = (o, level = 0) => (o.properties ? `<ul class="props">${Object.entries(o.properties).map(([k, p]) => { const kid = p.properties ? p : p.items?.properties ? p.items : null; return `<li${level ? '' : ` id="m-${esc(k)}"`}><p><b>${esc(k)}</b> <span class="ty">${ty(p)}${base(p)}</span>${(o.required ?? []).includes(k) ? ' <span class="req">required</span>' : ''}</p>${p.description ? `<p>${mdInline(codeify(p.description), env)}</p>` : ''}${kid && level < 4 ? props(kid, level + 1) : ''}</li>`; }).join('')}</ul>` : '');
+  const props = (o, level = 0) => (o.properties ? `<ul class="props">${Object.entries(o.properties).map(([k, p]) => { const kid = p.properties ? p : p.items?.properties ? p.items : null; return `<li${level ? '' : ` id="m-${esc(k)}"`}><p><b>${esc(k)}</b> <span class="ty">${level ? '' : newer(k)}${ty(p)}${base(p)}</span>${(o.required ?? []).includes(k) ? ' <span class="req">required</span>' : ''}</p>${p.description ? `<p>${mdInline(where(codeify(p.description)), env)}</p>` : ''}${kid && level < 4 ? props(kid, level + 1) : ''}</li>`; }).join('')}</ul>` : '');
+  // grounding-pack: the shape of a record depends on the kgp_version the pack declares
+  const newer = (k) => { const p = d.if?.properties?.kgp_version && d.else?.properties?.[k]; return p?.items?.$ref ? `array of ${ty(p.items)}; in a pack declaring 0.7.x or earlier, ` : ''; };
   const base = (p) => { const [a, b] = (p.$ref ?? '').split('#'); if (!b) return ''; const v = b.split('/').slice(1).reduce((o, k) => o?.[k], a ? json(`schemas/${a.split('/').pop()}`) : d); const t = v?.enum ? 'one of a list' : [v?.type].flat().filter(Boolean).join(' or '); return t ? `, ${esc(t)}` : ''; };
+  const FT = [['A', 'H', 'e2e-finetune'], ['I', 'L', 'e2e-finetune-multimodal'], ['M', 'Q', 'e2e-producer-exhaust-finetune'], ['R', 'V', 'kft-resume-checkpoint'], ['W', 'W', 'e2e-producer-exhaust-finetune'], ['X', 'Y', 'kft-resume-checkpoint']];
+  const where = (s) => s.replace(/\b(FT|AU)-([A-Z0-9])\b/g, (m, p, x) => `[${m}](../scenarios/${p === 'AU' ? 'kft-audio-modalities' : FT.find(([a, b]) => x >= a && x <= b)[2]}.md)`);
   const defs = Object.entries(d.$defs ?? {});
   const fx = ['json'].map((x) => `schemas/fixtures/${name}.${x}`).find((p) => existsSync(join(ROOT, p)));
-  const toc = [...(d.properties ? [{ id: 'members', title: 'Members', level: 2 }, ...Object.keys(d.properties).map((k) => ({ id: `m-${k}`, title: k, level: 3 }))] : []), ...(defs.length ? [{ id: 'defs', title: 'Definitions', level: 2 }, ...defs.map(([k]) => ({ id: `def-${k}`, title: k, level: 3 }))] : []), ];
+  const toc = [...(d.properties ? [{ id: 'members', title: 'Members', level: 2 }, ...Object.keys(d.properties).map((k) => ({ id: `m-${k}`, title: k, level: 3 }))] : []), ...(defs.length ? [{ id: 'defs', title: 'Definitions', level: 2 }, ...defs.map(([k]) => ({ id: `def-${k}`, title: k, level: 3 }))] : []), { id: 'file', title: 'The whole schema', level: 2 }];
   schemaList.push({ name, url, title: d.title, description: d.description ?? '', count: Object.keys(d.properties ?? {}).length, fx });
   search.push({ k: 'Schema', n: '', t: d.title, u: url, x: plain(d.description ?? '').slice(0, 300) });
   shell({ url, title: d.title, section: 'Schemas', cls: `doc plain${fx ? ' with-eg' : ''}`, description: d.title,
     body: `<div class="cols"><div class="side"><p class="crumb"><a href="${rel(url, 'schemas/')}">← All schemas</a></p><details class="toc" open><summary>On this page</summary>${tocHtml(toc)}</details></div><article><header class="head"><p class="eyebrow">Schema</p><h1>${esc(d.title)}</h1><p class="lede">${mdInline(first(d.description ?? ''), env)}</p><div class="row"><details class="more"><summary>About this schema</summary><p>${mdInline((d.description ?? '').slice(first(d.description ?? '').length), env)}</p></details><a class="out" href="${sourceLink(f)}">Source</a></div></header><div class="prose">
-${d.properties ? `<h2 id="members">Members</h2>${props(d)}` : ''}${defs.length ? `<h2 id="defs">Definitions</h2>${defs.map(([k, v]) => `<h3 id="def-${esc(k)}">${esc(k)} <span class="ty">${ty(v)}</span></h3>${v.description ? `<p>${mdInline(codeify(v.description), env)}</p>` : ''}${props(v, 1)}`).join('')}` : ''}</div></article>${fx ? `<aside class="eg" aria-label="Example"><h2 id="example">Example</h2><p>Hashes are shortened. <a class="out" href="${sourceLink(fx)}">The whole file</a></p><div class="code"><pre tabindex="0"><code>${highlight(JSON.stringify(JSON.parse(read(fx)), null, 2).replace(/((?:sha256|blake3)-[0-9a-f]{6})[0-9a-f]{20,}([0-9a-f]{4})/g, '$1…$2'), 'json')}</code></pre></div></aside>` : ''}</div>` });
+${d.properties ? `<h2 id="members">Members</h2>${props(d)}` : ''}${defs.length ? `<h2 id="defs">Definitions</h2>${defs.map(([k, v]) => `<h3 id="def-${esc(k)}">${esc(k)} <span class="ty">${ty(v)}</span></h3>${v.description ? `<p>${mdInline(where(codeify(v.description)), env)}</p>` : ''}${props(v, 1)}`).join('')}` : ''}<h2 id="file">The whole schema</h2><p>The lists above leave out patterns, lengths and conditions, such as a member that is required only beside another. The file has them all, and it is what a validator reads.</p><details class="more"><summary>Show the file</summary><div class="code"><pre tabindex="0"><code>${highlight(read(f).trim(), 'json')}</code></pre></div></details></div></article>${fx ? `<aside class="eg" aria-label="Example"><h2 id="example">Example</h2><p><button type="button" data-copy>Copy</button> Hashes are shortened, not in the copy. <a class="out" href="${sourceLink(fx)}">File</a></p><script type="application/json" id="eg-data">${read(fx).replace(/</g, '\\u003c')}</script><div class="code"><pre tabindex="0"><code>${highlight(JSON.stringify(JSON.parse(read(fx)), null, 2).replace(/((?:sha256|blake3)-[0-9a-f]{6})[0-9a-f]{20,}([0-9a-f]{4})/g, '$1…$2'), 'json')}</code></pre></div></aside>` : ''}</div>` });
 }
 shell({ url: 'schemas/', title: 'Schemas', section: 'Schemas', cls: 'wide', description: 'JSON Schema twins of the specs.',
   body: `<header class="head"><h1>Schemas</h1><p class="lede">The machine-readable twin of the prose, in JSON Schema 2020-12. Check your data against it in your own repository.</p></header><ul class="cards">${schemaList.map((s) => `<li><a href="${rel('schemas/', s.url)}"><b>${esc(s.title)}</b><span>${esc(plain(s.description).split(/(?<=[.:])\s/)[0].slice(0, 190))}</span></a></li>`).join('')}</ul>` });
@@ -577,7 +589,7 @@ function timeline(url) {
   const day = (d) => Date.parse(`${d}T00:00:00Z`) / 864e5;
   const t0 = day('2026-07-15'); const t1 = Math.max(...all.map(day)) + 4;
   const W = 1000; const L = 60; const x = (d) => L + ((day(d) - t0) / (t1 - t0)) * (W - L - 10); const H = 44;
-  const months = ['2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01', '2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01'].filter((d) => day(d) < t1);
+  const months = Array.from({ length: 120 }, (_, i) => new Date(Date.UTC(2026, 7 + i, 1)).toISOString().slice(0, 10)).filter((d) => day(d) < t1);
   const rows = SPECS.map((s, i) => { const y = 34 + i * H;
     const by = {}; for (const r of s.releases) (by[r.date] ??= []).push(r.v);
     return `<g class="t-${s.code.toLowerCase()}"><text x="0" y="${y + 5}" class="lab">${s.code}</text><line x1="${L}" x2="${W}" y1="${y}" y2="${y}" class="ax"/>${spans.filter(([c]) => c === s.code).map(([, a, b]) => `<rect class="rat" x="${x(a)}" y="${y - 9}" width="${Math.max(4, x(b) - x(a))}" height="18" rx="3"><title>${s.code} ratified ${a} to ${b}</title></rect>`).join('')}${Object.entries(by).map(([d, v]) => `<circle cx="${x(d)}" cy="${y}" r="${v.length > 2 ? 6.5 : v.length > 1 ? 5.5 : 4.5}"><title>${s.code} ${v.reverse().join(', ')} (${d})</title></circle>`).join('')}</g>`; }).join('');
@@ -592,7 +604,7 @@ const ratified = SPECS.filter((s) => s.status === 'ratified').length;
   shell({ url, title: 'Status', section: 'Status', cls: 'wide', description: 'What stands between each spec and ratification.',
     body: `<header class="head"><h1>${ratified} of ${SPECS.length} specs are ratified</h1><p class="lede">All six are published and can be implemented today. A spec is ratified when a scenario has been read against it by hand without a finding, a machine-readable test of that scenario covers what it now says, and the owner promotes it. Those tests live in <a class="out" href="${AGORA}">Agora</a>, the runtime that implements Koine.</p></header>
 <div class="standhead" aria-hidden="true"><span>Spec</span><span>Read by hand</span><span>What is left</span><span>Waits on</span></div>
-<ol class="stand">${SPECS.map((s) => `<li class="t-${s.code.toLowerCase()}"><div><h2><a href="${rel(url, s.url)}">${s.code} </a><small>${esc(s.version)} ${esc(s.status)}</small></h2><p>${esc(s.title)}</p></div><div><h3>Read by hand</h3><p class="${today[s.code].hand === 'clean' ? 'ok' : 'part'}">${esc(today[s.code].hand.replace(/^\w/, (c) => c.toUpperCase()))}</p></div><div><h3>What is left</h3><p>${mdInline(today[s.code].left.replace(/^\w/, (c) => c.toUpperCase()), { file: s.file, url, code: s.code })}</p></div><div><h3>Waits on</h3><p>${esc(today[s.code].who.replace(/\b(koine|agora)\b|^\w/g, (c) => c[0].toUpperCase() + c.slice(1)))}</p></div></li>`).join('')}</ol>
+<ol class="stand">${SPECS.map((s) => `<li class="t-${s.code.toLowerCase()}"><div><h2><a href="${rel(url, s.url)}">${s.code}</a> <small>${esc(s.version)} ${esc(s.status)}</small></h2><p>${esc(s.title)}</p><p class="when">Changed <time>${read(s.file).match(/^\*\*Last updated:\*\* (\d{4}-\d{2}-\d{2})/m)?.[1] ?? fail(`${s.file} has no Last updated line`)}</time></p></div><div><h3>Read by hand</h3><p class="${today[s.code].hand === 'clean' ? 'ok' : 'part'}">${esc(today[s.code].hand.replace(/^\w/, (c) => c.toUpperCase()))}</p></div><div><h3>What is left</h3><p>${mdInline(today[s.code].left.replace(/^\w/, (c) => c.toUpperCase()), { file: s.file, url, code: s.code })}</p></div><div><h3>Waits on</h3><p>${esc(today[s.code].who.replace(/\b(koine|agora)\b|^\w/g, (c) => c[0].toUpperCase() + c.slice(1)))}</p></div></li>`).join('')}</ol>
 <h2>Every release so far</h2>${timeline(url)}
 <h2>The work, wave by wave</h2><div class="waves">${waves.map((w) => `<section><h3>${esc(w.title)}</h3><p class="bar" role="img" aria-label="${w.done} of ${w.all} done"><i style="width:${(100 * w.done) / w.all}%"></i></p><p>${w.done} of ${w.all} done</p>${w.open.length ? `<ul>${w.open.map((i) => `<li><b class="st ${esc(i.status)}">${esc(i.status.replace('-', ' '))}</b> ${mdInline(i.title, { file: 'README.md', url })}</li>`).join('')}</ul>` : ''}</section>`).join('')}</div>
 <p class="note">The evidence for each line is in <a href="${rel(url, 'docs/promotability/')}">the promotability register</a>.</p>` });
@@ -631,7 +643,7 @@ const ratified = SPECS.filter((s) => s.status === 'ratified').length;
 <div class="conv" data-claim="${esc(JSON.stringify(tries))}">${pair.sort((a, b) => b.confidence - a.confidence).map((a) => `<div class="card">${brief(a)}</div>`).join('')}<div class="one"><p>one claim id</p><code>sha256-<wbr>${hash.slice(0, 32)}<wbr>${hash.slice(32)}</code></div></div></section>
 <section class="gloss"><h2>Read a real record, line by line</h2><p>These come from the fixtures and specs in the repository. Each line links to the clause that defines it.</p>
 <div class="tabs" role="tablist" aria-label="Records">${fig.records.map((t, i) => `<button role="tab" id="tab-${i}" aria-controls="pane-${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(t.name)}</button>`).join('')}</div>
-${fig.records.map((t, i) => `<div role="tabpanel" id="pane-${i}" aria-labelledby="tab-${i}"${i ? ' hidden' : ''}>${inter(t)}</div>`).join('')}</section>
+${fig.records.map((t, i) => `<div role="tabpanel" id="pane-${i}" aria-labelledby="tab-${i}">${inter(t)}</div>`).join('')}<script>document.querySelectorAll('[role=tabpanel]').forEach(function(p,i){p.hidden=i>0})</script></section>
 <section class="now"><div><h2>Where it stands</h2><p>All six are published as candidates and can be implemented today. ${ratified ? `${ratified} of six are ratified.` : 'None is ratified yet.'} A spec has to survive being read against a story that tries to break it, and then a test a machine can replay.</p><p><a href="status/">What is left for each spec</a></p></div>${timeline(url)}</section>
 <section class="use"><h2>Join in</h2><div><p>There is nothing to install. Implement the clauses for the roles you play, and check your data against the <a href="schemas/">schemas</a>.</p><dl>${tables('README.md', '## Core concepts')[0].map(([r, d]) => `<div><dt>${esc(plain(r))}</dt><dd>${mdInline(d, { file: 'README.md', url })}</dd></div>`).join('')}</dl><p><a href="docs/self-describing-participant/">What a participant publishes about itself</a></p></div></section>`,
   });
