@@ -9,7 +9,7 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**20 of 53 items done** — 2 todo · 5 in-progress · 15 review · 8 decision owed · 2 blocked · 1 parked · 20 done. *Updated 2026-12-25 01:54.*
+**20 of 53 items done** — 2 todo · 4 in-progress · 16 review · 8 decision owed · 2 blocked · 1 parked · 20 done. *Updated 2026-12-25 01:54.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="20 of 53 items done">
 
@@ -80,7 +80,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 3 | `aud-4-lugh` | lugh adopts the audio rows | parked | unblock | Phase F3 |
 | 3 | `upstream-sweep` | Quarterly upstream-standards sweep was due 2026-11-13; RFC 8785 and 3986 errata unread (errata.rfc-editor.org not allowed)<br>*Swept from published packages and search. F-2 closed; F-3 (C2PA 2.3) and F-4 (SPDX 3.29.0) open. Unread: hosts not allowed here* | review | fix | found by koine-main |
 | 3 | `kcb-stream-world` | What a world-scoped stream may send, and its basis chain (KCB §4.7, §4.2c)<br>*Done when: P1-P3 are folded in KCB 0.5.10 and counts (ii) and (iv) close on two walks in a row by a fresh reader.* · rounds 6 → 6 → 6 → 8 → 9 | review | fix | found by koine-main |
-| 4 | `gov-1-3` | Grant withdrawal/expiry, gate audit records, a replay guarantee (GOV-1…3)<br>*Done when: KCB §5 says how a grant ends, KCS §4 names a run's pins, KCS §9 has a gate-decision record, the taxonomy map records each closure, and a fresh walk of the three finds nothing on two rounds.* · rounds 6 → 8 → 9 → 8 | in-progress | feature | governance-taxonomy-map |
+| 4 | `gov-1-3` | Grant withdrawal/expiry, gate audit records, a replay guarantee (GOV-1…3)<br>*Five rounds: 6, 8, 9, 8, 9. The last is clean, but no two in a row were. Text is folded in KCB §5 and KCS §4, §9(j).* · rounds 6 → 8 → 9 → 8 → 9 | review | feature | governance-taxonomy-map |
 | 4 | `governance-contract` | Voting and escalation behaviour gets a contract (cuneiform has none to implement)<br>*ADR-0011 decided voting and deliberation are non-goals. Giving them a contract re-opens that ADR, which is the operator's call; its own re-open trigger has not fired.* | decision | feature | rosetta COMPETITORS (koine) |
 | 4 | `lifecycle-relations` | A scenario exercising retracts / supersedes / retrains<br>*Done when: a written leg uses retracts, supersedes and retrains, the clauses it needs exist, and a fresh reader walks it clean on two rounds.* · rounds 6 → 8 | in-progress | feature | ROADMAP wishlist |
 | 4 | `perceptual-match` | Choose a pHash backend and record provenance (KMI §9.4)<br>*Done when: a match records what made its score (KMI §3), §9.4 is closed, and a fresh reader finds nothing on two rounds. koine names no algorithm.* · rounds 7 → 9 | in-progress | feature | ROADMAP wishlist |
