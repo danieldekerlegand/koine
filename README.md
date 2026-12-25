@@ -9,7 +9,7 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**22 of 53 items done** — 2 todo · 2 in-progress · 16 review · 8 decision owed · 2 blocked · 1 parked · 22 done. *Updated 2026-12-25 02:00.*
+**22 of 53 items done** — 2 todo · 1 in-progress · 17 review · 8 decision owed · 2 blocked · 1 parked · 22 done. *Updated 2026-12-25 02:01.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="22 of 53 items done">
 
@@ -19,7 +19,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 
 | Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
 |---|---|---|---|---|---|---|
-| Wave 2: roadmap truth, agora 910, claim-identity findings | ▶ active |  |  | claude-code · cloud container | 2026-12-24 23:15 | Wave 2: last critic round on imp-gaps, uri-w3id, kft-kind-segments, readme-two-company; then wave 3 |
+| Wave 2: roadmap truth, agora 910, claim-identity findings | ⛔ blocked |  |  | claude-code · cloud container | 2026-12-25 02:01 | Waves 2 to 4 have no ready item left: what is open is in review, blocked, parked or an operator decision. Wave 5 waits on spec-browser-allowed. |
 
 **Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs · `governance-contract` Voting and escalation behaviour gets a contract (cuneiform has none to implement) · `prune-proposal-branches` Delete the five spent proposal/koine-* branches
 
@@ -84,7 +84,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 4 | `governance-contract` | Voting and escalation behaviour gets a contract (cuneiform has none to implement)<br>*ADR-0011 decided voting and deliberation are non-goals. Giving them a contract re-opens that ADR, which is the operator's call; its own re-open trigger has not fired.* | decision | feature | rosetta COMPETITORS (koine) |
 | 4 | `lifecycle-relations` | A scenario exercising retracts / supersedes / retrains<br>*Done when: a written leg uses retracts, supersedes and retrains, the clauses it needs exist, and a fresh reader walks it clean on two rounds.* · rounds 6 → 8 → 9 → 9 | done | feature | ROADMAP wishlist |
 | 4 | `perceptual-match` | Choose a pHash backend and record provenance (KMI §9.4)<br>*Done when: a match records what made its score (KMI §3), §9.4 is closed, and a fresh reader finds nothing on two rounds. koine names no algorithm.* · rounds 7 → 9 → 9 | done | feature | ROADMAP wishlist |
-| 4 | `open-questions` | KCS §7.1/§7.3, KFT §11 and the remaining KMI §9 questions<br>*Done when: KCS §7.1/§7.3, KMI §9.1/§9.2 and KFT §11.1/.2/.4/.6 are each answered in a clause or closed with a stated reason, and a fresh reader finds nothing on two rounds.* · rounds 4 → 7 → 7 → 8 | in-progress | feature | Phase F6 |
+| 4 | `open-questions` | KCS §7.1/§7.3, KFT §11 and the remaining KMI §9 questions<br>*Five rounds: 4, 7, 7, 8, 9 (lowest of the three specs). The last is clean, no two in a row were. Every question is closed in a clause or with a reason.* · rounds 4 → 7 → 7 → 8 → 9 | review | feature | Phase F6 |
 | 4 | `kcb-0-6-0` | KCB 0.6.0: remove the legacy extension-URI root<br>*§2.3's window is the 0.5.0 cycle, and the one known implementation still pins KCB 0.4.9 and accepts the legacy root. Unblock when it has moved to 0.5.x.* | blocked | replace | KCB §2.3 |
 | 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json<br>*Done when: the type is removed as §4.4 declared, every mention agrees, and a fresh critic finds nothing on two rounds.* · rounds 8 → 9 → 9 | done | replace | KMI §4.4 |
 | 4 | `registry-growth` | Grow cine:/media:/soc: by PR as producers ask | in-progress | feature | ROADMAP Ongoing |

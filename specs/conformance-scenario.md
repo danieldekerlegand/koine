@@ -1057,6 +1057,8 @@ disagreement on purpose, and compare two generated outputs under named invariant
   the optional `settle_ms`.
   *Added 2026-12-25, still before publication:* the shape of a report's entry for an assertion (§4), with the table of clauses in §5, what the log keeps,
   the **reduced report** that may leave a domain, what makes a run red, and what a runner owes. They close §7 questions 1 and 3.
+  Also: a scenario's `timeout_ms` is **REQUIRED** in a document that declares 0.5.0, a failed step does not stop the run (§4), and `completes` and
+  `always_completes` say what they test (§5). An author who moves a document from 0.4.0 has to look at the first.
 
   *Added 2026-12-25, still before publication:* a report carries the run's **pins** (§4, **GOV-3**), and §9(j) gives a gate decision an
   optional record (**GOV-2**). The first is a new duty on a runner; the second binds only who emits one. §4 also says what a log keeps, what
