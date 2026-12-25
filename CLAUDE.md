@@ -266,13 +266,14 @@ vocabulary.
   the `kgp:` root and every schema `$id` moved from `koine.ecosystem` to `w3id.org/koine` (IMP-13; both
   `kgp:` roots are read until 0.9.0). §5: a pack of this version has no place for a
   rule, so its `dialect` is `grounding-only`, whatever its relations' registry `tier` (INT-10). §3.1 fixes an
-  equivalence link's `world`, and KINP §3.5 pins the Unicode version NFC is taken over (15.1.0).
+  equivalence link's `world`, and KINP §3.5 pins the Unicode version NFC is taken over (15.1.0). **§6.1**, 2026-12-25,
+  fixes what a withdrawal (`retracts`, `supersedes`) does; it was walked by hand in the *Lifecycle* legs of two scenarios.
 - `specs/capability-bus.md` — KCB 0.5.10, **candidate** (**0.5.10**, 2026-12-25, folds the fifteen findings
   the paragraphs below still call open: MA-14…MA-18, MT-2, MT-3, BP-9, BP-10, AP-10, V-12…V-16. New §3.2 is the
   `find` query and answer, new §4.7 the one place that says where every operand, answer, refusal and frame
   travels. Walked by hand the same day: none of the fifteen reproduces;
   all seven counts close, (v) as text only (W3 stands), (ii) and (iv) on the last walk alone. The
-  encodings predate it). Control plane over MCP/A2A; cross-plane
+  encodings predate it. §5 lets a grant expire, GOV-1). Control plane over MCP/A2A; cross-plane
   ports (§2.1), `fetch` verb + grant, `world_pattern` on media ports, capability `cost` + grant
   spend ceilings, dangling-ref tolerance. §2 manifest redefined as a named A2A **AgentCard
   extension** (`capabilities.extensions[]`) — collapses the two well-known files into one served
@@ -1056,7 +1057,7 @@ vocabulary.
   declared in advance (no echo, so a caller cannot tell a key read from a key ignored); no scenario file
   added (set-equality downstream), so where the walk lives is the owner's call.
 - `specs/media-interchange.md` — KMI 0.4.0, **candidate** (**0.4.0**, 2026-12-25: the bespoke
-  `edl+json` is removed, §4.4, as declared, and a perceptual match names its matcher, §3. **0.3.9**, 2026-12-25: §7.1(d) sends the **set** of
+  `edl+json` is removed, §4.4, as declared, and a perceptual match names its matcher, §3. The golden timeline, which OTIO v0.18.1 refused, was corrected and loaded. §9 has no open question. **0.3.9**, 2026-12-25: §7.1(d) sends the **set** of
   attributed `license`/`egress` pairs, never the ranked result, which folds MA-19 and MA-20; both hand-walked counts close, and the encoding is what is left). Media data plane; asset envelope +
   probe, asset-lineage graph (KINP delta E), analysis→KGP bridge, transforms typed by KCB ports;
   `source_world` conditional-on-ingest and per-asset. §4 **adopts OpenTimelineIO** as the
@@ -1313,11 +1314,12 @@ vocabulary.
   §7 byte-unchanged, no `asset` id moves, no schema twin touched; the edit is §7.1's gate paragraph, a
   changelog entry and a scenario section.
 - `specs/conformance-scenario.md` — KCS 0.5.0, **candidate** (0.5.0, 2026-12-24: §3.1's `validate` step checks a supplied artefact with no
-  second party, INT-11; §5.2 gives `structure_matches` a named list of invariants, which folds delta R, and the re-validation walked clean on 2026-12-25. The encoding is downstream). Declarative, replayable scenarios
+  second party, INT-11; §5.2 gives `structure_matches` a named list of invariants, which folds delta R, and the re-validation walked clean on 2026-12-25. The encoding is downstream. Added the same day and read by critics only, never run: a report's pins, its entry per assertion with the
+  clause it tests, the reduced report, what a failed step does (§4), what `completes` tests (§5), and the gate-decision record, §9(j), for GOV-1…3). Declarative, replayable scenarios
   driving participants over their real MCP/A2A connections; cross-plane assertion vocabulary.
   The 0.3.0 determinism fold adds `structure_matches(a, b)` and requires generated-output
   scenarios to assert stable structure/invariants rather than exact bytes/content; §7.1 and §7.3
-  remain open. Its single count — a re-validation of that fold against
+  remained open until 2026-12-25. Its single count — a re-validation of that fold against
   `scenarios/kcs-format-stress.md` — was **walked by hand on 2026-09-03 and did NOT close**. The walk
   states per delta which evidence carried it, deliberately: **M/N/O** and the assertion half of **P**
   lean on the 2026-08-24 run of `kcs:format-stress`, while **Q** in full, the firing half of **P** and
@@ -1415,7 +1417,8 @@ vocabulary.
   `scenarios/` does.
 - `specs/fine-tuning.md` — KFT 0.9.0, **candidate** (**0.9.0**, 2026-12-25, minor, folds FT-W, FT-X, FT-Y and AU-1…AU-6:
   a silent envelope is `local-only`, a run's record lists its checkpoints, paired rows name their members; walked the
-  same day, all three counts close; the encodings predate it. ratified 2026-07-23 on two pressure passes:
+  same day, all three counts close; the encodings predate it. §3.1 says what an unpinned adaptation means and §5.3 how an artifact of several files
+  is one asset; §11 has no open question. ratified 2026-07-23 on two pressure passes:
   `scenarios/e2e-finetune.md` → FT-A…H, `scenarios/e2e-finetune-multimodal.md` → FT-I…L; a **third**
   pass, `scenarios/e2e-producer-exhaust-finetune.md`, then pressure-tested a *producing application's*
   training exhaust arriving via ADR-0008 and found the §4 **intake** incomplete — FT-M `dataset.records[]`
