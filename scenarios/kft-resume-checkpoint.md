@@ -23,7 +23,7 @@ Focused follow-up to [`e2e-finetune.md`](e2e-finetune.md) (which fixed the repro
 as the *run*, FT-C) and [`e2e-producer-exhaust-finetune.md`](e2e-producer-exhaust-finetune.md)
 (which fixed the rule that *the descriptor must answer the question before the bytes move*). Same
 method as every pass in this directory: each step is marked ✅ *held* or 🔴/🟡 *broke*, and
-§Findings collects the deltas. **Only the question this leg forces is carried into a fold.**
+The *Findings* section collects the deltas. **Only the question this leg forces is carried into a fold.**
 
 ## Setup
 

@@ -2,7 +2,7 @@
 
 **Purpose:** stress-test [`../specs/identity.md`](../specs/identity.md) (KINP 0.1.0) against
 concrete data flowing through **three** participants, deliberately hunting for places it breaks.
-Each step names what *held* and what *broke*; §Findings collects the required spec deltas.
+Each step names what *held* and what *broke*; the *Findings* section collects the required spec deltas.
 
 **The story:** a designer using a **world producer** (`worldsim`) builds a fiction
 (`alderforest`) containing an NPC *Général Renaud*, modeled on the real Napoleon. A player

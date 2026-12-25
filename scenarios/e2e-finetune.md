@@ -9,7 +9,7 @@
 against two concrete finetune jobs crossing multiple participants and modalities, deliberately
 hunting for seam bugs **before** it leaves Draft. Same method as the media pressure test
 ([`e2e-media-transform.md`](e2e-media-transform.md)): each step marks what *held* and what
-*broke*; §Findings collects the deltas and flags which block promotion to Candidate. KFT composes
+*broke*; the *Findings* section collects the deltas and flags which block promotion to Candidate. KFT composes
 four ratified planes, so the hunt is specifically at the seams KFT *adds* — the egress gate, model
 identity, and the model/weight artifact conventions.
 

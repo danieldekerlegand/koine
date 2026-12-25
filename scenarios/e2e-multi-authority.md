@@ -6,7 +6,7 @@ licensed and `chief/52` applied — [`../specs/identity.md`](../specs/identity.m
 (KINP 0.3.0, *Candidate*), [`../specs/capability-bus.md`](../specs/capability-bus.md) §3.1
 (KCB 0.4.6, *Candidate*), and [`../specs/media-interchange.md`](../specs/media-interchange.md) §7.1
 (KMI 0.3.4, *Candidate*). All three name this pass by name and are candidate on it. Same method as
-the earlier passes — every step is marked ✅ *held* or 🔴/🟡 *broke*, §Findings collects the deltas,
+the earlier passes — every step is marked ✅ *held* or 🔴/🟡 *broke*, the *Findings* section collects the deltas,
 and the bias is **adversarial**: the point is to find the silent break, not to demonstrate the happy
 path. Where a step *does* hold, it holds because something was tried against it.
 

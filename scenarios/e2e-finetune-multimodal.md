@@ -6,7 +6,7 @@
 topology now decided (a runtime commons hosts a **general** `finetune` provider; a specialist
 participant exposes **its own specialized** `finetune` provider; the registry routes between
 them). Same method as
-[`e2e-finetune.md`](e2e-finetune.md): mark what held / broke; §Findings collects deltas; delta
+[`e2e-finetune.md`](e2e-finetune.md): mark what held / broke; the *Findings* section collects deltas; delta
 labels continue at **FT-I**. This pass deliberately hunts the seams the text-only pass could not
 reach.
 

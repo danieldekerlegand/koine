@@ -18,7 +18,7 @@ Focused follow-up to [`e2e-media-transform.md`](e2e-media-transform.md) (which o
 cross-plane port model and delta L's dangling-reference tolerance) and
 [`e2e-live-schema-mutation.md`](e2e-live-schema-mutation.md) (which found, as **V-7**, that no §7
 signal reaches a live `subscribe` at all). Same method as every pass in this directory: each step is
-marked ✅ *held* or 🔴/🟡 *broke*, §Findings collects the deltas, and the bias is **adversarial** —
+marked ✅ *held* or 🔴/🟡 *broke*, the *Findings* section collects the deltas, and the bias is **adversarial** —
 the point is to find the break, not to walk the happy path. **Only the question this leg forces is
 carried into a fold.**
 

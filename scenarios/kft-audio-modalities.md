@@ -28,7 +28,7 @@ And it mints the second row on a **distinguishing property**, stated twice:
 So this leg has an unusually sharp target. It walks one job per row, reads §4's text rather than
 restating §3.1's summary of it, and asks whether the property §3.1 argues at length has anything in
 §4 that can carry it. Same method as every pass in this directory: each step is marked ✅ *held* or
-🔴/🟡 *broke*, and §Findings collects the deltas. **Only what this leg forces is carried into a
+🔴/🟡 *broke*, and the *Findings* section collects the deltas. **Only what this leg forces is carried into a
 fold.**
 
 **Delta series.** Findings here are **AU-1…AU-6**. The `FT-` series has one letter left (FT-A…FT-Y

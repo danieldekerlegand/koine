@@ -44,7 +44,7 @@ top-level `"url"`. Nothing in the KCB extension changes with the card version: t
       { "uri": "https://w3id.org/koine/kcb/manifest/0.3", // marks this entry as a KCB manifest
         "description": "Koine capability-bus manifest",
         "params": {
-          "kcb_version": "0.3.0",
+          "kcb_version": "0.5.11",
           "produces": [ { "plane": "media", "media_types": ["audio/midi"], "world_pattern": "*" } ],
           "consumes": [ { "plane": "knowledge", "dialect": "grounding-only" } ],
           "capabilities": [

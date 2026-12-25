@@ -15,7 +15,7 @@ the corpus an application already has lying around: the records its runs emitted
 ADR-0008 decision 1 asserts that surface is emittable today ("a KFT dataset **by reference** — KGP
 pack ids and KMI asset ids plus a `dataset-jsonl-header`"). This pass tries to break that assertion
 before a downstream adapter is built against it. Same method as the earlier passes: every step is
-marked ✅ *held* or 🔴/🟡 *broke*, and §Findings collects the deltas.
+marked ✅ *held* or 🔴/🟡 *broke*, and the *Findings* section collects the deltas.
 
 **The story.** A media-production application has three hundred recorded runs. Each run left behind
 exactly the material a small model would want:

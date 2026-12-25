@@ -50,7 +50,7 @@
     if (!found.length) { hits.append(el('p', {}, index.length ? 'Nothing matches. Try one word, or a spec and a section number.' : 'Loading…')); input.removeAttribute('aria-activedescendant'); return; }
     found.forEach(({ x, words }, i) => {
       const at = words.length ? Math.max(0, x.x.toLowerCase().indexOf(words[0]) - 50) : 0;
-      const snip = `${at ? '…' : ''}${x.x.slice(at, at + 150).replace(/^\S*\s/, at ? '' : '$&')}…`;
+      let snip = x.x.slice(at, at + 150); if (at) snip = `…${snip.replace(/^\S*\s/, '')}`; if (at + 150 < x.x.length) snip = `${snip.replace(/\s\S*$/, '')}…`;
       const a = el('a', { href: root + x.u, id: `hit-${i}`, className: `x-${x.k.toLowerCase()}`, tabIndex: -1 }, el('b', {}, x.n ? `${x.k} §${x.n}` : x.k), el('span', {}, mark(x.t, words)), el('small', {}, mark(snip, words)));
       a.setAttribute('role', 'option'); a.addEventListener('mousemove', () => pick(i)); a.addEventListener('click', () => dlg.close()); hits.append(a);
     });
@@ -73,15 +73,19 @@
   const links = new Map($$('.toc a').map((a) => [a.hash.slice(1), a]));
   const heads = $$('.prose :is(h2,h3,h4)[id]').filter((h) => links.has(h.id) || h.tagName === 'H4');
   const data = $('#rail-data') && JSON.parse($('#rail-data').textContent); let now = null;
+  const line = 20 + parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 110);
   function spy() {
-    let cur = heads[0]; for (const h of heads) { if (h.getBoundingClientRect().top < 130) cur = h; else break; }
+    let cur = heads[0]; for (const h of heads) { if (h.getBoundingClientRect().top < line) cur = h; else break; }
     if (!cur || cur === now) return; now = cur;
     links.forEach((a) => { a.classList.remove('on'); a.removeAttribute('aria-current'); });
     let on = cur; while (on && !links.has(on.id)) on = heads[heads.indexOf(on) - 1];
     const a = on && links.get(on.id); const side = $('.side');
     if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'true'); if (side.scrollHeight > side.clientHeight) { const r = a.getBoundingClientRect(); const s = side.getBoundingClientRect(); if (r.top < s.top + 40 || r.bottom > s.bottom - 40) side.scrollTop += r.top - s.top - s.height / 2; } }
     if (data) rail(cur);
+    if (here) $('span', here).textContent = $('.n', cur) ? `§${$('.n', cur).textContent}` : '';
   }
+  const here = $('[data-here]');
+  if (here) here.addEventListener('click', () => { toc.open = true; toc.scrollIntoView({ block: 'center' }); (toc.querySelector('.on') ?? $('summary', toc)).focus({ preventScroll: true }); });
   function rail(h) {
     const n = $('.n', h)?.textContent; $('[data-rail-title]').textContent = n ? `${document.title.slice(0, 4).trim()} §${n}` : h.firstChild.textContent;
     const box = $('[data-rail]'); const cites = data.backlinks[h.id] ?? [];
@@ -95,7 +99,7 @@
       if (cites.length > 7) { const all = el('button', { type: 'button' }, `Show all ${cites.length}`); all.addEventListener('click', () => { list.append(...few(cites.slice(7))); all.remove(); }); box.append(el('p', {}, all)); }
     } else box.append(el('p', {}, 'No other clause or document here cites this section.'));
   }
-  if (heads.length) { let q = false; addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; spy(); }); } }, { passive: true }); spy(); }
+  if (heads.length) { let q = false; addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; spy(); if (here) here.hidden = toc.getBoundingClientRect().bottom > 80; }); } }, { passive: true }); spy(); }
   $$('.prose :is(h2,h3,h4)[id]').forEach((h) => { const a = el('a', { href: `#${h.id}`, className: 'anchor' }, '#'); a.setAttribute('aria-label', `Link to ${h.textContent.trim()}`); h.append(a); });
   $$('.code').forEach((c) => { if (!navigator.clipboard) return; const b = el('button', { type: 'button' }, 'Copy'); b.addEventListener('click', () => navigator.clipboard.writeText($('pre', c).innerText).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); })); c.append(b); });
 

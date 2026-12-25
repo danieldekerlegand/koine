@@ -645,7 +645,7 @@ extension (§2.3):
         "uri":         "https://w3id.org/koine/kcb/manifest/0.3",
         "description": "Koine capability-bus manifest",
         "params": {
-          "kcb_version": "0.3.0",
+          "kcb_version": "0.5.11",
           "mcp":         "https://…/mcp",          // MCP tools endpoint the extension still needs
           "produces":    [                          // ports emitted (§2.1)
             { "plane": "media", "media_types": ["audio/wav"], "world_pattern": "*",
@@ -2616,10 +2616,28 @@ Before it, two participants could implement every rule and still not hear each o
 
 | Member | Holds | Sent by |
 |---|---|---|
-| `org.w3id.koine/kcb-operands` | the operands of an `invoke` or a `subscribe`, under the names their sections give. **`capability`**: the name invoked, REQUIRED for an `invoke` on A2A, where nothing else carries it, and optional on MCP, where the tool id does. For a `subscribe`, what it is to: at least one of **`capability`** and **`world`** (a KINP world id), and **`port`**, in §7.3g's form, where they leave more than one port possible. A profile MAY name an operand of its own for this (KFT §6's `job`). Then `version`, `planned_leg`, `quoted_cost`, `posture`, `max_rate`, `max_in_flight`, `window`, `on_overflow`, `resume`, `budget`, `egress` (§4.8) | caller |
+| `org.w3id.koine/kcb-operands` | the operands of an `invoke` or a `subscribe`, from the next table | caller |
 | `org.w3id.koine/kcb-context` | §4.6's `context`, and nothing else | caller |
 | `org.w3id.koine/kcb-result` | what the provider states about the call: `applied` (below), `resolved` (§4.4c), `in_force` (§4.2b), `spent` (§4.8c), `refused` (below), and for a `fetch` `outcome`, `gate` (§4.5) and `policy` (KMI §7.1(d)) | provider |
 | `org.w3id.koine/kcb-frame` | one control frame (§4.2d, §7.3g) | either |
+
+**The operands.** Each has the name and the meaning its section gives.
+
+| Operand | On | What it says |
+|---|---|---|
+| `capability` | `invoke` | the name invoked. REQUIRED on A2A, where nothing else carries it, and optional on MCP, where the tool id does |
+| `capability`, `world` | `subscribe` | what is subscribed to: at least one of the two. `world` is a KINP world id |
+| `port` | `subscribe` | which port, in §7.3g's form, where the two above leave more than one possible |
+| `version` | `invoke` | the version wanted (§4.4a) |
+| `planned_leg` | `invoke` | the version the plan was made over (§4.4c) |
+| `quoted_cost` | `invoke` | the price the caller was shown (§4.4d) |
+| `posture` | both | the effects admitted unattended (§4.3b) |
+| `max_rate`, `max_in_flight`, `window`, `on_overflow` | `subscribe` | how fast, and what to do when behind (§4.2b) |
+| `resume` | `subscribe` | the last pack received (§4.2c) |
+| `budget` | both | a limit shared by several calls (§4.8b) |
+| `egress` | both | where the material may be processed (§4.8d) |
+
+A profile MAY name an operand of its own that says what a `subscribe` is to (KFT §6's `job`).
 
 **Where the member sits.**
 
@@ -2751,8 +2769,8 @@ together may cost 500*, and this bus had no way to say so, nor for a provider to
 caller say that the text in a prompt must not be sent on to somebody else's machine. Everything here is
 optional. A call that carries none of it is served as at 0.5.10.
 
-**a. A card says which operands its provider reads.** The manifest MAY carry **`operands`**, an array of names from the
-first row of §4.7's table of members. A name in it means that the provider reads and acts on that operand on **every** capability it
+**a. A card says which operands its provider reads.** The manifest MAY carry **`operands`**, an array of names from
+§4.7's table of operands. A name in it means that the provider reads and acts on that operand on **every** capability it
 publishes where the operand can apply. A name that is not in it, or no array, means **unknown**, and never *not needed*. Like an `effect` class
 it is the provider's own statement (§4.3i). It is outside every `schema_id`.
 
@@ -2798,7 +2816,7 @@ shape KCS §9(b) gives the same fact.
 
 - It is what the caller is charged for this call, with the cost of other providers' work where that is passed on. It is what is added to a budget.
 - It MUST be in the answer to an `invoke` whose `budget` was applied, unless the answer is a refusal, and it is sent whether the call succeeded or failed. It SHOULD be in the answer
-  to any other `invoke` of a capability that is not free. In the first case its unit is the budget's, and in the second the grant's ceiling's where that states one.
+  to any other `invoke` of a capability that is not free. In the first case its unit is the budget's, and in the second the grant's ceiling's where that states one, and otherwise the provider's own.
 - A refused call spent nothing and carries no `spent`. Anywhere else a missing `spent` is **unknown**, and never zero.
 - A stream is not answered once, so it has no `spent`. A profile that reports a run's cost in its own payload still does (KFT §6).
 
@@ -2811,10 +2829,13 @@ to the caller.
 - A provider that cannot do so refuses `policy` with the gate `egress`, before the work. It MUST NOT answer from somewhere else, or with a
   stand-in, in place of refusing.
 - A provider that calls another participant for part of the work MUST send `egress: local-only` with it, and only to one inside its own domain whose card lists `egress`, or that it knows keeps to it.
-- **What comes back.** The caller's domain is the one the caller belongs to. A grant does not move its holder into the domain of the host that issued it, and an outside caller often holds a grant from the provider's own host. A provider
-  treats the caller as in its own domain only where it knows that it is. Where caller and provider are in one domain, the material may be `local-only`, so records and asset envelopes in the answer
-  say so (KGP §2.2, KMI §2). Where they are in two, or the provider does not know, it was not, by the next rule. The operand then says where the work is done, and the records in the answer have
-  the class they would have had without it.
+- **What comes back.** The operand changes no label in the answer. Each record and envelope has the class it would have had without it, and one that says
+  `local-only` says so because of the provider's own material, so nobody on the way removes that label. The provider does not have to know who is calling, or guess what the input was. The caller knows, so the rule is
+  the caller's: one that sent `local-only` material **MUST** treat everything in the answer as `local-only`, whatever its records and envelopes say or leave out.
+- **What the provider keeps.** The answer goes to the caller, and the first rule still binds every copy the provider keeps. If it stores any of it as records or
+  assets, or passes any of it to somebody else in its domain, it marks those `local-only`.
+- **An answer built on another's.** A provider that called others for part of the work and got a `local-only` record or asset back may use it only as KGP §7.2 and KMI §7.1(e) allow. If the
+  answer would have to cross a boundary with it, or with something made from it, and cannot be given without it, the call is refused `policy` with the gate `egress`.
 - **It is no permission.** Material that is `local-only` in the caller's domain does not leave that domain (KGP §7.2, KMI §7.1(e)), and this operand does not
   make it lawful to send it to a provider in another one. It is for a provider in the **caller's own domain**, which may use compute that is not. For
   other material a caller MAY use it across a boundary, as a condition.
@@ -2948,7 +2969,7 @@ Steps 10 to 12 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-c
     the card is **unsigned**, and is read as every card was before 0.5.11. A deployment may refuse unsigned cards. This spec does not.
   - A2A §8.4.1 keeps a required member that is empty, and does not say what becomes of an empty member inside `params`. At least one library leaves every empty member
     out, wherever it is, so that a card holding one verifies under one reading and fails under the other. A provider that signs its card therefore **MUST NOT** have an empty string, array or object, or a
-    `null`, anywhere in it, and gives every member that A2A requires a value. A reader **MUST** read an empty or `null` member of `params` as absent.
+    `null`, anywhere in it, and gives every member that A2A requires a value. A reader **MUST** read an empty or `null` member or array element in `params` as absent.
   - The signature is on the card. An entry a registry returns (§3.2) is the registry's account of a card, and is not
     signed by the provider. A reader to whom it matters fetches the card.
 - **Merge-review linkage.** A pack arriving from a low-trust provider feeds the hybrid merge

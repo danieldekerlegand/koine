@@ -4,7 +4,7 @@
 0.1.0) and [`../specs/media-interchange.md`](../specs/media-interchange.md) (KMI 0.1.0)
 against concrete data crossing **four** participants, deliberately hunting for seam bugs before
 either is ratified. Same method as the identity pressure test: each step marks what *held* and
-what *broke*; §Findings collects the deltas and flags which block ratification.
+what *broke*; the *Findings* section collects the deltas and flags which block ratification.
 
 **The story:** in the **knowledge producer**'s chat, a user says: *"Make a 30-second recap
 trailer of my Alderforest playthrough, with narration and an original orchestral score,
