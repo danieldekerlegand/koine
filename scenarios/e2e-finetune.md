@@ -297,4 +297,4 @@ Step 7 asked for a relation between a model and its re-train, and `retrains` was
 
 **Walked by hand, 2026-12-25, by a reader who had not written the text: every step holds, on the third version of KGP §6.1.** The first let a
 restored claim bring its old records back and gave a relay no duty. The second owed a withdrawal to readers who may not see it. No runner has
-executed this leg, and no encoding asserts it.
+executed this leg, and no encoding asserts it. Steps R3 and R4 failed as first written, and were reworded.
