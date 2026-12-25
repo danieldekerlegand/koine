@@ -29,7 +29,7 @@ provider to a single served document.
 
 The card below is an **A2A v1.0** card, which is the version KCB pins
 ([KCB §1.1](../../specs/capability-bus.md)). In v1.0 an agent's addresses are the entries of
-`supportedInterfaces[]` — each an `AgentInterface{ url, protocolBinding }` — and there is no
+`supportedInterfaces[]` — each an `AgentInterface{ url, protocolBinding, protocolVersion }` — and there is no
 top-level `"url"`. Nothing in the KCB extension changes with the card version: the entry, its
 `uri` and its `params` are the same either way.
 
@@ -37,7 +37,7 @@ top-level `"url"`. Nothing in the KCB extension changes with the card version: t
 {
   "name": "mediastore:agent:composer",              // the provider's shared identity (a KINP id)
   "supportedInterfaces": [                          // A2A v1.0 — where it actually answers
-    { "url": "https://mediastore.example/a2a", "protocolBinding": "JSONRPC" }
+    { "url": "https://mediastore.example/a2a", "protocolBinding": "JSONRPC", "protocolVersion": "1.0" }
   ],
   "capabilities": {
     "extensions": [

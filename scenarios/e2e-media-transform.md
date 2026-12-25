@@ -650,7 +650,7 @@ change only, not a document change, so re-running it needs an adopter and not an
 **What this leaves for KCB and KMI.** Both remain candidate. This run is evidence that the encoded
 discovery legs hold **against a recorded card**, and the re-run named in
 [`README.md`](README.md), then outstanding and closed on 2026-12-25 — this scenario against KCB's §2 AgentCard-extension manifest shape — asks
-whether they hold against a *live* one. That is exactly the half the stand-in did not answer.
+whether they hold against a *live* one. That is exactly the half the stand-in did not answer. The encoding also predates KCB 0.5.10 and has to be extended.
 
 ### Findings — from the downstream run
 

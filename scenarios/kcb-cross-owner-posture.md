@@ -881,6 +881,8 @@ still wanted and is nobody's in this repository.
 
 ## Steps 9 to 12: what else a call carries (2026-12-25)
 
+The author's grants are issued by `orchestrator`, which the pipeline accepts. That does not put the author in the pipeline's domain: owner A and owner B are two, whoever signed (KCB §4.8d).
+
 Two sections of KCB add things to a call between the same two owners and had no scenario: **§4.6**, invocation context, and **§4.8**, budget,
 cost and place of processing, with §5's rule on card signatures. The owner decided that they get steps here and no new file. The setup is the
 one above: `worldsim:agent:author` calls into the pipeline of another organization, `analyzer:agent:pipeline`, and also uses `worldsim:agent:gateway`, a provider in its own

@@ -353,7 +353,7 @@ provider (**DR-6**, in [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-dow
 *Re-validation — KFT 0.4.0* section above. This run is **not** that re-run: it is a machine replay of
 the encoded assertions at KFT 0.5.0, over a two-thirds-recorded cast, and it asserts nothing about
 §3.3 or §8.1 (**DR-5**). It may be cited as supporting evidence that the FT-M…FT-Q intake behaves as
-folded; it does not discharge the gate.
+folded; it does not discharge the gate. *2026-12-25: that count closed by hand at KFT 0.9.0. This encoding predates 0.9.0 and has to be extended.*
 
 ### Findings — from the downstream run
 

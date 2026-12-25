@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T02:40:01+00:00",
+  "updated": "2026-12-25T02:44:58+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -110,6 +110,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Second round, at e375df6: §4.8 walked clean once"
+        },
+        {
+          "at": "2026-12-25T02:44:58+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 0,
+          "note": "Third round, at 9b40c2a: a rule added in round two put a caller in the domain of whoever issued its grant; corrected"
         }
       ]
     },
@@ -135,6 +142,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Second round, at e375df6; found and corrected: the example card used protobuf names where A2A's JSON must be camelCase"
+        },
+        {
+          "at": "2026-12-25T02:44:58+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Third round, at 9b40c2a: protocolVersion is required on an A2A interface; added"
         }
       ]
     },
@@ -247,6 +261,13 @@
           "blockers": 0,
           "majors": 5,
           "note": "Second round, at e375df6; found and corrected: lists of what encodings lack were stale in five places; they now point to one table"
+        },
+        {
+          "at": "2026-12-25T02:43:40+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Third round, at 9b40c2a; found and corrected: some owed encodings missing from the one table, undated sentences in old results"
         }
       ]
     },
@@ -314,6 +335,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Second round, at e375df6; found and corrected: two results sections spoke of open counts, two rows lacked the predates mark"
+        },
+        {
+          "at": "2026-12-25T02:43:40+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Third round, at 9b40c2a; found and corrected: some owed encodings missing from the one table, undated sentences in old results"
         }
       ]
     },
@@ -347,7 +375,7 @@
       "wave": 2,
       "id": "imp-blocking-encoding",
       "title": "Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2)",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "implementability-audit §3.1–3.2",
       "note": "Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.",
@@ -400,8 +428,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Second round, at e375df6, own encoder: clean"
+        },
+        {
+          "at": "2026-12-25T02:44:58+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Third round, at 9b40c2a, own encoder: clean, second in a row"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:44:58+00:00"
     },
     {
       "wave": 2,
@@ -662,6 +698,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Second round, at e375df6; found and corrected: the tar format of KFT §5.3 had no pin"
+        },
+        {
+          "at": "2026-12-25T02:44:58+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Third round, at 9b40c2a: HTTP had no pin; added, with JSON, UTF-8 and Ed25519"
         }
       ]
     },

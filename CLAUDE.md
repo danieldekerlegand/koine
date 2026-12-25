@@ -13,6 +13,8 @@ vocabulary.
 ## What does NOT belong here
 - Application/runtime code. Koine is contracts only ("dumb pipes, smart endpoints"). Each
   participant implements Koine specs in its own repo.
+- `site/` is the one generator here, by the owner's ruling (`docs/reference/owner-rulings.md`): it builds a reading site from the specs alone, nothing depends
+  on it, and where they differ the repository is right. `cd site && npm ci && npm run build && npm run check`.
 - Anything specific to one participant or one deployment — that lives in that participant's repo.
 - **Instance data, as opposed to contract shape.** A schema's keys/patterns/enums are shape and
   belong here; a topology, a bridge/predicate mapping, a deployment's node/edge ontology, an

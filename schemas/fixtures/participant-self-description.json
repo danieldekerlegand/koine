@@ -5,7 +5,7 @@
   "identity": {
     "namespace": "analyzer",
     "minting_authority": true,
-    "kinds": ["entity", "activity", "run"],
+    "kinds": ["ent", "claim", "activity"],
     "external_anchors": ["wikidata"],
     "minting_rules": { "path": "specs/identity.md", "note": "Run-scoped locals: analyzer:activity:<runid> (KINP §6)." }
   },

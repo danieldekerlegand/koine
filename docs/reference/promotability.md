@@ -56,7 +56,7 @@ Where each spec stands, in one line. The long table below has the evidence and t
 | KMI | clean | a downstream test of its own for the timeline round trip, and one of the licence and egress pairs that travel with a copy | agora |
 | KCB | seven of eight counts | the eighth count (§4.8, new at 0.5.11); downstream tests for what changed since 0.5.1; a second independent implementation of autonomy postures (W3) | koine, agora, and an outside implementer |
 | KCS | clean | the downstream test has to cover static checks, evidence precedence and `structure_matches` | agora |
-| KFT | clean | three downstream tests have to be extended to 0.9 | agora |
+| KFT | clean | three downstream tests have to be extended to 0.9, and nothing tests the conversions (§3.3), graded refusals (§8.1) or the third audio kind | agora |
 
 **Ratified, and until when.** All six have been ratified once, and KGP twice. Each fell back when a later change touched its model.
 
@@ -91,11 +91,11 @@ written them. **The koine-side column is nearly empty, and what is left is downs
 | Spec | koine-side work remaining | Downstream / external |
 |---|---|---|
 | KINP | none | two assertions (0.5.0's `activity`, 0.6.0's grammar), then an owner's decision |
-| KCS | none | the encoding for §3.1, §5.1 and §5.2; DR-10 |
+| KCS | none | the encoding for §3.1, §4's report members and addresses, §5.1, §5.2 and §9; DR-10 |
 | KMI | none | DR-4; assertions for the rules of 0.3.8, 0.3.9 and 0.4.1 (§7.1(d) and (e)) and for the matcher name of 0.4.0 (§3) |
-| KGP | none | the five-leg extension of `kcs:worlds-to-fabric`; the round-trip fixture |
-| KFT | none | three encodings to extend |
-| KCB | the eighth count (§4.8 and §5's card signature, new at 0.5.11) | the encodings for §3.2, §4.2 to §4.8, §5's card signature and §7.3g; ADR-0013's **W3** |
+| KGP | none | the five-leg extension of `kcs:worlds-to-fabric`, and the scenario's lifecycle leg; the round-trip fixture for the terms of 0.7.0 and 0.8.1 |
+| KFT | none | three encodings to extend to 0.9; assertions for §3.3 and §8.1 (DR-5) and for `audio-text-to-text`; the lifecycle leg of [`e2e-finetune.md`](../../scenarios/e2e-finetune.md) |
+| KCB | the eighth count (§4.8 and §5's card signature, new at 0.5.11) | the encodings for §2 with §7.3a, §3.2, §4.2 to §4.8, §5's card signature, §7.1 and §7.3g; ADR-0013's **W3** |
 
 Everything below is the reading of 2026-09-03 with its later corrections, and is kept as history. Where it says *open*, *unowned* or *unfolded*, it says so of its date.
 

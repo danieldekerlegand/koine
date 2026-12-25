@@ -518,7 +518,7 @@ unimplementable: both standards have shipped breaking changes to surfaces this s
 
 | Upstream | Pinned | Where it bites |
 |---|---|---|
-| **A2A** | **v1.0** | The host document of the §2 manifest. v1.0 replaced the v0.x top-level `"url"` with **`supportedInterfaces[]`** (`AgentInterface{ url, protocolBinding }`) — see §2. |
+| **A2A** | **v1.0** | The host document of the §2 manifest. v1.0 replaced the v0.x top-level `"url"` with **`supportedInterfaces[]`** (`AgentInterface{ url, protocolBinding, protocolVersion }`) — see §2. |
 | **MCP** | **revision 2026-07-28** | The transport of the §4 verbs. That revision made the core **stateless** and is a **breaking change** against its predecessor — see §4.1 for the per-clause audit. |
 
 **The table of record is [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md)**, which
@@ -616,7 +616,7 @@ not as a top-level file of its own: the KCB-specific payload rides as one entry 
 
 The host card is an **A2A v1.0** card (§1.1). In v1.0 a card does **not** carry a
 top-level `"url"`: an agent's addresses are the entries of **`supportedInterfaces[]`**, each an
-**`AgentInterface{ url, protocolBinding }`**, so one card may advertise the same agent over
+**`AgentInterface{ url, protocolBinding, protocolVersion }`**, so one card may advertise the same agent over
 several bindings (e.g. `JSONRPC` and `GRPC`). KCB reads the A2A endpoint off that array rather than
 off a single field — everywhere this spec says "the card's own service URL" it means *an
 `AgentInterface.url` from `supportedInterfaces[]`*. Nothing in the KCB extension itself is affected
@@ -636,7 +636,7 @@ extension (§2.3):
   // ── standard A2A AgentCard fields (abridged) ──
   "name":     "orchestrator:agent:composer",     // card identity — the KINP agent/entity id
   "supportedInterfaces": [                       // A2A v1.0 — replaces v0.x's top-level "url"
-    { "url": "https://…/a2a", "protocolBinding": "JSONRPC" }   // one AgentInterface; MAY be several
+    { "url": "https://…/a2a", "protocolBinding": "JSONRPC", "protocolVersion": "1.0" }   // one AgentInterface; MAY be several
   ],
   "capabilities": {
     "extensions": [
@@ -644,7 +644,6 @@ extension (§2.3):
       {
         "uri":         "https://w3id.org/koine/kcb/manifest/0.3",
         "description": "Koine capability-bus manifest",
-        "required":    false,
         "params": {
           "kcb_version": "0.3.0",
           "mcp":         "https://…/mcp",          // MCP tools endpoint the extension still needs
@@ -2786,7 +2785,7 @@ more, and `unit` is a unit as §5 has it.
   `ceiling` before it, `ending` with `over-ceiling` at it. Where both limits apply, the nearer one is reported. A stream is admitted on the cost of
   one delivery.
 - **Units.** One budget has one unit. A provider that cannot interpret it refuses `unit-required`, whether or not a boundary is
-  crossed, and one that has a count for that `id` in another unit refuses `malformed-operand`. Nothing is converted.
+  crossed, and one that has a count for that `id` in another unit refuses `malformed-operand`. Nothing is converted, so a provider whose costs are in another unit refuses `unit-required` too.
 - **It only restricts.** The grant's ceiling is evaluated as well, and either can refuse. A `budget` never adds to what a grant allows.
 - **A provider counts what it sees.** A limit over several providers is the caller's to keep: it subtracts each answer's `spent` (c) and gives the
   next provider the rest. A provider that calls others to do the work, and passes their cost on, does the same with what is left of the call it is serving,
@@ -2811,9 +2810,10 @@ to the caller.
   service or a participant outside it. Logs, traces and caches are included. A model that another company hosts is outside, whoever pays for the account.
 - A provider that cannot do so refuses `policy` with the gate `egress`, before the work. It MUST NOT answer from somewhere else, or with a
   stand-in, in place of refusing.
-- A provider that calls another participant for part of the work MUST send `egress: local-only` with it, and only to one inside the domain that the last rule below allows.
-- **What comes back.** The caller's domain is that of the host that issued its grant, and a provider that cannot tell takes it for its own. Where caller and provider are in one domain, the material may be `local-only`, so records and asset envelopes in the answer
-  say so (KGP §2.2, KMI §2). Where they are in two, it was not, by the next rule. The operand then says where the work is done, and the records in the answer have
+- A provider that calls another participant for part of the work MUST send `egress: local-only` with it, and only to one inside its own domain whose card lists `egress`, or that it knows keeps to it.
+- **What comes back.** The caller's domain is the one the caller belongs to. A grant does not move its holder into the domain of the host that issued it, and an outside caller often holds a grant from the provider's own host. A provider
+  treats the caller as in its own domain only where it knows that it is. Where caller and provider are in one domain, the material may be `local-only`, so records and asset envelopes in the answer
+  say so (KGP §2.2, KMI §2). Where they are in two, or the provider does not know, it was not, by the next rule. The operand then says where the work is done, and the records in the answer have
   the class they would have had without it.
 - **It is no permission.** Material that is `local-only` in the caller's domain does not leave that domain (KGP §7.2, KMI §7.1(e)), and this operand does not
   make it lawful to send it to a provider in another one. It is for a provider in the **caller's own domain**, which may use compute that is not. For

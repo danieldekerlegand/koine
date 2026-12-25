@@ -9,9 +9,9 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**34 of 55 items done** — 4 todo · 3 in-progress · 7 review · 6 blocked · 1 parked · 34 done. *Updated 2026-12-25 02:40.*
+**35 of 55 items done** — 4 todo · 3 in-progress · 6 review · 6 blocked · 1 parked · 35 done. *Updated 2026-12-25 02:44.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="34 of 55 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="35 of 55 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -21,13 +21,13 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI
 |---|---|---|---|---|---|---|
 | Wave 2: roadmap truth, agora 910, claim-identity findings | ▶ active |  |  | claude-code · cloud container | 2026-12-25 02:26 | Owner rulings of 2026-12-25 recorded; accepted proposals folded; confirming reads next, then wave 5. |
 
-**Recently done:** `imp-blocking-schema` (2026-12-25) · `int-pack-shape` (2026-12-25) · `kcb-v16-ap10` (2026-12-25) · `kcb-bp-9-10` (2026-12-25) · `kcb-stream-world` (2026-12-25)
+**Recently done:** `imp-blocking-encoding` (2026-12-25) · `imp-blocking-schema` (2026-12-25) · `int-pack-shape` (2026-12-25) · `kcb-v16-ap10` (2026-12-25) · `kcb-bp-9-10` (2026-12-25)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The last folds and version bumps | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Ratification, agora's proposals, profile reframings | <img src=".github/roadmap/wave-1.svg" width="220" alt="3 of 7"> 3 / 7 |
-| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="10 of 14"> 10 / 14 |
+| 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="11 of 14"> 11 / 14 |
 | 3 | Folds to promotability | The spec edits each Candidate needs before a gate re-run | <img src=".github/roadmap/wave-3.svg" width="220" alt="10 of 16"> 10 / 16 |
 | 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="6 of 11"> 6 / 11 |
 | 5 | Spec browser | A generated static site, judged until wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 2"> 0 / 2 |
@@ -42,21 +42,21 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI
 | 0 | `kft-audio` | KFT 0.8.0 audio modalities scenario | done | feature | completed/980 |
 | 0 | `kcb-folds-910-970` | The KCB 0.5.1–0.5.8 folds, each followed by a hand re-run | done | unblock | completed/910–970 |
 | 1 | `kinp-first-promotion` | Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification?<br>*Ruled 2026-12-25: not yet. agora's kcs:multi-authority needs assertions for KINP 0.5.0's activity kind and 0.6.0's identifier grammar; then KINP is the first to put forward.* | blocked | unblock | docs/reference/promotability.md |
-| 1 | `receive-agora-proposals` | Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6<br>*Ruled 2026-12-25, proposal by proposal (docs/reference/owner-rulings.md). Done when: the accepted ones are folded in KCB 0.5.11, KCS 0.6.0 and KFT 0.9.1, and KCB's eighth count is walked clean twice by fresh readers.* · rounds 5 → 9 | in-progress | unblock | agora uncontracted-surfaces.md |
-| 1 | `adopt-profiles` | Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS<br>*Ruled 2026-12-25: SKOS/PROV as an informative registry file, A2A card signatures in KCB §5, no Hurl/Karate. Done when both are in and two fresh critics in a row pass them.* · rounds 7 → 7 | in-progress | replace | rosetta DECISIONS (koine) |
+| 1 | `receive-agora-proposals` | Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6<br>*Ruled 2026-12-25, proposal by proposal (docs/reference/owner-rulings.md). Done when: the accepted ones are folded in KCB 0.5.11, KCS 0.6.0 and KFT 0.9.1, and KCB's eighth count is walked clean twice by fresh readers.* · rounds 5 → 9 → 6 | in-progress | unblock | agora uncontracted-surfaces.md |
+| 1 | `adopt-profiles` | Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS<br>*Ruled 2026-12-25: SKOS/PROV as an informative registry file, A2A card signatures in KCB §5, no Hurl/Karate. Done when both are in and two fresh critics in a row pass them.* · rounds 7 → 7 → 7 | in-progress | replace | rosetta DECISIONS (koine) |
 | 1 | `count-vii-home` | Where the KCB §4.6 hostile walk lives: new scenario or new steps<br>*Ruled 2026-12-25: an existing scenario. It is Step 9 of scenarios/kcb-cross-owner-posture.md.* | done | unblock | promotability item 9 |
 | 1 | `spec-browser-allowed` | Is a generated static spec site acceptable in a spec-only repo (ADR-0001)?<br>*Ruled 2026-12-25: yes, if generated from the specs, static, and nothing depends on it (ADR-0001 amendment log). Wave 5 is open.* | done | feature | backlog scan 2026-12-23 |
 | 1 | `w3-second-impl` | Find a second independent implementation of KCB §4.3 | blocked | unblock | ADR-0013 W3 |
 | 1 | `d14-prior-art` | Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs<br>*All six are engaged in the specs already; docs/reference/owner-rulings.md says where.* | done | unblock | rosetta DECISIONS D14 |
-| 2 | `roadmap-reconcile` | Header 50→62 records; DR-7 row; the nonexistent queued chief/980 fold; KCS 0.3.0 prose<br>*Five rounds: one passing (9/0/0), not two in a row. No known gap; needs one confirming read.* · rounds 6 → 7 → 7 → 8 → 9 → 8 → 8 → 5 → 6 | review | fix | ROADMAP.md |
-| 2 | `record-agora-910` | Record agora 910's DR-7/DR-8/DR-14 encodings in scenarios and promotability<br>*Four recorded rounds, last 8/0/1 and that finding is fixed; two passes in a row no longer fit in five. No known gap; needs a confirming read.* · rounds 6 → 6 → 7 → 8 → 9 → 8 → 7 → 7 | review | fix | scenarios/README.md |
+| 2 | `roadmap-reconcile` | Header 50→62 records; DR-7 row; the nonexistent queued chief/980 fold; KCS 0.3.0 prose<br>*Five rounds: one passing (9/0/0), not two in a row. No known gap; needs one confirming read.* · rounds 6 → 7 → 7 → 8 → 9 → 8 → 8 → 5 → 6 → 7 | review | fix | ROADMAP.md |
+| 2 | `record-agora-910` | Record agora 910's DR-7/DR-8/DR-14 encodings in scenarios and promotability<br>*Four recorded rounds, last 8/0/1 and that finding is fixed; two passes in a row no longer fit in five. No known gap; needs a confirming read.* · rounds 6 → 6 → 7 → 8 → 9 → 8 → 7 → 7 → 7 | review | fix | scenarios/README.md |
 | 2 | `kgp-number-jcs` | Reconcile KGP §3.2 number canonicalisation with RFC 8785 / ECMA-262; state the NFC divergence<br>*Done when: decimals follow RFC 8785, NFC and string divergences stated, pin row added, no claim id moves* · rounds 9 → 9 | done | fix | rosetta DECISIONS; grounding-pack.md |
-| 2 | `imp-blocking-encoding` | Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2)<br>*Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.* · rounds 7 → 7 → 9 → 7 → 8 → 8 → 9 | review | fix | implementability-audit §3.1–3.2 |
+| 2 | `imp-blocking-encoding` | Canonical TSV, a test vector, exact HASH_INPUT bytes, collation, claim id form (IMP-1–5, INT-1/2)<br>*Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.* · rounds 7 → 7 → 9 → 7 → 8 → 8 → 9 → 9 | done | fix | implementability-audit §3.1–3.2 |
 | 2 | `imp-blocking-schema` | csid's literal cs:, two provenance envelopes, egress registry column (IMP-8/9/15)<br>*Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.* · rounds 8 → 7 → 9 → 8 → 8 → 9 → 9 | done | fix | implementability-audit §3.4, §3.6 |
 | 2 | `int-pack-shape` | Entity record shape, pack_id clock in the hash, undefined ⊕ (INT-5/6/7)<br>*Five rounds: one passing (9/0/0), not two in a row. Last round had one major, fixed at c2cf8fc and not re-read; needs a confirming read.* · rounds 7 → 8 → 9 → 8 → 8 → 9 → 9 | done | fix | interop-trial §4 |
 | 2 | `imp-gaps` | Remaining IMP-6/10/11/13/16/17/18 and INT-4/9/10/11 gaps<br>*Five rounds; the last is clean (9/0/0), one more clean read would close it.* · rounds 7 → 5 → 7 → 6 → 9 → 9 | done | fix | both audit docs |
 | 2 | `kft-dep-repin` | KFT header pins are stale on 4 of 5 planes<br>*Done when: KFT's five pins name current versions and every cited section has been re-read, with what moved recorded* · rounds 9 → 9 | done | fix | ROADMAP KFT row |
-| 2 | `uri-w3id` | koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions<br>*Five rounds at the cap. IRIs are settled; every round found another unpinned standard. Last one (JSON Schema) fixed and not re-read.* · rounds 9 → 8 → 7 → 8 → 7 → 8 → 8 | review | fix | rosetta DECISIONS D15 |
+| 2 | `uri-w3id` | koine.dev is unregistered: move identifiers to w3id.org; pin external standard versions<br>*Five rounds at the cap. IRIs are settled; every round found another unpinned standard. Last one (JSON Schema) fixed and not re-read.* · rounds 9 → 8 → 7 → 8 → 7 → 8 → 8 → 8 | review | fix | rosetta DECISIONS D15 |
 | 2 | `readme-two-company` | README states the two-company interop framing<br>*Done when: README names both companies, says why the edge between them needs a contract, and stays role-scoped. Already on the page; needs a reader to confirm* · rounds 9 → 8 → 9 → 9 | done | fix | rosetta DECISIONS (koine) |
 | 2 | `kgp-predicate-iri` | KGP 4.1: no rule gives a registry relation its IRI in the RDF projection<br>*Done when: KGP 4.1 gives every registry relation one reversible IRI* · rounds 9 → 9 | done | fix | found by koine-main |
 | 2 | `kinp-external-ids` | KINP 4.4: an external authority's id has three spellings (wikidata:Q517, wikidata:ent:Q517, lowercased), so three claim ids<br>*Done when: KINP fixes one spelling for an external authority's id and every use in the tree follows it* · rounds 9 → 9 | done | fix | found by koine-main |
@@ -235,6 +235,7 @@ outside this tree yet.
 | [`scenarios/`](scenarios/) | End-to-end pressure tests that gate ratification. |
 | [`decisions/`](decisions/) | Architecture Decision Records — the "why" behind the design. |
 | [`docs/`](docs/) | Everything written *about* the contracts rather than published as one: the walkthrough, the adopter checklist, the positioning and layer-claim pages, the upstream pin table, and the records of each audit, gate verification and fold. [`docs/README.md`](docs/README.md) is the map — it lists every one and says why the directories above are not filed under it. |
+| [`site/`](site/) | A generator for a reading site made from the files above. Nothing depends on it. |
 | [`scripts/`](scripts/) | The guards, and the only place a check is defined: doc-integrity and the doc-link ratchet, the schema and registry checks, the tasklist-category check. Each is a script a person runs by hand with the same command CI runs. |
 | `tasks/` | The repo's own work queue — machine-readable tasklists that drive spec/scenario work; process metadata, not part of the contracts. |
 | [`ROADMAP.md`](ROADMAP.md) | Where each spec stands and the path from candidate to ratified. |

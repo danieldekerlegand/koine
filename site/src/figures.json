@@ -1,0 +1,185 @@
+{
+ "identifier": [
+  "whose names",
+  "in a world",
+  "called",
+  "a thing",
+  "named"
+ ],
+ "questions": {
+  "KINP": "What is this thing called?",
+  "KGP": "What is claimed, and by whom?",
+  "KMI": "Which file, made from what?",
+  "KCB": "What can you do, and may I ask?",
+  "KCS": "Does it all hold together?",
+  "KFT": "How was this model trained?"
+ },
+ "records": [
+  {
+   "name": "A claim",
+   "from": "claim",
+   "lines": [
+    [
+     "id",
+     "The hash of what is claimed. The name in front only says who is claiming it.",
+     "KGP §3.1"
+    ],
+    [
+     "world",
+     "True in this world, which may be a fiction. Nothing is true everywhere by default.",
+     "KINP §5"
+    ],
+    [
+     "relation",
+     "A name from the shared registry, with a fixed order and type for its arguments.",
+     "KGP §3.2"
+    ],
+    [
+     "subject",
+     "The first argument, an identifier.",
+     "KINP §3.5"
+    ],
+    [
+     "object",
+     "The second argument.",
+     "KGP §3.2"
+    ],
+    [
+     "valid_time",
+     "When it held, which is not when it was said.",
+     "KINP §7.1"
+    ],
+    [
+     "prov",
+     "Who asserted it, in which run, and when.",
+     "KGP §2.2"
+    ],
+    [
+     "license",
+     "Decides, record by record, who may take it in.",
+     "KGP §7.1"
+    ],
+    [
+     "egress",
+     "Whether the record may leave its owner’s machines.",
+     "KGP §7.2"
+    ]
+   ]
+  },
+  {
+   "name": "A training job",
+   "from": "job",
+   "lines": [
+    [
+     "job",
+     "The run, as an identifier that can be cited afterwards.",
+     "KFT §5.2"
+    ],
+    [
+     "base_model",
+     "The model to start from.",
+     "KFT §5.1"
+    ],
+    [
+     "modality",
+     "What goes in and what comes out.",
+     "KFT §3.1"
+    ],
+    [
+     "method",
+     "How it is trained.",
+     "KFT §3.1"
+    ],
+    [
+     "dataset.knowledge",
+     "Data by reference, never pasted in.",
+     "KFT §4.1"
+    ],
+    [
+     "resume",
+     "Continue an interrupted run from its checkpoint.",
+     "KFT §3.4"
+    ],
+    [
+     "compute",
+     "Where it may run follows from the data’s egress class.",
+     "KFT §4.2"
+    ],
+    [
+     "eval",
+     "Scenarios the trained model is judged by.",
+     "KFT §6"
+    ]
+   ]
+  },
+  {
+   "name": "A capability call",
+   "from": "text",
+   "lines": [
+    [
+     [
+      "version",
+      "\"1.4.0\""
+     ],
+     "Which version is wanted. A provider never guesses one.",
+     "KCB §4.4"
+    ],
+    [
+     [
+      "planned_leg",
+      "{ \"name\": \"compose\", \"version\": \"1.4.0\" }"
+     ],
+     "What the caller planned over, so a mismatch is refused and not hidden.",
+     "KCB §4.4"
+    ],
+    [
+     [
+      "quoted_cost",
+      "{ \"budget_units\": 90, \"unit\": \"orchestrator:credit\" }"
+     ],
+     "The price the caller saw.",
+     "KCB §4.4"
+    ],
+    [
+     [
+      "budget",
+      "{ \"id\": \"storyboard-41\", \"budget_units\": 500, \"unit\": \"orchestrator:credit\" }"
+     ],
+     "One limit shared by several calls.",
+     "KCB §4.8"
+    ],
+    [
+     [
+      "egress",
+      "\"local-only\""
+     ],
+     "The input may not leave the provider’s own machines.",
+     "KCB §4.8"
+    ],
+    [
+     [
+      "posture",
+      "…"
+     ],
+     "Which kinds of irreversible effect may happen with nobody watching.",
+     "KCB §4.3"
+    ]
+   ]
+  }
+ ],
+ "scenarios": {
+  "e2e-worlds-to-fabric": "A novelist’s Napoleon meets the real one. Do invented facts stay in the novel?",
+  "e2e-media-transform": "A mood becomes a score, through four systems that had to find each other.",
+  "kmi-otio-roundtrip": "An editing tool strips the ids out of a timeline. Can the clips be named again?",
+  "e2e-finetune": "Two text models are trained from borrowed facts, and one fact may not leave home.",
+  "e2e-finetune-multimodal": "Pictures and video as training data, and a choice of trainers.",
+  "e2e-producer-exhaust-finetune": "An application offers what its users accepted and rejected as a training set.",
+  "kft-resume-checkpoint": "A training run dies overnight. What does the next one start from, and who pays?",
+  "kft-audio-modalities": "Speech and sound as training data, with nobody’s caption to lean on.",
+  "e2e-live-schema-mutation": "A provider changes its schema while somebody is listening.",
+  "e2e-multi-authority": "Two communities, each with its own registry, join without a boss.",
+  "kcb-subscription-firehose": "A world talks faster than its listener can read.",
+  "kcb-cross-owner-posture": "“Do nothing I cannot undo” crosses into somebody else’s system.",
+  "kcs-format-stress": "The test format is made to test the others, and itself."
+ }
+}

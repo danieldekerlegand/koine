@@ -270,7 +270,7 @@ FT-C's run-as-reproducibility-anchor.
    and authority side* refusal observed against a recorded provider. That is still worth having
    (the gate lives on the admitting side), but it is not the same claim as "a live provider was
    refused". See **DR-6**.
-2. **The suite runs at KFT 0.5.0.** Nothing in it exercises §3.3's conversion round-trip or §8.1's
+2. **The suite ran at KFT 0.5.0, and pins 0.8.0 since.** Nothing in it exercises §3.3's conversion round-trip or §8.1's
    graded refusals — every refusal here is an ungraded `refused`, with no `reason` class and no
    `route_to[]`. See **DR-5**.
 
