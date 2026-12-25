@@ -723,8 +723,8 @@ first line of the file, describing the training-record layout and carrying the l
   descriptor (§4.1.1) cannot stand in for that, because no clause may depend on one. A row MAY have other members, and a
   provider that does not use one **MUST** say so in the run's report, by name.
 
-  A job of an asset → text or asset → asset modality **MUST** carry `dataset.media[]` and `dataset.records[]`, and one
-  that does not is refused `invalid` at admission (§8.1): without rows there are no pairs. A text → asset job without
+  A job of an asset → text or asset → asset modality **MUST** carry `dataset.media[]` and `dataset.records[]`, a `dpo` job
+  **MUST** carry `dataset.records[]`, and one that does not is refused `invalid` at admission (§8.1): without rows there are no pairs. A text → asset job without
   `records[]` trains on its assets alone; one with `records[]` and no `media[]` is refused `invalid` too. Every asset a row names MUST be in `dataset.media[]`, because that is what the gate read. A
   provider that meets one that is not fails the run with a report.
 
@@ -784,7 +784,7 @@ set**." KFT operationalizes that sentence:
 
 - The **effective egress class** of a finetune run is the *most restrictive* egress class across
   **all** its training data — every knowledge record (KGP §7.2), every media asset, and every
-  `dataset.records[]` file (its header's `egress`, §4.1) — **and the base-model entity's own egress
+  `dataset.records[]` file (its header's `egress`, §4.1) — **and the base model's own egress
   class (FT-B).** If any input — data *or* base — is `local-only`, the run's effective egress is
   `local-only`. (A can't-leave base pins an all-`exportable` corpus to local compute just as a
   `local-only` record does.)
@@ -809,7 +809,8 @@ set**." KFT operationalizes that sentence:
   one input are read as one set. Without an entry a provider has only what it already holds. Where there are several
   pairs for one asset, KMI §7.1(e) says which governs.
 - **What arrives is compared with what was admitted.** `asset_policy` and an inline header are claims made so that the gate
-  can run before any transfer. For every asset of `media[]`, `records[]` and `resume.checkpoint` the provider **MUST** evaluate the
+  can run before any transfer. For every asset of `media[]`, `records[]` and `resume.checkpoint`, and for the base model's weights where they are fetched as KMI
+  assets, the provider **MUST** evaluate the
   set that comes with the bytes, and for a record file its own first record too. A document fetched for a descriptor slot is no
   input, and is not compared. Bytes that arrive with no
   set, or with one that cannot be read whole, count as `local-only`. If the result does not permit where
@@ -818,8 +819,9 @@ set**." KFT operationalizes that sentence:
 - **A base model nobody spoke for is `local-only` here (FT-B, FT-X).** The class and the licenses of `base_model` are what
   its **policy** says: for a model a run produced, the `policy` in that run's record (§5.2), and for any other model what the
   participant that minted the entity states for the published weights. The job carries it in `asset_policy` under the
-  model's id, and a provider that can read the run's record compares the two and refuses `invalid` where the job says
-  less. The `egress` and `license` of a KGP record *about* the model (KGP §2.2) are that record's own, and are not
+  model's id. For a model a run produced, the provider **MUST** read that run's record and compare: it refuses `invalid`
+  where the job says less, and `unsatisfiable-here` where it cannot read the record. The job alone is a claim about somebody
+  else's model. The `egress` and `license` of a KGP record *about* the model (KGP §2.2) are that record's own, and are not
   read here. With no policy, or one that states no `egress`, the base is `local-only`: its weights hold what it
   was trained on, and silence is how that restriction gets lost. Weights that come from outside the fabric, as from a
   model hub, bring no policy with them, and are not refused for that.
@@ -1233,7 +1235,7 @@ published model would exfiltrate exactly what §4.2 protected).
   provider **MUST** refuse `invalid` a job whose header lacks it, **MUST** re-check the count when it fetches (§4.1) and **fail the run with a report** if
   the file exceeds the estimate the ceiling was granted against.
 - **A paired corpus is counted by its rows (AU-4).** Where a job of a paired modality (§4.1) carries `dataset.records[]`, the
-  number of samples is the **sum of the `recordCount`s**, and `dataset.media[]` is **not** counted: its members are the
+  number of samples is the **sum of the `recordCount`s** and of any packs' assertions, and `dataset.media[]` is **not** counted: its members are the
   parts of the samples, two to a sample in an asset → asset corpus. Counting both prices the job two or
   three times and refuses `over-budget` one that fits. `dataset.media[]` is counted only in a text → asset job that has no
   `records[]`, where each member is a sample by itself.
@@ -1255,7 +1257,7 @@ published model would exfiltrate exactly what §4.2 protected).
   **MUST** name each leg that is not on its own chain in **`resume.other_legs`**, and the provider reads the record
   of each, as it does along the chain. A caller **MUST NOT** ask for a leg while another under the same root is running, or
   start two at once. A provider that knows of a leg the job does not name refuses it `invalid`; one that cannot read a
-  named leg's record charges that leg the whole ceiling, and so refuses. *What this does not do:* a caller
+  named leg's record refuses `unsatisfiable-here`. *What this does not do:* a caller
   that hides a leg is not found out by the provider, only by whoever issued the grant and sees every leg spend it.
   The omission is a false statement in a signed manifest. Both failures this closes are real. Against a fresh full ceiling, one training
   is authorized twice and §7's hard gate stops bounding a run at all — every preemption
@@ -1317,7 +1319,7 @@ a conversion that would drop a gating field (§3.3). Each of those says *"refuse
   | `invalid` | The manifest is malformed, self-contradictory, or names an unresolvable id | No |
   | `incompatible` | The requested `modality × method` (or base architecture) is not a coherent job (FT-F) | No |
   | `out-of-envelope` | Coherent, but outside *this* provider's advertised ports, modality, or scale | **Yes** |
-  | `unsatisfiable-here` | Coherent and in-envelope, but this provider's in-tier compute cannot run it under the job's egress pin (FT-J) | **Yes**, in-tier |
+  | `unsatisfiable-here` | Coherent and in-envelope, but this provider's in-tier compute cannot run it under the job's egress pin (FT-J), or it cannot read a run record §4.2 or §7 has it check | **Yes**, in-tier |
   | `refused-policy` | A normative gate refused it here — egress (§4.2), license (§4.3), or ceiling (§7) | **Only** where the same gate would pass |
   | `over-budget` | The admission-time estimate exceeds the grant ceiling (§7, FT-E) | Yes, under a different grant or a cheaper provider |
 

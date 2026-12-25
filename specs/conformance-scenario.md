@@ -63,7 +63,8 @@ records that the participant was stubbed (delta N).
 Every step (§3) carries an **`id`**. A step's output is addressable as `${<step-id>.<path>}`, so
 a later step or assertion can reference a value produced — or **minted** — at run time: the
 provisional-local entity id an `invoke` mints (KINP §6), a `resolve` result, a `pack_id`, a
-`fetch`ed asset id. Setup-seeded ids bind the same way. Without bindings a multi-step scenario
+`fetch`ed asset id. Setup-seeded ids bind the same way: a `setup` step by its own `id`, and
+`${setup.<name>}` for a value that a `setup` step seeds under that `name`. Without bindings a multi-step scenario
 cannot thread runtime values; with them the firewall/dedup scenarios become expressible.
 
 ## 3. Step vocabulary
@@ -191,8 +192,10 @@ guard checks its examples and is not one.
 ## 4. Execution & observation model
 
 0. **Check the document**, before anything is contacted: that every step type, predicate, operand count and named value is
-   one its `kcs_version` has; that every `${…}`, `after` and step operand names a step or a declared entry; that an amount
-   states its unit; and that every artefact has the hash given. If one of these is wrong the result is **`broken`**, a third
+   one its `kcs_version` has, or an extension this runner declares (§7 question 1); that every `${…}`, `after` and step operand names a step or a declared entry; that an amount
+   states its unit, in a document of 0.5.0 or later; that every artefact has the hash given; and whatever else a section calls
+   `broken`. A predicate the runner does not have is reported by name as **not supported here**, so that a reader can tell it
+   from a mistake in the document. If one of these is wrong the result is **`broken`**, a third
    overall result beside green and red. The report names what is wrong and holds no assertion results. Anything that shows only while running is a
    failure and never `broken`.
 1. **Discover** participants via the registry; **open direct** MCP/A2A links (no proxy). A document with
@@ -201,9 +204,10 @@ guard checks its examples and is not one.
    stream frame into an **observation log** (each entry stamped with participant, plane, KINP ids
    touched, transaction time); a step exceeding its `timeout_ms` fails liveness rather than
    hanging the run.
-3. **Evaluate** every `assert` **once, after the last step of the document has ended, against the whole log**,
+3. **Evaluate** every `assert` **once, after the last step of the document, `teardown` included, has ended, against the whole log**,
    wherever among the steps it is written. The log closes when the last step ends, or after the scenario's
-   `settle_ms`, an OPTIONAL top-level integer, if it has one. What arrives later is not in the run. A scenario that counts on
+   `settle_ms`, an OPTIONAL top-level integer, if it has one. That time is outside `timeout_ms`. What arrives later is not in the run, and an
+   answer that comes after its step timed out is logged but is no observation for that step. A scenario that counts on
    records exported after the answer gives them that time.
 4. **Report** a conformance result: per-assertion pass/fail + the supporting log slice, plus
    overall green/red, or `broken`. The report is itself content-addressable and archivable.
@@ -292,7 +296,7 @@ false.
 
 **b. A record is bound to a step before anything is compared.** A runner **MUST** bind a record to a
 step on the facts the record states — §9(b)'s `verb`, `capability`, `caller`/`callee`, and the
-`trace` / `refs` correlation — and **MUST NOT** bind on timing proximity, log adjacency, or ordering
+`trace` correlation — and **MUST NOT** bind on timing proximity, log adjacency, or ordering
 in the log. A record the runner cannot so bind is **not evidence for that step**, MUST be ignored
 for it, and MAY be reported as unbound. This clause comes first because two runners that bound
 different records to one step would diverge *before* the ordering rule was ever reached.
@@ -935,8 +939,8 @@ disagreement on purpose, and compare two generated outputs under named invariant
   `participants` may be empty, §3 gains the step, §4 opens no link for such a document, and §5 gains
   `conforms_to`, `violates` and `normalizes_to`. The first runnable document in this repository is
   `schemas/fixtures/conformance-scenario/grounding-pack-static.json`. **Minor**: a runner of 0.4.0 does not know the
-  step and must refuse the document. A 0.4.0 document still runs. Its verdicts can change where it used `structure_matches`, or relied on a record that §5.1(b)
-  no longer binds (below). **Not** folded: §7
+  step and must refuse the document. A 0.4.0 document still runs. Its verdicts can change where it used `structure_matches`, relied on a record that §5.1(b)
+  no longer binds, or stated a budget without a unit (below). **Not** folded: §7
   question 1, §7 question 3 (though a `validate` result is reported per clause, which that question asks of
   every assertion). The status does not move and no count closes.
   *Corrected in review the same day, before publication:* how clause results combine, a fourth result

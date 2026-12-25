@@ -219,6 +219,22 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": { "properties": { "method": { "const": "dpo" } }, "required": ["method"] },
+      "then": { "properties": { "dataset": { "required": ["records"], "properties": { "records": { "minItems": 1 } } } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "modality": { "enum": ["text-to-image", "text-to-video", "text-to-audio"] },
+          "dataset": { "required": ["records"] }
+        },
+        "required": ["modality", "dataset"]
+      },
+      "then": { "properties": { "dataset": { "required": ["media"], "properties": { "media": { "minItems": 1 } } } } }
+    }
+  ],
   "required": ["kft_version", "job", "base_model", "modality", "method", "dataset", "compute"],
   "additionalProperties": false
 }
