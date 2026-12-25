@@ -796,15 +796,20 @@ participant that **asserted** it:
 
 - `asserter` is the `prov.agent` of the envelope the pair was read from. A pair received under this clause is
   passed on with the `asserter` it came with, never with the sender's own id, and exact repeats are dropped. A
-  value the envelope did not state is left out, and is not filled in.
+  value the envelope did not state is left out, and is not filled in. Where one asserter has replaced its own pair, a
+  sender that holds both sends the later one. A copy already passed on keeps the pair it was given until it is fetched
+  again.
 - **The result of (e)'s ranking is never sent.** On two axes it can be a pair nobody asserted, as it is in the
   example: `PROPRIETARY` from one and `local-only` from the other. That is right for deciding **this serve** and
   wrong as something to hand on, because no one could be asked to reconsider it and each hop could only
   tighten it. This is [ADR-0014](../decisions/ADR-0014-federated-merge-merges-attributions.md): merge the
   attributions, never the contents. The receiver ranks the same set and reaches the same restriction.
 - The carrier is KCB **§4.7**: `policy` in `kcb-result`, or `KCB-Fetch-Policy` where a `fetch` runs over
-  plain HTTP. A receiver keeps the set with the bytes. A set that is missing or cannot be read is no policy, and
-  (e)'s third bullet applies.
+  plain HTTP. A receiver keeps the set with the bytes. **A copy that arrived with no set, or with one
+  that cannot be read whole, MUST NOT be served across an authority-domain boundary, whatever other pairs the
+  receiver holds**, its own included: a restriction may have been lost on the way, and a permissive pair at hand is
+  not evidence that none was. The way out is to `fetch` again and get the set. A holder whose bytes did not
+  come by a `fetch` is not affected, and decides on the pairs it has.
 - An `asserter` here is a statement by the sender and is unsigned, as the envelope field is. A sender that
   misattributes a pair is in breach, and a receiver that doubts one can only refuse.
 

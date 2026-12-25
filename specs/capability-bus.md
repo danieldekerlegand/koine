@@ -794,8 +794,8 @@ shape key — so declaring one puts that port's own `schema_id` on the **`kcb2`*
 step 5 requires the digest's prefix to **name** (**V-11**). It is optional on read and on write — and
 what a consumer must conclude from a knowledge port that carries **none** is fixed in §7.1, not
 here. So is what one that carries **one** is *worth*: §7.1 fixes the canonicalization, and fixes that
-the cross-check is performable only where the declaration the digest covers can be obtained, and
-**provider-attested** where it cannot (**V-9**).
+the most it can show is which document the provider digested, never that the payload still follows it
+(**V-9**, **V-12**).
 
 A port MAY additionally carry an OPTIONAL **`volume`** — the delivery envelope a subscriber to that
 port would be accepting (rate, payload size, asset references per delivery, resume horizon). Volume
@@ -1000,18 +1000,18 @@ deployment needs more than one, they **peer** (§3.1).
   [ADR-0014](../decisions/ADR-0014-federated-merge-merges-attributions.md) they are the ones §2
   defines: **`deprecated`** and **`removal_version`** on the capability entry. The registry reads
   them off the provider's card like every other entry field and MUST NOT derive, infer, or
-  synthesize either. This is what makes a successor discoverable *beside* its predecessor:
+  synthesize either, with the one stated exception of a **merged** entry (§3.1(d)(ii), §3.2). This is what makes a successor discoverable *beside* its predecessor:
   an unpinned consumer migrates by re-discovering, a consumer pinned to `^1` keeps finding 1.x, and
   either way a subscriber meets a break or a deprecation at **discovery or `describe`** time rather
   than at `invoke` (§7.2).
 - **What a `find` returns, where a deployment federates (§3.1(c)(e)(f); MA-8).** A result is a list
   of **entries** plus a result-level status. Each entry carries the manifest data above and:
-  **`served_by`** — the KINP id of the registry that served it, which is the registry's own id for a
-  locally indexed entry and the **peer's** id for a peered one, so peered is distinguishable from
-  local — together with a resolvable address for that registry (§3.1(c)); and **`observed_at`** —
-  when the serving registry observed the entry from its source, SHOULD-level per §3.1(e). The
-  **result** carries **`incomplete[]`** — the KINP ids of peers that were asked and could not be
-  reached (§3.1(f)) — empty when every peer answered, so a short result is never silently short.
+  **`served_by`** — the KINP id of the registry that **read the provider's card**, which is the registry's
+  own id for a locally indexed entry and another registry's for a peered one, so peered is distinguishable
+  from local, however many registries passed it on (§3.2) — together with a resolvable address for that registry (§3.1(c)); and **`observed_at`** —
+  when that registry read the card, SHOULD-level per §3.1(e). The
+  **result** carries **`incomplete[]`** — the KINP ids of registries that were asked and could not be
+  reached, by this registry or by one it asked (§3.1(f), §3.2) — empty when every peer answered, so a short result is never silently short.
   This is a **carrier** for clauses §3.1 already states normatively, not a new obligation: a
   single-registry deployment emits none of it and is conformant unchanged, and a consumer MUST
   ignore fields it does not understand (§7.2). It is deliberately **not** a ranking or a trust
@@ -1134,8 +1134,9 @@ is that the two operands exist on a forwarded query and that a registry honours 
 how peers are configured is specified here or anywhere in this section.
 
 **c. The authority boundary is observable.** Every entry a registry returns MUST be attributable to
-the registry that served it: an entry sourced from a peer MUST carry that peer's **KINP id** (§2 —
-a registry is a participant, so it has one) and a resolvable address for it, and MUST be
+the registry that read it from the provider's card: an entry from another registry's index MUST carry that
+registry's **KINP id** (§2 — a registry is a participant, so it has one; a registry that only passes an entry on
+does not put its own id there, §3.2) and a resolvable address for it, and MUST be
 distinguishable from a locally indexed entry. A consumer that cannot tell which authority asserted
 an entry cannot choose between two of them, which is the whole of what federation adds. The carrier
 for this is §3's `find` response: per-entry **`served_by`** plus a resolvable address for it
@@ -1239,8 +1240,8 @@ obliges no one to read again. And no peering topology, federation membership pro
 weighting: (b) bounds a query and (d) refuses ranking by attribution, and neither is reopened.
 
 **e. Staleness is visible, never silent.** A registry is already a cache (§3); a peered entry is a
-cache of a cache. A registry SHOULD carry, on each peered entry, when that entry was observed from
-its peer — the carrier is §3's per-entry **`observed_at`** (MA-8). A consumer MUST resolve any disagreement between two entries — or between an entry and
+cache of a cache. A registry SHOULD carry, on each entry, when the provider's card was read — passed on
+unchanged with a peered entry, since the age that matters is the card's (§3.2). The carrier is §3's per-entry **`observed_at`** (MA-8). A consumer MUST resolve any disagreement between two entries — or between an entry and
 what it finds on the wire — against the **provider's own card**, never by preferring one index over
 another. Where the address of the card is itself what the entries disagree on, §3.2's last rule says how
 the card is reached (**MA-16**).
@@ -1376,8 +1377,18 @@ What the document holds is fixed here.
 { "find": { … }, "query_id": "01J…", "hops": 3 }                          // only when one registry forwards to another (§3.1(b))
 ```
 
-Members given together must **all** match, and `path` stands alone. `version` is read only beside
-`capability`. A registry that computes no paths answers a `path` query without a `paths` member; an empty
+| Member | Type | Matches |
+|---|---|---|
+| `capability` | string | the `name` of a capability, exactly |
+| `version` | a semver range (§7.1), read only beside `capability` | an entry whose `version` satisfies it. An entry without one matches no range |
+| `plane` | string | any entry with a port on that plane |
+| `port` | an object of §2.1 port members, `plane` always among them | a port that satisfies **every** member given: a list member (`media_types`, `types`) by one value in common, `image/*` covering `image/png` in either direction; any other member by equality |
+| `world` | a KINP world id, not a pattern | an entry with a port whose `world_pattern` covers it (§2.1). A port with none is not matched |
+| `path` | `from` and `to`, each as `port` above | a chain between them, below |
+
+Members given together must **all** match, and `path` stands alone. A registry that meets a member it does not
+know, or a value of the wrong type, MUST answer `{ "unsupported": [ names ] }` with no `entries`. It never ignores
+a member of a query, because an ignored condition returns more than was asked for. A registry that computes no paths answers a `path` query without a `paths` member; an empty
 `paths` means that it looked and found none.
 
 **The answer.**
@@ -1391,7 +1402,7 @@ Members given together must **all** match, and `path` stands alone. `version` is
       "capability": { "name": "compose", "version": "1.4.0", … },   // one entry of params.capabilities[], as on the card
       "served_by": "orchestrator:agent:registry", "registry": "https://…", "observed_at": "2026-12-25T01:00:00.000Z" }
   ],
-  "paths": [ { "legs": [ /* entries, in order */ ], "projected_cost": [ { "tier": "paid", "est_units": 1200 } ], "unpriced": [] } ],
+  "paths": [ { "legs": [ /* entries, in order */ ], "projected_cost": [ { "provider": "mediastore:agent:main", "tier": "paid", "est_units": 1200 } ], "unpriced": [] } ],
   "incomplete": [ "coordinator:agent:registry" ]
 }
 ```
@@ -1402,7 +1413,9 @@ Members given together must **all** match, and `path` stands alone. `version` is
 - `served_by`, `registry` (that registry's address) and `observed_at` are §3's three facts. A
   single-registry deployment MAY leave them out. `served_by` names the registry that read the provider's
   card, and a registry that passes on a peer's entry passes these three on **unchanged**.
-- `incomplete` is §3.1(f)'s.
+- `incomplete` names every registry whose index this answer may be missing: those this registry asked and could
+  not reach, **and** every id in the `incomplete` of an answer it received. A registry that has stopped forwarding
+  because the hop count ran out names the peers it did not ask.
 
 **One entry, several attributions (MA-14).** Entries that name the same provider, `(name, version)` and
 `schema_id` on every port are one entry (§3.1(d)). For an entry with `port`, the key is the provider, `list`
@@ -1434,24 +1447,33 @@ and `schema_id`. Where any port in question has no `schema_id`, the entries are 
 - **A member named in `unresolved` has no default.** Its absence from the entry MUST NOT be read as what an
   absent `cost`, `binding`, `auth` or `effect` would otherwise mean. A consumer that needs the member reads the
   provider's card before it acts.
-- A registry that merges an entry a peer had already merged takes over that entry's attributions one by one,
-  drops exact repeats, and works out `unresolved` again over all of them.
+- **Merging an entry that is already merged.** The registry first gives each attribution its whole view back:
+  its own `reported`, plus every member the entry carries that is **not** named in `unresolved`. The derived
+  `deprecated` is therefore left out, because it is named there. It then drops exact repeats, compares all the
+  views, and writes `unresolved` and `reported` afresh. Copying the attributions across without this step loses
+  whatever the earlier sources agreed on.
 
 **A path (MT-2).** `legs` are entries in order from `from` to `to`: the first consumes `from`, each next one
 consumes a port the one before it produces, and the last produces `to`. Every leg has a `capability` whose
 `name` and `version` are the ones it was matched over, with `version` written as `"0.0.0"` where the card
 carries none. A path is a chain and nothing more. An input of a leg that no earlier leg supplies is the
-caller's to supply, and the leg's own entry shows it. `projected_cost` is the sum of the legs' `est_units`, one
-element per `tier`. A leg whose cost is absent or unresolved is not free: it is left out of the sum, and its
-position (from 0) is listed in **`unpriced`**. Paths are ordered as §3 prefers them, and a path with an unpriced
-leg comes after every path without one.
+caller's to supply, and the leg's own entry shows it. `projected_cost` has one element for each combination of `provider`,
+`tier` and `meter` among the legs, with the sum of their `est_units`. A `meter` a cost does not state is left out.
+Two providers' units are not known to be the same thing (§5), so they are never added together. A leg is not free
+because its price is unknown: where `cost` is absent or unresolved, or is not `free` and has no `est_units`, the
+leg is left out of the sums and its position (from 0) is listed in **`unpriced`**. Paths are ordered as §3 prefers them, and a path with an unpriced
+leg comes after every path without one. A registry computes paths over the entries it holds and those its peers
+return, and a `path` query is itself forwarded only as the plain queries it needs. `incomplete` then says which
+part of the search is missing.
 
 **Reaching a card whose address is in dispute (MA-16).** §3.1(e) sends a consumer to the provider's own card.
 Where `card` is unresolved it tries **every** address reported, in any order. A card that names another
-provider is not this provider's card and is discarded. If exactly one document remains, or all that remain
+provider is not this provider's card and is discarded. If every address answered and exactly one document remains, or all that remain
 are the same, that is the card, and `mcp` and `auth` are read from it. If two different cards remain for one
-provider id, the consumer MUST NOT invoke either until the difference is settled outside this protocol: it has no
-way to tell a move from an impersonation, and a guess would hand its grant to one of them.
+provider id, **or an address did not answer**, the consumer MUST NOT present a grant to any of them on this
+evidence: it has no way to tell a move from an impersonation, and a guess would hand its grant to one of them.
+The dispute ends when the registry with the old address reads the card again or drops the entry, or when the
+consumer learns the provider's address by some means outside this protocol.
 
 A consumer MUST ignore a member it does not know (§7.2), which is why `unresolved` never hides the only gate
 that fails open when it is missed.
@@ -1596,7 +1618,9 @@ Normative:
 - **A producer that cannot honour a declared limit MUST refuse the subscription at registration**,
   with a stated reason, rather than accept it and exceed it. Fail closed, as everywhere else on this
   bus (§5, §7.2). One that accepts a subscription carrying any of these operands MUST state the set in
-  force in its answer (§4.7), and a subscriber that finds none stated reads them as **not in force**.
+  force in its answer (§4.7), and a subscriber that finds none stated reads them as **not in force**. A
+  producer that implements this section and not one of its operands cannot honour that operand, so it refuses here
+  too, and §4.7's rule on unknown operands does not excuse it.
 - **The same rule past registration: a live adjustment is owed an answer, and silence is not one of
   them (BP-7).** These operands are *"set at registration **and adjustable in-band** (d)"*, and the
   bullet above governs one of those two moments. Nothing governed the other: a subscriber that learned
@@ -1897,7 +1921,13 @@ Normative:
   self-describing). No registry holds it, no central policy file overrides it, and no third party
   asserts it on another's behalf.
 - **An absent `effect` reads as `unknown`, never as harmless.** `unknown` is a class like any other and
-  is admitted only where a posture names it explicitly (b). This is the fail-safe direction §4.2a took
+  is admitted only where a posture names it explicitly (b). In `admits`, and wherever a class is written on the
+  wire, it is the JSON string **`"unknown"`** in place of the object.
+- **A capability and its ports may each declare a class, and each declared class must be admitted.** The classes a
+  call is judged by are the capability's and those of its ports, whichever are declared. One declared class is
+  enough for the call not to be `unknown`, and a port without one adds nothing. If none is declared, the call's
+  class is `unknown`. A subscription is judged by the port it subscribes to and, where that port is a
+  capability's, by the capability as well. This is the fail-safe direction §4.2a took
   for `volume`, for the same reason: a default that reads as benign converts a missing declaration into
   a silent grant, and here it would convert it into a silent grant of permanence.
 - `effect` is **not shape**. It sits **outside** the port's `schema_id` digest (§7.1) exactly as `cost`
@@ -2000,7 +2030,8 @@ at registration — a stream is registered once, so a posture is evaluated once,
 was until §4.2e gave it a delivery-time evaluation point — **and again each time the class of what the
 stream delivers changes (AP-10).** Before such a change takes effect the producer MUST send §7.3g's
 `entry_changed` frame with the new class, and MUST evaluate that class against the posture the subscription
-was registered with. If the posture does not admit it, or the port no longer declares a class, the producer MUST
+was registered with. If the posture does not admit it, which includes `unknown` where nothing declares a class any
+longer (a), the producer MUST
 end the subscription (`ending`, §4.7) instead of delivering under the new class. A subscriber evaluates the frame
 too and MAY end the subscription itself. A subscription that declared no posture is not evaluated. A `fetch` is not evaluated against
 a posture at all (a).
@@ -2128,10 +2159,10 @@ readable major, which is (c)'s third case and not an authorization for anything.
 `invoke` in exactly this order, and the order is NORMATIVE:
 
 1. **The `version` operand, where present.** It names the target. If no published version satisfies
-   it, the `invoke` is refused *no satisfying version*, naming the majors published.
+   it, the `invoke` is refused *no satisfying version*, naming the versions published.
 2. **Otherwise the grant's major, where readable (b).** This is the case (b) exists for.
 3. **Otherwise, where the provider publishes more than one major of that name — REFUSE for want of a
-   version**, naming the majors it publishes so the caller can re-dispatch against one. A provider
+   version**, naming the versions it publishes so the caller can re-dispatch against one. A provider
    MUST NOT pick, and MUST NOT resolve to the highest published major: that is the fail-open
    inversion **V-5** found, and it is forbidden by name.
 4. **Otherwise — the one major published.** A provider serving a single major answers a version-free
@@ -2311,8 +2342,9 @@ answered, and an unanswered `fetch` is not an answer of any kind.
 
 Where a store can tell *why* it refused it SHOULD add the **gate** that refused (**MA-18**): one of `grant`,
 `issuer`, `rate-limit`, `license`, `egress`, `tier`. That is the whole of a `fetch` refusal's detail. §4.3h's
-shape is not used here, because it names a posture class and a `fetch` has none (§4.3a). A refusal MUST NOT
-say whether the store holds the bytes. A bare `refused` is conformant.
+shape is not used here, because it names a posture class and a `fetch` has none (§4.3a). `license`,
+`egress` and `tier` are read off the asset, so naming one tells the caller that the store holds it. A store for
+which that matters answers `refused` with no gate, which is always conformant.
 
 **b. The answer is owed per request, and is about the id it was asked for (the failure BP-7
 records).** A store's outcome describes **that id, at the moment it was asked**. It is NOT a
@@ -2453,7 +2485,9 @@ Normative:
   key and cannot act on its value — the record does not exist, or the caller may not reach it — MUST
   refuse the `invoke` **context refused**, naming the key, and MUST NOT proceed as though the key were
   absent: a link target silently dropped is a result attached to the wrong place. This is §4.4c's
-  instrument once more — where no party is entitled to guess, this bus refuses rather than assumes.
+  instrument once more — where no party is entitled to guess, this bus refuses rather than assumes. The
+  refusal MUST read the same for a record that does not exist and one the caller may not reach, `detail`
+  (§4.7) included, or the key becomes a way to ask which records exist.
 - **An unrecognised key is ignored.** A provider MUST ignore a key it does not define or recognise,
   and MUST NOT refuse a call for carrying one — §7.2's ignore-unknown-fields rule, applied to keys.
   That is safe by the second bullet: no key can authorize, so no ignored key can serve a caller more
@@ -2532,9 +2566,9 @@ Before it, two participants could implement every rule and still not hear each o
 
 | Member | Holds | Sent by |
 |---|---|---|
-| `org.w3id.koine/kcb-operands` | the operands of an `invoke` or a `subscribe`, under the names their sections give: `version`, `planned_leg`, `quoted_cost`, `posture`, `max_rate`, `max_in_flight`, `window`, `on_overflow`, `resume` | caller |
+| `org.w3id.koine/kcb-operands` | the operands of an `invoke` or a `subscribe`, under the names their sections give. **`capability`**: the name invoked or subscribed to, REQUIRED on A2A, where nothing else carries it, and optional on MCP, where the tool id does. **`world`**: the KINP world id a `subscribe` is scoped to, REQUIRED on a `subscribe`. Then `version`, `planned_leg`, `quoted_cost`, `posture`, `max_rate`, `max_in_flight`, `window`, `on_overflow`, `resume` | caller |
 | `org.w3id.koine/kcb-context` | §4.6's `context`, and nothing else | caller |
-| `org.w3id.koine/kcb-result` | what the provider states about the call: `resolved` (§4.4c), `in_force` (§4.2b), `refused` (below), and for a `fetch` `outcome`, `gate` (§4.5) and `policy` (KMI §7.1(d)) | provider |
+| `org.w3id.koine/kcb-result` | what the provider states about the call: `applied` (below), `resolved` (§4.4c), `in_force` (§4.2b), `refused` (below), and for a `fetch` `outcome`, `gate` (§4.5) and `policy` (KMI §7.1(d)) | provider |
 | `org.w3id.koine/kcb-frame` | one control frame (§4.2d, §7.3g) | either |
 
 **Where the member sits.**
@@ -2542,42 +2576,58 @@ Before it, two participants could implement every rule and still not hear each o
 | Transport | Caller's members | `kcb-result` | `kcb-frame` |
 |---|---|---|---|
 | MCP | `_meta` of the request | `_meta` of the result, which has `isError: true` when it carries `refused` | on the pre-2026-07-28 wire (§4.1), `_meta` of a notification |
-| A2A | `metadata` of the message that starts the task | `metadata` of the message in the task's status update that answers | provider: `metadata` of a status update on the stream; subscriber: `metadata` of a further message to the same task |
+| A2A | `metadata` of the message that starts the task | `metadata` of the message that answers: the direct reply where there is no task; otherwise the message of the first status update for a `subscribe` and of the terminal one for an `invoke`. A provider that has `kcb-result` to send MUST include that message | provider: `metadata` of a status update on the stream; subscriber: `metadata` of a further message to the same task |
 | `fetch` over plain HTTP | — | the two headers below | — |
 
 - A capability's own input and output never hold these members, and a member found there is payload.
 - A participant that already carries an `invoke` over plain HTTP (§4.6(c)) has no place here for operands. KCB
   still defines no HTTP binding of `invoke`.
-- A provider that receives an operand it does not implement MUST NOT refuse for that reason alone (§7.2). It
-  ignores it, and the caller learns that from what `kcb-result` does **not** say. One operand needs
-  more care. A provider that does not implement `posture` will not refuse on it, so a caller always makes its
+- **`applied`** is the list of operand names the provider read and acted on. A provider that implements this section
+  MUST send it whenever the call carried operands. A name that is missing from it, or a missing list, means the
+  operand was **ignored**. Without it a checked plan and an unread one look the same.
+- A provider that receives an operand it does not know ignores it and MUST NOT refuse for that reason (§7.2). Two
+  sections override this for a provider that knows them: §4.2b's limits, and `resume`, which is always answered
+  (§4.2c). A subscriber whose `resume` is not in `applied` was **not** resumed, and must take a snapshot.
+  One operand needs more care. A provider that does not implement `posture` will not refuse on it, so a caller always makes its
   own evaluation of the declared class before it sends (§4.3c).
 
 **`fetch` over HTTP** carries its answer in two RFC 9651 fields:
 
 ```http
-KCB-Fetch-Outcome: refused;gate=rate-limit
+KCB-Fetch-Outcome: held
 KCB-Fetch-Policy: "worldsim:agent:studio";license="CC-BY-4.0";egress=local-only, "mediastore:agent:main";license="CC0-1.0"
 ```
 
 `KCB-Fetch-Outcome` is an Item whose value is a Token, the outcome of §4.5(a), with an optional Token parameter
-`gate`. `KCB-Fetch-Policy` is a List whose items are Strings. KMI §7.1(d) defines its content. A field that does
-not parse is absent, and §4.5(c) and KMI §7.1(e) say what absence means: both fail safe. The HTTP status is
-chosen in the ordinary way and carries no KCB meaning.
+`gate`, as in `refused;gate=rate-limit`. `KCB-Fetch-Policy` is a List: each item is a String, the asserter, with
+the optional parameters `license` (a String) and `egress` (a Token, `local-only` or `exportable`). KMI §7.1(d)
+defines its content. `policy` and this field are sent with `held` and with no other outcome.
+
+- A field that does not parse, or in which any member or parameter has another type or an `egress` of another
+  value, is **absent as a whole**. §4.5(c) and KMI §7.1(e) say what absence means.
+- Both fields are read from the response that has the bytes. A store that redirects MUST make sure that they are
+  there. If it cannot set them on the target it serves the bytes itself, or accepts that the receiver holds a copy with
+  no policy.
+- The HTTP status is chosen in the ordinary way and carries no KCB meaning.
+
+**`KCB-Refused`** is the one answer defined for a call over plain HTTP outside MCP and A2A (§4.6(c)), so that a
+context refusal can be told from any other failure. It is an RFC 9651 Item: a Token, `context-refused`, with a
+String parameter `key`, as in `KCB-Refused: context-refused;key="worldsim:production-id"`.
 
 **Refusals.** `refused` is an object with a `reason` and the members that reason requires. The closed set:
 
 | `reason` | From | Also carries |
 |---|---|---|
-| `no-satisfying-version` | §4.4c(1) | `published`: the versions served |
+| `no-satisfying-version` | §4.4c(1) | `published`: an array of the exact versions served |
 | `version-required` | §4.4c(3) | `published` |
-| `outside-grant` | §4.4c, §5 | `granted`, `resolved`: majors |
+| `no-grant` | §5 | — . No grant, one that is invalid, or one for another capability, world or verb |
+| `outside-grant` | §4.4c, §5 | `granted`, `resolved_major`: integers |
 | `plan-mismatch` | §4.4c | `planned`, `resolved`: `{name, version}` each |
 | `quote-mismatch` | §4.4d | `published_cost` |
 | `issuer-not-accepted`, `unit-required`, `over-ceiling` | §5 | — |
-| `posture-not-admitted` | §4.3d, §4.3h | `class`: the effect class |
+| `posture-not-admitted` | §4.3d, §4.3h | `class`: the class not admitted, an `effect` object without its `note`, or `"unknown"` |
 | `context-refused` | §4.6(b) | `key` |
-| `cannot-honour` | §4.2b, at registration | `limits`: per operand, the value it can meet |
+| `cannot-honour` | §4.2b, at registration | `limits`: an object from operand name to the value it can meet, `null` where it can meet none |
 | `gap-unavailable` | §4.2c | `earliest`: a pack id |
 | `resume-unsupported` | §4.2c | — |
 
@@ -2589,18 +2639,18 @@ not know as a refusal and nothing more. A profile's richer grades (KFT §8.1) tr
 | `frame` | Direction | Members |
 |---|---|---|
 | `adjust` | subscriber → producer | `id`; `operands`: the (b) operands to change. One left out keeps its value, and `null` removes it. `max_rate: 0` pauses |
-| `adjust-answer` | producer → subscriber | `id` echoed; `answer`: `applied`, `cannot-honour` or `unsupported`; `in_force`: every (b) operand in force; `limits` or `unsupported`: per §4.2b |
+| `adjust-answer` | producer → subscriber | `id` echoed; `answer`: `applied`, `cannot-honour` or `unsupported`; `in_force`: every (b) operand in force; `limits` as in the table above, or `unsupported`: an array of operand names |
 | `state` | producer → subscriber | `state`: `coalescing`, `deferring`, `shedding` or `normal` |
 | `ceiling` | producer → subscriber | `remaining`, `unit` (§4.2e) |
 | `ending` | producer → subscriber | `reason`: a `reason` above, `removal`, or `other` |
 | `successor_published` | producer → subscriber | `name`, `version`, and `binding` where the successor has one |
 | `deprecated` | producer → subscriber | `name`, `version`, `removal_version` |
 | `removal` | producer → subscriber | `name`, `version`. The stream ends after it, with no further `ending` |
-| `entry_changed` | producer → subscriber | `name`, `version` (the new one), `changed[]` (§7.3g) |
+| `entry_changed` | producer → subscriber | `changed[]`, and `name` and `version` (the new one) unless the port is a top-level one (§7.3g) |
 
 A producer handles `adjust` frames in the order it receives them, so each `in_force` is the state after that frame.
-An `id` is used once per subscription. A producer that receives one again with the same content repeats its answer
-and changes nothing.
+An `id` is used once per subscription. A producer that receives one again, whatever is in the frame, changes nothing
+and sends the same `answer` with the `in_force` of **now**, not of the first time.
 
 **Re-ratification.** This section opens no count of its own. It is the carrier for §3.2, §4.2, §4.3, §4.4 and §4.5,
 and each of their counts walks it.
@@ -2857,12 +2907,15 @@ provider re-serializing produces no drift:
      correcting it would move a published value.
    - **What a consumer does with a digest that is wrong about its own port (V-14).** NORMATIVE. A consumer
      that can recompute, because it knows the rule the prefix names, SHOULD do so from the card in
-     hand. If the published value differs, the digest is **wrong**, and that alone is not a mutation:
-     nothing has been shown to move. The consumer MUST disregard the published value, MUST bind to the
-     digest it recomputed **with the rule id that is right for that port**, and SHOULD report the defect.
-     From then on it compares its own recomputations, and §7.2's verdict applies to those. A
-     mislabelled digest is this case, and correcting the label later moves nothing the consumer holds.
-     A consumer that has not recomputed compares published values, as before.
+     hand, with the rule id that is right for that port. Where the published value differs from its own:
+     (1) if it still has the port as it first bound to it at this `(name, version)`, or a digest it recomputed
+     then, it compares **that** with the port now. A difference is a port that changed at an unmoved
+     version, which is §7.2's **silent mutation**, whatever was published. (2) If those agree, or it has nothing
+     earlier, nothing has been shown to move: the published digest is a defect of its own. The consumer
+     disregards it, binds to the digest it recomputed, and SHOULD report the defect. A mislabelled digest, where the
+     hex is the consumer's own and only the prefix is wrong, is always case (2), and correcting the label later moves nothing the consumer holds. A consumer that bound to a
+     **published** digest it did not check and kept no copy of the port cannot tell the two cases
+     apart, and MUST take the first. A consumer that never recomputes compares published values, as before.
    - **Comparison is meaningful only between digests computed under the same rule id.** A consumer
      that meets a rule id it does not know MUST read that digest as this section's *no cross-check
      available* default — never as a defect, and never as a mutation (§7.2).
@@ -3067,8 +3120,8 @@ media type, a manifest location (§2.2), an extension URI.
   ([ADR-0014](../decisions/ADR-0014-federated-merge-merges-attributions.md)).** For a retiring
   **capability major** — the one surface here that a manifest carries — the marking is §2's
   `deprecated` on the `params.capabilities[]` entry and the removal version is its
-  `removal_version`. Both are optional on read and write and **absent `deprecated` means *not
-  deprecated***. A provider that declares a deprecation in prose, a release note, or a
+  `removal_version`. A reader tolerates the absence of either, **absent `deprecated` means *not
+  deprecated***, and an entry that has `deprecated` MUST have `removal_version` (§2, **V-15**). A provider that declares a deprecation in prose, a release note, or a
   `description` string and not in these fields has **not** deprecated anything under this section:
   discovery (d) has nothing to rank on, §7.3g's `deprecated` frame has nothing to carry, and the
   subscriber this window exists for never learns. The other three surfaces (b) names — a media type,
@@ -3170,13 +3223,19 @@ media type, a manifest location (§2.2), an extension URI.
     ```jsonc
     { "frame": "entry_changed", "name": "watch", "version": "1.5.0", "changed": [
       { "operand": "binding", "value": { "tool": "watch_b" } },
-      { "operand": "effect", "port": { "list": "outputs", "index": 0 }, "value": null } ] }
+      { "operand": "effect", "value": null,
+        "port": { "list": "outputs", "value": { "plane": "media", "media_types": ["audio/wav"], "schema_id": "sha256-…" } } } ] }
     ```
 
-    `port` is present when the operand is a port's, and gives the list (`inputs`, `outputs`, `produces`,
-    `consumes`) and the position in it, from 0, on the card that carries the new `version`. `value` is the
-    operand whole, as on that card, and `null` where it is no longer declared, which reads as that
-    operand's stated absence and never as *unchanged*. For an `effect`, §4.3f says what both ends then do.
+    `port` is present when the operand is a port's, in the form §3.2 gives a port entry: the list it is in
+    (`inputs`, `outputs`, `produces`, `consumes`) and the **port itself**, as on the card that carries the change. A
+    position in a list is not used, because the subscriber may hold the older card. It finds its port by
+    `schema_id`, which none of these operands moves, or by the port's shape members where there is none. `value` is
+    the operand whole, as on that card, and `null` where it is no longer declared, which reads as that
+    operand's stated absence and never as *unchanged*. A port in a card's top-level `produces` or `consumes` belongs to
+    no capability, so it has no `version` to bump and the frame carries neither `name` nor `version`. For such a
+    port this frame is the **only** signal, and the producer MUST send it before the change just the same.
+    For an `effect`, §4.3f says what both ends then do.
   - **What *"never left to a failed dial"* is actually worth, stated rather than promised
     (V-10).** §2.4 and §7.2's `binding` row both make that promise, and it is met for exactly one of
     §7.2's three binding forms — the one this channel exists on. A subscriber holding an open
@@ -3641,8 +3700,11 @@ most important thing an owner citing this run must understand:
   declaration proves integrity and not currency, so failure mode 2 is open for every knowledge port (V-12); `refused`
   is read like the other absences (V-13); a digest wrong about its own port is replaced by the consumer's own (V-14).
   **§2/§7.3a**: a deprecation MUST carry its removal version, and one that does not still reads as deprecated (V-15).
-  **§7.3g**: `entry_changed` carries each new value and where it sits (V-16). Status stays candidate and no count
-  closes.
+  **§7.3g**: `entry_changed` carries each new value and where it sits (V-16). **§4.3a**: a class may be declared on a
+  capability and on its ports, each must be admitted, and *unknown* has a written form. Status stays candidate and
+  no count closes. In review, before publication, two walks of all seven counts found four serious breaks in the
+  first text of §3.2, §4.7 and §7.1, which is corrected here: a re-digest that hid a real mutation, an ignored
+  `resume` that looked honoured, an `incomplete` that did not travel, and a lost policy set that failed open.
 
 - **Editorial** (2026-12-24) — **DR-7 is closed: count (ii)'s encoding asserts F1–F13.**
   `kcs:live-schema-mutation` was extended downstream on 2026-09-12 against 0.5.8 and verified here by
