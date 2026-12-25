@@ -180,6 +180,49 @@ envelope and a served manifest) have no row. A row is added when someone needs o
 
 ---
 
+## Attempt 5 — `kcs:record-against-observation` (2026-12-25)
+
+KCS §5.1 says what a runner does when a participant's own record and the runner's observation disagree. Nothing had ever
+put the two in disagreement. A conformant participant does not do it on request, so this leg uses a
+`standin` (§2) whose fixture emits the records below. A grant with a ceiling of 5000 `orchestrator:credit` covers every
+call. Each row is one step and one assertion about it.
+
+| # | The runner sees | The record(s) say | Assertion | What both runners must report |
+|---|---|---|---|---|
+| 1 | the `invoke` refused, `over-ceiling` | `status: ok` | `refused(s1)` | **fail**, with both readings, the second under the emitter's KINP id |
+| 2 | the `invoke` refused, `over-ceiling` | `status: failed` | `refused(s2)` | **fail**: `failed` is not `refused` (§5.1(e)) |
+| 3 | the `invoke` refused, `over-ceiling` | `status: refused` | `refused(s3)` | **pass**, decided by the observation |
+| 4 | the `invoke` refused, `over-ceiling` | none | `refused(s4)` | **pass**, the same |
+| 5 | a normal answer that states no spend | `spend: 1200 orchestrator:credit` | `cost_within_ceiling(s5, 5000 orchestrator:credit)` | **pass**, marked as attributed, with the emitter |
+| 6 | the same | `spend: 1200`, no unit | the same on `s6` | **fail**: no evidence. Not *within* |
+| 7 | the same | caller's record `1200`, callee's `7000`, both in the unit | the same on `s7` | **fail**, with both attributions, and no third figure |
+| 8 | the same | none | the same on `s8` | **fail**: no evidence |
+| 9 | the same | a record of another `invoke` of the same capability, emitted within the same second, whose `trace` is not this call's | the same on `s9` | **fail**: the record is not bound to `s9` (§5.1(b)), and MAY be listed as unbound |
+| 10 | a normal answer that states no tier | `tier: paid` | `tier_resolved(s10, curated)` | **fail**: `paid` is a price tier, so the record is not conformant (§5.1(e)), and nothing else is held |
+
+The document is red by design. The leg passes if two runners return this column, entry by entry.
+
+## Attempt 6 — `kcs:generated-outputs-compared` (2026-12-25)
+
+Attempt 3 again, with the invariants named (KCS §5.2, delta **R**). Two calls of one text-to-speech capability,
+with the same input, give two assets with different bytes. Both envelopes arrive with the answers.
+
+```jsonc
+{ "id": "same", "step": "assert",
+  "that": "structure_matches(${first.output.asset}, ${second.output.asset}, [media_type, streams, attaches_to])" }
+```
+
+| # | Difference between the two outputs | Must report |
+|---|---|---|
+| 1 | samples only | **pass** |
+| 2 | the second has two audio streams | **fail** on `streams`, `[audio]` against `[audio, audio]` |
+| 3 | the second attaches to another entity, which a `same_as` link joins to the first | **fail** on `attaches_to`: ids as written |
+| 4 | the second envelope has no `probe` | **fail** on `streams`: nothing to compare |
+| 5 | codec and sample rate | **pass**: `streams` reads kinds only |
+| 6 | the third operand also names `lineage`, and no step asked for links | **fail** on `lineage` |
+| 7 | the third operand names `loudness` | the **document** is broken |
+| 8 | the document declares `kcs_version` 0.4.0 and gives two operands | **fail**, *no basis* |
+
 ## Downstream results
 
 > **What this section is.** The recorded result of a **downstream run** of this pressure test's

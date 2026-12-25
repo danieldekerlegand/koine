@@ -2,7 +2,7 @@
 
 **Spec version:** 0.5.0
 **Status:** Candidate
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 **Applies to:** the conformance console (executor) and every participant it drives
 **Depends on:** [`identity.md`](identity.md) (KINP), [`grounding-pack.md`](grounding-pack.md)
 (KGP), [`capability-bus.md`](capability-bus.md) (KCB), [`media-interchange.md`](media-interchange.md)
@@ -240,9 +240,8 @@ four planes:
   **0.8.1**, and compares it with the bare `sha256-<hex>`. It is KGP §3.3's test vector
   in executable form. The three read nothing but the artefact, so §5.1 does not reach them.
 - **Liveness/timing:** `completes(step)`, `always_completes(scenario)` (the zero-spend property).
-- **Determinism/invariants:** `structure_matches(a, b)` (the outputs may differ in generated
-  bytes/content, but their declared structural or cross-plane invariants match — for example,
-  the same attachment target, source world, or constituent topology). This predicate MUST NOT
+- **Determinism/invariants:** `structure_matches(a, b, [invariant, …])` — two generated outputs may differ in bytes and
+  content, and the **named** invariants are the same. What each name compares is §5.2's. This predicate MUST NOT
   be interpreted as byte equality.
 
 When a scenario exercises generated or otherwise nondeterministic output, its assertions MUST
@@ -378,18 +377,51 @@ It is also why this publication is a **minor** and not a patch.
   **MA-11**) that decides its predicate off an exchange record is bound by (a)'s ordering — a record
   never outranks the runner's own observation, whatever predicate reads it — and its author declares
   the evidence rule beside the predicate, as the extension itself is declared.
-- §5's fixed core is otherwise **unchanged**: no predicate is added, removed or re-signatured, and
-  `structure_matches`'s open comparison basis — blocking delta **R** — is **untouched**. R is a
-  *comparison* basis and this is an *evidence* basis; supplying one does not supply the other, and a
-  runner given this rule tomorrow would still have to invent R's.
+- §5's fixed core is otherwise **unchanged** by this rule. `structure_matches` had an open *comparison* basis (delta
+  **R**), which is a different thing from this *evidence* basis; §5.2 supplies it since 0.5.0.
 
 **g. What this rule does not do.** It adds no predicate, no step (§3), no field or participant entry
 (§2), no binding (§2.1) and no report verdict (§4). It adds no obligation to emit — §9(a) stands
 unchanged, and a scenario runs identically against participants that emit nothing, since a run in
-which no record exists is decided entirely by the first and last rows of (c). It does **not** close
-delta **R**, does **not** discharge **DR-10** — which is downstream work under
+which no record exists is decided entirely by the first and last rows of (c). It does **not** discharge **DR-10** — which is downstream work under
 [ADR-0001](../decisions/ADR-0001-control-plane-topology.md) and stays unowned — and does **not**
 promote KCS.
+
+### 5.2 What `structure_matches` compares (NORMATIVE — delta R)
+
+`a` and `b` are `asset` ids, so they are hashes of bytes that are expected to differ, and equality of the ids says
+nothing. The predicate compares what is **said about** the two assets, and only what the scenario names. The third
+operand is a non-empty list from this closed set:
+
+| Invariant | What is read | The same when |
+|---|---|---|
+| `media_type` | the envelope's `media_type` (KMI §2) | the strings are equal, letter case aside |
+| `streams` | the `kind` of every entry in the envelope's `probe.streams` (KMI §2) | the lists of kinds hold the same kinds, each as many times, in any order |
+| `source_world` | the envelope's `source_world` (KMI §2) | the ids are equal, or both are an explicit `null` |
+| `attaches_to` | the envelope's `attaches_to` (KINP §7.2, KMI §2) | the sets of ids are equal. Ids are compared as written. An equivalence closure is not consulted, because it depends on whose links a runner holds |
+| `lineage` | every KMI §3 link with this asset as its `subject`, except `media:perceptual_match` | the sets of (`relation`, `object`) are equal |
+
+**Where the facts come from.** From the envelopes and links in this run's observation log (§4), and from nowhere
+else: a runner does not probe the bytes, query a registry, or remember an earlier run. A scenario that needs
+a fact therefore has a step that brings it into the log.
+
+**What decides.**
+
+- Each named invariant is decided by itself, and the predicate passes only if **every** one is the same.
+- An invariant that is not in the log for one of the two assets has nothing to compare, and the assertion **fails**.
+  An absent `source_world` is not `null`. For `lineage`, a log with no link for the asset is a fact only if a step of the
+  run asked for the asset's links; otherwise it is an absence, and fails.
+- Where the log holds two envelopes for one asset that differ **in a named invariant**, the assertion **fails**. The
+  runner does not choose between them (§5.1(d) is the same rule).
+- The report gives, for each named invariant, the two values read and the log entries they were read from. A
+  difference that hides behind one verdict is what this section exists to prevent.
+- An empty list, a missing list or a name outside the table makes the **document** broken, in one that declares
+  `kcs_version` 0.5.0 or later. In an earlier one the two-operand form was allowed and had no meaning two
+  runners could share, so the assertion fails with the reason *no basis*.
+
+A scenario that needs an invariant not listed asserts it with the predicate that names it, or declares an
+extension (§7 question 1). Equality of `license`, `egress` or any other policy field is left out on purpose: those
+are asserted by a party about an asset (KMI §7.1) and are not structure.
 
 ## 6. Relationship to the written scenarios
 
@@ -437,7 +469,7 @@ Encoding them is a downstream conformance-console tasklist (see `../tasks/chief/
    closed by 0.4.0.**
 2. **Determinism** — **folded in 0.3.0:** model outputs vary; scenarios MUST assert
    *structure/invariants* (firewall, cost, world-scoping), not exact generated content, unless
-   exact content is itself the contract. `structure_matches(a, b)` is the fixed-core predicate
+   exact content is itself the contract. `structure_matches` is the fixed-core predicate
    for comparing generated outputs without requiring byte equality.
    *Unexercised downstream as of 2026-08-24* — per **DR-10**, no encoded document can assert
    `structure_matches` because the predicate does not exist in the runner, so the fold has no
@@ -455,6 +487,8 @@ Encoding them is a downstream conformance-console tasklist (see `../tasks/chief/
    positive content, and supplying it — by delegating the basis to named clauses one plane over, or
    by giving §2/§3 a declaration slot — is a normal minor revision gated by a pressure test. It is
    **unowned**, and it is what the single re-validation count now reads as.
+   *Supplied 2026-12-25, in 0.5.0.* §5.2 gives the predicate a list of invariants, each defined by the clause that
+   owns it. Both routes the finding offered are taken at once: the scenario declares, and the plane defines.
 3. **Recording fidelity** — how much stream payload the observation log retains vs. references by
    id (ties to KMI byte transport).
    *Evidence from downstream use, 2026-08-24.* Finding **DR-2** records that the committed run
@@ -859,6 +893,11 @@ the nine documents and is the part already paid.
 encodes the 2026-08-18 interop trial as a document and attacks the clause. No runner implements it. The single
 count above, *fold R and re-validate*, is restated and does not move; the re-validation now has §3.1 to read too.
 
+**Delta R is folded and §5.1 has its leg (2026-12-25).** §5.2 is the fold. Attempts 5 and 6 of
+[`../scenarios/kcs-format-stress.md`](../scenarios/kcs-format-stress.md) put a record and an observation in
+disagreement on purpose, and compare two generated outputs under named invariants. The count now reads: re-validate
+0.5.0 against Attempts 1 to 6. A fold does not close it.
+
 ## Changelog
 
 - **0.5.0** (2026-12-24) — **Candidate.** Added **§3.1, `validate`**, which closes **INT-11** of the interop trial
@@ -867,12 +906,15 @@ count above, *fold R and re-validate*, is restated and does not move; the re-val
   `participants` may be empty, §3 gains the step, §4 opens no link for such a document, and §5 gains
   `conforms_to`, `violates` and `normalizes_to`. The first runnable document in this repository is
   `schemas/fixtures/conformance-scenario/grounding-pack-static.json`. **Minor**: a runner of 0.4.0 does not know the
-  step and must refuse the document. A 0.4.0 document runs unchanged. **Not** folded: delta **R**, §7
+  step and must refuse the document. A 0.4.0 document runs unchanged. **Not** folded: §7
   question 1, §7 question 3 (though a `validate` result is reported per clause, which that question asks of
   every assertion). The status does not move and no count closes.
   *Corrected in review the same day, before publication:* how clause results combine, a fourth result
   (`not-applicable`), five file hashes for a TSV pack, and what each clause name tests. Each
   had let two runners return different verdicts on one document.
+  *Added 2026-12-25, still before publication:* **§5.2**, which folds delta **R**. `structure_matches` takes a third
+  operand, the list of invariants to compare, and each is read from the run's log under the clause that defines it. A
+  0.4.0 document that used the two-operand form fails on it with *no basis*, where before its verdict was the runner's guess.
 
 - **0.4.0** (2026-09-12) — **Candidate.** Added **§9, the exchange record**, and **§5.1, the
   evidence-precedence rule** — two halves of one fold, published together because the first is
