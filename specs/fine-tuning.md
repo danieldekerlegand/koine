@@ -1,6 +1,6 @@
 # Koine Fine-Tuning Protocol (KFT)
 
-**Spec version:** 0.9.0
+**Spec version:** 0.9.1
 **Status:** Candidate
 **Last updated:** 2026-12-25
 **Applies to:** `finetune` capability providers (general and specialized), the control-plane host
@@ -10,7 +10,7 @@ relations, and provenance; [`capability-bus.md`](capability-bus.md) (KCB 0.5.x) 
 capability shape, verbs, cost, and grants; [`grounding-pack.md`](grounding-pack.md) (KGP 0.8.x)
 for knowledge training data and the egress/license/trust axes; [`media-interchange.md`](media-interchange.md)
 (KMI 0.4.x) for media training data and weight/export assets;
-[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.5.x) for eval.
+[`conformance-scenario.md`](conformance-scenario.md) (KCS 0.6.x) for eval.
 
 > **How to read these pins — track-current, `MAJOR.MINOR.x`.** Every pin above is spelled
 > `MAJOR.MINOR.x` and names the plane's **current published version**, not its last-ratified one.
@@ -229,7 +229,7 @@ that the job picks up from.
 
 ```jsonc
 {
-  "kft_version": "0.9.0",
+  "kft_version": "0.9.1",
   "job":        "orchestrator:activity:ft-run.9f2a",       // KINP activity id — this run (PROV, §5)
   "base_model": "refkb:ent:qwen2.5-3b-instruct",           // intake 1 — KINP model-entity ref, externally anchored (§5.1)
   "base_model_descriptor": ["refkb:asset:blake3-mk1f…"],   // the base's published card / ModelKit, by reference (§3.2)
@@ -363,6 +363,11 @@ admits and prices the job for it (§7). A provider MUST NOT refuse a job for lea
 - A **continuation leg** has the adaptation of the leg it continues, whose checkpoint has that form. A `resume` job that pins another is refused `invalid`. Where the
   earlier record names none, the earlier job's `method` says it where that pins one, and otherwise the checkpoint does. A pin that can be checked against neither
   is refused `unsatisfiable-here`: an adapter's weights do not show whether its base was quantized.
+
+**The strength of a preference run (NORMATIVE).** A `dpo` job that sets β, the weight of staying close to the base model, writes it as **`hyperparams.dpo.beta`**, a number greater
+than zero. A provider that takes `dpo` jobs reads that key and no other for it, and refuses `invalid` a value it cannot read as one. It runs with the
+β the job states, or refuses the job `out-of-envelope`. Where the job states none the provider picks one, and records it: the run's record then has the member **`dpo_beta`** (§5.2), stated or picked. A larger β keeps the model nearer to
+the base, as in the DPO paper and in TRL's `beta`. Other members of `hyperparams.dpo` belong to the engine, as the rest of `hyperparams` does.
 
 `modality` and `method` are **not** independent: a provider **MUST validate** the
 `modality × method` combination (and the base model's architecture) **at admission** and reject an
@@ -512,6 +517,7 @@ a registered `dataset_info.json`), **TRL** (Python config objects — `SFTConfig
 | `asset_policy` (§4.2) | — | — | — | — | out of band. It fed the gate and is not training input |
 | `resume.{of_job,at_step}` (§3.4) | — | — | — | — | out of band — the leg identity (§5.2) and §7's netting operand |
 | license class · trust tier (§4.3) | — | — | — | — | out of band + §5.4 re-asserted on return |
+| `hyperparams.dpo.beta` (§3.1) | `rl_beta` | `pref_beta` | `DPOConfig(beta)` | `method.dpo.hyperparameters.beta` | n/a |
 | budget ceiling / `spent_units` (§7) | — | — | — | — (account billing, not a per-job ceiling) | out of band |
 | `job`, `config_hash`, `signing` (§5.2, §7) | — | — | — | `metadata` (free-form, unverified) | out of band |
 | `seed` | `seed` | `seed` | `TrainingArguments.seed` | `seed` | n/a |
@@ -1002,6 +1008,8 @@ derives from this base?"):
     { "asset": "orchestrator:asset:blake3-ck12…", "step": 4000, "spent_units": 812000,
       "media_type": "application/vnd.koine.model+safetensors; archive=tar" } ],   // §5.3
   "adaptation": "qlora",                            // what was run, pinned or picked (§3.1)
+  "objective": { "metric": "train_loss", "better": "lower",   // did it learn anything? (§6)
+                 "first": 1.91, "last": 0.62 },
   "seed": 42, "config_hash": "sha256-cfg…",         // reproducibility anchor lives on the RUN (FT-C)
   "policy": [ { "asserter": "provider:agent:trainer", "license": "CC-BY-4.0",  "egress": "exportable" },
               { "asserter": "provider:agent:trainer", "license": "Apache-2.0", "egress": "exportable" } ], // §5.4
@@ -1218,6 +1226,13 @@ published model would exfiltrate exactly what §4.2 protected).
   loses nothing.
 - **Completion.** The terminal event carries the generated finetuned-model entity id, its weight
   asset ids (§5.3), the resolved eval results (§6.1), and `spent_units` (§7).
+- **`succeeded` says that the run finished, not that the model learned (NORMATIVE).** A job can run every step, end `succeeded`, publish its weights and leave the
+  model where it was, for example with a learning rate meant for a model of another size. So the terminal event and the run's record (§5.2) SHOULD carry **`objective`**: `metric`, the
+  name in `metrics` of the quantity the run optimized; `better`, `lower` or `higher`; and `first` and `last`, two numbers measured the same way, the first before
+  any weight was changed in this leg and the last on the weights the leg ended with.
+  - They are readings and not a verdict. How much is enough depends on the job, and the caller decides. A provider MUST NOT end a run `failed` because the two are close.
+  - Where the two were not measured alike, or not at those two points, the member is left out. A missing `objective` is **unknown**, and a consumer MUST NOT read it as a run that learned.
+  - It is measured on the training data. Whether the model is any good is what `eval[]` is for.
 - **Eval** *(§6.1)*. `job.eval` names KCS conformance scenarios (a world producer's
   rule-generation and grading harnesses, an authority's frozen eval protocols) run against the
   finetuned model **as a capability**, over the real path, in a downstream conformance console
@@ -1786,6 +1801,12 @@ re-ratification:
 ---
 
 ## Changelog
+
+- **0.9.1** (2026-12-25, patch) — **Two things a DPO run could not say.** `hyperparams.dpo.beta` is the one key for β (§3.1), with what was used in the run's record, and **`objective`**
+  in the terminal event and the record says where the optimized quantity began and ended (§6), so that a run which finished and learned nothing can be told from one that learned. Both answer findings a
+  reference implementation filed after running one job through two providers (its K-5 and K-2). Its K-1, K-3, K-4 and K-6 were already answered by 0.9.0: a `dpo` job without rows is refused
+  (§4.1), the adaptation that was run is named (§3.1), evaluation is no reward (§6), and a preference row has keys (§4.1). **Patch**: β was free-form and a provider could not have been relied on to read any key, `objective` is a
+  SHOULD, and no job valid at 0.9.0 is refused for its shape, except one with a `dpo.beta` that is not a number above zero. The KCS pin moves to 0.6.x, and what KFT cites there was re-read: §2's scenario `id`, §5's predicates and the `standin` rule have not moved. No count moves.
 
 - **0.9.0** (2026-12-25) — **Silence, pairs and checkpoints.** Folds **FT-W, FT-X, FT-Y** and **AU-1** to **AU-6**,
   every finding the three counts had open. §4.2: an asset whose KMI envelope states no `egress` is read as

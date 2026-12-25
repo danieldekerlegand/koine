@@ -1,6 +1,6 @@
 # Koine Capability-Bus Protocol (KCB)
 
-**Spec version:** 0.5.10
+**Spec version:** 0.5.11
 **Status:** Candidate
 **Last updated:** 2026-12-25
 **Applies to:** every participant on the bus — the control-plane host, capability providers, and
@@ -8,6 +8,15 @@ capability consumers (most participants are both provider and consumer).
 **Depends on:** [`identity.md`](identity.md) (KINP 0.2.x) for identifiers;
 [`grounding-pack.md`](grounding-pack.md) (KGP) and `media-interchange.md` for the payloads it
 carries.
+
+> **Status note (0.5.11):** stays **Candidate**, now on **eight** counts. The seven of 0.5.10 are restated and none moves.
+> 0.5.11 adds **§4.8**, three things a call could not say before: that several calls spend **one budget**, what a call
+> **actually cost**, and that its material **must not leave the provider's authority domain** to be processed. They come from
+> a reference implementation that had had to invent all three. A card can now list the operands its provider reads (§2). §5 adopts
+> **A2A's own card signature** in place of a claim this spec could not back: the `signing` shape names a key and holds no
+> signature. **Patch** on §7.3b's axis: every member is optional, no verb, plane, port kind or authority role is added, and no
+> published `schema_id` or digest moves. **0.6.0 stays spoken for** by §2.3. The eighth count is a hand walk of §4.8 and §5's
+> signing rule, in Steps 9 to 11 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cross-owner-posture.md).
 
 > **Status note (0.5.10):** stays **Candidate** on the same **seven** counts. 0.5.10 folds the fifteen findings
 > the last walks left open: **MA-14, MA-15, MA-16, MT-2** (§3.2, the query and answer documents of `find`),
@@ -667,6 +676,7 @@ extension (§2.3):
           ],
           "auth":     { "scheme": "capability-token", "grants_required": ["invoke:compose"],
                         "accepted_issuers": ["orchestrator:agent:governance"] },  // OPTIONAL (§5)
+          "operands": ["version", "budget", "egress"],     // OPTIONAL: the §4.7 operands this provider reads (§4.8a)
           "signing":  { "key_id": "…", "alg": "ed25519" }  // shared shape with KGP manifest.signing
         }
       }
@@ -677,7 +687,7 @@ extension (§2.3):
 
 - The KCB extension carries **only** the KCB-specific fields — `kcb_version`, `produces`,
   `consumes`, `capabilities` (with cross-plane ports, `cost`, and 0.4.0's `version`/`schema_id`,
-  §7), `auth`, and `signing`. It
+  §7), `auth`, `operands` (§4.8a), and `signing`. It
   **drops** the old top-level `identity` and `endpoints` blocks: those duplicated fields the
   AgentCard already carries and are now **read off the card itself** — `identity` from the card's
   own agent id (`name`), and the A2A endpoint from the card's own
@@ -850,8 +860,8 @@ existing A2A AgentCard as the `https://w3id.org/koine/kcb/manifest/0.3` extensio
   to **KCB 0.6.0**.
 - **`signing` MUST be preserved intact.** [`grounding-pack.md`](grounding-pack.md) line 313 declares
   `manifest.signing = {key_id, alg}` the *shared* signing shape between the KCB manifest and KGP
-  packs; the collapse moves `signing` into `params` but MUST NOT change its shape, so provenance
-  attribution (KINP §7) stays cryptographically valid across the migration.
+  packs; the collapse moves `signing` into `params` but MUST NOT change its shape, so that it names the same key
+  before and after. The signature over a card is A2A's own (§5).
 
 ### 2.3 Transition — the extension URI's namespace root moved (0.4.1)
 
@@ -2100,8 +2110,8 @@ caller actually holds:
   (a, d) — a participant that declines to classify loses the traffic. An advisory hint defaults to
   benign and puts the cost on the reader.
 - **A misdeclaration is a breach of a stated term, not a disappointed expectation.** The declaration
-  rides the participant's own card, which §5's `signing` shape makes cryptographically attributable
-  rather than merely asserted, and conformance to it is assertable by a scenario (KCS §5).
+  rides the participant's own card, which is attributable to its author where the card is signed (§5), and
+  conformance to it is assertable by a scenario (KCS §5). On an unsigned card it is asserted and no more.
 - **Posture composes with the grant, and the grant binds.** Posture states which classes may proceed
   *unattended*; the grant (§5) states what may be invoked *at all*, is issued by the caller's own side,
   and is not an assertion by the peer. A caller that will not accept an irreversible effect should also
@@ -2589,8 +2599,9 @@ six existing counts are restated and none moves.
 
 **Walked at 0.5.10 (2026-12-25), and count (vii) closes.** Of five hand walks of this section the first and third did not close and the second,
 fourth and fifth did. The third found that §4.7's `applied` list contradicted (e), which says that `context` is never
-acknowledged; `applied` now speaks of `kcb-operands` only. The residual declared above stands. The walk is recorded
-here and in no scenario, because whether it gets one is the owner's decision.
+acknowledged; `applied` now speaks of `kcb-operands` only. The residual declared above stands. The owner decided on 2026-12-25
+that it gets steps in an existing scenario and no new file: it is the last section of
+[`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cross-owner-posture.md).
 
 ### 4.7 Where each thing travels (NORMATIVE — MT-3, MA-17, BP-9, V-16)
 
@@ -2601,9 +2612,9 @@ Before it, two participants could implement every rule and still not hear each o
 
 | Member | Holds | Sent by |
 |---|---|---|
-| `org.w3id.koine/kcb-operands` | the operands of an `invoke` or a `subscribe`, under the names their sections give. **`capability`**: the name invoked, REQUIRED for an `invoke` on A2A, where nothing else carries it, and optional on MCP, where the tool id does. For a `subscribe`, what it is to: at least one of **`capability`** and **`world`** (a KINP world id), and **`port`**, in §7.3g's form, where they leave more than one port possible. A profile MAY name an operand of its own for this (KFT §6's `job`). Then `version`, `planned_leg`, `quoted_cost`, `posture`, `max_rate`, `max_in_flight`, `window`, `on_overflow`, `resume` | caller |
+| `org.w3id.koine/kcb-operands` | the operands of an `invoke` or a `subscribe`, under the names their sections give. **`capability`**: the name invoked, REQUIRED for an `invoke` on A2A, where nothing else carries it, and optional on MCP, where the tool id does. For a `subscribe`, what it is to: at least one of **`capability`** and **`world`** (a KINP world id), and **`port`**, in §7.3g's form, where they leave more than one port possible. A profile MAY name an operand of its own for this (KFT §6's `job`). Then `version`, `planned_leg`, `quoted_cost`, `posture`, `max_rate`, `max_in_flight`, `window`, `on_overflow`, `resume`, `budget`, `egress` (§4.8) | caller |
 | `org.w3id.koine/kcb-context` | §4.6's `context`, and nothing else | caller |
-| `org.w3id.koine/kcb-result` | what the provider states about the call: `applied` (below), `resolved` (§4.4c), `in_force` (§4.2b), `refused` (below), and for a `fetch` `outcome`, `gate` (§4.5) and `policy` (KMI §7.1(d)) | provider |
+| `org.w3id.koine/kcb-result` | what the provider states about the call: `applied` (below), `resolved` (§4.4c), `in_force` (§4.2b), `spent` (§4.8c), `refused` (below), and for a `fetch` `outcome`, `gate` (§4.5) and `policy` (KMI §7.1(d)) | provider |
 | `org.w3id.koine/kcb-frame` | one control frame (§4.2d, §7.3g) | either |
 
 **Where the member sits.**
@@ -2653,8 +2664,8 @@ Before it, two participants could implement every rule and still not hear each o
 - A provider that receives an operand it does not know ignores it and MUST NOT refuse for that reason (§7.2). Two
   sections override this for a provider that knows them: §4.2b's limits, and `resume`, which is always answered
   (§4.2c). A subscriber whose `resume` is not in `applied` was **not** resumed, and must take a snapshot.
-  One operand needs more care. A provider that does not implement `posture` will not refuse on it, so a caller always makes its
-  own evaluation of the declared class before it sends (§4.3c).
+  Three operands need more care, because by the time `applied` says that they were ignored the harm is done. A provider that does not implement `posture` will not refuse on it, so a caller always makes its
+  own evaluation of the declared class before it sends (§4.3c). For `budget` and `egress` the caller reads the card first (§4.8a).
 
 **`fetch` over HTTP** carries its answer in two RFC 9651 fields:
 
@@ -2689,13 +2700,14 @@ String parameter `key`, as in `KCB-Refused: context-refused;key="worldsim:produc
 | `not-found` | §4 | — . No such capability, port or world here, or one that was removed |
 | `ambiguous` | above | `ports`: the ports that fit, each in §7.3g's form, with the `name` and `version` of the capability where it belongs to one |
 | `malformed-operand` | above | `operand`: its name |
-| `policy` | KGP §7, in an `invoke` or `subscribe` | `gate`: `license`, `egress` or `tier` |
+| `policy` | KGP §7 and §4.8d, in an `invoke` or `subscribe` | `gate`: `license`, `egress` or `tier` |
 | `no-grant` | §5 | — . No grant, one that is invalid, or one for another capability, world or verb |
 | `grant-ended` | §5 | `how`: `expired` or `withdrawn` |
 | `outside-grant` | §4.4c, §5 | `granted`, `resolved_major`: integers |
 | `plan-mismatch` | §4.4c | `planned`, `resolved`: `{name, version}` each |
 | `quote-mismatch` | §4.4d | `published_cost` |
-| `issuer-not-accepted`, `unit-required`, `over-ceiling` | §5 | — |
+| `issuer-not-accepted`, `unit-required` | §5, §4.8b | — |
+| `over-ceiling` | §5, §4.8b | where a `budget` was the limit: `budget`, its `id`; and `remaining` and `unit`, what is left of it |
 | `posture-not-admitted` | §4.3d, §4.3h | `class`: the class not admitted, an `effect` object without its `note`, or `"unknown"` |
 | `context-refused` | §4.6(b) | `key` |
 | `cannot-honour` | §4.2b, at registration | `limits`: an object from operand name to the value it can meet, `null` where it can meet none |
@@ -2725,8 +2737,83 @@ A producer handles `adjust` frames in the order it receives them, so each `in_fo
 An `id` is used once per subscription. A producer that receives one again, whatever is in the frame, changes nothing
 and sends the same `answer` with the `in_force` of **now**, not of the first time.
 
-**Re-ratification.** This section opens no count of its own. It is the carrier for §3.2, §4.2, §4.3, §4.4 and §4.5,
+**Re-ratification.** This section opens no count of its own. It is the carrier for §3.2, §4.2, §4.3, §4.4, §4.5 and §4.8,
 and each of their counts walks it.
+
+### 4.8 What a call may spend, and where it may be processed (0.5.11, NORMATIVE)
+
+A grant's ceiling (§5) is the host's limit on what a token may spend. A caller has limits of its own, such as *these six calls
+together may cost 500*, and this bus had no way to say so, nor for a provider to say what a call had cost. Nor could a
+caller say that the text in a prompt must not be sent on to somebody else's machine. Everything here is
+optional. A call that carries none of it is served as at 0.5.10.
+
+**a. A card says which operands its provider reads.** The manifest MAY carry **`operands`**, an array of names from the
+first row of §4.7's table of members. A name in it means that the provider reads and acts on that operand on **every** capability it
+publishes where the operand can apply. A name that is not in it, or no array, means **unknown**, and never *not needed*. Like an `effect` class
+it is the provider's own statement (§4.3i). It is outside every `schema_id`.
+
+**b. `budget`: several calls, one limit.** An `invoke` or a `subscribe` MAY carry `budget`:
+
+```jsonc
+"budget": { "id": "storyboard-41", "budget_units": 500, "unit": "orchestrator:credit" }
+```
+
+All three members are required. `id` is 1 to 128 characters of printable US-ASCII that the caller chooses, `budget_units` is a number, zero or
+more, and `unit` is a unit as §5 has it.
+
+- **What is one budget.** Calls to one provider belong to one budget when the grants they came with were issued to the same party **by the same host** and
+  the `id` is the same. The capability, the grant and the world do not matter. An `id` used by another party is another budget, and a provider
+  MUST NOT let one party learn anything about another's.
+- **The count.** The provider keeps one count for each budget: what finished calls cost, and for calls still running the estimate they were
+  admitted on, or what they have already cost if that is more. It keeps the count for as long as it honours any grant the budget was used under.
+- **The check.** Before the work, it adds its estimate for the call to the count. If the sum is more than the `budget_units` of **this call**,
+  it refuses `over-ceiling` and names what is left, zero if less. The check and the addition are **one step**, so that two calls that arrive together
+  cannot both have the last units. The estimate is what §5 evaluates against a grant: the published cost, or a
+  figure for this one job where a profile requires one (KFT §7). A capability with `cost.tier` `free` costs zero. Where the provider has no
+  figure at all, it refuses `over-ceiling` rather than guess.
+- **During the work.** A provider MUST NOT charge a budget past the limit of the call that is running. Where the work turns out larger than its estimate it
+  stops, and says what it spent, or bears the rest itself.
+- **On a stream** the count rises with each delivery, as `volume.cost` says (§4.2e), and a limit reached is handled as a grant's ceiling is there:
+  `ceiling` before it, `ending` with `over-ceiling` at it. Where both limits apply, the nearer one is reported.
+- **Units.** One budget has one unit. A provider that cannot interpret it refuses `unit-required`, whether or not a boundary is
+  crossed, and one that has a count for that `id` in another unit refuses `malformed-operand`. Nothing is converted.
+- **It only restricts.** The grant's ceiling is evaluated as well, and either can refuse. A `budget` never adds to what a grant allows.
+- **A provider counts what it sees.** A limit over several providers is the caller's to keep: it subtracts each answer's `spent` (c) and gives the
+  next provider the rest. A provider that calls others to do the work, and passes their cost on, does the same with what is left of the call it is serving,
+  under an `id` of its own.
+- **Before sending.** A caller that relies on the limit sends the call only to a provider whose card lists `budget`, or that it knows reads it by
+  other means.
+
+**c. `spent`: what the call cost.** `kcb-result` MAY carry `spent`, `{ "budget_units": 1200, "unit": "orchestrator:credit" }`, the
+shape KCS §9(b) gives the same fact.
+
+- It is what the caller is charged for this call, with the cost of other providers' work where that is passed on. It is what is added to a budget.
+- It MUST be in the answer to an `invoke` whose `budget` was applied, unless the answer is a refusal, and it is sent whether the call succeeded or failed. It SHOULD be in the answer
+  to any other `invoke` of a capability that is not free. In the first case its unit is the budget's, and in the second the grant's ceiling's where that states one.
+- A refused call spent nothing and carries no `spent`. Anywhere else a missing `spent` is **unknown**, and never zero.
+- A stream is not answered once, so it has no `spent`. A profile that reports a run's cost in its own payload still does (KFT §6).
+
+**d. `egress`: where the material may be processed.** An `invoke` or a `subscribe` MAY carry `egress`, with a value KGP §7.2 defines: `local-only` or
+`exportable`. `local-only` means that the input of this call, and all that is made from it, stays inside the **provider's own authority domain**.
+
+- The provider MUST do the work on compute inside that domain, and MUST NOT hand the material, whole, in part or in summary, to a model, a
+  service or a participant outside it. Logs, traces and caches are included. A model that another company hosts is outside, whoever pays for the account.
+- A provider that cannot do so refuses `policy` with the gate `egress`, before the work. It MUST NOT answer from somewhere else, or with a
+  stand-in, in place of refusing.
+- A provider that calls another participant for part of the work MUST send `egress: local-only` with it, and only to one inside the domain that (a)'s rule below allows.
+- What comes back is made from `local-only` material. Records and asset envelopes in it say `local-only` (KGP §2.2, KMI §2).
+- **It is no permission.** Material that is `local-only` in the caller's domain does not leave that domain (KGP §7.2, KMI §7.1(e)), and this operand does not
+  make it lawful to send it to a provider in another one. It is for a provider in the **caller's own domain**, which may use compute that is not. For
+  other material a caller MAY use it across a boundary, as a condition.
+- **It only restricts.** An absent `egress`, or `exportable`, loosens nothing that a record, an envelope or a profile's own field (KFT §3's `compute.egress`) says. Where two
+  speak, `local-only` governs.
+- **It names a boundary, not a machine, a product or a price.** A caller does not say *use this backend*, and a limit of zero units is not a way to say *local*:
+  a free model may be hosted elsewhere.
+- **Before sending.** A caller MUST NOT send `local-only` material with an `invoke` to a provider unless its card lists `egress`, or the caller knows by other means that it processes
+  everything inside the domain. A provider that ignores the operand has already passed the text on when `applied` says so.
+
+**Re-ratification.** New normative text, and the **eighth** count: a hand walk of (a) to (d), with §5's rule on card signatures. It is in
+Steps 9 to 11 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-cross-owner-posture.md), where §4.6's walk also is.
 
 ---
 
@@ -2827,11 +2914,26 @@ and each of their counts walks it.
   **less** (§4.3c). Nothing in §4.3 widens a grant, raises a ceiling, or relaxes any gate in this
   section — a posture that admits an effect the grant does not authorize changes nothing, and the
   invoke still fails closed. A caller unwilling to accept an irreversible effect should also not hold a
-  grant that reaches one; the `signing` shape below is what makes the peer's declaration attributable
+  grant that reaches one; a card signature, below, is what makes the peer's declaration attributable
   rather than merely asserted (§4.3i).
 - **Signing.** Manifests and KGP packs share one signing shape (`{key_id, alg}`); inter-project
   packs and invocations SHOULD be signed so provenance (KINP §7 `prov.agent`) is
-  cryptographically attributable, not merely asserted.
+  cryptographically attributable, not merely asserted. The shape names a key and an algorithm. It holds no signature.
+- **A card is signed the way A2A signs it (NORMATIVE).** A2A v1.0 (§1.1) gives an AgentCard a `signatures[]` array. Each entry is a
+  JSON Web Signature over the canonical form of the whole card without that array, so it covers the KCB manifest inside it. KCB
+  defines no card signature of its own.
+  - A participant whose card is read from another authority domain **SHOULD** sign it. Where the manifest also has
+    `signing`, its `key_id` is the `kid` in the signature's protected header. `alg` there is spelled as JOSE spells it (`EdDSA`), and
+    `signing.alg` as this spec does (`ed25519`).
+  - A reader takes the key from what it already holds about that participant, or from the host it trusts for it. A `jku`
+    in the header comes from the card itself, and on its own **MUST NOT** be a reason to trust the key it leads to.
+  - One signature that verifies under a trusted key makes the card **signed**. Where the reader holds the key a signature names and
+    the signature does not verify, and no other one does, the reader **MUST NOT** use the card. In every other case
+    the card is **unsigned**, and is read as every card was before 0.5.11. A deployment may refuse unsigned cards. This spec does not.
+  - A2A's canonical form leaves out empty strings, arrays and objects, and `null`. Whether one is there is therefore not protected, and a reader **MUST** read
+    an empty or `null` member of `params` as absent.
+  - The signature is on the card. An entry a registry returns (§3.2) is the registry's account of a card, and is not
+    signed by the provider. A reader to whom it matters fetches the card.
 - **Merge-review linkage.** A pack arriving from a low-trust provider feeds the hybrid merge
   **review queue** (KINP §11 decision 2) rather than auto-applying — trust level becomes an
   input to merge aggressiveness. This is the concrete tie between the control plane's auth and
@@ -3798,6 +3900,14 @@ most important thing an owner citing this run must understand:
   DR-13 adds no count, removes no count, and promotes nothing — all five stand.
 
 ## Changelog
+
+- **0.5.11** (2026-12-25) — **What a call may spend, what it cost, and where it may run.** New **§4.8**: `budget` lets several calls share one
+  limit, `spent` reports what a call cost, `egress: local-only` keeps a call's material inside the provider's authority domain, and a card's `operands` says which
+  operands its provider reads, so that a caller knows before it sends. A reference implementation had minted all three under its own names (its register of
+  uncontracted surfaces, §1.4 and §1.7), and the third in the words of its own backend tiers. §4.7 carries the new members. **§5** adopts A2A v1.0's
+  `signatures[]` for cards and says what a reader does with one; §4.3i and §2.2 no longer claim that `{key_id, alg}` makes a card attributable. Checked by running
+  `a2a-sdk` 1.4.1: its signature covers the KCB manifest, a changed manifest fails, and an empty member is outside it. **Patch**: all of it is optional, and no digest
+  moves. An eighth count opens.
 
 - **0.5.10** (2026-12-25) — **Everything on the wire has a place.** New **§3.2** fixes the `find` query and answer
   documents: how an entry reached through two registries shows what they disagree on (`unresolved`,

@@ -2,8 +2,8 @@
   "schemaVersion": "chief.readme-tracker/v0",
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
-  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T02:02:13+00:00",
+  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.11, KMI 0.4.0, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
+  "updated": "2026-12-25T02:26:37+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -83,41 +83,48 @@
       "wave": 1,
       "id": "kinp-first-promotion",
       "title": "Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification?",
-      "status": "decision",
+      "status": "blocked",
       "category": "unblock",
-      "source": "docs/reference/promotability.md"
+      "source": "docs/reference/promotability.md",
+      "note": "Ruled 2026-12-25: not yet. agora's kcs:multi-authority needs assertions for KINP 0.5.0's activity kind and 0.6.0's identifier grammar; then KINP is the first to put forward."
     },
     {
       "wave": 1,
       "id": "receive-agora-proposals",
       "title": "Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6",
-      "status": "decision",
+      "status": "in-progress",
       "category": "unblock",
-      "source": "agora uncontracted-surfaces.md"
+      "source": "agora uncontracted-surfaces.md",
+      "note": "Ruled 2026-12-25, proposal by proposal (docs/reference/owner-rulings.md). Done when: the accepted ones are folded in KCB 0.5.11, KCS 0.6.0 and KFT 0.9.1, and KCB's eighth count is walked clean twice by fresh readers."
     },
     {
       "wave": 1,
       "id": "adopt-profiles",
       "title": "Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS",
-      "status": "decision",
+      "status": "in-progress",
       "category": "replace",
-      "source": "rosetta DECISIONS (koine)"
+      "source": "rosetta DECISIONS (koine)",
+      "note": "Ruled 2026-12-25: SKOS/PROV as an informative registry file, A2A card signatures in KCB §5, no Hurl/Karate. Done when both are in and two fresh critics in a row pass them."
     },
     {
       "wave": 1,
       "id": "count-vii-home",
       "title": "Where the KCB §4.6 hostile walk lives: new scenario or new steps",
-      "status": "decision",
+      "status": "done",
       "category": "unblock",
-      "source": "promotability item 9"
+      "source": "promotability item 9",
+      "doneAt": "2026-12-25T02:26:36+00:00",
+      "note": "Ruled 2026-12-25: an existing scenario. It is Step 9 of scenarios/kcb-cross-owner-posture.md."
     },
     {
       "wave": 1,
       "id": "spec-browser-allowed",
       "title": "Is a generated static spec site acceptable in a spec-only repo (ADR-0001)?",
-      "status": "decision",
+      "status": "done",
       "category": "feature",
-      "source": "backlog scan 2026-12-23"
+      "source": "backlog scan 2026-12-23",
+      "doneAt": "2026-12-25T02:26:36+00:00",
+      "note": "Ruled 2026-12-25: yes, if generated from the specs, static, and nothing depends on it (ADR-0001 amendment log). Wave 5 is open."
     },
     {
       "wave": 1,
@@ -131,9 +138,11 @@
       "wave": 1,
       "id": "d14-prior-art",
       "title": "Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs",
-      "status": "decision",
+      "status": "done",
       "category": "unblock",
-      "source": "rosetta DECISIONS D14"
+      "source": "rosetta DECISIONS D14",
+      "doneAt": "2026-12-25T02:26:37+00:00",
+      "note": "All six are engaged in the specs already; docs/reference/owner-rulings.md says where."
     },
     {
       "wave": 2,
@@ -1077,10 +1086,10 @@
       "wave": 3,
       "id": "kgp-extend-worlds",
       "title": "worlds-to-fabric: literal-typed claim, untyped refusal, reproduction, multi-class legs",
-      "status": "review",
+      "status": "blocked",
       "category": "unblock",
       "source": "Phase 1 KGP 0.7.0",
-      "note": "Scenario half written and walked (five legs, e2e-worlds-to-fabric, KGP 0.8.0 section). What remains is the downstream encoding, agora's, and nobody has taken it"
+      "note": "koine's half is written and walked. What remains is agora's encoding, which nobody has taken."
     },
     {
       "wave": 3,
@@ -1140,10 +1149,11 @@
       "wave": 4,
       "id": "governance-contract",
       "title": "Voting and escalation behaviour gets a contract (cuneiform has none to implement)",
-      "status": "decision",
+      "status": "done",
       "category": "feature",
       "source": "rosetta COMPETITORS (koine)",
-      "note": "ADR-0011 decided voting and deliberation are non-goals. Giving them a contract re-opens that ADR, which is the operator's call; its own re-open trigger has not fired."
+      "note": "Ruled 2026-12-25: no contract. ADR-0011's non-goal stands and none of its triggers has fired.",
+      "doneAt": "2026-12-25T02:26:37+00:00"
     },
     {
       "wave": 4,
@@ -1478,10 +1488,10 @@
       "wave": 3,
       "id": "upstream-sweep",
       "title": "Quarterly upstream-standards sweep was due 2026-11-13; RFC 8785 and 3986 errata unread (errata.rfc-editor.org not allowed)",
-      "status": "review",
+      "status": "blocked",
       "category": "fix",
       "source": "found by koine-main",
-      "note": "Swept from published packages and search. F-2 closed; F-3 (C2PA 2.3) and F-4 (SPDX 3.29.0) open. Unread: hosts not allowed here"
+      "note": "F-3 (C2PA 2.3) and F-4 (SPDX 3.29.0) need hosts this session cannot reach."
     },
     {
       "wave": 3,
@@ -1528,17 +1538,33 @@
           "note": "(ii) and (iv) close; fifth round, one clean"
         }
       ]
+    },
+    {
+      "wave": 4,
+      "id": "pack-signature-value",
+      "title": "A pack, job or invocation 'signed' with {key_id, alg} has no place for the signature itself",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by koine-main (KCB §5)"
+    },
+    {
+      "wave": 4,
+      "id": "w3id-term-targets",
+      "title": "w3id sends ns/, relation/ and schemas/ IRIs to the repository root, not to the term; a second PR there could",
+      "status": "todo",
+      "category": "feature",
+      "source": "found by koine-main"
     }
   ],
   "loops": [
     {
       "id": "koine-main",
-      "status": "blocked",
+      "status": "active",
       "harness": "claude-code",
       "machine": "cloud container",
       "title": "Wave 2: roadmap truth, agora 910, claim-identity findings",
-      "updatedAt": "2026-12-25T02:01:22+00:00",
-      "summary": "Waves 2 to 4 have no ready item left: what is open is in review, blocked, parked or an operator decision. Wave 5 waits on spec-browser-allowed."
+      "updatedAt": "2026-12-25T02:26:36+00:00",
+      "summary": "Owner rulings of 2026-12-25 recorded; accepted proposals folded; confirming reads next, then wave 5."
     }
   ]
 }

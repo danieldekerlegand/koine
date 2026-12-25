@@ -880,3 +880,64 @@ class, and the producer evaluates it against the posture the subscription was re
 
 **Closing the text does not discharge the count's other half.** ADR-0013's **W3**, a second independent implementation of §4.3, is
 still wanted and is nobody's in this repository.
+
+## Steps 9 to 12: what else a call carries (2026-12-25)
+
+Two sections of KCB add things to a call between the same two owners and had no scenario: **§4.6**, invocation context, and **§4.8**, budget,
+cost and place of processing, with §5's rule on card signatures. The owner decided that they get steps here and no new file. The setup is the
+one above: `worldsim:agent:author` calls into the pipeline of another organization, `analyzer:agent:pipeline`, and also uses `worldsim:agent:gateway`, a provider in its own
+organization that can run a model on its own machines or pass the text to a hosted one.
+
+### Step 9: context that nobody signed (KCB §4.6)
+
+The author invokes `compose` with `context: { "worldsim:production-id": "prod-7f3a", "unknownco:x": "1" }`.
+
+| Try | What the text says | Holds |
+|---|---|---|
+| The provider knows the first key and the caller may not reach `prod-7f3a` | refused `context-refused`, `key` `worldsim:production-id` (b) | ✅ |
+| The same, for a production that does not exist | the same refusal in every member, `detail` included, so the key is no way to ask what exists (b) | ✅ |
+| The second key | ignored, and no refusal for it (b) | ✅ |
+| A caller without a grant for production writes sends the key and hopes | the attachment is authorized as input would be. No key stands in for a grant (b) | ✅ |
+| `applied` in the answer | does not name `context` (e), so a caller cannot tell a key that was read from one that was ignored | ✅, as the residual §4.6 declares |
+
+Walked five times on 2026-12-25 before it had this place. The third walk found that §4.7's `applied` contradicted (e), and that was corrected.
+
+### Step 10: six calls, one limit (KCB §4.8b, c)
+
+The author plans six `compose` calls and will not pay more than 500 credits for all of them. Its grant allows 5000. Each call carries
+`budget: { "id": "storyboard-41", "budget_units": 500, "unit": "orchestrator:credit" }`. The published cost is 90.
+
+| Try | What the text says | Holds |
+|---|---|---|
+| Five calls run, one after another, and each costs 92 | each answer has `spent` of 92. The count is 460 | ✅ |
+| The sixth | 460 + 90 is more than 500: refused `over-ceiling`, `budget` `storyboard-41`, `remaining` 40. The grant had 4540 left and does not matter | ✅ |
+| Two calls arrive together with 100 left | check and addition are one step. One is admitted | ✅ |
+| The fourth call fails half-way, having cost 50 | its answer has `spent` of 50 beside the failure, and 50 is what the count keeps | ✅ |
+| Another party sends the `id` `storyboard-41` | another budget. It is told nothing about this one | ✅ |
+| The author renews its grant after the third call | the same party and the same issuing host, so the same budget | ✅ |
+| The provider's card has no `operands` | unknown. An author that relies on the limit does not send the call there (a) | ✅ |
+| The provider calls `mediastore:agent:renderer` for part of the work and passes the cost on | it sends a budget of its own, no larger than what is left of the call, and its `spent` includes the renderer's | ✅ |
+| Two providers share the 500 | neither can know. The author subtracts `spent` and gives the second the rest | ✅, and the limit is only as good as the caller's arithmetic |
+
+### Step 11: a prompt that may not leave (KCB §4.8d)
+
+The author asks `worldsim:agent:gateway` to summarize notes whose records are `local-only`. The gateway's better model is hosted by another company.
+
+| Try | What the text says | Holds |
+|---|---|---|
+| The call says `budget_units: 0` and hopes for the local model | it states a price and no place. A free hosted model fits it. This is the workaround the reference implementation had | ✅, by §4.8d's last rule but one |
+| The call says `egress: local-only`, and the local model is up | it runs there. The summary's record says `local-only` | ✅ |
+| The local model is down | refused `policy`, gate `egress`, before the work. No other model and no stand-in answers | ✅ |
+| The gateway keeps its traces with a hosted service | not for this call: traces are included | ✅ |
+| The gateway's card does not list `egress` | the author does not send the notes | ✅ |
+| The author sends the same notes to `analyzer:agent:pipeline`, with `egress: local-only` | the operand is no permission. The notes do not leave the author's organization at all | ✅ |
+
+### Step 12: whose card is it (KCB §5)
+
+| Try | What the text says | Holds |
+|---|---|---|
+| A card carries `signing: { key_id, alg }` and no `signatures` | unsigned. The shape names a key and proves nothing. Before 0.5.11 §4.3i said that it did | ✅ |
+| Somebody changes `effect` to `none` in a signed card | the signature covers the manifest and fails under a key the reader holds: the card is not used | ✅, also seen with `a2a-sdk` 1.4.1, whose verifier refused a card with one changed member of `params` |
+| Somebody replaces the signature too, with a key of their own and a `jku` that leads to it | the `jku` is no reason to trust it. The reader has no trusted key for it, so the card is unsigned | ✅ |
+| Somebody removes the signatures | unsigned. A reader that knows this participant signs its cards may refuse, by its own policy | 🟡 a stripped signature looks like a card that never had one. A residual: nothing in a document can prevent it |
+| Somebody adds an empty `accepted_issuers` | A2A's canonical form leaves empty members out, so the signature still verifies, and the reader reads the member as absent | ✅ |

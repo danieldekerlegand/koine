@@ -116,6 +116,23 @@ on that deployment's own bridge mapping (see below), not on the shared vocabular
 on **records** only, so a deployment holding such a mapping resolves it to an explicit `egress` on each
 record before its export filter runs (KGP §7.2).
 
+### Nearest outside terms (`equivalents.tsv`, informative)
+
+[`equivalents.tsv`](equivalents.tsv) says, for a relation that has one, which property of an established vocabulary (SKOS, PROV-O, DCMI Terms,
+OWL, RDF) is nearest to it, and how near. It helps a reader who comes from those vocabularies, or who queries a projected graph (KGP §4.1).
+
+| Column | Meaning |
+|---|---|
+| `relation` | a relation in this registry |
+| `property` | the full IRI of the outside property |
+| `match` | a SKOS mapping property, without its prefix, read from the koine relation to the outside one: `exactMatch`, `closeMatch`, `broadMatch` (the outside term is wider), `narrowMatch`, `relatedMatch` |
+| `note` | what the difference is |
+
+**No clause reads it.** A producer emits the koine relation and not the outside one, a claim id does not depend on it, and a KGP projection writes the predicate
+KGP §4.1 names. No row says `exactMatch`, because none is one. A relation that is not listed has no neighbour worth naming, or nobody has looked.
+It is a file of its own, and not a column of the relation files, because every column there is part of what other repositories copy and check. Rows can
+be corrected in place, which a relation's signature never can.
+
 ### Grounding and lineage use the relations that are already here
 
 A producer's adapter (see [ADR-0008](../decisions/ADR-0008-fabric-producer-adapter.md)) needs two

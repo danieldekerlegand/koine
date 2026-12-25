@@ -268,7 +268,9 @@ vocabulary.
   rule, so its `dialect` is `grounding-only`, whatever its relations' registry `tier` (INT-10). §3.1 fixes an
   equivalence link's `world`, and KINP §3.5 pins the Unicode version NFC is taken over (15.1.0). **§6.1**, 2026-12-25,
   fixes what a withdrawal (`retracts`, `supersedes`) does; it was walked by hand in the *Lifecycle* legs of two scenarios.
-- `specs/capability-bus.md` — KCB 0.5.10, **candidate** (**0.5.10**, 2026-12-25, folds the fifteen findings
+- `specs/capability-bus.md` — KCB 0.5.11, **candidate** (**0.5.11**, 2026-12-25: §4.8 lets calls share a `budget`, report `spent` and pin
+  `egress: local-only`; a card lists its `operands`; §5 takes A2A's card signature. An eighth count, walked in
+  `scenarios/kcb-cross-owner-posture.md` Steps 9–12, where §4.6's walk also lives. **0.5.10**, 2026-12-25, folds the fifteen findings
   the paragraphs below still call open: MA-14…MA-18, MT-2, MT-3, BP-9, BP-10, AP-10, V-12…V-16. New §3.2 is the
   `find` query and answer, new §4.7 the one place that says where every operand, answer, refusal and frame
   travels. Walked by hand the same day: none of the fifteen reproduces;
@@ -1313,7 +1315,8 @@ vocabulary.
   fold**. **No version and no clause moved for the walk**: §1–§6, §8, §9 and every normative clause of
   §7 byte-unchanged, no `asset` id moves, no schema twin touched; the edit is §7.1's gate paragraph, a
   changelog entry and a scenario section.
-- `specs/conformance-scenario.md` — KCS 0.5.0, **candidate** (0.5.0, 2026-12-24: §3.1's `validate` step checks a supplied artefact with no
+- `specs/conformance-scenario.md` — KCS 0.6.0, **candidate** (**0.6.0**, 2026-12-25: §4 names a report's members and its two addresses, the report id
+  and the outcome digest, over RFC 8785 bytes. 0.5.0, 2026-12-24: §3.1's `validate` step checks a supplied artefact with no
   second party, INT-11; §5.2 gives `structure_matches` a named list of invariants, which folds delta R, and the re-validation walked clean on 2026-12-25. The encoding is downstream. Added the same day and read by critics only, never run: a report's pins, its entry per assertion with the
   clause it tests, the reduced report, what a failed step does (§4), what `completes` tests (§5), and the gate-decision record, §9(j), for GOV-1…3). Declarative, replayable scenarios
   driving participants over their real MCP/A2A connections; cross-plane assertion vocabulary.
@@ -1415,7 +1418,8 @@ vocabulary.
   it — the same property that made delta R unfindable by replay. What would exercise it is a leg
   putting a record and an observation in disagreement **on purpose**, and no document in
   `scenarios/` does.
-- `specs/fine-tuning.md` — KFT 0.9.0, **candidate** (**0.9.0**, 2026-12-25, minor, folds FT-W, FT-X, FT-Y and AU-1…AU-6:
+- `specs/fine-tuning.md` — KFT 0.9.1, **candidate** (**0.9.1**, 2026-12-25: `hyperparams.dpo.beta`, and `objective` in the terminal event and the
+  record. **0.9.0**, 2026-12-25, minor, folds FT-W, FT-X, FT-Y and AU-1…AU-6:
   a silent envelope is `local-only`, a run's record lists its checkpoints, paired rows name their members; walked the
   same day, all three counts close; the encodings predate it. §3.1 says what an unpinned adaptation means and §5.3 how an artifact of several files
   is one asset; §11 has no open question. ratified 2026-07-23 on two pressure passes:
@@ -1675,7 +1679,8 @@ vocabulary.
   position; the proposal, the ACCEPT verdict and the **no-score boundary** with its reconsideration
   trigger are `docs/reference/eval-relation-domain.md`, and the landing moved **no clause, no
   version and no claim id** — a registry addition by PR is the mechanism working), plus
-  `entity-types.tsv`, `media-types.tsv`, and `enums/`.
+  `entity-types.tsv`, `media-types.tsv`, `equivalents.tsv` (nearest SKOS/PROV/DCMI terms; informative, no clause
+  reads it, correctable in place), and `enums/`.
   A relation's signature is immutable once published (changing it changes every dependent claim
   id), so a change means a NEW relation name, never an edit in place — and since **KGP 0.6.0** the
   signature includes each argument's **type**, published in the `arg_types` column (positional,

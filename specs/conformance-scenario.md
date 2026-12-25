@@ -1,6 +1,6 @@
 # Koine Conformance-Scenario format (KCS)
 
-**Spec version:** 0.5.0
+**Spec version:** 0.6.0
 **Status:** Candidate
 **Last updated:** 2026-12-25
 **Applies to:** the conformance console (executor) and every participant it drives
@@ -36,7 +36,7 @@ define the console UI, transport internals (that's MCP/A2A + KCB), or payload fo
 
 ```jsonc
 {
-  "kcs_version": "0.5.0",
+  "kcs_version": "0.6.0",
   "id":    "kcs:worlds-to-fabric",
   "title": "Fiction stays uncontaminated across the media→knowledge bridge",
   "timeout_ms": 120000,                     // REQUIRED: scenario-level liveness bound (delta P)
@@ -216,7 +216,21 @@ guard checks its examples and is not one.
    records exported after the answer gives them that time. A predicate about a claim or a link asks whether the log shows it
    **asserted**: a retraction later in the log, in a step or in `teardown`, does not undo that, and is itself a link the log shows.
 4. **Report** a conformance result: per-assertion pass/fail + the supporting log slice, plus
-   overall green/red, or `broken`. The report is itself content-addressable and archivable. It carries the run's **pins**:
+   overall green/red, or `broken`. The report is one JSON object, with the members below, and has two addresses (*What a report is called by*, below).
+
+   | Member | Value |
+   |---|---|
+   | `kind` | `"kcs-report"` |
+   | `result` | `green`, `red` or `broken` |
+   | `pins` | the run's pins, an object with the members of the next table |
+   | `assertions` | an array of the entries described below, in the order the `assert` steps have in the document (`setup`, then `steps`, then `teardown`). Absent from a `broken` report |
+   | `failed_steps` | an array of the ids of the steps that did not end as the document expects, `assert` steps left out, in document order. `[]` for none. Absent from a `broken` report |
+   | `log` | the observation log, an array. Absent from a `broken` report |
+   | `problems` | in a `broken` report only: an array of strings, what is wrong |
+   | `outcome` | the outcome digest, below. Absent from a `broken` report |
+   | `reduced_from` | in a reduced report only (below) |
+
+   A runner MAY add members, and a reader ignores one it does not know. The run's **pins** are:
 
    | Pin | Value |
    |---|---|
@@ -247,6 +261,19 @@ guard checks its examples and is not one.
    failed, or was refused without `expect: reject` makes it so with no assertion about it. A total such as *15 of 16 passed* may stand
    beside the entries and never in their place.
 
+   **What a report is called by (NORMATIVE).** Both addresses are `sha256-` and the hex SHA-256 of the bytes that the JSON Canonicalization Scheme gives
+   for a JSON value (RFC 8785, pinned in [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md)).
+
+   - The **report id** is over the whole report. It names that one document, times and log included, so no two runs share it. It is not written inside
+     the report. Whoever cites a report gives its id, and a reader who has the file can check that it is the one cited, however the file was laid out.
+   - The **outcome digest** is over an object with exactly these members, taken from the report: `result`; `failed_steps`; `document`,
+     `kcs_version`, `specs`, `extensions` and `data`, from the pins; `participants`, from the pins, sorted by `identity` as KGP §3.2 orders strings; and `assertions`, each entry cut to `step`, `that`,
+     `result` and `clause`. Times, the log, `resolved`, the reasons and the evidence are left out. Two runs with one digest ran one document against the same participants,
+     by the same rules, and got the same verdicts. It says nothing about why, and it does not make them one run.
+   - A gate that asks whether a result **still holds** compares outcome digests. A gate that asks **what was seen** cites a report id.
+   - A reader recomputes `outcome` from the report before relying on it. A reduced report has the outcome digest of the whole one, since nothing that is cut goes into it.
+   - A report made under KCS 0.5.0 or earlier has neither address. A digest its runner made by a rule of its own identifies that file and no more.
+
    Pins let a reader **compare** two runs, and say why they differ. They do not let anyone
    **reproduce** one: participants are live and model output varies (§7 question 2). "Replayable" is said of the document, not of the run.
 
@@ -260,7 +287,7 @@ read by someone who was not there, and a log does not become a second store of m
 holds. A report leaves an authority domain only as a **reduced report**: every `local-only` record in it is cut to its id, and so is every asset envelope that is `local-only` or
 says nothing about egress (KMI §2). A gate-decision record that §9(j) keeps inside is taken out. The entry stays in its place in both cases, with
 `"withheld": true`, so that the positions `evidence` gives still hold. A reduced report is another document, with another hash, and names the whole one in
-**`reduced_from`**, as `sha256-` and the hex SHA-256 of its bytes. Text of a withheld record that a `reason`, or the
+**`reduced_from`**, by its report id. Text of a withheld record that a `reason`, or the
 *where* of a `validate` result, quotes is cut with it. A report with nothing to withhold is not reduced.
 
 **What a runner owes (NORMATIVE).** It names in its own documentation the `kcs_version`s it implements, and implements each of them whole: every step,
@@ -433,7 +460,8 @@ It is also why this publication is a **minor** and not a patch.
     agrees; `failed` is *not* `refused` in §9(d)'s closed enum, so a record reading `failed` against
     an observed refusal (or the reverse) **is** a disagreement, and so is `ok` against one. A call that timed out
     observed neither a refusal nor its absence, so there the record decides.
-  - `cost_within_ceiling(invoke, budget)`: the fact is the **spend**, an amount and its unit. `budget`, the operand, is
+  - `cost_within_ceiling(invoke, budget)`: the fact is the **spend**, an amount and its unit. An answer states it in
+    `spent` (KCB §4.8c). `budget`, the operand, is
     the ceiling, written `<amount> <unit>`, as in `5000 orchestrator:credit`. One with no unit makes the document `broken`; in a
     document of an earlier version than 0.5.0 it leaves nothing to compare, and the assertion fails. A record's own `ceiling` is not read, so its absence changes nothing. Two
     accounts of the spend that differ are a disagreement even where both are within the ceiling. Nothing is
@@ -1033,7 +1061,17 @@ count above, *fold R and re-validate*, is restated and does not move; the re-val
 disagreement on purpose, and compare two generated outputs under named invariants. The count now reads: re-validate
 0.5.0 against Attempts 1 to 6. A fold does not close it.
 
+**0.6.0 has been read and not run (2026-12-25).** The report's members and its two addresses are new. What would test them is two
+runners that publish a report of one run and get one outcome digest. The fabric has one runner, and it predates this text. The count
+is as it was: the encoding, downstream.
+
 ## Changelog
+
+- **0.6.0** (2026-12-25) — **A report has a shape and two addresses.** §4 said that a report is content-addressable and named neither its members nor the bytes to hash,
+  while this repository's own ratification gate cited one by a hash that a single program knew how to make. §4 now names the members, takes the bytes from RFC 8785, and
+  separates the **report id** (this run) from the **outcome digest** (these verdicts). `reduced_from` is a report id. §5.1(e) says where an answer states its spend (KCB §4.8c).
+  **Minor**: a runner conformant at 0.5.0 may write a report that 0.6.0 does not accept. No scenario document changes, no predicate and no step does, and a document that
+  declares 0.5.0 is still judged by 0.5.0. The status does not move.
 
 - **0.5.0** (2026-12-24) — **Candidate.** Added **§3.1, `validate`**, which closes **INT-11** of the interop trial
   and koine's half of the implementability audit's **IMP-16**: a document may bring artefacts, a `validate` step

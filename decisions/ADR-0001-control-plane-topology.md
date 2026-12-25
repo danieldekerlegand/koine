@@ -109,3 +109,17 @@ pressure-test scenarios (`../scenarios/*.md`) become its first runnable, observa
 - **Repo topology** gains `agora` as the runtime-commons sibling to `koine`. How a particular
   deployment then arranges *its* repos is a deployment fact, recorded in that deployment's own
   integration repo — not here.
+
+## Amendment log
+
+### 2026-12-25 — a generated site of the specs is documentation, not runtime
+
+The owner ruled that this repository may hold a static site **generated from** its own Markdown, TSV and JSON, with the build script that
+generates it, on these conditions:
+
+- it is built only from files in this repository, and states no rule of its own;
+- no spec, schema, registry or policy file links to it or depends on it;
+- it is static: no server, no store, no call to a participant.
+
+No decision of this record changes. The site speaks no koine protocol and is no participant. A viewer that talks to live participants stays
+in `agora`.
