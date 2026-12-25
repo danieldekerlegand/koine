@@ -291,7 +291,7 @@ that no SPDX release has ever defined — which no amount of careful reading wou
 - **Status is a lifecycle:** `draft → candidate → ratified`, and the two promotions are gated
   differently — the second is **conformance-gated** ([The ratification gate](#the-ratification-gate)
   above). A spec is also demoted back to **candidate** when a later change touches its model shape.
-  **All six sit there now** — KINP 0.6.0, KMI 0.3.8, KCB 0.5.9, KCS 0.5.0, KFT 0.8.1 and, since
+  **All six sit there now** — KINP 0.6.0, KMI 0.3.9, KCB 0.5.10, KCS 0.5.0, KFT 0.8.1 and, since
   2026-09-12, KGP (0.6.0 then, 0.8.1 now) — each for its own reason; which re-validation is outstanding for which spec
   is tracked in [`../ROADMAP.md`](../ROADMAP.md). KGP **was** `ratified` from 2026-08-28, the first
   promotion under the conformance gate, and its 0.6.0 argument-type fold demoted it the ordinary

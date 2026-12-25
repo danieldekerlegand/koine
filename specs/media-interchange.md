@@ -1,8 +1,8 @@
 # Koine Media-Interchange Protocol (KMI)
 
-**Spec version:** 0.3.8
+**Spec version:** 0.3.9
 **Status:** Candidate
-**Last updated:** 2026-09-12
+**Last updated:** 2026-12-25
 **Applies to:** media authorities (producer/authority for assets + timelines), media producers of
 any modality, and media consumers.
 **Depends on:** [`identity.md`](identity.md) (KINP) for the `asset` id, `source_world`, and
@@ -10,6 +10,9 @@ any modality, and media consumers.
 bridge; [`capability-bus.md`](capability-bus.md) (KCB) for transforms-as-capabilities.
 **Adopts:** [OpenTimelineIO](https://opentimeline.io) (OTIO) as the canonical timeline /
 composition model (§4, [ADR-0005](../decisions/ADR-0005-otio-canonical-timeline.md)).
+
+> **Status note (0.3.9):** stays **Candidate**. §7.1(d) sends the set of attributed policy pairs in place of
+> one evaluated pair (**MA-19**, **MA-20**), carried by KCB §4.7. The conditions below are unchanged in kind.
 
 > **Status note (0.3.0):** dropped from Ratified back to **Candidate** because 0.3.0 changes the
 > *canonical composition model* — a timeline is now an OTIO `Timeline` (§4) and the bespoke
@@ -771,9 +774,8 @@ asserted, not a fact the receiving store invents about bytes it just received.
 **MA-13** correction. The pair is an ordinary §2 envelope field — **per-asserter**, unsigned, read
 off its own `prov` — while the `asset` id binds **bytes**, so two participants holding the same id
 may each assert a conformant envelope with a **different** pair. What travels with a replicated copy
-is therefore the **serving** participant's pair **as it evaluated it under (e)**, never — as this
-clause said through 0.3.7 — the pair carried by the envelope the *requesting* participant already
-holds. The reason is measured, not a preference between two equally good sources: the serving
+comes from the **serving** participant, never — as this clause said through 0.3.7 — from the envelope the
+*requesting* participant already holds. The reason is measured, not a preference between two equally good sources: the serving
 participant is the party that MUST evaluate the pair before it serves at all (e), so the value
 already exists at the instant of the serve and carrying it forward invents nothing; whereas the
 requester may hold **no** envelope whatever — it is asking for bytes it does not have — and where it
@@ -781,12 +783,37 @@ holds one it may hold the permissive copy of a divergent pair, which is precisel
 governed by `local-only` somewhere else was replicated under an `exportable` reading with **no
 misbehaviour at any hop**.
 
+**What travels is the set of attributed pairs, not one combined pair (MA-19, MA-20).** NORMATIVE. A serving
+participant sends **every** pair it evaluated under (e) for that `asset` id, each with the KINP id of the
+participant that **asserted** it:
+
+```jsonc
+"policy": [
+  { "asserter": "worldsim:agent:studio",   "license": "CC-BY-4.0", "egress": "local-only" },
+  { "asserter": "mediastore:agent:main",   "license": "PROPRIETARY", "egress": "exportable" }
+]
+```
+
+- `asserter` is the `prov.agent` of the envelope the pair was read from. A pair received under this clause is
+  passed on with the `asserter` it came with, never with the sender's own id, and exact repeats are dropped. A
+  value the envelope did not state is left out, and is not filled in.
+- **The result of (e)'s ranking is never sent.** On two axes it can be a pair nobody asserted, as it is in the
+  example: `PROPRIETARY` from one and `local-only` from the other. That is right for deciding **this serve** and
+  wrong as something to hand on, because no one could be asked to reconsider it and each hop could only
+  tighten it. This is [ADR-0014](../decisions/ADR-0014-federated-merge-merges-attributions.md): merge the
+  attributions, never the contents. The receiver ranks the same set and reaches the same restriction.
+- The carrier is KCB **§4.7**: `policy` in `kcb-result`, or `KCB-Fetch-Policy` where a `fetch` runs over
+  plain HTTP. A receiver keeps the set with the bytes. A set that is missing or cannot be read is no policy, and
+  (e)'s third bullet applies.
+- An `asserter` here is a statement by the sender and is unsigned, as the envelope field is. A sender that
+  misattributes a pair is in breach, and a receiver that doubts one can only refuse.
+
 Everything else here stands unchanged, and the narrowness of the exception is unchanged with it — no
 envelope is fabricated, no lineage edge is written, no `prov` record is minted, **no field is added
 to §2** and **no `asset` id moves** (the pair is outside the id by §2's own rule, and (a)'s byte
 hash is untouched). The pair is still **not** authorship or provenance: who asserted an envelope is
 read off that envelope's `prov`, never off the store the bytes came from, and a serving participant
-that passes on the pair it evaluated is **passing on an assertion, not making one** — which is why
+that passes on the pairs it evaluated is **passing on assertions, not making one** — which is why
 this remains a carry and not a synthesis, and why (d)'s prohibition on synthesizing an envelope for
 replicated bytes is undisturbed. A store that receives bytes and no policy has received bytes and no
 policy; (e) says what it may then do with them.
@@ -845,7 +872,10 @@ is, and the question here is which honest assertion **governs**.
   the **most restrictive** of them governs the serve. It is taken **per axis**: the narrowest
   `license` class admitted by any of them (KGP §7.1,
   [`../policy/license-classes.json`](../policy/license-classes.json)), and `local-only` over
-  `exportable` on `egress` (KGP §7.2).
+  `exportable` on `egress` (KGP §7.2). License classes are a set and not a ladder, so *narrowest* means that
+  **every** pair's `license` must pass the check on its own, as KGP §7.1 already requires of an identifier
+  that holds several classes. A pair that states no `license` or no `egress` adds no permission on that axis;
+  if no pair states one, the third bullet above applies to it.
 - A holder **MUST NOT** prefer its own pair, and MUST NOT prefer the pair that permits the serve.
   A holder that serves under the permissive pair of a divergent set breaches this clause even where
   every other clause it can evaluate is satisfied.
@@ -1238,6 +1268,14 @@ Neither closes a count, and one carries a caveat an owner must read before citin
   §7.1.
 
 ## Changelog
+
+- **0.3.9** (2026-12-25) — **What travels with a replicated copy (MA-19, MA-20).** §7.1(d) let the
+  `license`/`egress` pair accompany the bytes and named no form for it, and it sent the *evaluated* pair, which
+  on two axes can be one nobody asserted. What travels is now the **set** of pairs, each with the participant
+  that asserted it, carried where KCB §4.7 says; the ranking in (e) decides a serve and is never sent. (e) says
+  what *narrowest* means for licence classes, which have no order. **Patch**: no §2 field, no `asset` id, no
+  KGP clause and no schema moves, and a single-store deployment behaves as before. **No count closes**: Steps
+  8–10 of `scenarios/e2e-multi-authority.md` re-enter against this text and KCB 0.5.10.
 
 - **Editorial** (2026-12-24) — **DR-8 is closed, so the conformance gate fails on one document, not
   two.** `kcs:multi-authority` was extended downstream on 2026-09-12 to assert §2's `license`/`egress`
