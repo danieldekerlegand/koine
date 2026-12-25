@@ -1132,8 +1132,8 @@ and **KMI stays Candidate** — as it would have on a clean walk, since one of i
 KMI's to discharge. Record: that scenario's *Re-run — Steps 8–10 walked by hand against KCB 0.5.2 /
 KMI 0.3.7 (2026-09-12)* section.
 
-**Count (i) closed at 0.3.9 (hand-walked, 2026-12-25), was reopened the same day by a sixth walk, and its verdict at 0.4.1 is in the scenario's table. Count (ii), which is KCB's, closed.** MA-12 to MA-20 do not reproduce. The walks, the failed ones included, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
-What remains is the encoding: DR-4, and no assertion for 0.3.8's and 0.3.9's rules. The paragraphs around this one are the history.
+**Count (i) closed at 0.3.9 (hand-walked, 2026-12-25), was reopened the same day by a sixth walk, and stays open: a seventh walk, at 0.4.1's first text, was not clean, and the correction has not been walked. Count (ii), which is KCB's, closed.** MA-12 to MA-20 do not reproduce. The walks, the failed ones included, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
+What remains is that walk, and the encoding: DR-4, and no assertion for 0.3.8's and 0.3.9's rules. The paragraphs around this one are the history.
 
 **MA-13 is folded at 0.3.8, and count (i) does not close on it.** The fold is the one the second
 pass named and no more: (d) names the **serving** participant's evaluated pair as the one that

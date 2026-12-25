@@ -53,10 +53,10 @@ Where each spec stands, in one line. The long table below has the evidence and t
 |---|---|---|---|
 | KINP | clean | tests for two rules: the `activity` kind and the identifier grammar | agora |
 | KGP | clean | tests for five parts of its scenario that are written here and that no machine runs yet | agora |
-| KMI | clean | a test of its own for the timeline round trip, and one for the license and egress terms that travel with a copy | agora |
+| KMI | clean at 0.3.9, not yet at 0.4.1 | a clean reading of §7.1(d) as 0.4.1 corrected it; a test of its own for the timeline round trip, and one for the license and egress terms that travel with a copy | koine and agora |
 | KCB | seven of eight checks | a clean reading of §4.8, new at 0.5.11; tests for what changed since 0.5.1; a second, independent implementation of autonomy postures | koine, agora, and an outside implementer |
-| KCS | clean | tests for static checks, for which evidence counts, and for `structure_matches` | agora |
-| KFT | clean | three tests brought up to 0.9, and first tests for the conversions (§3.3), graded refusals (§8.1) and the third audio kind | agora |
+| KCS | clean at 0.5.0, not yet at 0.6.0 | a clean reading of the report rules 0.6.0 added; tests for static checks, for which evidence counts, and for `structure_matches` | koine and agora |
+| KFT | clean at 0.9.0, not yet at 0.9.1 | a clean reading of the last corrections; three tests brought up to 0.9, and first tests for the conversions (§3.3), graded refusals (§8.1) and the third audio kind | koine and agora |
 
 **Ratified, and until when.** All six have been ratified once, and KGP twice. Each fell back when a later change touched its model.
 
@@ -86,15 +86,15 @@ Where each spec stands, in one line. The long table below has the evidence and t
 ### Where the ranking stands on 2026-12-25
 
 Every finding that was open on this page is folded, and the folds were walked by hand in up to five rounds by readers who had not
-written them. **The koine-side column is nearly empty, and what is left is downstream or the owner's.**
+written them. **The koine-side column is short: one more reading each for KMI, KCS, KFT and KCB. The rest is downstream or the owner's.**
 
 | Spec | koine-side work remaining | Downstream / external |
 |---|---|---|
 | KINP | none | two assertions (0.5.0's `activity`, 0.6.0's grammar), then an owner's decision |
-| KCS | none | the encoding for §3.1, §4's report members and addresses, §5.1, §5.2 and §9; DR-10 |
-| KMI | none | DR-4; assertions for the rules of 0.3.8, 0.3.9 and 0.4.1 (§7.1(d) and (e)) and for the matcher name of 0.4.0 (§3) |
+| KCS | one clean reading of §4's report rules and §9, corrected after their last review | the encoding for §3.1, §4's report members and addresses, §5.1, §5.2 and §9; DR-10 |
+| KMI | one hand walk of Steps 8–10 against §7.1(d) as 0.4.1 leaves it: the seventh walk was not clean, and its correction has not been re-read | DR-4; assertions for the rules of 0.3.8, 0.3.9 and 0.4.1 (§7.1(d) and (e)) and for the matcher name of 0.4.0 (§3) |
 | KGP | none | the five-leg extension of `kcs:worlds-to-fabric`, and the scenario's lifecycle leg; the round-trip fixture for the terms of 0.7.0 and 0.8.1 |
-| KFT | none | three encodings to extend to 0.9; assertions for §3.3 and §8.1 (DR-5) and for `audio-text-to-text`; the lifecycle leg of [`e2e-finetune.md`](../../scenarios/e2e-finetune.md) |
+| KFT | one clean reading of the corrections made after 0.9.1's last review | three encodings to extend to 0.9; assertions for §3.3 and §8.1 (DR-5) and for `audio-text-to-text`; the lifecycle leg of [`e2e-finetune.md`](../../scenarios/e2e-finetune.md) |
 | KCB | the eighth count (§4.8 and §5's card signature, new at 0.5.11) | the encodings for §2 with §7.3a, §3.2, §4.2 to §4.8, §5's card signature, §7.1 and §7.3g; ADR-0013's **W3** |
 
 Everything below is the reading of 2026-09-03 with its later corrections, and is kept as history. Where it says *open*, *unowned* or *unfolded*, it says so of its date.
