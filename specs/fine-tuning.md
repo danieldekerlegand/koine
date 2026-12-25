@@ -515,6 +515,11 @@ Six consequences are normative:
   on 2026-08-13 none of the four trains `text-to-audio` or `audio-to-audio`. A config that names an audio base in a
   text trainer is well formed, and it fails only once the compute is paid for.
 
+- **The managed column is closed to most callers.** The OpenAI fine-tuning API ended self-serve use on 2026-12-15 and
+  remains for restricted access only
+  ([finding F-2](../docs/reference/upstream-standards.md#f-2-the-openai-fine-tuning-api-closed-to-self-serve-use-closed)).
+  A converter **MUST NOT** emit to it for an account without that access. The column stays, because what it shows
+  about a managed target holds for any other.
 - **A `local-only` job MUST NOT be converted to a managed cloud target.** The OpenAI fine-tuning API
   executes on the provider's infrastructure by construction, so converting a run whose effective
   egress class (§4.2) is `local-only` **is** the boundary crossing §4.2 forbids. The converter
@@ -1748,7 +1753,7 @@ re-ratification:
   *Corrected in review the same day, before publication,* after a first walk that closed no count: every fetched asset is
   compared on arrival and one with no policy is `local-only`; a base model's silence is read the same way, and its
   license must be stated; the ceiling is net of **every** leg under the root, with a leg that left no figure charged its
-  estimate; a row has `prompt`, and says which side is the output; the job gains the optional **`asset_policy`**, without which a
+  estimate; §3.3.2 says that the OpenAI target is closed to self-serve use; a row has `prompt`, and says which side is the output; the job gains the optional **`asset_policy`**, without which a
   provider could not have known what the envelopes say; `records[]` is REQUIRED for the three modalities whose
   corpus is asset → text; and no descriptor can supply key names.
 

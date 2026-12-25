@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:34:59+00:00",
+  "updated": "2026-12-25T01:37:19+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -846,9 +846,10 @@
       "wave": 3,
       "id": "kgp-extend-worlds",
       "title": "worlds-to-fabric: literal-typed claim, untyped refusal, reproduction, multi-class legs",
-      "status": "todo",
+      "status": "review",
       "category": "unblock",
-      "source": "Phase 1 KGP 0.7.0"
+      "source": "Phase 1 KGP 0.7.0",
+      "note": "Scenario half written and walked (five legs, e2e-worlds-to-fabric, KGP 0.8.0 section). What remains is the downstream encoding, agora's, and nobody has taken it"
     },
     {
       "wave": 3,
@@ -1085,9 +1086,10 @@
       "wave": 3,
       "id": "upstream-sweep",
       "title": "Quarterly upstream-standards sweep was due 2026-11-13; RFC 8785 and 3986 errata unread (errata.rfc-editor.org not allowed)",
-      "status": "todo",
+      "status": "review",
       "category": "fix",
-      "source": "found by koine-main"
+      "source": "found by koine-main",
+      "note": "Swept from published packages and search. F-2 closed; F-3 (C2PA 2.3) and F-4 (SPDX 3.29.0) open. Unread: hosts not allowed here"
     }
   ],
   "loops": [

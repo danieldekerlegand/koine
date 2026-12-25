@@ -98,7 +98,7 @@ Legend: **✅ pinned** in the spec · **🚧 drift found, correction pending** �
 | **Axolotl** (job format) | YAML config surface **as observed 2026-08-13** | KFT §3.3 portability matrix | ✅ | A **conversion target**, not a dependency: KFT §3.3 maps `base_model` / `datasets[].path` / `adapter` / `lora_*` / `num_epochs` / `sequence_len` / `rl:`. Separates the two taxonomy axes (`rl:` objective, `adapter:` adaptation) — which is why §11.6 flags KFT's single `method` enum. No license, egress, trust-tier, or budget field. |
 | **LLaMA-Factory** (job format) | YAML / CLI arg surface **as observed 2026-08-13** | KFT §3.3 portability matrix | ✅ | Conversion target: `model_name_or_path`, `dataset` (registered in `dataset_info.json`), `stage:` (objective), `finetuning_type:` + `quantization_bit` (adaptation), `lora_rank`/`lora_alpha`/`lora_dropout`/`lora_target`, `cutoff_len`. No license, egress, trust-tier, or budget field. |
 | **TRL** (config objects) | `SFTConfig` / `DPOConfig` + `peft.LoraConfig` surface **as observed 2026-08-13** | KFT §3.3 portability matrix | ✅ | The one target with **no declarative job document** — its "format" is config-object construction, so an emitting converter produces code or an argument vector and §3.3.4's round-trip is evaluated against constructed objects. No license, egress, trust-tier, or budget field. |
-| **OpenAI fine-tuning API** | `POST /v1/fine_tuning/jobs` — `model`, `training_file`, `seed`, `metadata`, `method.{type,supervised,dpo,reinforcement}` — **as observed 2026-08-13** | KFT §3.3 portability matrix | ✅ | Conversion target with **two normative refusals** (§3.3.2): it models only the **objective** axis (`method.type`), so a job pinning `lora`/`qlora`/`full` MUST be refused rather than mapped to a bare `supervised`; and it executes on the provider's infrastructure by construction, so converting a `local-only` run **is** the boundary crossing §4.2 forbids. No license, egress, trust-tier, or per-job budget ceiling. |
+| **OpenAI fine-tuning API** | `POST /v1/fine_tuning/jobs` — `model`, `training_file`, `seed`, `metadata`, `method.{type,supervised,dpo,reinforcement}` — **as observed 2026-12-25** in the vendor's client library (`openai` 3.76.1) | KFT §3.3 portability matrix | ✅ | **Closed to self-serve use on 2026-12-15** ([F-2](#f-2-the-openai-fine-tuning-api-closed-to-self-serve-use-closed)); restricted access remains. A conversion target with **two normative refusals** (§3.3.2): it models only the **objective** axis (`method.type`), so a job pinning `lora`/`qlora`/`full` MUST be refused rather than mapped to a bare `supervised`; and it executes on the provider's infrastructure by construction, so converting a `local-only` run **is** the boundary crossing §4.2 forbids. No license, egress, trust-tier, or per-job budget ceiling. |
 | **torchtune** | **v0.6.1** (2025-04-07) — **wound down**, per the project README notice, as observed **2026-08-13** | KFT §3.3.3 — **legacy import source only** | ✅ | Pinned **so it can be excluded**, which is the useful half of a pin. §3.3.3 admits torchtune recipe YAML as an *import* source and forbids it as an emit target or a §9 engine-ladder backend. Its adaptation axis lives in the **recipe name** (`lora_finetune_single_device` and siblings), not a field, so an importer recovers `method` from the recipe id and leaves it **unset** where it cannot — failing admission under FT-F, as intended. Drift check for this row is "has it been archived", not "has it released". |
 
 ## The drift check
@@ -136,6 +136,7 @@ One line per sweep. "Rows" is what was actually fetched, not what was skimmed.
 
 | Reviewed | Rows | Findings opened | By |
 |---|---|---|---|
+| **2026-12-25** | **the quarterly sweep, in part** (it was due 2026-11-13). Read in published packages, first-hand: A2A (`a2a-sdk` 1.4.1), MCP (`mcp-types` 2.4.1), OpenTimelineIO (PyPI), TrainJob (`kubeflow-trainer-api` 2.4.0), Croissant (`mlcroissant` 1.1.1), TRL 1.20.0 with `peft` 0.22.0, Axolotl 0.22.0, LLaMA-Factory 0.9.5, torchtune, and the OpenAI API (`openai` 3.76.1). From search results only: C2PA, MovieLabs OMC, RDF 1.2, Trace Context, the SPDX list, the Reconciliation API. **Not read**: Hugging Face `base_model`, KitOps' manifest version, PROV, OWL-Time, DCMI, JSON-LD, and all RFC errata; their sites are outside this environment's network. So *Last reviewed* above does not move | F-2, F-3, F-4 | `upstream-sweep` |
 | **2026-12-25** | **three new rows**: SHA-256, BLAKE3 and the IANA media-type registry | The specs had used all three without a pin. The SHA-256 row says what was not read. JSON Schema got its row later the same day. | *none* | `uri-w3id` |
 | **2026-12-24** | **seven new rows**: RFC 8785, RFC 3986, RDF-star, Semantic Versioning, Unicode, ISO 8601 and XSD datatypes; the last three say what was not read. The RFCs were added earlier that day while the RFC Editor was unreachable, and read there first-hand later the same day; neither moved. Their errata are still unread, and each row says so. **No existing row was re-fetched**, so the header's *Last reviewed* date and the quarterly floor are left where they stood. | *none* | `kgp-number-jcs`, `imp-gaps`, `imp-blocking-encoding` |
 | **2026-10-31** | **one — the new RFC 9651 row only**, fetched fresh for the three facts KCB §4.6(c) depends on (the key grammar, the String character set, §4.2's two parse-failure branches). **No existing row was re-fetched**, so this is a row-addition sweep: the header's *Last reviewed* date and the quarterly floor are left where they stood, as on 2026-09-12. | *none* | koine proposal 07 (`proposal/koine-07`) |
@@ -144,8 +145,35 @@ One line per sweep. "Rows" is what was actually fetched, not what was skimmed.
 
 ### Open findings
 
-*None.* Closed findings are kept below rather than deleted — a closed finding is the evidence that
+**F-3** and **F-4** are open. Closed findings are kept below rather than deleted — a closed finding is the evidence that
 the check ran, and the shape of the next one.
+
+What held, from the sweep of 2026-12-25: MCP's newest revision is still 2026-07-28. A2A is still 1.0, with
+`supported_interfaces[]` of `url` and `protocol_binding`. OpenTimelineIO is still 0.18.1, and there is no 1.0. TrainJob's
+models are still `v1alpha1`, with `storageUri`. Croissant's reference library is at 1.1. The Axolotl, LLaMA-Factory and
+`peft` keys KFT §3.3.2 names still exist. TRL's sequence limit is `max_length`. Torchtune has had no release since 0.6.1.
+By search, MovieLabs OMC 2.8, Reconciliation API 0.2 and Trace Context Level 1 are still the newest final versions,
+and RDF 1.2 is a Candidate Recommendation, so ADR-0006's reason stands.
+
+#### F-2 — the OpenAI fine-tuning API closed to self-serve use (closed)
+
+**Opened and closed** 2026-12-25, by route (a). The vendor's own client library (`openai` 3.76.1) marks
+`fine_tuning.jobs.create` deprecated and says: *"This operation shut down for self-serve fine-tuning on December 15, 2026.
+Existing fine-tuned models can serve requests until their base model shuts down."* It still describes the endpoint for
+*"a historical or restricted-access fine-tuning job"*. KFT §3.3 named it as one of four live conversion targets. **Closure:** KFT
+0.9.0 §3.3.2 keeps the column, because the refusals it shows hold for any managed target, and says that a converter
+emits to it only for an account that still has access.
+
+#### F-3 — C2PA has moved past 2.1 (open)
+
+**Opened** 2026-12-25. Search results show C2PA **2.3**, dated 2026-01-05, and nothing newer. The pin is 2.1. What KMI
+§3.2 relies on is the label `c2pa.ingredient.v3` and its three `relationship` values, and the 2.3 text has not been
+read here. To close it: read the ingredient section of the newest version, then move the pin or hold it.
+
+#### F-4 — the SPDX list may be at 3.29.0 (open)
+
+**Opened** 2026-12-25. One third-party copy of the list says release **3.29.0**, 2026-09-16. The pin is 3.28.0. A new release
+matters only if an id in `policy/license-classes.json` was renamed or deprecated, which nobody has checked against it.
 
 #### F-1 — `PDM-1.0` is not an SPDX identifier (closed)
 
