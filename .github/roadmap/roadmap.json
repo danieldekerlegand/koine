@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:41:15+00:00",
+  "updated": "2026-12-25T01:41:42+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -607,7 +607,7 @@
       "wave": 3,
       "id": "kcb-mt-2-3",
       "title": "Path request/result shape and named resolved major (MT-2/MT-3)",
-      "status": "in-progress",
+      "status": "done",
       "category": "unblock",
       "source": "Phase F2",
       "note": "Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.",
@@ -632,8 +632,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "count (i) closes on the third walk; lows only"
+        },
+        {
+          "at": "2026-12-25T01:41:42+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "count (i) closes; second clean round"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:41:42+00:00"
     },
     {
       "wave": 3,
@@ -697,6 +705,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "port found by a digest the same release may move; corrected"
+        },
+        {
+          "at": "2026-12-25T01:41:42+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 3,
+          "note": "reconnect by an old card, unscoped ports, grant without a major; corrected"
         }
       ]
     },
@@ -729,6 +744,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "subscribe world gate, candidate ports, coalescing basis; corrected"
+        },
+        {
+          "at": "2026-12-25T01:41:42+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "basis after a drop hid the gap; corrected"
         }
       ]
     },
@@ -794,6 +816,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "applied contradicted 4.6(e); corrected"
+        },
+        {
+          "at": "2026-12-25T01:41:42+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "count (vii) closes"
         }
       ]
     },
@@ -826,6 +855,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "KMI (i) closes; first clean round"
+        },
+        {
+          "at": "2026-12-25T01:41:42+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "own pairs with an array license; already corrected in 0a82d9d"
         }
       ]
     },
@@ -833,7 +869,7 @@
       "wave": 3,
       "id": "kcs-fold-r",
       "title": "Fix the structure_matches comparison basis (delta R); re-validate",
-      "status": "in-progress",
+      "status": "done",
       "category": "unblock",
       "source": "Phase 1 KCS",
       "note": "Done when: written, and walked by a fresh reader as two independent runners with the same report from both.",
@@ -866,7 +902,8 @@
           "majors": 0,
           "note": "R and attempt 6 hold; second clean round"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:41:42+00:00"
     },
     {
       "wave": 3,
@@ -950,7 +987,7 @@
       "wave": 3,
       "id": "kft-au-1-6",
       "title": "Fold AU-1…AU-6 (audio pairing, ports, pricing, export row)",
-      "status": "in-progress",
+      "status": "done",
       "category": "unblock",
       "source": "Phase 1 KFT (iii)",
       "note": "Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.",
@@ -983,7 +1020,8 @@
           "majors": 0,
           "note": "count (iii) closes; second clean round"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:41:42+00:00"
     },
     {
       "wave": 3,
