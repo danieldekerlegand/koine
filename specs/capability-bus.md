@@ -2762,7 +2762,8 @@ and each of their counts walks it.
   unchanged.
 - **A grant has an end (GOV-1).** A grant MAY carry **`expires_at`**, an instant in KGP §3.2's fixed form, readable by the provider that
   enforces it, as the issuer and the major are. A grant whose `expires_at` has come, by the provider's own clock, is **not authorization**. An
-  `invoke` or `subscribe` under it is refused `grant-ended` (§4.7), and a `fetch` is answered `refused`, with the gate `grant` where one is named (§4.5a). The issuing host MAY also **withdraw** a grant earlier, by its own means. A provider that
+  `invoke` or `subscribe` under it is refused `grant-ended` (§4.7), and a `fetch` is answered `refused`, with the gate `grant` where one is named (§4.5a). A grant whose `expires_at` is present and is not in that form is invalid, and is refused `no-grant`
+  (`grant` for a `fetch`). The issuing host MAY also **withdraw** a grant earlier, by its own means. A provider that
   knows of the withdrawal treats the grant as ended.
   - **When it is checked.** At each `invoke` and each `fetch`, before the work. On a `subscribe`, at registration and for as long as the
     stream lives: when the grant expires, or the producer learns that it was withdrawn, the producer sends `ending` with the reason `grant-ended` **then**, on a paused or

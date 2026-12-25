@@ -222,7 +222,7 @@ guard checks its examples and is not one.
    | `extensions` | an array of the names of the declared extension predicates the document used, sorted; `[]` for none |
    | `data` | an object from the path in this repository of each policy and registry file the runner read (`policy/license-classes.json`, `registry/relations.tsv`) to `sha256-` and the hex SHA-256 of the bytes it read |
    | `participants` | one entry for each in the document: `identity` as written there, `standin` as a boolean, and `protocols`, an array of `{name, version}` with one entry for each protocol spoken with it, sorted by name: `mcp`, `a2a`, or `http` for a plain exchange such as a `fetch`. It is `[]` where nothing was spoken, as with a stand-in or one never reached |
-   | `resolved` | one entry for each `invoke` and `subscribe` step that ran: `step`, and `capability`, the `{name, version}` the call resolved to (KCB §4.4c), whether it then went ahead or was refused. `"none"` where the call was refused before a version was resolved, or names no capability |
+   | `resolved` | one entry for each `invoke` and `subscribe` step that ran: `step`, and `capability`, the `{name, version}` the call resolved to (KCB §4.4c), whether it then went ahead or was refused. `"none"` where no version was: the refusal was `no-satisfying-version`, `version-required` or `not-found`, or the step names no capability. After any other refusal that does not name a version, the version is `null` |
    | `started_at`, `ended_at` | instants in KGP §3.2's fixed form |
 
    A value the runner could not learn is `null`, never left out and never guessed. A provider names the version it ran only in some cases (KCB §4.4c), so
@@ -245,7 +245,8 @@ addressed claim/asset ids make redelivery safe (KGP §6, KCB §4).
 bytes of an asset are left out: the entry has the `asset` id, the length, and whether the bytes matched the id. So a report's evidence can be
 read by someone who was not there, and a log does not become a second store of media. Credentials MUST NOT be logged. The log keeps the `egress` of what it
 holds: a report leaves an authority domain only with the `local-only` records in it reduced to their ids, and says that it did so.
-A gate-decision record that §9(j) keeps inside stays out of it, and the report says that too.
+A gate-decision record that §9(j) keeps inside stays out of it. Its place in the log is left there, empty but for a note that something was withheld, so that
+the positions `evidence` gives still hold.
 
 **What a runner owes (NORMATIVE).** It names in its own documentation the `kcs_version`s it implements, and implements each of them whole: every step,
 every §5 predicate and §5.1's evidence rule. It finds a document that declares another version `broken`. It adds a predicate only as a
@@ -855,7 +856,7 @@ organization can read later. A participant that runs a gate MAY record the decis
 | `decided_by` | REQUIRED | the KINP id of the participant that ran it | not usable as evidence |
 | `outcome` | REQUIRED | `admitted` or `refused` | `unknown`, as is any other token |
 | `at` | REQUIRED | an instant in KGP §3.2's fixed form | unstated |
-| `inputs` | REQUIRED | an array with one entry for each thing the gate read: `what`, one of `record`, `asset`, `pack`, `model`, `grant`, `capability` or `other`; `id`, its KINP id or `pack_id`, or `null` for a thing that has none, as a grant has not; and `read`, an object from field name to **an array of the distinct values** read in that field, with `null` among them where a source lacked it. Several records of one claim are one entry, and so is an asset with several attributed policy pairs, whose field is `policy` and whose values are the pairs (KMI §7.1(d)) | unstated; never *read nothing* |
+| `inputs` | REQUIRED | an array with one entry for each thing the gate read: `what`, one of `record`, `asset`, `pack`, `model`, `grant`, `capability` or `other`; `id`, its KINP id or `pack_id`, or `null` for a thing that has none, as a grant has not; and `read`, an object from field name to **an array of the distinct values** read in that field, with `null` among them where a source lacked it. For a grant `read` includes its `issuer`, and for a capability its `name` and `version`. Several records of one claim are one entry, and so is an asset with several attributed policy pairs, whose field is `policy` and whose values are the pairs (KMI §7.1(d)) | unstated; never *read nothing* |
 | `policy` | REQUIRED where the gate reads a policy file | an array of `{ name, version, allowed }`, one for each file read: its name in [`../policy/`](../policy/), its `policyVersion`, and the classes or tiers the gate would admit | unstated |
 | `reason` | OPTIONAL | on `refused`, the refusal exactly as the caller got it: KCB §4.7's object, KCB §4.5(a)'s outcome and gate for a `fetch`, or KFT §8.1's grade | unstated |
 | `activity` | OPTIONAL | the KINP `activity` id of the run the decision was for (KFT §5.2) | not tied to a run |
