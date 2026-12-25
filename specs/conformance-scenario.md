@@ -217,7 +217,7 @@ guard checks its examples and is not one.
    | Pin | Value |
    |---|---|
    | `document` | `sha256-` and the hex SHA-256 of the scenario document's bytes as the runner read them |
-   | `kcs_version` | the version of this spec whose rules the runner applied |
+   | `kcs_version` | the version of this spec whose rules the runner applied. `null` where the document declares one the runner does not implement |
    | `specs` | an object from each other spec whose clauses the runner judged by (`KINP`, `KGP`, `KMI`, `KCB`, `KFT`) to a sorted array of the versions it used. Two packs of two versions give `KGP` two entries |
    | `extensions` | an array of the names of the declared extension predicates the document used, sorted; `[]` for none |
    | `data` | an object from the path in this repository of each policy and registry file the runner read (`policy/license-classes.json`, `registry/relations.tsv`) to `sha256-` and the hex SHA-256 of the bytes it read |
@@ -245,6 +245,7 @@ addressed claim/asset ids make redelivery safe (KGP §6, KCB §4).
 bytes of an asset are left out: the entry has the `asset` id, the length, and whether the bytes matched the id. So a report's evidence can be
 read by someone who was not there, and a log does not become a second store of media. Credentials MUST NOT be logged. The log keeps the `egress` of what it
 holds: a report leaves an authority domain only with the `local-only` records in it reduced to their ids, and says that it did so.
+A gate-decision record that §9(j) keeps inside stays out of it, and the report says that too.
 
 **What a runner owes (NORMATIVE).** It names in its own documentation the `kcs_version`s it implements, and implements each of them whole: every step,
 every §5 predicate and §5.1's evidence rule. It finds a document that declares another version `broken`. It adds a predicate only as a
