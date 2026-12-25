@@ -64,7 +64,8 @@ Every step (§3) carries an **`id`**. A step's output is addressable as `${<step
 a later step or assertion can reference a value produced — or **minted** — at run time: the
 provisional-local entity id an `invoke` mints (KINP §6), a `resolve` result, a `pack_id`, a
 `fetch`ed asset id. Setup-seeded ids bind the same way: a `setup` step by its own `id`, and
-`${setup.<name>}` for a value that a `setup` step seeds under that `name`. Without bindings a multi-step scenario
+`${setup.<name>}` for a fixed value. An entry of `setup` that is no step but `{ "name": "source_asset", "value":
+"mediastore:asset:blake3-…" }` gives a value its name, and makes no call. Without bindings a multi-step scenario
 cannot thread runtime values; with them the firewall/dedup scenarios become expressible.
 
 ## 3. Step vocabulary
@@ -208,7 +209,8 @@ guard checks its examples and is not one.
    wherever among the steps it is written. The log closes when the last step ends, or after the scenario's
    `settle_ms`, an OPTIONAL top-level integer, if it has one. That time is outside `timeout_ms`. What arrives later is not in the run, and an
    answer that comes after its step timed out is logged but is no observation for that step. A scenario that counts on
-   records exported after the answer gives them that time.
+   records exported after the answer gives them that time. A predicate about a claim or a link asks whether the log shows it
+   **asserted**: a retraction later in the log, in a step or in `teardown`, does not undo that, and is itself a link the log shows.
 4. **Report** a conformance result: per-assertion pass/fail + the supporting log slice, plus
    overall green/red, or `broken`. The report is itself content-addressable and archivable.
 
