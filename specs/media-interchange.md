@@ -237,6 +237,17 @@ identity. **Shared *meaning* across re-encodes is still carried at the entity le
 `attaches_to`** — two re-encodes of the same footage attach to the same entities regardless of
 whether `perceptual_match` has been computed.
 
+**A match says how it was made (NORMATIVE).** A confidence means nothing without the method that gave it. The `prov.method` of a
+`media:perceptual_match` record (KGP §2.2, optional elsewhere) is REQUIRED, and is the canonical CURIE of the **matcher**, an entity of its producer:
+`analyzer:ent:phash-video-3`.
+
+- The matcher's entity record says what was run: the algorithm and its version, its parameters, and how a raw distance became a
+  `confidence`. If any of these changes, the matcher is a **new entity**, as a model is for `embedding_model` (KINP §7.1).
+- Two confidences may be compared only where the CURIE is the same. A consumer MUST NOT rank, average or combine across matchers, and
+  a threshold is set per matcher.
+- A match without a matcher, such as one made before 0.4.0, stays a match whose confidence is comparable to nothing.
+- koine names no algorithm and prefers none.
+
 All lineage relations are **binary** (subject, relation, object), like every KGP assertion.
 Parameters such as an excerpt's cut range are not extra relation arguments — they are recorded
 on the excerpt *asset's* envelope (§2, optional `excerpt` block), keeping the graph binary.
@@ -611,7 +622,8 @@ fabric-wide deprecation policy ([`capability-bus.md`](capability-bus.md) §7.3,
 - A consumer is no longer obliged to accept it. One that does not MAY treat such an asset as any media type it does not read.
 - An asset already published stays what it was: valid, content-addressed, and fetchable at its original id (KCB §7.3f). Serving its
   bytes on a `fetch` is not emitting it.
-- A port MUST NOT list the type among its outputs. A converter that reads archived edits MAY list it as an input.
+- A KCB card MUST NOT offer the type, in a capability's outputs or in `params.produces`. A converter that reads archived edits MAY list
+  it as an input, or in `consumes`.
 - Where both forms of one edit exist, the OTIO form is the authoritative one.
 
 An archived edit is still convertible. Every legacy construct maps totally onto OTIO, so no existing edit is orphaned:
@@ -1201,9 +1213,8 @@ by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
    across stores. KINP's half is §11 decision 1 there; KCB's is now normative **KCB §3.1**. The
    numbering of the questions here is unchanged, so §9.1/§9.2/§9.4 still name what they always
    did.
-4. **Perceptual-hash choice** — which pHash/audio-fingerprint/embedding backs
-   `media:perceptual_match`, and recording it (like KGP `embedding_model`) so scores are
-   comparable.
+4. **Perceptual-hash choice** — **closed in 0.4.0** by §3: a match names its matcher, so scores can be compared where they are
+   comparable. Which algorithm to run is the producer's choice, and koine does not make it.
 5. **Additive-metadata survival** — **closed in 0.3.3** by §4.2a's fail-closed re-import rule:
    a producer detects loss when `metadata.koine.asset` is absent, re-attaches only after exact
    byte verification against a known KINP asset id, and rejects or quarantines an unverified
@@ -1280,7 +1291,10 @@ Neither closes a count, and one carries a caveat an owner must read before citin
   0.3.0, dated at 0.3.1, with the whole 0.3.x line as its window. Its removal waited on the media-transform re-run, which closed the same day.
   The conversion table stays, so an archived edit can still be read. **Minor**, because a producer that still emitted the type no
   longer conforms. No `asset` id, field, relation, schema key or KGP clause moves, no registry row named the type, and no
-  implementation is known to emit it. No count opens or closes: no scenario step reads §4.4.
+  implementation is known to emit it. No count opens or closes: no scenario step reads §4.4. No card may offer the type.
+
+  **A perceptual match names its matcher** (§3, closing §9 question 4): `prov.method` is REQUIRED on `media:perceptual_match` and holds the
+  matcher's CURIE. It is outside the claim hash, so no claim id moves.
 
 - **0.3.9** (2026-12-25) — **What travels with a replicated copy (MA-19, MA-20).** §7.1(d) let the
   `license`/`egress` pair accompany the bytes and named no form for it, and it sent the *evaluated* pair, which

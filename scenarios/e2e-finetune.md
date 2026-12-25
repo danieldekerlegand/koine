@@ -283,3 +283,14 @@ FT-C's run-as-reproducibility-anchor.
 
 Suite-wide limits **DR-1** and **DR-2** are recorded in
 [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands).
+
+## Lifecycle leg — a re-train on the record (2026-12-25)
+
+Step 7 asked for a relation between a model and its re-train, and `retrains` was registered for it. No walk had used it since.
+
+| Step | What happens | What must follow |
+|---|---|---|
+| R1 | Job 1 is run again with the same inputs, seed and config | a new `job` activity and a new model entity, linked `retrains(new, old)` between the two models. Two ids, never one (KFT §5.2) |
+| R2 | the authority prefers the new model and says `supersedes(new, old)` | the old model is not withdrawn: it stays resolvable, with its lineage and policy (KGP §6.1, last sentence) |
+| R3 | the new run failed at step 400 and is taken up again | a third activity, linked `continues` to the failed leg and not `retrains`. The model is still linked `retrains` to the old one |
+| R4 | the authority finds that the `retrains` link was wrong, because the seed differed | it retracts the **link**, a claim. Both models stand |

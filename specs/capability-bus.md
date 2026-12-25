@@ -1035,7 +1035,7 @@ deployment needs more than one, they **peer** (§3.1).
   that case, and only that case, is **§3.1(d)'s**.
 - **Composition:** because the extension's ports are plane-typed (§2.1), the registry computes a
   *path* from a start port to a goal port **across planes and providers** — e.g. `text →
-  narration:audio`, `mood(knowledge) → score:audio`, `assets → edl → CMX3600` — the bounded,
+  narration:audio`, `mood(knowledge) → score:audio`, `assets → timeline → CMX3600` — the bounded,
   contract-matched form of any-to-any (delta F), resolved by matching the ports crawled off peers'
   card extensions rather than a central transform-gateway. Path search **prefers zero-`cost`
   routes** using each capability's `params.capabilities[].cost` and returns the path's projected

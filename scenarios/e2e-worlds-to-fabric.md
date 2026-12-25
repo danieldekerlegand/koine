@@ -582,3 +582,21 @@ and a schema `$id` is a name inside the document it ships with, so a vendored co
 **No count closes.** KINP's count gains the grammar as a clause with no encoded assertion. KGP's is unchanged
 in number: the round-trip fixture's owed extension now covers `kgp:holdsLicenseClass`, the record node, the
 relation IRI and the new root together.
+
+## Lifecycle leg — withdrawing, replacing and restoring (2026-12-25)
+
+Step 6 reserved `retracts` and `supersedes`, and no walk had ever used them. This leg does, over a claim two producers hold:
+`commands(npc-renaud, unit-9)` in `alderforest`, asserted by the analyzer (`A`) and by the archive (`B`). Both ids have the one hash `h`.
+
+| Step | What happens | What must follow (KGP §6.1) |
+|---|---|---|
+| L1 | `A` retracts `A:claim:h` | `A`'s assertion is withdrawn. `B`'s stands, so the claim is still held, on `B`'s word alone |
+| L2 | `A` retracts `B:claim:h` | nothing is withdrawn. The record is an opinion, and may go to review |
+| L3 | the delta with L1 arrives before the snapshot with the claim | the same end state as in order |
+| L4 | `A` asserts the claim again, later | `A:claim:h` has its old id and is in force |
+| L5 | `A` supersedes `A:claim:h` with `A:claim:k`, then retracts `k` | neither `h` nor `k` is in force from `A` |
+| L6 | `A` retracts its own retraction of L1 | no effect. L4 is the way back |
+| L7 | the claim was `exportable` and `A` marks the withdrawal `local-only` | not conformant: whoever has the claim would never learn |
+| L8 | a consumer filters at confidence 0.9, and the withdrawal says 0.6 | the withdrawal is applied first, so the claim goes |
+| L9 | a consumer that missed the delta takes `A`'s next snapshot | the withdrawal is in it |
+| L10 | `A` withdraws a `same_as` that joined two entities | the link leaves the closure, and facts that crossed it no longer do |
