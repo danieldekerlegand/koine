@@ -2,8 +2,8 @@
   "schemaVersion": "chief.readme-tracker/v0",
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
-  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.8.1), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:29:06+00:00",
+  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
+  "updated": "2026-12-25T01:30:01+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -685,7 +685,7 @@
       "status": "in-progress",
       "category": "unblock",
       "source": "Phase F2",
-      "note": "Done when: §4.6 has been walked by a reader who did not write it, the walk is recorded in an existing scenario, and what it finds is folded.",
+      "note": "Done when: §4.6 has been walked by a reader who did not write it, what it finds is folded, and the walk is recorded where the operator decides (count-vii-home). Until then the result is summarized in §4.6's own gate paragraph only.",
       "rounds": [
         {
           "at": "2026-12-25T01:29:06+00:00",
@@ -734,17 +734,19 @@
       "wave": 3,
       "id": "kft-ft-w-x-y",
       "title": "Fold FT-W, FT-X and FT-Y; re-run gates (i)/(ii)",
-      "status": "todo",
+      "status": "in-progress",
       "category": "unblock",
-      "source": "Phase 1 KFT"
+      "source": "Phase 1 KFT",
+      "note": "Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded."
     },
     {
       "wave": 3,
       "id": "kft-au-1-6",
       "title": "Fold AU-1…AU-6 (audio pairing, ports, pricing, export row)",
-      "status": "todo",
+      "status": "in-progress",
       "category": "unblock",
-      "source": "Phase 1 KFT (iii)"
+      "source": "Phase 1 KFT (iii)",
+      "note": "Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded."
     },
     {
       "wave": 3,

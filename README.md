@@ -7,9 +7,9 @@
 <!-- Rendered from .github/roadmap/roadmap.json by scripts/roadmap-tracker.mjs; do not edit by hand. -->
 ## koine — roadmap and loop tracker
 
-The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.8.1), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
+The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.3.9, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**11 of 52 items done** — 16 todo · 10 in-progress · 7 review · 6 decision owed · 1 blocked · 1 parked · 11 done. *Updated 2026-12-25 01:29.*
+**11 of 52 items done** — 14 todo · 12 in-progress · 7 review · 6 decision owed · 1 blocked · 1 parked · 11 done. *Updated 2026-12-25 01:30.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="11 of 52 items done">
 
@@ -70,12 +70,12 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 3 | `kcb-v16-ap10` | entry_changed carries the new values (§7.3g)<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 6 | in-progress | unblock | Phase F2 |
 | 3 | `kcb-bp-9-10` | Name the §4.2 adjustment and answer frames; settle atomicity<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 6 | in-progress | unblock | Phase F2 |
 | 3 | `kcb-ma-17-18` | Name the fetch outcome field; KCB's own refusal minimum<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 7 | in-progress | unblock | promotability item 8 |
-| 3 | `kcb-count-vii` | Hostile walk of the §4.6 invocation context<br>*Done when: §4.6 has been walked by a reader who did not write it, the walk is recorded in an existing scenario, and what it finds is folded.* · rounds 7 | in-progress | unblock | Phase F2 |
+| 3 | `kcb-count-vii` | Hostile walk of the §4.6 invocation context<br>*Done when: §4.6 has been walked by a reader who did not write it, what it finds is folded, and the walk is recorded where the operator decides (count-vii-home). Until then the result is summarized in §4.6's own gate paragraph only.* · rounds 7 | in-progress | unblock | Phase F2 |
 | 3 | `kmi-ma-19-20` | Carry attributed pairs as a set under §7.1(d); re-run steps 8–10<br>*Done when: the findings are folded in KCB 0.5.10 / KMI 0.3.9 and the re-run promotability.md names is walked by a fresh reader against that text and recorded.* · rounds 7 | in-progress | unblock | Phase F1 |
 | 3 | `kcs-fold-r` | Fix the structure_matches comparison basis (delta R); re-validate | todo | unblock | Phase 1 KCS |
 | 3 | `kcs-disagreement-leg` | A scenario leg where the record and the observation disagree (§5.1/§9) | todo | feature | KCS 0.4.0 pressure test |
-| 3 | `kft-ft-w-x-y` | Fold FT-W, FT-X and FT-Y; re-run gates (i)/(ii) | todo | unblock | Phase 1 KFT |
-| 3 | `kft-au-1-6` | Fold AU-1…AU-6 (audio pairing, ports, pricing, export row) | todo | unblock | Phase 1 KFT (iii) |
+| 3 | `kft-ft-w-x-y` | Fold FT-W, FT-X and FT-Y; re-run gates (i)/(ii)<br>*Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.* | in-progress | unblock | Phase 1 KFT |
+| 3 | `kft-au-1-6` | Fold AU-1…AU-6 (audio pairing, ports, pricing, export row)<br>*Done when: the findings are folded in KFT 0.9.0 with schema and registry twins, and the three counts are walked by a fresh reader against it and recorded.* | in-progress | unblock | Phase 1 KFT (iii) |
 | 3 | `kgp-extend-worlds` | worlds-to-fabric: literal-typed claim, untyped refusal, reproduction, multi-class legs | todo | unblock | Phase 1 KGP 0.7.0 |
 | 3 | `aud-4-lugh` | lugh adopts the audio rows | parked | unblock | Phase F3 |
 | 3 | `upstream-sweep` | Quarterly upstream-standards sweep was due 2026-11-13; RFC 8785 and 3986 errata unread (errata.rfc-editor.org not allowed) | todo | fix | found by koine-main |
@@ -157,7 +157,7 @@ ratified only after passing a concrete pressure test.
 | [Media-Interchange](specs/media-interchange.md) (KMI) | How media (assets, edit lists, metadata) is exchanged | 0.3.9 | 🚧 candidate |
 | [Capability-Bus](specs/capability-bus.md) (KCB) | How a system advertises a capability and another discovers and calls it | 0.5.10 | 🚧 candidate |
 | [Conformance-Scenario](specs/conformance-scenario.md) (KCS) | A declarative scenario — data, not code — that drives several **real** participants over their actual connections at once, and checks properties spanning all four planes, each tied to the clause it tests — with §5.1 fixing which evidence decides one — plus the optional exchange record an observer may rely on | 0.5.0 | 🚧 candidate |
-| [Fine-Tuning](specs/fine-tuning.md) (KFT) | How model fine-tuning is described across the above | 0.8.1 | 🚧 candidate |
+| [Fine-Tuning](specs/fine-tuning.md) (KFT) | How model fine-tuning is described across the above | 0.9.0 | 🚧 candidate |
 
 Each spec's header is the authority for its current version and status. The path from
 🚧 candidate back to ✅ ratified — which re-validations are outstanding and why — is tracked in

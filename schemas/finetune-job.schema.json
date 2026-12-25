@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://w3id.org/koine/schemas/finetune-job.schema.json",
   "title": "FinetuneJob",
-  "description": "The invoke payload for the KFT `finetune` capability (specs/fine-tuning.md §3, KFT 0.8.1). The machine-readable twin of the job manifest. Two intakes — a base model and a dataset — each a reference plus, optionally, the document that describes it in its own standard's terms, plus the optional `resume` ref that names an interrupted leg of this same training (§3.4) rather than a third intake; the shape follows Kubeflow TrainJob's initializer.{model,dataset}.storageUri precedent (§3.2). Data is referenced by KINP/KGP/KMI id, never inlined, and no descriptor is ever an admission input. The cross-schema $refs below resolve against schemas/provenance.schema.json (shared $defs) and schemas/dataset-jsonl-header.schema.json (the training-record header) in this directory. A golden positive example lives at schemas/fixtures/finetune-job.json; the validators + conformance suite that exercise this schema live downstream in a runtime commons per ADR-0001 (koine = contracts), NOT in koine.",
+  "description": "The invoke payload for the KFT `finetune` capability (specs/fine-tuning.md §3, KFT 0.9.0). The machine-readable twin of the job manifest. Two intakes — a base model and a dataset — each a reference plus, optionally, the document that describes it in its own standard's terms, plus the optional `resume` ref that names an interrupted leg of this same training (§3.4) rather than a third intake; the shape follows Kubeflow TrainJob's initializer.{model,dataset}.storageUri precedent (§3.2). Data is referenced by KINP/KGP/KMI id, never inlined, and no descriptor is ever an admission input. The cross-schema $refs below resolve against schemas/provenance.schema.json (shared $defs) and schemas/dataset-jsonl-header.schema.json (the training-record header) in this directory. A golden positive example lives at schemas/fixtures/finetune-job.json; the validators + conformance suite that exercise this schema live downstream in a runtime commons per ADR-0001 (koine = contracts), NOT in koine.",
   "type": "object",
   "$defs": {
     "activityId": {
@@ -83,7 +83,7 @@
         "records": {
           "type": "array",
           "items": { "$ref": "#/$defs/assetRef" },
-          "description": "KMI asset ids of the training-record JSONL file(s) — a producing application's training exhaust, and the FT-I per-sample join surface. Each carries media type application/vnd.koine.dataset+jsonl (registry/media-types.tsv) and opens with a dataset-jsonl-header (KFT §4.1, FT-M)."
+          "description": "KMI asset ids of the training-record JSONL file(s) — a producing application's training exhaust, and the per-sample join surface: a row of a paired corpus is {asset, text} or, for audio-to-audio, {source, target} (KFT §4.1, FT-I, AU-1). In a paired job the rows are the samples and media[] is not counted (KFT §7, AU-4). Each carries media type application/vnd.koine.dataset+jsonl (registry/media-types.tsv) and opens with a dataset-jsonl-header (KFT §4.1, FT-M)."
         },
         "descriptor": {
           "type": "array",
@@ -120,7 +120,7 @@
         "at_step": {
           "type": "integer",
           "minimum": 0,
-          "description": "The KFT §6 `step` the checkpoint was published at. `step` counts from the start of the training (the root leg), so this is both the operand §7 nets the remainder estimate from and the boundary §6's curve-join rule turns on. The provider MUST verify it against the prior leg's provenance/telemetry rather than trusting the manifest (KFT §7)."
+          "description": "The KFT §6 `step` the checkpoint was published at. `step` counts from the start of the training (the root leg), so this is both the operand §7 nets the remainder estimate from and the boundary §6's curve-join rule turns on. The provider MUST verify that checkpoint and at_step are one entry of `checkpoints` in the prior leg's run record (KFT §5.2, §7, FT-Y) rather than trusting the manifest."
         }
       },
       "required": ["checkpoint", "of_job", "at_step"],
@@ -138,7 +138,7 @@
     },
     "compute": {
       "type": "object",
-      "description": "Placement request. The effective egress is verified against {data ∪ base} at admission and a local-only run is pinned to local compute (KFT §4.2, FT-B).",
+      "description": "Placement request. The effective egress is verified against {data ∪ base ∪ resume.checkpoint} at admission, an asset whose KMI envelope states no egress reading as local-only (FT-W, FT-X), and a local-only run is pinned to local compute (KFT §4.2, FT-B).",
       "properties": {
         "class": {
           "type": "string",
@@ -149,7 +149,7 @@
           "type": "string",
           "enum": ["derived", "exportable", "local-only"],
           "default": "derived",
-          "description": "derived = compute from data ∪ base (recommended); explicit values are still verified and rejected on violation (KFT §4.2, KGP §7.2)."
+          "description": "derived = compute from data ∪ base ∪ resume.checkpoint (recommended); explicit values are still verified and rejected on violation (KFT §4.2, KGP §7.2)."
         }
       },
       "required": ["class"],
@@ -177,6 +177,15 @@
       },
       "required": ["key_id", "alg"],
       "additionalProperties": false
+    }
+  },
+  "if": { "properties": { "modality": { "const": "audio-to-audio" } }, "required": ["modality"] },
+  "then": {
+    "properties": {
+      "dataset": {
+        "required": ["media", "records"],
+        "properties": { "media": { "minItems": 1 }, "records": { "minItems": 1 } }
+      }
     }
   },
   "required": ["kft_version", "job", "base_model", "modality", "method", "dataset", "compute"],
