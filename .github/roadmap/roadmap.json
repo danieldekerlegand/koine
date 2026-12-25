@@ -3,7 +3,7 @@
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
   "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T01:51:09+00:00",
+  "updated": "2026-12-25T01:51:36+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -1097,7 +1097,16 @@
       "status": "in-progress",
       "category": "feature",
       "source": "governance-taxonomy-map",
-      "note": "Done when: KCB §5 says how a grant ends, KCS §4 names a run's pins, KCS §9 has a gate-decision record, the taxonomy map records each closure, and a fresh walk of the three finds nothing on two rounds."
+      "note": "Done when: KCB §5 says how a grant ends, KCS §4 names a run's pins, KCS §9 has a gate-decision record, the taxonomy map records each closure, and a fresh walk of the three finds nothing on two rounds.",
+      "rounds": [
+        {
+          "at": "2026-12-25T01:51:36+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 9,
+          "note": "values without a place; §7.3g said grants never expire"
+        }
+      ]
     },
     {
       "wave": 4,

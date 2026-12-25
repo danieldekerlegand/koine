@@ -2714,7 +2714,7 @@ not know as a refusal and nothing more. A profile's richer grades (KFT §8.1) tr
 | `ack` | subscriber → producer | `processed`: how many deliveries of this stream the subscriber has finished with, counted from its start. A delivery is one message or update that carries payload; frames are not counted. The highest number received holds |
 | `state` | producer → subscriber | `state`: `coalescing`, `deferring`, `shedding` or `normal` |
 | `ceiling` | producer → subscriber | `remaining`, `unit` (§4.2e) |
-| `ending` | producer → subscriber | `reason`: a `reason` above, `removal`, or `other` |
+| `ending` | producer → subscriber | `reason`: a `reason` above, with the members that reason also carries, `removal`, or `other` |
 | `successor_published` | producer → subscriber | `name`, `version`, and `binding` where the successor has one |
 | `deprecated` | producer → subscriber | `name`, `version`, `removal_version` |
 | `removal` | producer → subscriber | `name`, `version`. The stream ends after it, with no further `ending` |
@@ -2761,11 +2761,12 @@ and each of their counts walks it.
   §4.2e delivery-time evaluation of a subscription's ceiling is unchanged and inherits this
   unchanged.
 - **A grant has an end (GOV-1).** A grant MAY carry **`expires_at`**, an instant in KGP §3.2's fixed form, readable by the provider that
-  enforces it, as the issuer and the major are. A grant whose `expires_at` has come, by the provider's own clock, is **not authorization**, and
-  the call is refused `grant-ended`. The issuing host MAY also **withdraw** a grant earlier, by its own means. A provider that
+  enforces it, as the issuer and the major are. A grant whose `expires_at` has come, by the provider's own clock, is **not authorization**. An
+  `invoke` or `subscribe` under it is refused `grant-ended` (§4.7), and a `fetch` is answered `refused`, with the gate `grant` where one is named (§4.5a). The issuing host MAY also **withdraw** a grant earlier, by its own means. A provider that
   knows of the withdrawal treats the grant as ended.
-  - **When it is checked.** At each `invoke` and each `fetch`, before the work. On a `subscribe`, at registration and again before each
-    delivery: when the grant ends the producer sends nothing more but `ending` with the reason `grant-ended`, and a subscriber with a new
+  - **When it is checked.** At each `invoke` and each `fetch`, before the work. On a `subscribe`, at registration and for as long as the
+    stream lives: when the grant expires, or the producer learns that it was withdrawn, the producer sends `ending` with the reason `grant-ended` **then**, on a paused or
+    quiet stream too, and delivers nothing after that instant. A subscriber with a new
     grant subscribes again, with `resume` where the port has it (§4.2c). An `invoke` or a `fetch` already admitted runs to its end.
   - **What nobody can assume.** A grant with no `expires_at` states no end, and a provider does not supply one. No clause here carries a
     withdrawal from a host to a provider, so a provider that has not heard of one is not in breach, and an issuer cannot
@@ -3183,8 +3184,8 @@ streaming half of this rule — the same three facts, pushed on §4.2d's existin
 channel, each before it takes effect — and since 0.5.5 it carries a **fourth** frame,
 `entry_changed`, which is where the three rows of the table above that promise a live subscriber a
 signal (`binding`, `volume`, `effect`) get the carrier they were asserting without (**V-10**,
-**BP-8**, **AP-9**). A discovery binding held with no stream open, and a grant (§5), which does not
-expire, are reached by neither half; §7.3g states that boundary rather than implying it is closed.
+**BP-8**, **AP-9**). A discovery binding held with no stream open, and a grant (§5), whose only announced end is its
+`expires_at`, are reached by neither half; §7.3g states that boundary rather than implying it is closed.
 
 This is the rule two other parts of the fabric are already instances of: a **relation signature** is
 immutable once published ([`../registry/README.md`](../registry/README.md)) because changing it
@@ -3340,11 +3341,12 @@ media type, a manifest location (§2.2), an extension URI.
     bullet's boundary and **DEFER-D**, not a gap this frame closes.
   - **What this does not reach, stated rather than implied.** §7.2 defines three binding forms and
     this channel exists on one of them. A **discovery binding** — cached port shapes with no stream
-    open — and a **grant** (§5), which does not expire, have no channel, so for those (a)–(f)'s
-    pull-side machinery remains the whole of the contract. The two mechanisms that would reach them —
-    a stated re-validation cadence, and a TTL on the binding or the grant — are **deliberately not
+    open — and a **grant** (§5) have no channel, so for those (a)–(f)'s
+    pull-side machinery remains the whole of the contract. A grant may now state its own end (§5's `expires_at`), which bounds how long it can go
+    unheard but tells its holder nothing about a deprecation. Two mechanisms would reach a discovery binding,
+    a stated re-validation cadence and a TTL, and both are **deliberately not
     folded here**: a cadence is only as good as the declared window, which (c) has just conceded was
-    not trustworthy; and a TTL is the most invasive of the three, touches §5's issuance, and buys a
+    not trustworthy; and a TTL on the binding buys a
     streaming subscriber nothing this frame does not. The break that would force one is recorded, with
     its trigger, in
     [`../docs/reference/capability-versioning-fold-dispositions.md`](../docs/reference/capability-versioning-fold-dispositions.md)
