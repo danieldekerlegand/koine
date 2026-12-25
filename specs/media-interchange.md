@@ -12,7 +12,7 @@ bridge; [`capability-bus.md`](capability-bus.md) (KCB) for transforms-as-capabil
 composition model (§4, [ADR-0005](../decisions/ADR-0005-otio-canonical-timeline.md)).
 
 > **Status note (0.4.0):** stays **Candidate**. The bespoke timeline format `application/vnd.koine.edl+json`, deprecated since
-> 0.3.0, is **removed** (§4.4), as declared at 0.3.1. The re-run its removal waited for closed on 2026-12-25. Nothing else moves.
+> 0.3.0, is **removed** (§4.4), as declared at 0.3.1. The re-run its removal waited for closed on 2026-12-25. §3 also has a perceptual match name the matcher that scored it. Nothing else moves.
 
 > **Status note (0.3.9):** stays **Candidate**. §7.1(d) sends the set of attributed policy pairs in place of
 > one evaluated pair (**MA-19**, **MA-20**), carried by KCB §4.7. The conditions below are unchanged in kind.

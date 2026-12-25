@@ -9,9 +9,9 @@
 
 The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI 0.4.0, KCS 0.5.0, KFT 0.9.0), all Candidate, none ratified yet. The work left is spec work: the KCB/KMI/KCS/KFT folds the promotability report lists, and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.
 
-**19 of 53 items done** — 3 todo · 5 in-progress · 15 review · 8 decision owed · 2 blocked · 1 parked · 19 done. *Updated 2026-12-25 01:51.*
+**20 of 53 items done** — 3 todo · 4 in-progress · 15 review · 8 decision owed · 2 blocked · 1 parked · 20 done. *Updated 2026-12-25 01:51.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="19 of 53 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="20 of 53 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -23,7 +23,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 
 **Waiting on the operator:** `kinp-first-promotion` Re-run KINP's gate against agora's extended kcs:multi-authority: a first ratification? · `receive-agora-proposals` Accept or reject agora's run-evidence doc, ceiling/grant/tier proposals and KFT K-1…K-6 · `adopt-profiles` Adopt the profile reframings: SKOS/PROV equiv column, A2A signatures, Hurl/Karate for KCS · `count-vii-home` Where the KCB §4.6 hostile walk lives: new scenario or new steps · `spec-browser-allowed` Is a generated static spec site acceptable in a spec-only repo (ADR-0001)? · `d14-prior-art` Cite and dismiss nanopubs/Trusty-URI, C2PA, Croissant, Frictionless, Pact, DIDs/VCs · `governance-contract` Voting and escalation behaviour gets a contract (cuneiform has none to implement) · `prune-proposal-branches` Delete the five spent proposal/koine-* branches
 
-**Recently done:** `kcb-count-vii` (2026-12-25) · `kcb-mt-2-3` (2026-12-25) · `kcs-fold-r` (2026-12-25) · `kft-au-1-6` (2026-12-25) · `kcb-ma-14-16` (2026-12-25)
+**Recently done:** `kmi-0-4-0` (2026-12-25) · `kcb-count-vii` (2026-12-25) · `kcb-mt-2-3` (2026-12-25) · `kcs-fold-r` (2026-12-25) · `kft-au-1-6` (2026-12-25)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
@@ -31,7 +31,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 1 | Decisions owed | Ratification, agora's proposals, profile reframings | <img src=".github/roadmap/wave-1.svg" width="220" alt="0 of 7"> 0 / 7 |
 | 2 | Truth and blocking findings | Stale rows and the implementability audit's blockers | <img src=".github/roadmap/wave-2.svg" width="220" alt="7 of 14"> 7 / 14 |
 | 3 | Folds to promotability | The spec edits each Candidate needs before a gate re-run | <img src=".github/roadmap/wave-3.svg" width="220" alt="7 of 16"> 7 / 16 |
-| 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 9"> 0 / 9 |
+| 4 | Features and removals | Governance, lifecycle relations, the next minor versions | <img src=".github/roadmap/wave-4.svg" width="220" alt="1 of 9"> 1 / 9 |
 | 5 | Spec browser | A generated static site, judged until wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 2"> 0 / 2 |
 
 <details><summary><b>Every item, by wave</b></summary>
@@ -86,7 +86,7 @@ The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.1, KCB 0.5.10, KMI
 | 4 | `perceptual-match` | Choose a pHash backend and record provenance (KMI §9.4)<br>*Done when: a match records what made its score (KMI §3), §9.4 is closed, and a fresh reader finds nothing on two rounds. koine names no algorithm.* | in-progress | feature | ROADMAP wishlist |
 | 4 | `open-questions` | KCS §7.1/§7.3, KFT §11 and the remaining KMI §9 questions | todo | feature | Phase F6 |
 | 4 | `kcb-0-6-0` | KCB 0.6.0: remove the legacy extension-URI root<br>*§2.3's window is the 0.5.0 cycle, and the one known implementation still pins KCB 0.4.9 and accepts the legacy root. Unblock when it has moved to 0.5.x.* | blocked | replace | KCB §2.3 |
-| 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json<br>*Done when: the type is removed as §4.4 declared, every mention agrees, and a fresh critic finds nothing on two rounds.* · rounds 8 → 9 | in-progress | replace | KMI §4.4 |
+| 4 | `kmi-0-4-0` | KMI 0.4.0: remove the deprecated edl+json<br>*Done when: the type is removed as §4.4 declared, every mention agrees, and a fresh critic finds nothing on two rounds.* · rounds 8 → 9 → 9 | done | replace | KMI §4.4 |
 | 4 | `registry-growth` | Grow cine:/media:/soc: by PR as producers ask | in-progress | feature | ROADMAP Ongoing |
 | 4 | `prune-proposal-branches` | Delete the five spent proposal/koine-* branches<br>*Deleting shared remote branches needs the operator's word.* | decision | fix | git branch -r |
 | 5 | `spec-browser` | Generated static spec site: specs, promotability dashboard, registry and scenario explorer<br>*Generated from the Markdown/TSV/JSON in CI; no runtime code in the repo. Links out to agora Studio's SpecViewer rather than duplicating it.* | todo | feature | owner request 2026-12-23 |

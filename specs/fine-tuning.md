@@ -1077,8 +1077,9 @@ falls out of the ratified media plane for free, with lineage, rather than as a n
 and byte transport (KMI §7). The envelope's optional `license` and `egress` fields are read by §4.2 and §4.3, which
 say what a silent one means for a job (**FT-W**, **FT-X**). KFT cites
 no clause of KMI §4, so neither the OTIO adoption nor the removal of
-`application/vnd.koine.edl+json` (KMI §4.4, at **KMI 0.4.0** under KCB §7.3), the only thing 0.4.0 changes, reaches a
-model artifact: weights and exports are plain assets, never timeline items.
+`application/vnd.koine.edl+json` (KMI §4.4, at **KMI 0.4.0** under KCB §7.3) reaches a
+model artifact: weights and exports are plain assets, never timeline items. 0.4.0's other change, that a perceptual match names its matcher (KMI §3), touches a
+relation KFT does not use.
 
 #### 5.3.1 Weights packaging — KitOps / ModelPack, adopted by reference
 
@@ -1589,8 +1590,8 @@ KMI 0.3.x and KCS 0.5.x, and the cited sections were re-read against those texts
 
 None of it closes a count. The trigger stands and fires again at the next minor bump of any of the five.
 
-**It fired on 2026-12-25**, for KMI 0.4.0. That version removes KMI §4.4's bespoke timeline format and changes nothing else. KFT cites
-no clause of KMI §4, so the pin moves to 0.4.x and no text here does.
+**It fired on 2026-12-25**, for KMI 0.4.0. That version removes KMI §4.4's bespoke timeline format and has a perceptual match name its matcher (§3). KFT cites
+no clause of KMI §4 and uses no perceptual match, so the pin moves to 0.4.x and no text here does.
 
 **0.6.0 adds a second gate, and it is narrow.** A re-run of
 [`../scenarios/kft-resume-checkpoint.md`](../scenarios/kft-resume-checkpoint.md) against the folded

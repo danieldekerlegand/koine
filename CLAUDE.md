@@ -1056,7 +1056,7 @@ vocabulary.
   declared in advance (no echo, so a caller cannot tell a key read from a key ignored); no scenario file
   added (set-equality downstream), so where the walk lives is the owner's call.
 - `specs/media-interchange.md` — KMI 0.4.0, **candidate** (**0.4.0**, 2026-12-25: the bespoke
-  `edl+json` is removed, §4.4, as declared; nothing else moves. **0.3.9**, 2026-12-25: §7.1(d) sends the **set** of
+  `edl+json` is removed, §4.4, as declared, and a perceptual match names its matcher, §3. **0.3.9**, 2026-12-25: §7.1(d) sends the **set** of
   attributed `license`/`egress` pairs, never the ranked result, which folds MA-19 and MA-20; both hand-walked counts close, and the encoding is what is left). Media data plane; asset envelope +
   probe, asset-lineage graph (KINP delta E), analysis→KGP bridge, transforms typed by KCB ports;
   `source_world` conditional-on-ingest and per-asset. §4 **adopts OpenTimelineIO** as the
