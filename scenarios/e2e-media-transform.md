@@ -658,3 +658,16 @@ None local to this scenario: every encoded assertion held and the run opened no 
 suite-wide limits **DR-1** (stand-in coverage — binding here, 1 of 4 slots) and **DR-2**
 (aggregate-only evidence) are recorded in
 [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands).
+
+## Re-run — KCB 0.5.10 (2026-12-25): count (i) closes
+
+Walked by hand by readers who had not written the text, against each version of KCB 0.5.10 and KMI 0.3.9 as it was
+corrected in review. No runner was involved, and the encodings predate this text.
+
+| Walk | Verdict | What it found, corrected before the next walk |
+|---|---|---|
+| 1, 2 | does not close | where the plan and the refusal travel; how two ports of a path are compared, and what a member left out means |
+| 3, 4 | **closes** | lows only |
+
+**MT-2 does not reproduce**: §3.2 gives `path` a query form and an answer form, and `planned_leg` has a place on the wire (§4.7).
+**MT-3 does not reproduce**: a provider that chose among majors says which it resolved (§4.4c, `resolved`). F, G, J, K and L hold.

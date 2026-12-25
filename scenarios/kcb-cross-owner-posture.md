@@ -868,3 +868,15 @@ and a different spec, and **DR-12** the same finding against
 [`kcb-subscription-firehose.md`](kcb-subscription-firehose.md#findings-from-the-absence-of-a-downstream-run)
 and KCB's §4.2 count; the three are recorded separately because each costs a different count its
 gate and any one could be discharged without the others.
+
+## Re-run — KCB 0.5.10 (2026-12-25): count (v) closes as text
+
+Walked by hand by readers who had not written the text, against each version of KCB 0.5.10 and KMI 0.3.9 as it was
+corrected in review. No runner was involved, and the encodings predate this text.
+
+The second walk did not close: one harmless port could speak for a capability that declared nothing. Such a call is
+`unknown` now (§4.3a). The third, fourth and fifth walks close. **AP-10 does not reproduce**: `entry_changed` carries the new
+class, and the producer evaluates it against the posture the subscription was registered with before it delivers under it (§4.3f, §7.3g).
+
+**Closing the text does not discharge the count's other half.** ADR-0013's **W3**, a second independent implementation of §4.3, is
+still wanted and is nobody's in this repository.

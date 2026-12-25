@@ -1708,12 +1708,18 @@ Normative:
 - A subscriber that receives a delivery whose `basis` (KGP §6) it has not seen MUST NOT merge it
   silently. It MUST resume (per this clause), or record the gap. So that nothing looks like a gap that is
   not one, **the chain is the stream's own**. Where what a producer sends differs from its own chain, because it
-  coalesces or because it withholds anything as being of another world, whole packs included, the `basis` of each pack is
-  the last pack it sent **on that stream**. The first pack has none sent before it: after a `resume` that was honoured its `basis` is
-  `resume.after`; otherwise the producer starts with a snapshot, or with a delta whose `basis` the subscriber reads as its starting
-  point and not as a gap. A producer that can resume accepts in `resume.after` any id it sent within its `resume_horizon` to the same
-  subscriber for the same port and world, on this stream or an earlier one. After a **drop** the chain must show it: the next pack's `basis` is the id of
-  the last pack that was dropped, which the subscriber has not seen. What is withheld as being of another world is not dropped. Recording it is enough — the
+  coalesces or because it withholds anything as being of another world, whole packs included, it writes each pack's `basis`
+  by the first of these that applies:
+  1. a pack for this stream was **dropped** since the last one sent, or since the stream began: the id of the last one dropped, which the
+     subscriber has not seen, so the loss shows;
+  2. a pack has been sent on this stream: the id of the last one;
+  3. a `resume` was honoured: `resume.after`;
+  4. otherwise the first pack is a snapshot, or a delta with its own `basis`.
+
+  What is withheld as being of another world is not dropped. In case 4 a subscriber that holds **nothing** for that port and world reads the `basis` of a delta as its starting
+  point, and one that holds something compares it as always, and records a gap if it has not seen it. A fresh subscriber cannot tell case 1 from case 4, so
+  where a pack was dropped before the first one sent on a stream without a `resume`, that first pack is a snapshot. A producer that can resume accepts in `resume.after`
+  any id it sent within its `resume_horizon` to the same subscriber for the same port and world, on this stream or an earlier one. Recording a gap is enough — the
   requirement is that a gap be **detectable**, which before this clause it was not.
 - A producer SHOULD declare its `resume_horizon` on the port (a), so a subscriber can tell before it
   binds whether resumption after a plausible outage is available to it at all.
@@ -2580,6 +2586,11 @@ breaks the downstream KCS encoding set's set-equality with no local red light �
 (vii) walks a new scenario or new steps in an existing one is the spec owner's call. **Unowned.** The
 six existing counts are restated and none moves.
 
+**Walked at 0.5.10 (2026-12-25), and count (vii) closes.** Of five hand walks of this section the first and third did not close and the second,
+fourth and fifth did. The third found that §4.7's `applied` list contradicted (e), which says that `context` is never
+acknowledged; `applied` now speaks of `kcb-operands` only. The residual declared above stands. The walk is recorded
+here and in no scenario, because whether it gets one is the owner's decision.
+
 ### 4.7 Where each thing travels (NORMATIVE — MT-3, MA-17, BP-9, V-16)
 
 The sections above name operands, answers, refusals and frames. This section names the place each is written.
@@ -2625,7 +2636,8 @@ Before it, two participants could implement every rule and still not hear each o
   - an asset whose `source_world` it is;
   - an asset whose `source_world` is `null`, only where everything it came from is of this world or of none: every asset in its KMI
     §3 lineage, everything it `attaches_to`, and **everything the run in its `produced_by` consumed**, knowledge included. A film cut from
-    another world's clips has `null` and shows that world, and so does a reading of its script. An asset whose `source_world` is missing is
+    another world's clips has `null` and shows that world, and so does a reading of its script. A thing it came from that has `null` itself counts as
+    of no world only where it passes this same test. An asset whose `source_world` is missing is
     not sent.
 
   A profile

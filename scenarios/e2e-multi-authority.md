@@ -2231,3 +2231,23 @@ unasserted, and their counts stay open.
 
 Suite-wide limits **DR-1** and **DR-2** are recorded in
 [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands).
+
+## Re-run — Steps 5 to 10, KCB 0.5.10 and KMI 0.3.9 (2026-12-25): counts (iii), (vi) and KMI (i) close
+
+Walked by hand by readers who had not written the text, against each version of KCB 0.5.10 and KMI 0.3.9 as it was
+corrected in review. No runner was involved, and the encodings predate this text.
+
+| Count | Steps | Walks | Verdict |
+|---|---|---|---|
+| KCB (iii), §3.1 | 5–7 | clean on the second, third and fourth | **closes** |
+| KCB (vi), §4.5 | 8–10 | not on the second; clean on the third and fourth | **closes** |
+| KMI (i), §7.1 | 8–10 | not on the second and fourth; clean on the third and fifth | **closes**, though never on two walks in a row |
+
+| Delta | Now |
+|---|---|
+| MA-14, MA-15, MA-16 | gone: a merged entry keeps `attributions[]`, each with what it `reported`; `unresolved` names what they disagree on; card members are covered (§3.2) |
+| MA-17, MA-18 | gone: a `fetch` outcome and the gate that refused have named carriers (§4.5, §4.7) |
+| MA-19, MA-20 | gone: what travels with a copy is the **set** of pairs, each with its asserter, and never the result of ranking them (KMI §7.1(d)) |
+
+On its last failed walk, KMI's count fell to one sentence about an asserter's own pairs when an envelope has several licences. It is
+corrected and was walked once since.
