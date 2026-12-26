@@ -2,8 +2,8 @@
 /**
  * Generates the static site from this repository's own Markdown, TSV and JSON.
  * It states no rule of its own: every page is a rendering of a file here, and
- * `src/figures.json` holds only the labels of the figures on the front page,
- * each of which names the clause it comes from. The build fails when a label
+ * `src/figures.json` holds the labels of the figures, each of which names the clause it
+ * comes from, and one-line descriptions of the scenarios and documents. The build fails when a label
  * names a clause, or a figure a member, that does not exist.
  *
  *   cd site && npm ci && npm run build && npm run check
@@ -657,7 +657,7 @@ ${fig.records.map((t, i) => `<div role="tabpanel" id="pane-${i}" aria-labelledby
 
 for (const f of deferred) f();
 rmSync(OUT, { recursive: true, force: true });
-const put = (p, text) => { const f = join(OUT, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); };
+const put = (p, text) => { const f = join(OUT, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, typeof text === 'string' && p.endsWith('.html') ? text.replace(/\)((?:<\/\w+>)*)‘s\b/g, ')$1’s') : text); };
 for (const [url, html] of pages) put(`${url}index.html`, html);
 const refs = {};
 for (const s of SPECS) for (const [n, x] of sections[s.code]) {

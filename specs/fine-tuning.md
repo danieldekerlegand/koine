@@ -1,8 +1,8 @@
 # Koine Fine-Tuning Protocol (KFT)
 
-**Spec version:** 0.9.1
+**Spec version:** 0.9.2
 **Status:** Candidate
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 **Applies to:** `finetune` capability providers (general and specialized), the control-plane host
 (registry, grants, orgs), training-data producers, and finetuned-model consumers.
 **Depends on:** [`identity.md`](identity.md) (KINP 0.6.x) for model/entity ids, lineage
@@ -53,7 +53,7 @@ KFT defines:
 - the **finetune job manifest** — the `invoke` payload (§3),
 - **training data admission** — data-plane references and the NORMATIVE egress/license gate (§4),
 - **models as entities, weights & exports as assets** — identity and lineage (§5),
-- the **run lifecycle & training-exhaust stream** (§6),
+- the **run lifecycle & training-telemetry stream** (§6),
 - **authorization, cost & spend gating** (§7),
 - **discovery** — the finetuned-model registry as reuse of the KCB registry (§8),
 - the runtime split (informative, §9) and per-role mapping (§10).
@@ -479,6 +479,9 @@ license class** and **provenance trust tier** (§4.3, §5.4), the **budget ceili
 to forbid: every one of them is invisible in the emitted config, so the loss is undetectable at the
 far end and shows up only as a policy breach or a differently-trained model.
 
+**Three of them no target has to know.** The union license class, the trust tier and the budget ceiling are enforced by the KFT provider itself, before the conversion and while the job runs. They are
+**carried out of band** (§3.3.2), and a target without a field for them is no reason to refuse. The other gating fields are refused where the target cannot express them, as the matrix says.
+
 **Safely droppable.** `dataset.descriptor[]` and `base_model_descriptor[]` are the *only* fields a
 converter may drop without recording them, and only because §3.2's *a descriptor is never an admission
 input* rule already guarantees nothing depends on them. Everything else is mapped, recorded, or
@@ -496,7 +499,7 @@ record is absent is **not** conformant.
 Targets, as observed **2026-08-13**: **Axolotl** (YAML config), **LLaMA-Factory** (YAML / CLI args over
 a registered `dataset_info.json`), **TRL** (Python config objects — `SFTConfig` / `DPOConfig` +
 `peft.LoraConfig`; *not* a declarative job file, see below), and the **OpenAI fine-tuning API**
-(`POST /v1/fine_tuning/jobs`). `—` means the target has no counterpart.
+(`POST /v1/fine_tuning/jobs`; this one as observed 2026-12-25). `—` means the target has no counterpart.
 
 | KFT §3 field | Axolotl | LLaMA-Factory | TRL | OpenAI FT API | Disposition when `—` |
 |---|---|---|---|---|---|
@@ -603,7 +606,7 @@ guessing, which fails admission under FT-F exactly as it should.
 Conformance for a conversion is the **round-trip**, not a document shape — the same criterion KMI
 §3.4 fixes for its lineage projections. A converter is conformant when, for every job it emits:
 (a) every mapped field appears in the target with the same meaning, (b) every unmapped non-droppable
-field appears in the conversion record, (c) every gating field that is unmappable produced a refusal
+field appears in the conversion record, (c) every gating field that §3.3.2 marks as refused for that target produced a refusal
 instead of a config, and (d) re-importing the emitted job yields a manifest that differs from the
 original **only** in fields the record already names. KFT therefore mints no schema for a converted
 job — the target owns its own format — and the conversion **fixtures** are a downstream follow-up
@@ -628,7 +631,7 @@ they stay separate:
 | **Warm start** — continued pre-training, sequential LoRA | a *released* model | a **new training** over a finished model | `base_model` — a finetuned model is a KINP `model` entity like any other (§5.1), so this needs no new surface and none is added |
 | **Resumption** — the same training, picked up | a *mid-run* checkpoint | the **same training**, one leg later | `resume` (this section) |
 
-`base_model` remains REQUIRED in both: a continuation leg has the same base as the leg it continues,
+`base_model` remains REQUIRED in both: a continuation leg has the same base as the leg it continues (another one is refused `invalid`),
 and a resumed warm start simply carries both fields.
 
 **The `resume` object.** Optional. Absent ⇒ the job is a **cold** run and every clause below is
@@ -935,6 +938,9 @@ based_on(orchestrator:ent:qwen2.5-3b-worldsim-slm, refkb:ent:qwen2.5-3b-instruct
 derived_from(orchestrator:ent:qwen2.5-3b-worldsim-slm, refkb:ent:qwen2.5-3b-instruct).
 ```
 
+**How a model names the run that made it (NORMATIVE).** The `derived_from` link from a finetuned model to its base **MUST** have the run's activity id as its `prov.activity`. That is what *pins its run* means in §4.2 and
+§5.2. A run's record that lists the model in `generated` says the same, and a provider that holds one reads it.
+
 The anchor is an external id under KINP §4.4: prefix `hf`, and the Hub's `<owner>/<name>` as the local id,
 case kept, so `/` and every uppercase letter are percent-encoded. Decoding it returns the exact coordinate
 §5.1.1 publishes, `Qwen/Qwen2.5-3B-Instruct`. The `ext:hf:<owner>/<name>` form shown before is not a KINP
@@ -1008,7 +1014,7 @@ derives from this base?"):
   "generated":["orchestrator:ent:qwen2.5-3b-worldsim-slm",
                "orchestrator:asset:blake3-w0…"],    // the weight asset(s), §5.3
   "checkpoints": [                                  // every checkpoint published, in order (FT-Y)
-    { "asset": "orchestrator:asset:blake3-ck12…", "step": 6000, "spent_units": 812000,
+    { "asset": "orchestrator:asset:blake3-ck12…", "step": 6000, "spent_units": 412000,
       "media_type": "application/vnd.koine.model+safetensors; archive=tar" } ],   // §5.3
   "method": "qlora", "adaptation": "qlora",         // the job's method; what was run, pinned or picked (§3.1)
   "objective": { "metric": "train_loss", "better": "lower",   // did it learn anything? (§6)
@@ -1031,8 +1037,8 @@ linked to its predecessor with a `retrains` / `supersedes` lifecycle relation (K
 `supersedes` / `retracts`), never a silent id collision.
 
 **The record holds the run's checkpoints, and is written as they are published (NORMATIVE, FT-Y).** For every
-checkpoint a run publishes (§6), its record **MUST** carry the asset id, its `media_type`, the `step` and the `spent_units` **this leg** has spent so far (`step` counts from the root leg, §6),
-and the provider **MUST** store that entry durably **before** it emits the telemetry event that names the
+checkpoint a run publishes (§6), its record **MUST** carry the asset id, its `media_type`, the `step` and the `spent_units` of **this leg** so far (`step` counts from the root leg, §6).
+`spent_units` is what the caller is charged (KCB §4.8c), in the record and in an entry alike: work that ran past the ceiling, and that the provider bears itself, is not in it. The provider **MUST** store that entry durably **before** it emits the telemetry event that names the
 checkpoint. The record of a run is therefore open while the run is, and closes at its terminal state. A run that
 ends `failed` or `canceled`, or whose process simply dies, leaves the entries already written, and those
 are what §3.4 resumes from and what §7 checks. A telemetry stream is not a record: a subscriber may join late, and a
@@ -1155,7 +1161,7 @@ The §4.2 gate governs where training *runs*; this rule governs what the *output
 it, the gate is only half a gate (a model trained on `local-only` data can memorize it, and a
 published model would exfiltrate exactly what §4.2 protected).
 
-- The finetuned model entity **and every weight/export asset it generates** inherit the **most
+- The finetuned model entity, **every weight/export asset it generates, and every preview asset named in `samples` (§6)** inherit the **most
   restrictive egress class** and the **union license** of everything §4.2 and §4.3 read: `{training data ∪ base model ∪
   resume.checkpoint}`. The union is a **set of identifiers**, written as a set: an array in a KMI envelope's `license` (KMI
   §2), and one pair each in a `policy`. It is never one identifier picked from it, nor a composed expression, which KGP §7.1
@@ -1177,6 +1183,8 @@ published model would exfiltrate exactly what §4.2 protected).
   `local-only`-inheriting checkpoint **MUST NOT** be fetched across the tier boundary, pushed to a
   cloud store, or replicated into a store outside the authority domain (KMI §7.1) — and a provider
   offered such a ref by a resuming leg outside that boundary refuses it under §4.2.
+- **A run submitted with `egress: local-only` is its caller's (KCB §4.8d).** The provider serves its model, checkpoints, stream and record to another party only inside its own domain, and only under a grant from the host that
+  issued the caller's that names the job, `subscribe:job/<activity id>` (§6). That is how a second provider in the domain can continue the run. The provider does not put the model in a registry (§8) by itself: the caller does, or has it done.
 - The run's record **MUST** carry the result as **`policy`** (§5.2), and each weight asset's envelope states it:
   the model is what the next job names as its `base_model`, and §4.2 reads it from there.
 - Inheritance is carried on the run's record and on each weight asset's envelope, so it
@@ -1329,7 +1337,7 @@ published model would exfiltrate exactly what §4.2 protected).
 ## 8. Discovery — the finetuned-model registry is reuse, not a new registry
 
 A finetuned model is a KINP entity that a capability can `produce`; therefore it is registered in
-the **KCB discovery registry** (KCB §3) and resolved via the **resolver** (KINP §8) like any other
+the **KCB discovery registry** (KCB §3; by its caller where §5.4 makes the run the caller's) and resolved via the **resolver** (KINP §8) like any other
 fabric node. This *is* the "finetuned-registry" that host CLIs and earlier deployment roadmaps
 named — the existing index, not a bespoke one.
 
@@ -1559,7 +1567,7 @@ withdrawn or changed in meaning. The stressors exercised across the three passes
   §4.3's union reach both sides of a pair, and that a corpus with **no caption side** can say which
   source goes with which target. The first three held; the last did not (**AU-1**, folded at 0.9.0).
 
-**Where the three counts stand at 0.9.0 (walked by hand, 2026-12-25).** All three close: **(i)** the
+**Where the three counts stand.** A walk of 0.9.1 (2026-12-26) held (i) and (iii) and not (ii), for two gaps that 0.9.2 corrects: (ii) is open until that text is walked. At 0.9.0 (walked by hand, 2026-12-25) all three closed: **(i)** the
 producer-exhaust section, **(iii)** the audio leg with a question-answering job beside its two, and **(ii)** the resumption
 leg, on its fourth and sixth walks and not on its fifth, which asked what to charge a crashed leg from before 0.9.0 (§5.2). FT-W, FT-X, FT-Y and AU-1 to AU-6 do not reproduce. Each scenario has a
 section with its walks, those that failed included. No runner has executed any of this: the
@@ -1809,6 +1817,11 @@ re-ratification:
 ---
 
 ## Changelog
+
+- **0.9.2** (2026-12-26, patch) — **Five places a fresh walk could read two ways.** §3.3.1 told a converter to refuse a job whose target has no field for the license class, the trust tier or the budget, and §3.3.2 to carry them out of band: no target has such a field, so
+  the first reading refused every job. They are carried, and the provider enforces them. A model pins its run by the `prov.activity` of its `derived_from` link (§5.1), where §4.2 required a pin that nothing carried. `spent_units` is what the caller is charged, not the work done (§5.2). Preview
+  `samples` inherit the run's egress and license like every other output (§5.4). A run submitted with KCB §4.8d's `egress: local-only` belongs to its caller, and §5.4 names the grant that lets another party in the domain have it. **Patch**: no field, code or modality is added, and no job valid at 0.9.1 is
+  refused for its shape. Counts (i) and (iii) held on this walk. Count (ii) did not, because of the pin and the charge, and stays open until 0.9.2 is walked.
 
 - **0.9.1** (2026-12-25, patch) — *Also in this release, from two fresh walks of 0.9.0:* a header's `license` is the one identifier all rows carry, where the text said *union* and the field held one
   (§4.1); the run's record names its `method` and the leg it `continues` (§5.2); a leg that died is charged its estimate or its last recorded spend, whichever is more (§5.2, §7); and §6 says how a run's

@@ -74,7 +74,7 @@ for (const [file, html] of pages) for (const m of html.matchAll(/data-ref="(K\w+
   const target = path ? join(resolve(dirname(file), path), 'index.html') : file; const dir = relative(root, dirname(target)).split('/')[0].toUpperCase();
   const head = (pages.get(target) ?? '').match(new RegExp(`<h\\d id="${id.replace(/-[a-z]$/, (x) => (ids.get(target)?.has(id.slice(0, -2)) ? '' : x))}"[^>]*><span class="n">([\\d.]+)</span>`));
   if (!shown || shown[2] !== num || (shown[1] && shown[1] !== to0) || dir !== to0 || head?.[1] !== num) errors.push(`${relative(root, file)}: the link "${text(a)}" opens ${dir} ${head?.[1] ?? id}`);
-  const c = text(a).match(/§[\d.]*\d([a-z])$/)?.[1]; if (c && !id.endsWith(`-${c}`) && ids.get(target)?.has(`${id.replace(/-[a-z]$/, '')}-${c}`)) errors.push(`${relative(root, file)}: "${text(a)}" opens another clause`);
+  const c = text(a).match(/§[\d.]*\d([a-z])$/)?.[1] ?? html.slice(html.indexOf('</a>', m.index) + 4, html.indexOf('</a>', m.index) + 7).match(/^\(([a-z])\)/)?.[1]; if (c && !id.endsWith(`-${c}`) && ids.get(target)?.has(`${id.replace(/-[a-z]$/, '')}-${c}`)) errors.push(`${relative(root, file)}: "${text(a)}" opens another clause`);
   const by = before.match(/\b(KINP|KGP|KMI|KCB|KCS|KFT)$|\b([a-z-]+\.md)$/); refs++;
   const to = by && (by[1] ?? names[by[2]] ?? 'another document');
   if (by) after++;

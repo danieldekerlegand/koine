@@ -270,7 +270,7 @@ vocabulary.
   rule, so its `dialect` is `grounding-only`, whatever its relations' registry `tier` (INT-10). §3.1 fixes an
   equivalence link's `world`, and KINP §3.5 pins the Unicode version NFC is taken over (15.1.0). **§6.1**, 2026-12-25,
   fixes what a withdrawal (`retracts`, `supersedes`) does; it was walked by hand in the *Lifecycle* legs of two scenarios.
-- `specs/capability-bus.md` — KCB 0.5.11, **candidate** (**0.5.11**, 2026-12-25: §4.8 lets calls share a `budget`, report `spent` and pin
+- `specs/capability-bus.md` — KCB 0.5.12, **candidate** (**0.5.12**, 2026-12-26: a grant names its holder where `egress: local-only` is used, and whose material §4.8d protects is defined. **0.5.11**, 2026-12-25: §4.8 lets calls share a `budget`, report `spent` and pin
   `egress: local-only`; a card lists its `operands`; §5 takes A2A's card signature. An eighth count, walked in
   `scenarios/kcb-cross-owner-posture.md` Steps 9–12, where §4.6's walk also lives. **0.5.10**, 2026-12-25, folds the fifteen findings
   the paragraphs below still call open: MA-14…MA-18, MT-2, MT-3, BP-9, BP-10, AP-10, V-12…V-16. New §3.2 is the
@@ -527,7 +527,7 @@ vocabulary.
   (iii)'s re-run returned against it, gating count (iii) alone; (2) is now the **MT-2 + MT-3** fold (§3 and §4.4c, two edits for two findings) that
   count (i)'s re-run returned against **MT-1**, folded at 0.5.6/0.5.7 and not reproducing; (3) **V-9 +
   V-11** (§7.1); (4) is now the **V-16 + AP-10** fold (§7.3g, one edit for two findings) that counts (ii) and (v) returned against **V-10 + BP-8 + AP-9**, folded at 0.5.4/0.5.5 and none of the three reproducing; (5) is now the **BP-9 + BP-10** fold (§4.2b/§4.2d, one edit for two findings) that count (iv)'s re-run returned against **BP-7**, folded at 0.5.8 and not reproducing; (6) **DR-7**, the encoding extension to the F1–F13 set — **DONE 2026-09-12**
-  (`agora:910`), **DR-12 and DR-13 being CLOSED** too, though §4.2's and §4.3's encodings predate 0.5.4 and later, so the same objection has restarted there and on §4.4c/§4.5/§4.6 (encoded at
+  (`agora:910`), **DR-12 and DR-13 being CLOSED** too, though §4.2's and §4.3's encodings predate 0.5.4 and later, so the same objection has restarted there and on §4.4c's `planned_leg`, §4.5 and §4.6 (encoded at
   `agora 378fd3c`, re-verified 2026-09-03 by **running** the gates at `agora c971fc2`: coverage 3
   passed, evidence 13 passed, both entries `green`/`partial-live` and naming §4.2 and §4.3 as what they
   gate); (7) **W3**, external to koine. Items 1–5 are additive and KCB-only; 6 and 7 are not koine work
@@ -1060,9 +1060,9 @@ vocabulary.
   added (RFC 9651). **A seventh count opens** — (vii), a hostile walk of §4.6, **unowned**, residual
   declared in advance (no echo, so a caller cannot tell a key read from a key ignored); no scenario file
   added (set-equality downstream), so where the walk lives is the owner's call.
-- `specs/media-interchange.md` — KMI 0.4.1, **candidate** (0.4.1, 2026-12-25: a holder whose policy set was lost sends none on, §7.1(d); **0.4.0**, 2026-12-25: the bespoke
+- `specs/media-interchange.md` — KMI 0.4.2, **candidate** (0.4.2, 2026-12-26: a holder with a lost policy set that knows a `local-only` pair sends every pair it knows, and an unknown requester is outside the domain, §7.1(d)/(e); 0.4.1, 2026-12-25: a holder whose policy set was lost sends none on; **0.4.0**, 2026-12-25: the bespoke
   `edl+json` is removed, §4.4, as declared, and a perceptual match names its matcher, §3. The golden timeline, which OTIO v0.18.1 refused, was corrected and loaded. §9 has no open question. **0.3.9**, 2026-12-25: §7.1(d) sends the **set** of
-  attributed `license`/`egress` pairs, never the ranked result, which folds MA-19 and MA-20; both hand-walked counts close, and the encoding is what is left). Media data plane; asset envelope +
+  attributed `license`/`egress` pairs, never the ranked result, which folds MA-19 and MA-20; both hand-walked counts closed at 0.3.9; (i) has been reopened by three later walks, and 0.4.2 has not been walked). Media data plane; asset envelope +
   probe, asset-lineage graph (KINP delta E), analysis→KGP bridge, transforms typed by KCB ports;
   `source_world` conditional-on-ingest and per-asset. §4 **adopts OpenTimelineIO** as the
   canonical timeline model (ADR-0005) — koine adds only identity (asset id on the clip's media
@@ -1317,7 +1317,7 @@ vocabulary.
   fold**. **No version and no clause moved for the walk**: §1–§6, §8, §9 and every normative clause of
   §7 byte-unchanged, no `asset` id moves, no schema twin touched; the edit is §7.1's gate paragraph, a
   changelog entry and a scenario section.
-- `specs/conformance-scenario.md` — KCS 0.6.0, **candidate** (**0.6.0**, 2026-12-25: §4 names a report's members and its two addresses, the report id
+- `specs/conformance-scenario.md` — KCS 0.6.1, **candidate** (**0.6.1**, 2026-12-26: five readings two runners could take apart are settled in §4 and §5.1; not yet re-read. **0.6.0**, 2026-12-25: §4 names a report's members and its two addresses, the report id
   and the outcome digest, over RFC 8785 bytes. 0.5.0, 2026-12-24: §3.1's `validate` step checks a supplied artefact with no
   second party, INT-11; §5.2 gives `structure_matches` a named list of invariants, which folds delta R, and the re-validation walked clean on 2026-12-25. The encoding is downstream. Added the same day and read by critics only, never run: a report's pins, its entry per assertion with the
   clause it tests, the reduced report, what a failed step does (§4), what `completes` tests (§5), and the gate-decision record, §9(j), for GOV-1…3). Declarative, replayable scenarios
@@ -1420,7 +1420,7 @@ vocabulary.
   it — the same property that made delta R unfindable by replay. What would exercise it is a leg
   putting a record and an observation in disagreement **on purpose**, and no document in
   `scenarios/` does.
-- `specs/fine-tuning.md` — KFT 0.9.1, **candidate** (**0.9.1**, 2026-12-25: `hyperparams.dpo.beta`, and `objective` in the terminal event and the
+- `specs/fine-tuning.md` — KFT 0.9.2, **candidate** (**0.9.2**, 2026-12-26: a model pins its run on its `derived_from` link, `spent_units` is the charge, previews inherit the run's policy; count (ii) is open until it is walked. **0.9.1**, 2026-12-25: `hyperparams.dpo.beta`, and `objective` in the terminal event and the
   record. **0.9.0**, 2026-12-25, minor, folds FT-W, FT-X, FT-Y and AU-1…AU-6:
   a silent envelope is `local-only`, a run's record lists its checkpoints, paired rows name their members; walked the
   same day, all three counts close; the encodings predate it. §3.1 says what an unpinned adaptation means and §5.3 how an artifact of several files
@@ -1722,7 +1722,7 @@ vocabulary.
   reaches are recorded (DR-3 KGP §4.1 round-trip, DR-4 KMI M-1, DR-5 KFT §3.3/§8.1); (3) every scenario
   has an encoding, and the artefact objections left are **DR-4** and 0.3.8's rule for KMI, the **KGP**
   `kcs:worlds-to-fabric` extension for 0.6.0 onward, and KCB's folds after 0.4.7/0.4.8 on §4.2/§4.3
-  (with §4.4c, §4.5, §4.6) — an encoding that *predates* its fold must be
+  (with §4.4c's `planned_leg` and named resolved major, §4.5, §4.6, §4.8) — an encoding that *predates* its fold must be
   **extended**, as DR-7's and DR-8's were on 2026-09-12 (`agora:910`), and **every future fold restarts
   that hazard**; (4) **the cross-repo obligation has no red light here in either direction** — nothing
   in `.chief/verify.sh` goes red when a scenario arrives without an encoding, and nothing goes green

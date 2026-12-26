@@ -592,7 +592,7 @@ record nodes existed: its record properties sit directly on the quoted triple, a
 those of a single record. If such a triple carries two values for a property that a record holds once, the
 pairing is lost, and the consumer MUST report the claim instead of guessing.
 
-The three reused vocabularies above are **pinned by version** in
+The reused vocabularies above are **pinned by version** in
 [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md) — the terms this table names are
 normative, so the documents that define them are too. Their versions live there rather than here.
 

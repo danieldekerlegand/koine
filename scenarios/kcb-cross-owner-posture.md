@@ -938,7 +938,7 @@ The author asks `worldsim:agent:gateway` to summarize notes whose records are `l
 | The gateway's card does not list `egress` | the author does not send the notes | ✅ |
 | The author forgets the operand | not allowed: with `local-only` material it MUST be sent, because plain text says nothing about itself | ✅, found by the first walk |
 | The author sends **exportable** notes to the pipeline in the other organization, with `egress: local-only` | the work is done there and the answer comes back. Its records have the class they would have had anyway, so the author can accept them | ✅, found by the first walk: the answer had to say `local-only`, and then could not be returned |
-| The pipeline's answer is a melody, so an asset the author has to `fetch` | the asset is part of the answer. The fetch is evaluated on the pair in the answer's envelope, and succeeds | ✅, found by the fifth and sixth walks: the provider's own copy had to be `local-only`, and then could not be served |
+| The pipeline's answer is a melody, so an asset the author has to `fetch` | the asset is part of the answer, and the author's grant names the author as its holder. The fetch is evaluated on every pair the pipeline holds for those bytes, the answer's own among them. For a melody it has just made there is one, and the fetch succeeds | ✅, found by the fifth and sixth walks: the provider's own copy had to be `local-only`, and then could not be served |
 | The pipeline has a helper in its own domain do part of the work | the helper gets `egress: local-only` and changes no label either. If it uses private notes of its own, that part must say `local-only`, and the pipeline does without it or refuses `policy`, gate `egress` | ✅, found by the fourth walk |
 | The helper answers in plain text, from its private notes | not allowed: plain text has no place for the label. It leaves the notes out, or refuses | ✅, found by the sixth walk |
 | The author sends the `local-only` notes to `analyzer:agent:pipeline`, with `egress: local-only` | the operand is no permission. The notes do not leave the author's organization at all | ✅ |
@@ -953,3 +953,10 @@ The author asks `worldsim:agent:gateway` to summarize notes whose records are `l
 | Somebody removes the signatures | unsigned. A reader that knows this participant signs its cards may refuse, by its own policy | 🟡 a stripped signature looks like a card that never had one. A residual: nothing in a document can prevent it |
 | Somebody adds an empty `accepted_issuers` | `a2a-sdk` 1.4.1 leaves empty members out, so there the signature still verifies, and the reader reads the member as absent. A reader that keeps them rejects the card. Neither one treats the member as a statement | ✅ |
 | An honest provider signs a card that has an empty `accepted_issuers` | not allowed, because the two readings would disagree about it | ✅, found by the first walk: the SDK's verifier refused such a card |
+
+### Walked again, 2026-12-26: Steps 9, 10 and 12 hold, Step 11 does not
+
+By hand, by a reader who had not written the text, against KCB 0.5.11. The two rows of Step 11 that turn on *the same caller* (the colleague and the melody) had nothing that required the
+grant to name one. Three cases the step does not have broke the text as well: private material named only by its id, material the provider had before the call, and an asset for which the provider
+holds two policy pairs. Outside the step, a grant's ceiling was said to refuse a capability without a price in one place and not in another. KCB 0.5.12 corrects all five and **has not been walked**, so the
+eighth count is open.

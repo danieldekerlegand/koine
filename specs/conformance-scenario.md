@@ -1,8 +1,8 @@
 # Koine Conformance-Scenario format (KCS)
 
-**Spec version:** 0.6.0
+**Spec version:** 0.6.1
 **Status:** Candidate
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 **Applies to:** the conformance console (executor) and every participant it drives
 **Depends on:** [`identity.md`](identity.md) (KINP), [`grounding-pack.md`](grounding-pack.md)
 (KGP), [`capability-bus.md`](capability-bus.md) (KCB), [`media-interchange.md`](media-interchange.md)
@@ -193,7 +193,7 @@ guard checks its examples and is not one.
 ## 4. Execution & observation model
 
 0. **Check the document**, before anything is contacted: that every step type, predicate, operand count and named value is
-   one its `kcs_version` has, or an extension this runner declares (§7 question 1); that every `${…}`, `after` and step operand names a step or a declared entry; that no two steps share an id; that an amount
+   one its `kcs_version` has, or an extension this runner declares (§7 question 1); that every `${…}`, `after` and step operand names a step or a declared entry, and no chain of `after` returns to its own step; that no two steps share an id; that an amount
    states its unit and the scenario its `timeout_ms`, in a document of 0.5.0 or later; that every artefact has the hash given; and whatever else a section calls
    `broken`. A predicate the runner does not have is reported by name as **not supported here**, so that a reader can tell it
    from a mistake in the document. If one of these is wrong the result is **`broken`**, a third
@@ -239,7 +239,7 @@ guard checks its examples and is not one.
    | `specs` | an object from each other spec whose clauses the runner judged by (`KINP`, `KGP`, `KMI`, `KCB`, `KFT`) to an array of the versions it used, sorted as KGP §3.2 orders strings. Two packs of two versions give `KGP` two entries |
    | `extensions` | an array of the names of the declared extension predicates the document used, sorted the same way; `[]` for none |
    | `data` | an object from the path in this repository of each policy and registry file the runner read (`policy/license-classes.json`, `registry/relations.tsv`) to `sha256-` and the hex SHA-256 of the bytes it read |
-   | `participants` | one entry for each in the document: `identity` as written there, `standin` as a boolean, and `protocols`, an array of `{name, version}` with one entry for each protocol spoken with it, sorted by name, its version spelled as the protocol itself sends it: `mcp`, `a2a`, or `http` for a plain exchange such as a `fetch`. It is `[]` where nothing was spoken, as with a stand-in or one never reached |
+   | `participants` | one entry for each in the document: `identity` as written there, `standin` as a boolean, and `protocols`, an array of `{name, version}` with one entry for each protocol spoken with it, sorted by name, its version spelled as the protocol itself sends it: `mcp`, `a2a`, or `http` for a plain exchange such as a `fetch`. It is `[]` where nothing was spoken, as with a stand-in or one never reached. For a stand-in also `fixtures`: `sha256-` and the hex SHA-256 of the fixture file's bytes as the runner read them. A fixture is that participant's whole input, so without it two runs could differ with nothing to say why |
    | `resolved` | one entry for each `invoke` and `subscribe` step that ran: `step`, and `capability`, the `{name, version}` the call resolved to (KCB §4.4c), whether it then went ahead or was refused. `capability` is the string `"none"`, in place of the object, where nothing was resolved: the refusal was `no-satisfying-version`, `version-required` or `not-found`, or the step names no capability. After any other refusal that does not name a version, the version is `null` |
    | `started_at`, `ended_at` | instants in KGP §3.2's fixed form |
 
@@ -254,7 +254,8 @@ guard checks its examples and is not one.
    | `result` | `pass` or `fail`, with a `reason` where it failed |
    | `clause` | the clause the predicate tests, from the table in §5. For an extension it is what its author declared, or `null` |
    | `evidence` | the positions in the log of the entries that decided it, in order. The first entry of the log is `0` |
-   | `basis` | for the three predicates of §5.1 only: an array of the kinds of evidence there were, `observed`, `attributed`, both, or `[]`. `["attributed"]` alone is the mark §5.1(d) requires |
+   | `basis` | for the three predicates of §5.1 only: an array of the kinds of evidence there were, `observed`, `attributed`, both in that order, or `[]`. `["attributed"]` alone is the mark §5.1(d) requires |
+   | `compared` | for `structure_matches` only: an array of `{invariant, a, b, evidence}`, one for each named invariant in the order named, with the two values read (§5.2) |
    | `emitters` | beside `basis`: the KINP ids of the emitters of the attributed records, sorted, `[]` for none |
 
    The run is **green** where every assertion passed and every step ended as the document expects. Otherwise it is **red**: a step that timed out,
@@ -402,12 +403,14 @@ for it, and MAY be reported as unbound. This clause comes first because two runn
 different records to one step would diverge *before* the ordering rule was ever reached.
 
 **A record binds to a step only if that step is the one step of the run it fits.** Five things are compared, and nothing
-else a record states takes part: `verb`; the capability's `name`, as it was sent in the call; its `version`, only where the step's call or its answer
-stated one; `caller` and `callee`; and `trace`, where the record carries one, in which both `trace_id` and `parent_id`
+else a record states takes part: `verb`; the capability's `name`, where the step names one: the name the call was for, never a transport's own id for it (KCB §2.4); its `version`, only where the step's call or its answer
+stated one, which is the exact version the answer gave as `resolved` (KCB §4.7), or else the call's own, and a range the call gave is met by any version it admits; `caller` and `callee`; and `trace`, where the record carries one, in which both `trace_id` and `parent_id`
 must be the ones the runner sent with that step's call. `status`, `spend`, `ceiling`, `tier`, `world` and `refs` are never
 compared here: they are what the record is evidence of. Where a record fits two steps it is unbound, however well
 its time fits one of them. A runner that wants records it can use on a repeated call therefore sends each
 call a `traceparent` of its own.
+
+**Who wrote a record is not compared.** One from a participant that is neither its `caller` nor its `callee`, such as a gateway, is an attributed record like any other.
 
 **The runner is a party too.** It is the caller of the calls it makes. A record it writes about its own call is its
 observation, not a second attribution. Where a scenario declares a `standin` (§2), the runner calls it as it would a
@@ -463,7 +466,9 @@ It is also why this publication is a **minor** and not a patch.
   - `refused(step)` reads whether a **gate refused**. §9(d)'s `refused` against an observed refusal
     agrees; `failed` is *not* `refused` in §9(d)'s closed enum, so a record reading `failed` against
     an observed refusal (or the reverse) **is** a disagreement, and so is `ok` against one. A call that timed out
-    observed neither a refusal nor its absence, so there the record decides.
+    observed neither a refusal nor its absence, so there the record decides. The runner has observed a refusal only where the answer says so in KCB's own words: `refused` in
+    `kcb-result`, or `KCB-Refused` (KCB §4.7), or for a `fetch` the outcome `refused` (KCB §4.5). An error, a failed or rejected task, or an HTTP status without one of those is a failure and
+    no refusal, for this predicate and for `expect: "reject"` on such a call alike. Otherwise a crash would pass a security test.
   - `cost_within_ceiling(invoke, budget)`: the fact is the **spend**, an amount and its unit. An answer states it in
     `spent` (KCB §4.8c). `budget`, the operand, is
     the ceiling, written `<amount> <unit>`, as in `5000 orchestrator:credit`. One with no unit makes the document `broken`; in a
@@ -474,6 +479,7 @@ It is also why this publication is a **minor** and not a patch.
     record carrying one of the fabric's other two *tier* axes in it is not a disagreement about the
     tier — it is a **non-conformant record**, and the runner reports it as one rather than comparing
     it.
+    No answer KCB defines states this tier, so records alone decide the predicate. A `tier` inside a payload describes that payload, and is no observation of this one.
 - **An absence is not a disagreement.** A field that reads *unstated* under §9 — an absent `tier`,
   an absent `spend`, a `status` of `unknown`, an amount carrying no unit (§9c), an absent `world` which §9(b)
   forbids reading as `null` — supplies nothing to compare, so it can neither agree nor disagree with
@@ -546,7 +552,7 @@ a fact therefore has a step that brings it into the log.
   is silent on it is passed over. An explicit `null` states it. If two that state it differ, the assertion **fails**: the
   runner does not choose between them (§5.1(d) and (e) are the same rules). For `lineage` the links of the whole log are
   one set.
-- The report gives, for each named invariant, the two values read and the log entries they were read from. A
+- The report gives in `compared` (§4), for each named invariant, the two values read and the log entries they were read from. A
   difference that hides behind one verdict is what this section exists to prevent.
 - An empty list, a missing list or a name outside the table makes the **document** broken, in one that declares
   `kcs_version` 0.5.0 or later. In an earlier one the two-operand form was allowed and had no meaning two
@@ -1072,6 +1078,11 @@ runners that publish a report of one run and get one outcome digest. The fabric 
 is as it was: the encoding, downstream.
 
 ## Changelog
+
+- **0.6.1** (2026-12-26, patch) — **Five places where two runners could differ.** A fresh reader wrote two runners from the text and ran *Attempt 5* through both: the same thirteen verdicts and one outcome digest. Turning one reading at a time then changed the
+  result, so the text now settles each. Binding compares the capability's name and not a transport's id, and says how a range is met (§5.1(b)). A record from a gateway counts (§5.1(b)). A refusal is one only where the answer says so in KCB's words, so an error or a crash is not one
+  (§5.1(e)). `tier_resolved` is decided by records (§5.1(e)). The report pins a stand-in's fixture and has a place for what `structure_matches` compared (§4). **Patch**: each takes the reading the scenario's table already had, and a document that ran at 0.6.0 is unchanged. A runner that
+  counted an error as a refusal may now report a failure. The status does not move.
 
 - **0.6.0** (2026-12-25) — **A report has a shape and two addresses.** §4 said that a report is content-addressable and named neither its members nor the bytes to hash,
   while this repository's own ratification gate cited one by a hash that a single program knew how to make. §4 now names the members, takes the bytes from RFC 8785, and

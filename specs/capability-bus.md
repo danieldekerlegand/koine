@@ -1,13 +1,16 @@
 # Koine Capability-Bus Protocol (KCB)
 
-**Spec version:** 0.5.11
+**Spec version:** 0.5.12
 **Status:** Candidate
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 **Applies to:** every participant on the bus — the control-plane host, capability providers, and
 capability consumers (most participants are both provider and consumer).
 **Depends on:** [`identity.md`](identity.md) (KINP 0.6.x) for identifiers;
 [`grounding-pack.md`](grounding-pack.md) (KGP) and `media-interchange.md` for the payloads it
 carries.
+
+> **Status note (0.5.12):** stays **Candidate** on **eight** counts. The eighth was walked on 2026-12-26 at 0.5.11 and was not clean:
+> five gaps, four in §4.8d and one in §5, which 0.5.12 corrects. It stays open until this text is walked.
 
 > **Status note (0.5.11):** stays **Candidate**, now on **eight** counts. The seven of 0.5.10 are restated and none moves.
 > 0.5.11 adds **§4.8**, three things a call could not say before: that several calls spend **one budget**, what a call
@@ -2436,8 +2439,8 @@ trigger
 **no** polling cadence, TTL or freshness bound on any answer; **no** protocol for discovering the set
 of stores a consumer can see, which is §3 / §3.1 returning addresses; and **no** new grant — a
 `fetch` still requires `fetch:asset` (§5), and an ungranted one is refused at the gate, `refused`,
-before any of this is reached. A store that only ever holds or does not hold, and never says why,
-remains conformant: what (a) requires is that when it *does* distinguish *not expected* from
+before any of this is reached. A store that cannot tell, and never says why,
+remains conformant (one that knows says so, KMI §7.1(f)): what (a) requires is that when it *does* distinguish *not expected* from
 *pending*, there is a name for it that its caller reads the same way.
 
 **Re-ratification — this adds a sixth count, and it is one walk, not two.** §4.5 is new normative
@@ -2723,7 +2726,7 @@ String parameter `key`, as in `KCB-Refused: context-refused;key="worldsim:produc
 | `ambiguous` | above | `ports`: the ports that fit, each in §7.3g's form, with the `name` and `version` of the capability where it belongs to one |
 | `malformed-operand` | above | `operand`: its name |
 | `policy` | KGP §7 and §4.8d, in an `invoke` or `subscribe` | `gate`: `license`, `egress` or `tier` |
-| `no-grant` | §5 | — . No grant, one that is invalid, one for another capability, world or verb, or one that names no holder on a call with a `budget` |
+| `no-grant` | §5 | — . No grant, one that is invalid, one for another capability, world or verb, or one that names no holder on a call with a `budget` or `egress: local-only` |
 | `grant-ended` | §5 | `how`: `expired` or `withdrawn` |
 | `outside-grant` | §4.4c, §5 | `granted`, `resolved_major`: integers |
 | `plan-mismatch` | §4.4c | `planned`, `resolved`: `{name, version}` each |
@@ -2766,8 +2769,8 @@ and each of their counts walks it.
 
 A grant's ceiling (§5) is the host's limit on what a token may spend. A caller has limits of its own, such as *these six calls
 together may cost 500*, and this bus had no way to say so, nor for a provider to say what a call had cost. Nor could a
-caller say that the text in a prompt must not be sent on to somebody else's machine. Everything here is
-optional. A call that carries none of it is served as at 0.5.10.
+caller say that the text in a prompt must not be sent on to somebody else's machine. The operands and `spent` are
+optional, and a call that carries none of them is served as at 0.5.10. One rule holds for every call: what (d) says about the provider's own private material.
 
 **a. A card says which operands its provider reads.** The manifest MAY carry **`operands`**, an array of names from
 §4.7's table of operands. A name in it means that the provider reads and acts on that operand on **every** capability it
@@ -2805,7 +2808,7 @@ more, and `unit` is a unit as §5 has it.
 - **Units.** One budget has one unit. A provider that cannot interpret it refuses `unit-required`, whether or not a boundary is
   crossed, and one that has a count for that `id` in another unit refuses `malformed-operand`. Nothing is converted, so a provider whose costs are in another unit refuses `unit-required` too.
 - **It only restricts.** The grant's ceiling is evaluated as well, and either can refuse. A `budget` never adds to what a grant allows.
-- **A provider counts what it sees.** A limit over several providers is the caller's to keep: it subtracts each answer's `spent` (c) and gives the
+- **A provider counts what it sees.** A limit over several providers is the caller's to keep: it subtracts each answer's `spent` (c), or the whole limit it gave where no answer came or none says, and gives the
   next provider the rest, and splits the limit between calls that run at the same time. A provider that calls others to do the work, and passes their cost on, does the same with what is left of the call it is serving,
   under an `id` of its own.
 - **Before sending.** A caller that relies on the limit sends the call only to a provider whose card lists `budget`, or that it knows reads it by
@@ -2829,12 +2832,14 @@ to the caller.
 - A provider that cannot do so refuses `policy` with the gate `egress`, before the work. It MUST NOT answer from somewhere else, or with a
   stand-in, in place of refusing.
 - A provider that calls another participant for part of the work MUST send `egress: local-only` with it, and only to one inside its own domain whose card lists `egress`, or that it knows keeps to it.
-- **What comes back.** The operand changes no label in the answer. The provider does not have to know who is calling, or guess what the input was. The caller knows, so the rule is
+- **What comes back.** The operand changes no label in the answer. To answer, the provider does not have to know which domain the caller is in, or guess what the input was. The caller knows, so the rule is
   the caller's: one that sent `local-only` material **MUST** treat everything in the answer as `local-only`, whatever its records and envelopes say or leave out.
-- **It is the caller's answer.** An asset the answer names is part of the answer, and a `fetch` of it by the same caller is the answer arriving: the pair in the answer's envelope is the one that
-  KMI §7.1 evaluates. The same caller is the party the first call's grant names as its holder (§5). What the provider keeps of the input and the answer is for that caller alone. It **MUST NOT** publish it, or serve it
-  to anybody else, inside its domain or outside. Those who do part of the work under the next rules get what they need for it.
-- **The provider's own private material.** A part of an answer that is made from `local-only` material, other than what this call brought, is `local-only` itself, whether or not the call carries `egress`. That holds for the provider's own
+- **It is the caller's answer.** An asset the answer names is part of the answer, and a `fetch` of it by the same caller is the answer arriving. The pair in the answer's envelope is one of the provider's own, and
+  KMI §7.1(e) evaluates it together with every other pair the provider holds for those bytes. The same caller is the party that both grants name as their holder (§5), so a provider that cannot read a holder refuses the call `no-grant` before the work. What the provider keeps of the input and the answer is for that caller alone. It **MUST NOT** publish it, or serve it
+  to anybody else, inside its domain or outside, except where a profile names the grant that lets another party in the domain have it (KFT §5.4). Those who do part of the work under the next rules get what they need for it.
+- **Only what came of the call is the caller's.** The rule above covers what the provider has because of this call: the input, and what was made from it. Material it already had, or gets in another way, keeps its own policy
+  and stays available to others, also where the answer names it or a stream delivers it.
+- **The provider's own private material.** A part of an answer that is made from `local-only` material, other than what this call brought, is `local-only` itself, whether or not the call carries `egress`. A call brings what its input and `context` themselves hold. What they only name by an id, and the provider holds or fetches, is not brought by the call: its own label governs. That holds for the provider's own
   material and for what another participant sent back to it. The provider **MUST** return such a part only in a record or an envelope that says `local-only`, and only to a caller that it knows to be in its own domain. If it cannot, because the payload has
   no place for a label, the caller is in another domain, or it does not know, it answers without that material or refuses `policy` with the gate `egress`. So an unlabelled part is never made from
   somebody else's private material.
@@ -2865,7 +2870,8 @@ Steps 10 to 12 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-c
   **per-capability, per-world, and carry a spend ceiling** (`budget_units`, delta K), so a
   cross-participant chain (knowledge producer → media producer → paid model) is bounded at every step. Each provider counts a
   ceiling as §4.8b counts a budget: in one step with the check, by what calls cost, and charging nothing past it. It sees only its own
-  calls, so a grant that several providers honour limits each of them and not their sum. Path-finding (§3) prefers zero-cost routes and surfaces the projected cost before an
+  calls, so a grant that several providers honour limits each of them and not their sum. Where a provider has no figure for a call beforehand, a grant's ceiling
+  alone does not refuse it: the cost is counted as it arises, and nothing is charged past the ceiling. Only a `budget` refuses for want of a figure (§4.8b). Path-finding (§3) prefers zero-cost routes and surfaces the projected cost before an
   `invoke`.
 - **A grant names its issuer, and a provider states whose grants it honours (MA-6).** Discovery
   federates (§3.1) and authorization did not: the bullet above issues grants from *the hosting org's
@@ -2885,8 +2891,9 @@ Steps 10 to 12 of [`../scenarios/kcb-cross-owner-posture.md`](../scenarios/kcb-c
   `invoke` **for want of one** rather than assume its own. Fail closed; never convert silently. The
   §4.2e delivery-time evaluation of a subscription's ceiling is unchanged and inherits this
   unchanged.
-- **A grant used with a budget names its holder.** A grant MAY name the party it was issued to, by KINP id, readable by the provider as the issuer is. One that is
-  used for a call with a `budget` (§4.8b) MUST.
+- **A grant names its holder where a rule turns on who that is.** A grant MAY name the party it was issued to, by KINP id, readable by the provider as the issuer is. One that is
+  used for a call with a `budget` (§4.8b) or with `egress: local-only` (§4.8d), or for a `fetch` of an asset that such a call's answer named, MUST. Without it the call is refused `no-grant`, and the `fetch` is
+  answered `refused`, with the gate `grant` where one is named.
 - **A grant has an end (GOV-1).** A grant MAY carry **`expires_at`**, an instant in KGP §3.2's fixed form, readable by the provider that
   enforces it, as the issuer and the major are. A grant whose `expires_at` has come, by the provider's own clock, is **not authorization**. An
   `invoke` or `subscribe` under it is refused `grant-ended` (§4.7), and a `fetch` is answered `refused`, with the gate `grant` where one is named (§4.5a). A grant whose `expires_at` is present and is not in that form is invalid, and is refused `no-grant`
@@ -3496,11 +3503,11 @@ media type, a manifest location (§2.2), an extension URI.
     [`../docs/reference/capability-versioning-fold-dispositions.md`](../docs/reference/capability-versioning-fold-dispositions.md)
     (DEFER-D).
 
-One surface is mid-window under this policy, and two have left it. **Removed:** KCB's own standalone
+Two surfaces have left this policy's window, and these are in it. **Removed:** KCB's own standalone
 `/.well-known/kcb-manifest.json`, at **KCB 0.5.0** (§2.2), and KMI's `application/vnd.koine.edl+json`, at **KMI 0.4.0**
 ([`media-interchange.md`](media-interchange.md) §4.4). Under (f) the obligation ends and the readability does not. **Still
-mid-window:** the **legacy namespace root** of the §2 manifest extension URI, removed at **KCB 0.6.0**
-(§2.3). These axes are **koine spec versions**, so (c)'s one-full-minor floor is the one that applies to them, and **no declared removal version
+mid-window:** the **legacy namespace root** of the §2 manifest extension URI, until **KCB 0.6.0**
+(§2.3); the legacy `kgp:` root, the `cs:` entity id and the record shape of packs before 0.8.0, until **KGP 0.9.0** (KGP §2.2 and §4.1); and the earlier id spellings of KFT §3 and §5.1, until **KFT 0.10.0**. These axes are **koine spec versions**, so (c)'s one-full-minor floor is the one that applies to them, and **no declared removal version
 moved** for (c)'s split.
 
 ### 7.4 An archival pin is not a live binding
@@ -3941,6 +3948,11 @@ most important thing an owner citing this run must understand:
   DR-13 adds no count, removes no count, and promotes nothing — all five stand.
 
 ## Changelog
+
+- **0.5.12** (2026-12-26, patch) — **Whose material, and who is asking.** Five gaps a fresh walk of §4.8 and §5 found. A grant used with `egress: local-only`, or to `fetch` what such a call's answer named, names its
+  holder, since *the same caller* could not be checked without it. *Brought by the call* means what the input itself holds: private material named only by an id keeps its own label. The answer's policy pair is one of those KMI §7.1
+  ranks, and was called the only one. What a provider had before the call stays available to others. A capability without a price is not refused by a grant's ceiling alone, and is by a `budget`. §7.3 lists every surface that is in its
+  deprecation window, where it named one of three. **Patch**: no operand, field, digest or refusal reason moves, and §2.3's end at 0.6.0 stands. The eighth count stays open: the walk that found these was not clean.
 
 - **0.5.11** (2026-12-25) — **What a call may spend, what it cost, and where it may run.** New **§4.8**: `budget` lets several calls share one
   limit, `spent` reports what a call cost, `egress: local-only` keeps a call's material inside the provider's authority domain, and a card's `operands` says which
