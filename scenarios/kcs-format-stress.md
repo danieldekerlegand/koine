@@ -223,6 +223,11 @@ In every record, the gateway's included, `caller` and `trace` are those of the r
 
 The document is red by design. The leg passes if two runners return this column, entry by entry.
 
+**Walked as two runners on 2026-12-26.** One reader wrote two runners from KCS 0.6.0's text alone, in two languages, with a document and fixture of
+their own making. Both returned this column and one outcome digest, `sha256-28416e0a181e…`. Changing one reading at a time in one of them then changed the result
+in five places, which 0.6.1 settles. The document and the fixture are not in this repository: they are the encoding's to write, and two encodings have two `document` pins
+and so two digests.
+
 ## Attempt 6 — `kcs:generated-outputs-compared` (2026-12-25)
 
 Attempt 3 again, with the invariants named (KCS §5.2, delta **R**). Two calls of one text-to-speech capability,

@@ -1,8 +1,8 @@
 # Koine Media-Interchange Protocol (KMI)
 
-**Spec version:** 0.4.1
+**Spec version:** 0.4.2
 **Status:** Candidate
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 **Applies to:** media authorities (producer/authority for assets + timelines), media producers of
 any modality, and media consumers.
 **Depends on:** [`identity.md`](identity.md) (KINP) for the `asset` id, `source_world`, and
@@ -164,7 +164,7 @@ those bytes and is **excluded from the id** (a re-encode is a different asset �
   "source_world": "worldsim:world:alderforest",// REQUIRED for INGESTED world-depicting assets; null if generated (delta H)
   "attaches_to":  ["worldsim:world:alderforest:ent:npc-renaud"], // KINP entities depicted
   "produced_by":  "analyzer:activity:1a2b",
-  "probe": {                                   // technical metadata (ffprobe-shaped)
+  "probe": {                                   // technical metadata
     "duration_ms": 42000,
     "streams": [
       { "kind": "video", "codec": "h264", "width": 1920, "height": 1080,
@@ -178,8 +178,8 @@ those bytes and is **excluded from the id** (a re-encode is a different asset �
 }
 ```
 
-- `probe` is the normalized output of a technical probe (an `ffprobe`-style asset probe).
-  Its shape is descriptive, not identity-bearing.
+- `probe` is the normalized output of a technical probe. Its members are the ones shown. `codec` and `color_space` use the names
+  FFmpeg's `ffprobe` prints (`h264`, not `avc1`; pinned in [`upstream-standards.md`](../docs/reference/upstream-standards.md)). It is descriptive, not identity-bearing.
 - An asset MAY be a *structured document* (a timeline, §4) rather than raw media; then
   `media_type` is `application/vnd.opentimelineio+json` and `probe` is omitted. An archived
   `application/vnd.koine.edl+json` asset (§4.4) is likewise probe-less.
@@ -601,8 +601,11 @@ is OTIO and *what koine adds*; it does not re-specify the adapters, and the besp
 | **CMX3600 EDL** | `cmx_3600` | read + write |
 | **FCP7 `xmeml`** | `fcp_xml` | read + write |
 | **FCPXML** | `fcpx_xml` | read + write |
-| **AAF** | `aaf` | read + write |
+| **AAF** | `AAF` | read + write |
 | **`ffmpeg` / programmatic render** | none — the render capability (§6) consumes the OTIO timeline directly | — |
+
+These are the OpenTimelineIO project's adapter packages. They are not in the pinned OTIO release and have versions of their own,
+pinned in [`upstream-standards.md`](../docs/reference/upstream-standards.md).
 
 Import/export remains a **KCB capability typed by media-plane ports** (§6): `timeline → CMX3600`
 is a capability like any other, and path search (KCB §3) routes through it. Only the
@@ -831,11 +834,11 @@ participant that **asserted** it:
   plain HTTP. A receiver keeps the set with the bytes. **A copy that arrived with no set, or with one
   that cannot be read whole, MUST NOT be served across an authority-domain boundary, whatever other pairs the
   receiver holds**, its own included: a restriction may have been lost on the way, and a permissive pair at hand is
-  not evidence that none was. The way out is to `fetch` again and get the set. A holder whose bytes did not
-  come by a `fetch` is not affected, and decides on the pairs it has. One that already held a whole set and fetches again without getting one keeps the set it had. A
+  not evidence that none was. The way out is to `fetch` again and get the set. It does not matter how the copy came: one
+  from another store by bulk or scheduled replication (b) is a copy that arrived. A holder that made or ingested the bytes itself is not affected, and decides on the pairs it has. One that already held a whole set and fetches again without getting one keeps the set it had. A
   participant that asserts a pair for the asset itself, and has lost only the bytes, held such a set if it held one before the loss.
-- **A lost set stays lost for whoever fetches from the holder.** A holder barred by the rule above may still serve the copy inside its own domain. It then sends the pairs it has that say
-  `local-only`, and no other. With such a pair the copy cannot cross anyway, so nothing is lost by the set not being whole, and a restriction that is known is not kept quiet. Where it has none it sends
+- **A lost set stays lost for whoever fetches from the holder.** A holder barred by the rule above may still serve the copy inside its own domain. If any pair it has says
+  `local-only`, it then sends **every** pair it has. With such a pair the copy cannot cross anyway, so nothing is lost by the set not being whole, and no restriction that is known is kept quiet, a license included. Where none says so it sends
   **no** `policy`, so that the receiver is barred as well: a permissive pair would look like a whole set and is not. An empty list is no set, and a holder with no pairs sends no `policy`.
 - An `asserter` here is a statement by the sender and is unsigned, as the envelope field is. A sender that
   misattributes a pair is in breach, and a receiver that doubts one can only refuse.
@@ -884,6 +887,8 @@ permanently. With §2's pair the gate is decidable at every holder:
   boundary. It MAY still serve them inside its own domain, and it MUST NOT synthesize the missing
   pair in order to pass this gate; (d) forbids that, and passing a gate is not a reason to invent an
   assertion. **Fail closed.**
+- A participant that does not **know** that the requester is in its own authority domain treats the request as one that crosses
+  the boundary. That a grant was issued by its own host does not show it. A holder named in the grant (KCB §5) that the participant knows to be inside does.
 
 This adds no new decision point and moves none: the serving participant decides, in its own domain,
 as it already did.
@@ -1132,8 +1137,8 @@ and **KMI stays Candidate** — as it would have on a clean walk, since one of i
 KMI's to discharge. Record: that scenario's *Re-run — Steps 8–10 walked by hand against KCB 0.5.2 /
 KMI 0.3.7 (2026-09-12)* section.
 
-**Count (i) closed at 0.3.9 (hand-walked, 2026-12-25), was reopened the same day by a sixth walk, and stays open: a seventh walk, at 0.4.1's first text, was not clean, and the correction has not been walked. Count (ii), which is KCB's, closed.** MA-12 to MA-20 do not reproduce. The walks, the failed ones included, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
-What remains is that walk, and the encoding: DR-4, and no assertion for 0.3.8's and 0.3.9's rules. The paragraphs around this one are the history.
+**Count (i) closed at 0.3.9 (hand-walked, 2026-12-25), was reopened the same day by a sixth walk, and stays open: the seventh and eighth walks, at 0.4.1, were not clean, and 0.4.2, which corrects what the eighth found, has not been walked. Count (ii), which is KCB's, closed.** MA-12 to MA-20 do not reproduce. The walks, the failed ones included, are in [`../scenarios/e2e-multi-authority.md`](../scenarios/e2e-multi-authority.md) and [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
+What remains is that walk, and the encoding: DR-4, and no assertion for the rules of 0.3.8 to 0.4.2. The paragraphs around this one are the history.
 
 **MA-13 is folded at 0.3.8, and count (i) does not close on it.** The fold is the one the second
 pass named and no more: (d) names the **serving** participant's evaluated pair as the one that
@@ -1235,7 +1240,7 @@ by hand against KMI 0.3.8 / KCB 0.5.2 (2026-09-12, fifth pass)* section.
 
 ## Pressure test
 
-**Both hand-walked counts were walked on 2026-12-25** (§7.1, *Re-ratification*, says how they stand), and the encoding is left. Where the text below calls either one open, it is the
+**Both hand-walked counts were walked on 2026-12-25** (§7.1, *Re-ratification*, says how they stand: count (ii) closed and count (i) is open again), and the encoding is left too. Where the text below calls either one open, it is the
 record of an earlier date.
 
 Exercised by [`../scenarios/e2e-media-transform.md`](../scenarios/e2e-media-transform.md).
@@ -1302,6 +1307,10 @@ Neither closes a count, and one carries a caveat an owner must read before citin
   §7.1.
 
 ## Changelog
+
+- **0.4.2** (2026-12-26, patch) — **Three ways a restriction could still be lost.** Found by an eighth walk of Steps 8 to 10. A holder whose set was lost, and that knows a `local-only` pair, now sends every pair it knows: sending
+  that one alone kept a known license quiet. A copy that came by bulk replication is a copy that arrived, under the same bar as one that was fetched. A server that does not know which domain the requester is in treats it as outside. §4.3 says that the NLE adapters are
+  packages of their own and pins them, with `AAF` spelled as it registers itself, and §2 says whose codec names `probe` uses. No field, `asset` id or schema moves. Count (i) stays open.
 
 - **0.4.1** (2026-12-25, patch) — **A lost policy set is not made good by the next hop.** §7.1(d) barred a holder whose set was lost from serving across a boundary, and let it
   serve inside its own domain with its own pair. The next holder then had what looked like a whole set, and could pass a `local-only` asset on. The first holder now sends only the `local-only` pairs it knows, or no `policy`, and an empty

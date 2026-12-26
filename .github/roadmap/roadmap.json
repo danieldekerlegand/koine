@@ -2,8 +2,8 @@
   "schemaVersion": "chief.readme-tracker/v0",
   "project": "koine",
   "title": "koine — roadmap and loop tracker",
-  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.11, KMI 0.4.1, KCS 0.6.0, KFT 0.9.1), all Candidate, none ratified yet. What is left is downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; a spec browser would be a generated static site.",
-  "updated": "2026-12-25T06:46:27+00:00",
+  "lede": "The contracts source of truth: six specs (KINP 0.6.0, KGP 0.8.2, KCB 0.5.12, KMI 0.4.2, KCS 0.6.1, KFT 0.9.2), all Candidate, none ratified yet. What is left is one more clean reading each for KMI, KCS, KFT and KCB §4.8, downstream encodings, one outside implementation (ADR-0013's W3), and a first ratification. koine ships no runtime code; the spec browser in site/ is a generated static site.",
+  "updated": "2026-12-26T23:38:10+00:00",
   "nextUp": "the roadmap truth rows, then the claim-identity-bearing IMP/INT findings.",
   "waves": [
     {
@@ -131,6 +131,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "Fifth round, at 55838b3, two readers: an asset answer could not be fetched, private material could come back unlabelled in plain text, a grant's ceiling was not counted; all three corrected and not yet re-read"
+        },
+        {
+          "at": "2026-12-26T23:38:10+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 5,
+          "note": "Fresh walk of KCB 0.5.11 at dbf7695: who the caller is, what a call brings, which policy pair governs, what is the caller's, a ceiling without a price; corrected in 0.5.12, not re-read"
         }
       ]
     },
@@ -297,6 +304,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "Third round, at 9b40c2a; found and corrected: some owed encodings missing from the one table, undated sentences in old results"
+        },
+        {
+          "at": "2026-12-26T23:38:10+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "At dbf7695: versions, statuses and counts hold; seven summaries left out the readings koine owes; corrected"
         }
       ]
     },
@@ -371,6 +385,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Third round, at 9b40c2a; found and corrected: some owed encodings missing from the one table, undated sentences in old results"
+        },
+        {
+          "at": "2026-12-26T23:38:10+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "At dbf7695: artifact, counts and commits hold; one line denied that KCB 4.4c is asserted at all; corrected"
         }
       ]
     },
@@ -734,6 +755,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Third round, at 9b40c2a: HTTP had no pin; added, with JSON, UTF-8 and Ed25519"
+        },
+        {
+          "at": "2026-12-26T23:38:10+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 2,
+          "note": "At dbf7695: every IRI holds; KCB 7.3 listed one of three open windows, and OTIO's adapters had no pin; corrected"
         }
       ]
     },
@@ -1142,6 +1170,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Second round, at e375df6; found and corrected: a barred holder kept quiet about a local-only pair it knew; the walk of 0.4.1 was not recorded"
+        },
+        {
+          "at": "2026-12-26T23:38:10+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 4,
+          "note": "Eighth walk, KMI 0.4.1 at dbf7695: a known license kept quiet, bulk replication outside the bar, an unknown requester; pages that said closed; corrected in 0.4.2, not re-read"
         }
       ]
     },
@@ -1242,6 +1277,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Second round, at e375df6; found and corrected: the gateway stand-in receives no call to copy caller and trace from"
+        },
+        {
+          "at": "2026-12-26T23:38:10+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 5,
+          "note": "Two runners written from KCS 0.6.0 at dbf7695 agree on all 13 verdicts and one digest; five readings could still split them; settled in 0.6.1, not re-read"
         }
       ]
     },
@@ -1309,6 +1351,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "Second round, at e375df6; found and corrected: a crashed leg that overran had two charges; no way to subscribe to a run was stated"
+        },
+        {
+          "at": "2026-12-26T23:38:10+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 5,
+          "note": "Fresh walk of KFT 0.9.1 at dbf7695: counts (i) and (iii) hold, (ii) does not; five findings corrected in 0.9.2, not re-read"
         }
       ]
     },
@@ -1656,6 +1705,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Fourth functional review, at bce4b10: an implementer working only from the site reproduced all four claim-id vectors; the same four §; corrected, not yet re-read"
+        },
+        {
+          "at": "2026-12-26T23:38:10+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Fifth round, at dbf7695: first clean one; nine minors, most corrected"
         }
       ]
     },

@@ -2232,7 +2232,7 @@ unasserted. They folded at KMI 0.3.8, KMI 0.3.9 and KCB 0.5.10, and their counts
 Suite-wide limits **DR-1** and **DR-2** are recorded in
 [`README.md`](README.md#downstream-results-where-a-real-runs-result-lands).
 
-## Re-run — Steps 5 to 10, KCB 0.5.10 and KMI 0.3.9 (2026-12-25): counts (iii), (vi) and KMI (i) close
+## Re-run — Steps 5 to 10, KCB 0.5.10 and KMI 0.3.9 (2026-12-25): counts (iii), (vi) and KMI (i) close (KMI (i) reopened, below)
 
 Walked by hand by readers who had not written the text, against each version of KCB 0.5.10 and KMI 0.3.9 as it was
 corrected in review. No runner was involved, and the encodings predate this text.
@@ -2254,4 +2254,7 @@ On its fourth walk, KMI's count fell to one sentence about an asserter's own pai
 | Later walks of KMI (i), Steps 8–10 | Text | Result |
 |---|---|---|
 | sixth | 0.4.0 | **not clean**: a holder whose set was lost served its own permissive pair inside its domain, and the next holder took it for a whole set and served the bytes across. 0.4.1 stops it |
-| seventh | 0.4.1, first text | **not clean**: the same holder was told to send nothing at all, so a `local-only` pair it knew was kept quiet. It now sends the pairs that say `local-only` |
+| seventh | 0.4.1, first text | **not clean**: the same holder was told to send nothing at all, so a `local-only` pair it knew was kept quiet. It then sent the pairs that say `local-only` |
+| eighth (2026-12-26) | 0.4.1, final text | **not clean** on Step 9; 8 and 10 hold. Sending only the `local-only` pairs kept a known license quiet; a copy from bulk replication escaped the bar; and nothing said what a server does when it does not know the requester's domain. 0.4.2 corrects all three and has not been walked |
+
+Count (i) is therefore **open**.

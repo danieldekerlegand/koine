@@ -22,7 +22,7 @@
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   const START = ['KINP 3.5', 'KGP 3.1', 'KMI 7.1', 'KCB 4.7', 'KCS 5.1', 'KFT 3.1'];
   function find(q) {
-    const words = q.toLowerCase().replace(/[§"“”]/g, ' ').replace(/\b(kinp|kgp|kmi|kcb|kcs|kft)(?=\d)/g, '$1 ').split(/\s+/).filter(Boolean);
+    const words = q.toLowerCase().replace(/(\d)\(([a-z])\)/g, '$1$2').replace(/[§"“”]/g, ' ').replace(/\b(kinp|kgp|kmi|kcb|kcs|kft)(?=\d)/g, '$1 ').split(/\s+/).filter(Boolean);
     if (!words.length) return START.map((s) => { const [k, n] = s.split(' '); return index.find((x) => x.k === k && x.n === n); }).filter(Boolean).map((x) => ({ x, words }));
     const code = words.find((w) => /^(kinp|kgp|kmi|kcb|kcs|kft)$/.test(w)); const num = words.find((w) => /^\d+(\.\d+)*[a-z]?$/.test(w))?.replace(/[a-z]$/, '');
     const letter = words.find((w) => /^\d+(\.\d+)+[a-z]$/.test(w))?.slice(-1);

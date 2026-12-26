@@ -770,13 +770,13 @@ links opportunistically.
 
 | Borrowed | Used for | Not adopting |
 |---|---|---|
-| IRIs / CURIEs (W3C) | identifier form (§3) | — |
+| IRIs (IETF) / CURIEs (W3C) | the idea of the two forms; §3.5 is the whole grammar | — |
 | W3C PROV (shape only) | provenance envelope (§7) | the full PROV ontology / the RDF stack **as storage and identity** — see the note below |
 | OpenRefine/Wikidata Reconciliation API | `reconcile` (§4.5, §8) | — |
 | Content addressing (git/IPFS-style) | claim + asset IDs (§2, §6) | IPFS network itself |
 | `owl:sameAs` semantics (concept only) | `same_as` licensing (§4.3) | OWL reasoning stack |
 
-**Each borrowed standard is pinned by version** in
+**The borrowed standards that a clause depends on are pinned by version** in
 [`../docs/reference/upstream-standards.md`](../docs/reference/upstream-standards.md) — the table of record for every
 external version this fabric depends on, and the one place a pin can be wrong. The rows this table
 draws on are W3C PROV (the provenance ontology §7's envelope is shaped after) and the

@@ -344,6 +344,12 @@ exactly the inputs it was before.
 
 ---
 
+
+## Re-run — KFT 0.9.1 (2026-12-26): count (ii) does not close
+
+By hand, by a reader who had not written the text. FT-R to FT-Y do not reproduce. Step 1 met a rule with no carrier: §4.2 had a provider read the record of the run a base model *pins*, and nothing said where a model
+pins it. Step 6 could charge one overrun two ways, by the work done or by what the caller is charged. KFT 0.9.2 settles both (§5.1, §5.2) and **has not been walked**.
+
 ## Downstream results
 
 > **What this section is.** The recorded result of a **downstream run** of this pressure test's

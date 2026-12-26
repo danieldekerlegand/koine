@@ -61,7 +61,7 @@
         ],
         [
           "egress",
-          "Whether the record may leave its owner’s machines.",
+          "Whether the record may leave its owner’s project.",
           "KGP §7.2"
         ]
       ]
@@ -153,7 +153,7 @@
             "egress",
             "\"local-only\""
           ],
-          "The input may not leave the provider’s own machines.",
+          "The input may not leave the provider’s own domain.",
           "KCB §4.8"
         ],
         [
@@ -161,7 +161,7 @@
             "posture",
             "…"
           ],
-          "Which kinds of irreversible effect may happen with nobody watching.",
+          "Which kinds of effect may happen with nobody watching.",
           "KCB §4.3"
         ]
       ]
