@@ -10,7 +10,7 @@
 [`../decisions/ADR-0009-capability-versioning-deprecation.md`](../decisions/ADR-0009-capability-versioning-deprecation.md).
 KCB §7.5 asks for exactly this pass by name, and states why: *"§7 is normative text that has not
 yet been broken against, and an unexercised canonicalization (§7.1) rots."* Same method as the
-earlier passes — every step is marked ✅ *held* or 🔴/🟡 *broke*, §Findings collects the deltas, and
+earlier passes — every step is marked ✅ *held* or 🔴/🟡 *broke*, the *Findings* section collects the deltas, and
 the bias is **adversarial**: the point is to find the silent break, not to demonstrate the happy
 path. Where a step *does* hold, it holds because something was tried against it.
 
@@ -1622,7 +1622,8 @@ where the provider *states* the version it resolved, which **MT-3** says no clau
 *Conformance case* called this work unowned and estimated ten extensions; it is done and took twelve.
 
 **What it does not do.** It closes no KCB count. The encoding asserts folded text only, so it says
-nothing about **V-12…V-16**, and count (ii) still reads *fold those, then re-run*. Any fold after KCB
+nothing about **V-12…V-16**, which folded at KCB 0.5.10. Count (ii) closed by hand walk on 2026-12-25, and this
+encoding must be extended to that text. Any fold after KCB
 0.5.8 starts the same hazard again.
 
 ### Findings — from the downstream run

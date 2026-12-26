@@ -6,7 +6,7 @@ licensed and `chief/52` applied — [`../specs/identity.md`](../specs/identity.m
 (KINP 0.3.0, *Candidate*), [`../specs/capability-bus.md`](../specs/capability-bus.md) §3.1
 (KCB 0.4.6, *Candidate*), and [`../specs/media-interchange.md`](../specs/media-interchange.md) §7.1
 (KMI 0.3.4, *Candidate*). All three name this pass by name and are candidate on it. Same method as
-the earlier passes — every step is marked ✅ *held* or 🔴/🟡 *broke*, §Findings collects the deltas,
+the earlier passes — every step is marked ✅ *held* or 🔴/🟡 *broke*, the *Findings* section collects the deltas,
 and the bias is **adversarial**: the point is to find the silent break, not to demonstrate the happy
 path. Where a step *does* hold, it holds because something was tried against it.
 
@@ -2220,7 +2220,7 @@ every live slot in domain A (**DR-9** stands), `green`, `partial-live`, evidence
 assertion, so KINP's encoding condition is met for that fold. It was written against 0.4.0, and
 0.5.0's `activity` kind (§3.1) and 0.6.0's identifier grammar (§3.5) are not asserted; whether that matters to a promotion is the owner's
 call. KMI and KCB are not moved: **MA-13…MA-20** and MA-6's unit half are replayed and deliberately
-unasserted, and their counts stay open.
+unasserted. They folded at KMI 0.3.8, KMI 0.3.9 and KCB 0.5.10, and their counts closed by hand walk on 2026-12-25, so this encoding must be extended.
 
 ### Findings — from the downstream run
 
@@ -2249,5 +2249,9 @@ corrected in review. No runner was involved, and the encodings predate this text
 | MA-17, MA-18 | gone: a `fetch` outcome and the gate that refused have named carriers (§4.5, §4.7) |
 | MA-19, MA-20 | gone: what travels with a copy is the **set** of pairs, each with its asserter, and never the result of ranking them (KMI §7.1(d)) |
 
-On its last failed walk, KMI's count fell to one sentence about an asserter's own pairs when an envelope has several licences. It is
-corrected and was walked once since.
+On its fourth walk, KMI's count fell to one sentence about an asserter's own pairs when an envelope has several licences.
+
+| Later walks of KMI (i), Steps 8–10 | Text | Result |
+|---|---|---|
+| sixth | 0.4.0 | **not clean**: a holder whose set was lost served its own permissive pair inside its domain, and the next holder took it for a whole set and served the bytes across. 0.4.1 stops it |
+| seventh | 0.4.1, first text | **not clean**: the same holder was told to send nothing at all, so a `local-only` pair it knew was kept quiet. It now sends the pairs that say `local-only` |

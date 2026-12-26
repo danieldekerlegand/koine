@@ -28,6 +28,7 @@ is left to be found by `grep`.
 - [Koine in context: A2A, MCP, and existing standards](reference/positioning.md)
 - [Upstream standards — what koine pins, and the drift check](reference/upstream-standards.md)
 - [The six governance dimensions, mapped onto koine](reference/governance-taxonomy-map.md)
+- [Rulings of 2026-12-25](reference/owner-rulings.md), with what became of the reference implementation's proposals
 - [Implementability audit — what a third party receives, and what they cannot build from it](reference/implementability-audit.md)
 - [Interop trial — a spec-only producer, and what the receiving side does with it](reference/interop-trial.md)
 - [KGP §4.1 round-trip gate — what the downstream artifact actually delivers](reference/kgp-projection-gate-verification.md)

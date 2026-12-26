@@ -15,7 +15,7 @@ the corpus an application already has lying around: the records its runs emitted
 ADR-0008 decision 1 asserts that surface is emittable today ("a KFT dataset **by reference** — KGP
 pack ids and KMI asset ids plus a `dataset-jsonl-header`"). This pass tries to break that assertion
 before a downstream adapter is built against it. Same method as the earlier passes: every step is
-marked ✅ *held* or 🔴/🟡 *broke*, and §Findings collects the deltas.
+marked ✅ *held* or 🔴/🟡 *broke*, and the *Findings* section collects the deltas.
 
 **The story.** A media-production application has three hundred recorded runs. Each run left behind
 exactly the material a small model would want:
@@ -353,7 +353,7 @@ provider (**DR-6**, in [`e2e-finetune.md`](e2e-finetune.md#findings-from-the-dow
 *Re-validation — KFT 0.4.0* section above. This run is **not** that re-run: it is a machine replay of
 the encoded assertions at KFT 0.5.0, over a two-thirds-recorded cast, and it asserts nothing about
 §3.3 or §8.1 (**DR-5**). It may be cited as supporting evidence that the FT-M…FT-Q intake behaves as
-folded; it does not discharge the gate.
+folded; it does not discharge the gate. *2026-12-25: that count closed by hand at KFT 0.9.0. This encoding predates 0.9.0 and has to be extended.*
 
 ### Findings — from the downstream run
 

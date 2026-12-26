@@ -828,8 +828,7 @@ promoted.**
 | Landed | `agora` **`378fd3c`**, 2026-08-26 12:30:18 — the same commit encoded all three then-unencoded legs **and regenerated the artifact**. Verified by running both gates at `agora` `main` = **`c971fc2`** on 2026-09-03 |
 
 **`green` is not a gate verdict here either.** The encoding asserts what koine has **folded**; its §4.3 count (v)
-remains open on its own re-run against the folded text, and this result discharges the *artefact*
-condition alone.
+closed by hand walk on 2026-12-25 as text, with ADR-0013's **W3** still to come, against text this encoding predates, so the encoding must be extended.
 
 | Why | This document landed with `chief/71` on **2026-08-26**, a week after the nine encodings were built (`agora chief/75`, merged 2026-08-19) and two days after they were run |
 
@@ -852,8 +851,7 @@ landed at `agora` `378fd3c`, forty-nine minutes after the koine document recordi
 written, and the gate was re-run at `agora` `main` = `c971fc2` on 2026-09-03
 ([`../docs/reference/kcs-encoding-gate-verification.md`](../docs/reference/kcs-encoding-gate-verification.md)
 §6.4). **KCB does not lose the artefact gate on this count** — and is no closer to `ratified` for it:
-all five of its counts remain open on their own re-runs, and count (ii) still fails the artefact
-condition on **DR-7**, its encoding predating the fold it would have to assert.
+its counts were open on that date. DR-7 closed on 2026-09-12 and the counts on 2026-12-25.
 
 
 | # | Severity | Gap | Consequence |
@@ -880,3 +878,78 @@ class, and the producer evaluates it against the posture the subscription was re
 
 **Closing the text does not discharge the count's other half.** ADR-0013's **W3**, a second independent implementation of §4.3, is
 still wanted and is nobody's in this repository.
+
+## Steps 9 to 12: what else a call carries (2026-12-25)
+
+The author's grants are issued by `orchestrator`, which the pipeline accepts. That does not put the author in the pipeline's domain: owner A and owner B are two, whoever signed (KCB §4.8d).
+
+Two sections of KCB add things to a call between the same two owners and had no scenario: **§4.6**, invocation context, and **§4.8**, budget,
+cost and place of processing, with §5's rule on card signatures. The owner decided that they get steps here and no new file. The setup is the
+one above: `worldsim:agent:author` calls into the pipeline of another organization, `analyzer:agent:pipeline`, and also uses `worldsim:agent:gateway`, a provider in its own
+organization that can run a model on its own machines or pass the text to a hosted one.
+
+### Step 9: context that nobody signed (KCB §4.6)
+
+The author invokes `compose` with `context: { "analyzer:production-id": "prod-7f3a", "unknownco:x": "1" }`.
+
+| Try | What the text says | Holds |
+|---|---|---|
+| The provider knows the first key and the caller may not reach `prod-7f3a` | refused `context-refused`, `key` `analyzer:production-id` (b) | ✅ |
+| The same, for a production that does not exist | the same refusal in every member, `detail` included, so the key is no way to ask what exists (b) | ✅ |
+| The second key | ignored, and no refusal for it (b) | ✅ |
+| A caller without a grant for production writes sends the key and hopes | the attachment is authorized as input would be. No key stands in for a grant (b) | ✅ |
+| The same map over plain HTTP | one `KCB-Context` header, `analyzer.production-id="prod-7f3a", unknownco.x="1"`. A header that does not parse is a malformed request, and the call is not run without it | ✅ |
+| The provider calls a third participant for part of the work | the map is not passed on. It was for one call | ✅ |
+| `applied` in the answer | does not name `context` (e), so a caller cannot tell a key that was read from one that was ignored | ✅, as the residual §4.6 declares |
+
+Walked five times on 2026-12-25 before it had this place. The third walk found that §4.7's `applied` contradicted (e), and that was corrected.
+
+### Step 10: six calls, one limit (KCB §4.8b, c)
+
+The author plans six `compose` calls and will not pay more than 500 credits for all of them. Its grant allows 5000. Each call carries
+`budget: { "id": "storyboard-41", "budget_units": 500, "unit": "orchestrator:credit" }`. The published cost is 90.
+
+| Try | What the text says | Holds |
+|---|---|---|
+| Five calls run, one after another, and each costs 92 | each answer has `spent` of 92. The count is 460 | ✅ |
+| The sixth | 460 + 90 is more than 500: refused `over-ceiling`, `budget` `storyboard-41`, `remaining` 40. The grant had 4540 left and does not matter | ✅ |
+| Two calls arrive together with 100 left | check and addition are one step. One is admitted | ✅ |
+| The fourth call fails half-way, having cost 50 | its answer has `spent` of 50 beside the failure, and 50 is what the count keeps | ✅ |
+| Another party sends the `id` `storyboard-41` | another budget. It is told nothing about this one | ✅ |
+| The author renews its grant after the third call, and the old one is still good at the fourth | the same party and the same issuing host, so the same budget | ✅ |
+| The old one had ended before the fourth | the provider may have dropped the count. The author takes a new `id` with a limit of 500 less what was `spent` | ✅, since the text says so. Found by the first walk |
+| The grant does not say whom it was issued to | refused `no-grant`: the provider could not tell this author's budget from another's | ✅, the same |
+| The provider's card has no `operands` | unknown. An author that relies on the limit does not send the call there (a) | ✅ |
+| The provider calls `mediastore:agent:renderer` for part of the work and passes the cost on | it sends a budget of its own, no larger than what is left of the call, and its `spent` includes the renderer's | ✅ |
+| Two providers share the 500 | neither can know. The author subtracts `spent` and gives the second the rest | ✅, and the limit is only as good as the caller's arithmetic |
+
+### Step 11: a prompt that may not leave (KCB §4.8d)
+
+The author asks `worldsim:agent:gateway` to summarize notes whose records are `local-only`. The gateway's better model is hosted by another company.
+
+| Try | What the text says | Holds |
+|---|---|---|
+| The call says `budget_units: 0` and hopes for the local model | it states a price and no place. A free hosted model fits it. This is the workaround the reference implementation had | ✅, by §4.8d's rule on boundaries |
+| The call says `egress: local-only`, and the local model is up | it runs there. The author sent `local-only` notes, so it treats the whole answer as `local-only`, whatever the summary's record says | ✅ |
+| The gateway cannot tell whether the author is in its domain | it does not need to. The operand changes no label, and the rule is the author's | ✅, found by the fourth walk: a gateway that did not know left the label out, and the summary read as exportable |
+| The gateway keeps the summary, and a colleague asks for it | not served. What it keeps is for the author alone, who may share the summary | ✅, the same walk |
+| The local model is down | refused `policy`, gate `egress`, before the work. No other model and no stand-in answers | ✅ |
+| The gateway keeps its traces with a hosted service | not for this call: traces are included | ✅ |
+| The gateway's card does not list `egress` | the author does not send the notes | ✅ |
+| The author forgets the operand | not allowed: with `local-only` material it MUST be sent, because plain text says nothing about itself | ✅, found by the first walk |
+| The author sends **exportable** notes to the pipeline in the other organization, with `egress: local-only` | the work is done there and the answer comes back. Its records have the class they would have had anyway, so the author can accept them | ✅, found by the first walk: the answer had to say `local-only`, and then could not be returned |
+| The pipeline's answer is a melody, so an asset the author has to `fetch` | the asset is part of the answer. The fetch is evaluated on the pair in the answer's envelope, and succeeds | ✅, found by the fifth and sixth walks: the provider's own copy had to be `local-only`, and then could not be served |
+| The pipeline has a helper in its own domain do part of the work | the helper gets `egress: local-only` and changes no label either. If it uses private notes of its own, that part must say `local-only`, and the pipeline does without it or refuses `policy`, gate `egress` | ✅, found by the fourth walk |
+| The helper answers in plain text, from its private notes | not allowed: plain text has no place for the label. It leaves the notes out, or refuses | ✅, found by the sixth walk |
+| The author sends the `local-only` notes to `analyzer:agent:pipeline`, with `egress: local-only` | the operand is no permission. The notes do not leave the author's organization at all | ✅ |
+
+### Step 12: whose card is it (KCB §5)
+
+| Try | What the text says | Holds |
+|---|---|---|
+| A card carries `signing: { key_id, alg }` and no `signatures` | unsigned. The shape names a key and proves nothing. Before 0.5.11 §4.3i said that it did | ✅ |
+| Somebody changes `effect` to `none` in a signed card | the signature covers the manifest and fails under a key the reader holds: the card is not used | ✅, also seen with `a2a-sdk` 1.4.1, whose verifier refused a card with one changed member of `params` |
+| Somebody replaces the signature too, with a key of their own and a `jku` that leads to it | the `jku` is no reason to trust it. The reader has no trusted key for it, so the card is unsigned | ✅ |
+| Somebody removes the signatures | unsigned. A reader that knows this participant signs its cards may refuse, by its own policy | 🟡 a stripped signature looks like a card that never had one. A residual: nothing in a document can prevent it |
+| Somebody adds an empty `accepted_issuers` | `a2a-sdk` 1.4.1 leaves empty members out, so there the signature still verifies, and the reader reads the member as absent. A reader that keeps them rejects the card. Neither one treats the member as a statement | ✅ |
+| An honest provider signs a card that has an empty `accepted_issuers` | not allowed, because the two readings would disagree about it | ✅, found by the first walk: the SDK's verifier refused such a card |

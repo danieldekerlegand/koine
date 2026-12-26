@@ -29,22 +29,22 @@ provider to a single served document.
 
 The card below is an **A2A v1.0** card, which is the version KCB pins
 ([KCB §1.1](../../specs/capability-bus.md)). In v1.0 an agent's addresses are the entries of
-`supported_interfaces[]` — each an `AgentInterface{ url, protocol_binding }` — and there is no
+`supportedInterfaces[]` — each an `AgentInterface{ url, protocolBinding, protocolVersion }` — and there is no
 top-level `"url"`. Nothing in the KCB extension changes with the card version: the entry, its
 `uri` and its `params` are the same either way.
 
 ```jsonc
 {
   "name": "mediastore:agent:composer",              // the provider's shared identity (a KINP id)
-  "supported_interfaces": [                          // A2A v1.0 — where it actually answers
-    { "url": "https://mediastore.example/a2a", "protocol_binding": "JSONRPC" }
+  "supportedInterfaces": [                          // A2A v1.0 — where it actually answers
+    { "url": "https://mediastore.example/a2a", "protocolBinding": "JSONRPC", "protocolVersion": "1.0" }
   ],
   "capabilities": {
     "extensions": [
       { "uri": "https://w3id.org/koine/kcb/manifest/0.3", // marks this entry as a KCB manifest
         "description": "Koine capability-bus manifest",
         "params": {
-          "kcb_version": "0.3.0",
+          "kcb_version": "0.5.11",
           "produces": [ { "plane": "media", "media_types": ["audio/midi"], "world_pattern": "*" } ],
           "consumes": [ { "plane": "knowledge", "dialect": "grounding-only" } ],
           "capabilities": [
@@ -116,7 +116,7 @@ size, read the pressure tests these steps are distilled from:
   counterpart: mint a name, then `resolve` and `reconcile` it.
 
 > **Corrected 2026-09-03.** The card above used to carry a top-level `"url"`, which is the **A2A
-> v0.x** shape. KCB replaced it with `supported_interfaces[]` at **0.4.2** (§1.1, §2) when it pinned
+> v0.x** shape. KCB replaced it with `supportedInterfaces[]` at **0.4.2** (§1.1, §2) when it pinned
 > A2A **v1.0**, and the correction never reached this page — so a reader building from this
 > walkthrough would have published a card the pinned upstream no longer defines. The manifest
 > `params` are byte-unchanged, because the card version does not reach them. Deliberately **not**

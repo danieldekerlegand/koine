@@ -7,7 +7,7 @@
   "properties": {
     "OTIO_SCHEMA": {
       "type": "string",
-      "pattern": "^Timeline\\.\\d+$",
+      "pattern": "^Timeline\\.1$",
       "description": "The root MUST be an OTIO Timeline (§4.1). Each item declares its own core-schema version, e.g. 'Timeline.1' — version negotiation is OTIO's mechanism, not KMI's.",
       "examples": ["Timeline.1"]
     },
@@ -61,7 +61,7 @@
       "type": "object",
       "description": "OTIO Stack — the timeline's track container, and also a nested sequence placed inside a Track.",
       "properties": {
-        "OTIO_SCHEMA": { "type": "string", "pattern": "^Stack\\.\\d+$" },
+        "OTIO_SCHEMA": { "type": "string", "pattern": "^Stack\\.1$" },
         "name": { "type": "string" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/composable" } }
       },
@@ -72,7 +72,7 @@
       "type": "object",
       "description": "OTIO Track. kind is 'Video' or 'Audio' per §4.1; a producer emitting another OTIO track kind is outside the profile KMI describes.",
       "properties": {
-        "OTIO_SCHEMA": { "type": "string", "pattern": "^Track\\.\\d+$" },
+        "OTIO_SCHEMA": { "type": "string", "pattern": "^(Track|Sequence)\\.1$" },
         "name": { "type": "string" },
         "kind": { "type": "string", "enum": ["Video", "Audio"] },
         "children": { "type": "array", "items": { "$ref": "#/$defs/composable" } }
@@ -93,7 +93,7 @@
           "then": { "$ref": "#/$defs/clip" }
         },
         {
-          "if": { "properties": { "OTIO_SCHEMA": { "pattern": "^Track\\." } }, "required": ["OTIO_SCHEMA"] },
+          "if": { "properties": { "OTIO_SCHEMA": { "pattern": "^(Track|Sequence)\\." } }, "required": ["OTIO_SCHEMA"] },
           "then": { "$ref": "#/$defs/track" }
         },
         {

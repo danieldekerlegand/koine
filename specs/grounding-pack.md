@@ -1,8 +1,8 @@
 # Koine Grounding-Pack Protocol (KGP)
 
-**Spec version:** 0.8.1
+**Spec version:** 0.8.2
 **Status:** candidate
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 **Applies to:** knowledge authorities (producer/authority), knowledge producers and consumers,
 and control-plane hosts that broker packs on behalf of agents.
 **Depends on:** [`identity.md`](identity.md) (KINP 0.6.x) — uses its identifiers, envelopes,
@@ -108,7 +108,7 @@ code point with duplicates removed.
 `worlds` is **exactly the set of `world` values its assertion and link records carry**, an equivalence link's
 included (§3.1), so it is not a second thing two producers can disagree about. A pack holding neither kind of
 record names the one world its producer declares (KINP §5). A consumer MUST check it against the records and
-reject the pack, with a report, on a mismatch. A JSON pack that lists `worlds` in another order is converted. A pack received in another encoding is converted to the TSV and
+reject the pack, with a report, on a mismatch. A JSON pack that lists `worlds` in another order, or repeats one, is converted. A pack received in another encoding is converted to the TSV and
 hashed there; no other encoding has a `pack_id` of its own.
 
 **What is inside.** Every record, and the four envelope members that change what a consumer does with
@@ -214,12 +214,12 @@ HASH_INPUT :=  world_curie · "|" · relation · "(" · arg1 · "," · arg2 · �
 claim_id   :=  "sha256-" · lowerhex( SHA-256( UTF8( HASH_INPUT ) ) )
 ```
 
-`·` is concatenation and adds nothing. The four separators are the single ASCII characters `|`, `(`,
-`,` and `)`. `HASH_INPUT` has no space or line break around any of them, no byte-order mark and no
+`·` is concatenation and adds nothing. The four separators are the single ASCII characters bar `|`, open parenthesis `(`,
+comma `,` and close parenthesis `)`. `HASH_INPUT` has no space or line break around any of them, no byte-order mark and no
 trailing newline. §3.3's test vectors print it exactly.
 
 **The `claim` id is the bare hash; an envelope's `id` attributes it (NORMATIVE).** `claim_id` has no
-namespace in it. The KINP form `<namespace>:claim:sha256-<hex>` (KINP §3.2, §7.1) is what a record
+namespace in it. The KINP form `<namespace>:claim:sha256-<hex>` (KINP §3.2, KINP §7.1) is what a record
 carries: the same hash, with the namespace of the participant that asserted it in front.
 
 - Two records state the **same claim** if and only if the `sha256-<hex>` parts of their ids are equal.
@@ -232,8 +232,8 @@ carries: the same hash, with the namespace of the participant that asserted it i
   withdrawing it leaves another participant's assertion of the same claim standing.
 - Argument 1 of `retracts`, the registry's `retraction`, is the `activity` CURIE of the run that
   withdraws the claim. It is never the record's own `claim` id, which cannot contain itself.
-- Where an argument is a claim, the record's `world` is **that claim's world** (for `supersedes`, which
-  takes two, the world of argument 2, the superseded claim), so two participants
+- Where an argument is a claim, the record's `world` is **that claim's world**, and where both are, it is the world of
+  argument 2 as hashed (for `supersedes`, the superseded claim). This holds for every relation, an equivalence link between claims included, so two participants
   withdrawing one assertion do not disagree about where the withdrawal holds.
 - An **equivalence link** (`same_as`, `exact_match`, `based_on`, `world_aligns_with`) says which ids denote
   one thing, which is not a fact inside some world its asserter may pick. Its `world` is therefore fixed by its
@@ -285,7 +285,7 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
    - *string*: NFC, over code points assigned in the Unicode version KINP §3.5 pins, wrapped in `"`, inner `"` and `\` backslash-escaped; no other escapes, so a
      line break or tab inside the string stands as itself. This is **not** a JSON string.
    - *integer*: base-10, no leading zeros, no leading `+`, `-0` → `0`.
-   - *decimal*: the value as an IEEE 754 binary64 number, serialized as RFC 8785 §3.2.2.3 does, which
+   - *decimal*: the value as an IEEE 754 binary64 number, as RFC 8785 takes it, serialized as its §3.2.2.3 does, which
      is ECMAScript's Number-to-String: shortest round-tripping digits, positional from 1e-6 up to but
      not including 1e21, otherwise an exponent with a lowercase `e` and an explicit sign (`1e+21`,
      `1e-7`). `-0` → `0`. A NaN or an infinity is not canonicalizable.
@@ -302,8 +302,7 @@ the *same* `claim` id and therefore **merges**, while their provenance records b
      argument position; the bullets above are exhaustive there. (The form remains available where
      a literal appears outside `HASH_INPUT` — a projection annotation, §4.1 — and carries no
      claim identity.)
-6. **No insignificant whitespace** anywhere in `HASH_INPUT`; the separators above are the
-   only permitted spacing.
+6. **No insignificant whitespace** anywhere in `HASH_INPUT`, and none around a separator.
 7. **Hash** — SHA-256 (pinned in the same table), lowercase hex, `sha256-` prefix. (Assets may use `blake3-` for large
    bytes per KINP §6; claims are small — SHA-256 is mandated for interoperability.)
 
@@ -586,9 +585,9 @@ xsd:      http://www.w3.org/2001/XMLSchema#
 served there and nobody could be given authority over the name. It now sits under the permanent identifier
 KCB already uses (KCB §2.3), and the rule is the same: a producer MUST emit the `w3id.org` form, and until
 **KGP 0.9.0** a consumer MUST read either root and MUST treat a term as the same term under both. These are
-string keys, so no request to either host is needed. That matters today, because the `/koine/` entry at w3id.org
-is requested and not yet merged ([ADR-0007](../decisions/ADR-0007-self-describing-participant.md),
-amendment log); until it is, these IRIs name terms and resolve to nothing. A graph under the old root was also written before
+string keys, so no request to either host is needed. The `/koine/` entry at w3id.org was merged on 2026-08-14
+([ADR-0007](../decisions/ADR-0007-self-describing-participant.md), amendment log). It sends an IRI in this namespace to the
+specifications' repository, and not to the definition of the single term. A graph under the old root was also written before
 record nodes existed: its record properties sit directly on the quoted triple, and a consumer reads them as
 those of a single record. If such a triple carries two values for a property that a record holds once, the
 pairing is lost, and the consumer MUST report the claim instead of guessing.
@@ -838,21 +837,21 @@ with defaults written out and date/times and claim arguments in canonical form.
 **Non-canonical TSV is rejected, not repaired.** A pack in this encoding declaring `kgp_version` 0.8.0 or later is
 malformed, and a reader MUST reject it with a report, where TSV rows are out of order or repeated,
 where a symmetric pair is not in sorted order (§2.2), where a relation sits in the wrong one of
-`assertions` and `links` (§2), or where any header, cell, escape or `manifest.json` byte is not the one
+`assertions` and `links` (§2), where a row has a provenance cell and no `source`, or where any header, cell, escape or `manifest.json` byte is not the one
 this section fixes: a confidence of `1.0`, an empty `egress`, a decomposed string argument, a JSON cell
 that is not RFC 8785 output.
 
 **A JSON pack is converted, not rejected,** where it differs from the canonical form only in how a value
 is spelled: a date/time (`2026-07-17T12:00:00Z`), a string argument not in NFC, a number (`1.0`), an
-omitted default, or the order or repetition of records. It is malformed, and a reader MUST reject it with
-a report, where a symmetric pair is not in sorted order, where a relation sits in the wrong list, or where
-a value has no canonical form at all. The `pack_id` of a TSV pack is therefore recomputed over the bytes as
+omitted default, a `valid_time` with a side missing or with both `null` (no `valid_time`), or the order or repetition of records. It is malformed, and a reader MUST reject it with
+a report, where a symmetric pair is not in sorted order, where a relation sits in the wrong list, where
+a `provenance.confidence` is not the record's `confidence` (§2.2), or where a value has no canonical form at all. The `pack_id` of a TSV pack is therefore recomputed over the bytes as
 received; that of a JSON pack over its conversion, whose rows the converter sorts.
 
 **Verification.** A reader of either encoding MUST re-derive each record's `claim` id from `world`,
 `relation`, `subject` and `object` per §3 and reject the record, with a report, where the hash part of
-`id` disagrees. In a pack declaring 0.8.0 or later it does the same to an equivalence link with a world-scoped
-argument whose `world` is not the one §3.1 derives. Where no argument is scoped, the reader cannot know which
+`id` disagrees. In a pack declaring 0.8.0 or later it does the same to an equivalence link with a world-scoped or a claim
+argument whose `world` is not the one §3.1 derives, where it can derive one (it may not hold the claim). Where no argument is scoped, the reader cannot know which
 authority the asserter uses, so any world is accepted there, and the rule binds the producer alone.
 
 **Golden pack.** [`../schemas/fixtures/grounding-pack/`](../schemas/fixtures/grounding-pack/) holds the
@@ -1082,7 +1081,7 @@ what this object records instead of discarding.
 
 Some knowledge must **never cross a project boundary at all**, independent of licence,
 confidence, or dialect. KGP models this as an **egress class** carried on **records** (§2.2), and
-nowhere else:
+nowhere else in a pack:
 
 | Egress class | Meaning |
 |---|---|
@@ -1144,7 +1143,7 @@ Ratified 2026-07-17.
    published**, because changing any of them would silently change every dependent `claim` id
    (§3), so a change means a new name. See [`../registry/`](../registry/).
 2. **Embedding portability → record the model; re-embed on mismatch.** The assertion envelope
-   carries `embedding_model` (added in KINP 0.2.1, §7.1). A consumer whose model differs MUST
+   carries `embedding_model` (KINP §7.1, added in 0.2.1). A consumer whose model differs MUST
    re-embed rather than compare vectors across models. Both `embedding` and `embedding_model`
    are excluded from the `claim` hash (§3.1), so this never affects claim identity.
 3. **Signing/trust → shared signing shape; inter-project packs SHOULD be signed.**
@@ -1153,6 +1152,10 @@ Ratified 2026-07-17.
    attributable. Token issuance/rotation lives in the control-plane host's infra, not here.
 
 ## Changelog
+
+- **0.8.2** (2026-12-25, patch) — **The world of a link between two claims.** §3.1 fixed it for `supersedes` alone, so `derived_from` over two claims of two worlds had two
+  ids. It is the world of argument 2, for every relation. A link so written that took the other world gets a new id; none is known. §4.2 names three malformed or convertible cases that
+  its lists left out: a `valid_time` with a side missing, a provenance cell without a `source`, and a `provenance.confidence` that differs from the record's.
 
 - **0.8.1** (2026-12-24) — **The projection keeps two assertions of one claim apart, relations get IRIs,
   and a pack's dialect has one derivation.**
@@ -1165,7 +1168,7 @@ Ratified 2026-07-17.
   (IMP-13, the discipline of KCB §2.3). The `$id` of every schema under [`../schemas/`](../schemas/) moves
   with it, to `https://w3id.org/koine/schemas/`. What the projection does not carry is listed.
 
-  *Added in review the same day, no clause moved:* that the w3id entry is requested and not yet merged, and a
+  *Added in review the same day, no clause moved:* where the w3id entry stood (corrected 2026-12-25: it had been merged since 2026-08-14), and a
   conditional in `grounding-pack.schema.json` for the rule that `embedding` needs `embedding_model`.
 
   *And in two further reviews, also before publication, clauses that were open.* **§4.1**: which RDF-star, and

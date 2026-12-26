@@ -4,7 +4,7 @@
 0.1.0) and [`../specs/media-interchange.md`](../specs/media-interchange.md) (KMI 0.1.0)
 against concrete data crossing **four** participants, deliberately hunting for seam bugs before
 either is ratified. Same method as the identity pressure test: each step marks what *held* and
-what *broke*; §Findings collects the deltas and flags which block ratification.
+what *broke*; the *Findings* section collects the deltas and flags which block ratification.
 
 **The story:** in the **knowledge producer**'s chat, a user says: *"Make a 30-second recap
 trailer of my Alderforest playthrough, with narration and an original orchestral score,
@@ -648,9 +648,9 @@ the **provider** half against a recording. Promotion of that role from stand-in 
 change only, not a document change, so re-running it needs an adopter and not an edit. See **DR-1**.
 
 **What this leaves for KCB and KMI.** Both remain candidate. This run is evidence that the encoded
-discovery legs hold **against a recorded card**, and the outstanding re-run named in
-[`README.md`](README.md) — this scenario against KCB's §2 AgentCard-extension manifest shape — asks
-whether they hold against a *live* one. That is exactly the half the stand-in did not answer.
+discovery legs hold **against a recorded card**, and the re-run named in
+[`README.md`](README.md), then outstanding and closed on 2026-12-25 — this scenario against KCB's §2 AgentCard-extension manifest shape — asks
+whether they hold against a *live* one. That is exactly the half the stand-in did not answer. The encoding also predates KCB 0.5.10 and has to be extended.
 
 ### Findings — from the downstream run
 

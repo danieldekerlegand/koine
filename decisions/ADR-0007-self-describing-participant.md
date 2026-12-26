@@ -242,15 +242,16 @@ w3id is a community-run, redirect-only service whose entries are plain directori
 
 - **PR:** [perma-id/w3id.org#6550](https://github.com/perma-id/w3id.org/pull/6550) — *Koine: add
   /koine/ permanent identifier namespace*.
-- **Status:** **open**, awaiting maintainer merge (opened 2026-08-13). Until it merges the
-  identifier does not yet resolve; it is nonetheless the namespace the specifications name, because
-  what a matching key needs is a *reserved* name under a service pledged to keep resolving it, and
-  a redirect that lands later is recoverable in a way a squatted hostname is not.
+- **Status:** **merged 2026-08-14** (opened 2026-08-13), as commit `bee00743` of that repository, and read there
+  on 2026-12-25. In September 2026 w3id moved every namespace into its `ids/` directory, so the entry is now
+  `ids/koine/`, with the same rules. This record said *open* until 2026-12-25. The redirects themselves were not
+  requested from w3id.org for this check, because the host could not be reached from where it was made.
 - **Contents:** a `koine/` directory holding `.htaccess` (the redirect rules) and `README.md`
   (namespace scope plus maintainer contact, both required by that repository's conventions). The
   rules cover the `kcb/manifest/<version>` path family explicitly, then one rule per specification
   (`kinp` / `kgp` / `kcb` / `kmi` / `kcs` / `kft`), then a catch-all to the repository root — all
-  `302`.
+  `302`. The `ns/`, `relation/` and `schemas/` paths the specs have used since KGP 0.8.1 came after it and are
+  served by the catch-all.
 - **Redirect target:** the specifications' **public** documentation host,
   <https://github.com/danieldekerlegand/koine>. Every target was checked to resolve `200` before
   the PR was opened.
